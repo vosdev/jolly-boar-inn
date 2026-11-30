@@ -44,6 +44,11 @@ export function groupByMinor(entries: ChangelogEntry[]): ChangelogGroup[] {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.295.1',
+    date: '2026-11-30',
+    text: 'Keep cutting cleanly between screens with reduced motion on, after an update to the page framework',
+  },
+  {
     version: '0.295.0',
     date: '2026-11-28',
     text: 'Show when the first Daily opens on Home and the Daily page, with a countdown on the last day, and cycle example codes in Join',
