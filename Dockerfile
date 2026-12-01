@@ -25,7 +25,7 @@ RUN pnpm build
 
 # ---- Stage 2: build the server venv with uv --------------------------------
 # Builds nothing but /app/server; uv and its caches stay out of the final image.
-FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim AS builder
+FROM ghcr.io/astral-sh/uv:python3.14-trixie-slim AS builder
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never
@@ -47,7 +47,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # what the checkout ignores; Docker Desktop shows the mount point as root's, so git is told to
 # trust it. The scripts and the app package come from the mounted repo, so a run uses the
 # checkout's code rather than the code this image was built with.
-FROM python:3.14.10-slim-bookworm AS data
+FROM python:3.14.10-slim-trixie AS data
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/* \
@@ -81,14 +81,14 @@ RUN --mount=type=cache,target=/root/.m2 mvn -q -B package
 
 FROM data AS map
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openjdk-17-jre-headless \
+    && apt-get install -y --no-install-recommends openjdk-21-jre-headless \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=map-render /build/target/*.jar /opt/map-render/
 
 # ---- Stage 3: runtime ------------------------------------------------------
 # Same image the uv base is built from, so the venv's interpreter symlink into
 # /usr/local and the absolute shebang in .venv/bin/uvicorn still resolve.
-FROM python:3.14.10-slim-bookworm AS runtime
+FROM python:3.14.10-slim-trixie AS runtime
 
 # `make image` passes the contents of /VERSION; a plain `docker build` leaves it unset.
 ARG VERSION=dev
