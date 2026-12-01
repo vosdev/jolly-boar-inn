@@ -44,6 +44,11 @@ export function groupByMinor(entries: ChangelogEntry[]): ChangelogGroup[] {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.295.2',
+    date: '2026-12-01',
+    text: 'Move the server onto a newer Debian base for quicker security fixes',
+  },
+  {
     version: '0.295.1',
     date: '2026-11-30',
     text: 'Keep cutting cleanly between screens with reduced motion on, after an update to the page framework',

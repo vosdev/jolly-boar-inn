@@ -1,0 +1,6 @@
+# Findings the scans in ci.yml accept. Each says why, and an OS package's expires, so a
+# base image that never picks up the fix fails the scan again.
+vulnerabilities:
+  - id: CVE-2026-124851
+    statement: CVSS 3.7; fixed in deb13u1, which waits on a rebuilt python slim-trixie image.
+    expired_at: 2027-03-01
