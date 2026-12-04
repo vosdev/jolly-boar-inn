@@ -4,3 +4,9 @@ vulnerabilities:
   - id: CVE-2026-124851
     statement: CVSS 3.7; fixed in deb13u1, which waits on a rebuilt python slim-trixie image.
     expired_at: 2027-03-01
+  - id: CVE-2026-107494
+    statement: OpenSSL QUIC only; nothing in the image speaks QUIC. Fixed in 3.5.10-1~deb13u1, which waits on a rebuilt python slim-trixie image.
+    expired_at: 2027-03-01
+  - id: CVE-2026-124709
+    statement: OpenSSL QUIC only; nothing in the image speaks QUIC. Fixed in 3.5.10-1~deb13u1, which waits on a rebuilt python slim-trixie image.
+    expired_at: 2027-03-01
