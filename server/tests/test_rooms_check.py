@@ -1,9 +1,14 @@
 """``scripts/rooms.py``: which rooms hold a release back, against the real admin API."""
 
+import ast
+import json
 import sys
+import threading
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
+from socketserver import TCPServer
 
-import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -36,10 +41,31 @@ def app(test_db_dsn: str, dist: Path) -> FastAPI:
     return create_app(settings, dist)
 
 
-def run(client: httpx.Client, token: str = TOKEN, **kwargs) -> tuple[int, list[str]]:
+def run(client: TestClient, token: str = TOKEN, **kwargs) -> tuple[int, list[str]]:
+    def get(path: str, headers: dict[str, str]) -> tuple[int, bytes]:
+        response = client.get(path, headers=headers)
+        return response.status_code, response.content
+
     lines: list[str] = []
-    code = check_rooms.check(client, token, out=lines.append, **kwargs)
+    code = check_rooms.check(get, token, out=lines.append, **kwargs)
     return code, lines
+
+
+def test_it_imports_only_the_standard_library() -> None:
+    # The app container's venv has no dev group, so a third-party import fails `make deploy`.
+    tree = ast.parse((REPO_ROOT / "server" / "scripts" / "rooms.py").read_text())
+    imported = {
+        name.split(".")[0]
+        for node in ast.walk(tree)
+        for name in (
+            [alias.name for alias in node.names]
+            if isinstance(node, ast.Import)
+            else [node.module or ""]
+            if isinstance(node, ast.ImportFrom)
+            else []
+        )
+    }
+    assert imported <= sys.stdlib_module_names
 
 
 def test_with_no_rooms_it_exits_0(client: TestClient) -> None:
@@ -142,10 +168,47 @@ def test_a_server_without_the_admin_api_exits_2(settings: Settings, dist: Path) 
     assert code == 2 and lines == ["error: the admin API is off: the server has no ADMIN_TOKEN"]
 
 
-def test_an_unreachable_server_exits_2() -> None:
-    def refuse(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectError("refused", request=request)
+def test_an_unreachable_server_exits_2(unused_tcp_port: int) -> None:
+    lines: list[str] = []
+    get = check_rooms.http_get(f"http://127.0.0.1:{unused_tcp_port}", timeout=2)
+    assert check_rooms.check(get, TOKEN, out=lines.append) == 2
+    assert lines[0].startswith("error: cannot reach the server")
 
-    with httpx.Client(base_url=BASE, transport=httpx.MockTransport(refuse)) as client:
-        code, lines = run(client)
-    assert code == 2 and lines[0].startswith("error: cannot reach the server")
+
+@pytest.fixture
+def stub() -> Iterator[tuple[str, dict[str, object]]]:
+    """A plain HTTP server answering with ``answer``, for ``http_get`` against a real socket."""
+    answer: dict[str, object] = {"status": 200, "rooms": [], "seen": None}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            answer["seen"] = (self.path, self.headers["Authorization"])
+            self.send_response(int(answer["status"]))  # type: ignore[call-overload]
+            self.end_headers()
+            self.wfile.write(json.dumps({"rooms": answer["rooms"]}).encode())
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    # HTTPServer would look up the host's name, which can take half a minute.
+    server = TCPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}", answer
+    server.shutdown()
+    server.server_close()
+
+
+def test_http_get_sends_the_token_as_a_bearer_header(stub) -> None:
+    url, answer = stub
+    answer["rooms"] = [{"code": "a", "status": "lobby", "round": None, "connected": 1}]
+    lines: list[str] = []
+    assert check_rooms.check(check_rooms.http_get(url + "/"), TOKEN, out=lines.append) == 1
+    assert answer["seen"] == ("/api/admin/rooms", f"Bearer {TOKEN}")
+
+
+def test_http_get_reads_an_error_status_as_an_answer(stub) -> None:
+    url, answer = stub
+    answer["status"] = 401
+    lines: list[str] = []
+    assert check_rooms.check(check_rooms.http_get(url), TOKEN, out=lines.append) == 2
+    assert lines == ["error: the server refused ADMIN_TOKEN"]

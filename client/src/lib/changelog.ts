@@ -44,6 +44,11 @@ export function groupByMinor(entries: ChangelogEntry[]): ChangelogGroup[] {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.295.4',
+    date: '2026-12-05',
+    text: 'Fix the pre-update check that waits for games to finish before the inn restarts',
+  },
+  {
     version: '0.295.3',
     date: '2026-12-04',
     text: "Type Join's example codes in and out, like the hosts do, instead of a fade that never showed",
