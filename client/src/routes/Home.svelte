@@ -40,7 +40,7 @@
     type DailyToday,
     type PublicRoom,
   } from '../lib/api'
-  import { HINT_FADE_MS, HINT_MS, nextHint } from '../lib/codeHints'
+  import { hintHold, nextHint, nextHintFrame, wholeHint } from '../lib/codeHints'
   import { dailyScores } from '../lib/daily'
   import { expiresIn, finishedTime } from '../lib/dates'
   import { heroFor, speakerFor } from '../lib/hero'
@@ -122,25 +122,23 @@
 
   let code = $state('')
   let codeFocused = $state(false)
-  /** The example code in the empty field, a new one every few seconds while nobody types. */
-  let hint = $state(nextHint(null))
-  let hintFading = $state(false)
+  /**
+   * The example code in the empty field, typed away and a new one typed in every few seconds
+   * while nobody types; whole again once somebody is in the field.
+   */
+  let hint = $state(wholeHint(nextHint(null)))
 
   $effect(() => {
     if (reducedMotion() || code !== '' || codeFocused) return
-    let swap: ReturnType<typeof setTimeout> | undefined
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'hidden') return
-      hintFading = true
-      swap = setTimeout(() => {
-        hint = nextHint(hint)
-        hintFading = false
-      }, HINT_FADE_MS)
-    }, HINT_MS)
+    let timer: ReturnType<typeof setTimeout>
+    const step = (): void => {
+      if (document.visibilityState !== 'hidden') hint = nextHintFrame(hint)
+      timer = setTimeout(step, hintHold(hint))
+    }
+    timer = setTimeout(step, hintHold(untrack(() => hint)))
     return () => {
-      clearInterval(timer)
-      clearTimeout(swap)
-      hintFading = false
+      clearTimeout(timer)
+      hint = wholeHint(untrack(() => hint).word)
     }
   })
 
@@ -437,8 +435,7 @@
             oninput={() => (codeProblem = null)}
             aria-invalid={codeProblem !== null}
             aria-describedby={codeProblem === null ? undefined : 'code-problem'}
-            placeholder={hint}
-            class:fading={hintFading}
+            placeholder={hint.word.slice(0, hint.shown)}
             onfocus={() => (codeFocused = true)}
             onblur={() => (codeFocused = false)}
             autocomplete="off"
@@ -762,11 +759,6 @@
   .join input::placeholder {
     color: var(--muted);
     opacity: 0.6;
-    transition: opacity 300ms ease;
-  }
-
-  .join input.fading::placeholder {
-    opacity: 0;
   }
 
   .entry .error,

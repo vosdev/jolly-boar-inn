@@ -15,7 +15,14 @@ import { RANDOM_EVENTS } from '../lib/randomEvents'
 import { SHOWN } from '../components/ModeShowcase.svelte'
 import { rememberCreated, setSession } from '../lib/session'
 import { petsDrawn } from '../test-pets'
-import { HINT_FADE_MS, HINT_MS, HINT_WORDS } from '../lib/codeHints'
+import {
+  HINT_EMPTY_MS,
+  HINT_MAX_LETTERS,
+  HINT_MS,
+  HINT_TYPE_MS,
+  HINT_UNTYPE_MS,
+  HINT_WORDS,
+} from '../lib/codeHints'
 import Home from './Home.svelte'
 
 vi.mock('../lib/api', async (importOriginal) => {
@@ -264,24 +271,31 @@ describe('Home', () => {
     expect(field.getAttribute('autocapitalize')).toBeNull()
   })
 
-  it('fades to another example code every few seconds, but not while you are in the field', async () => {
+  it('types away the example code and types in another, but not while you are in the field', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
     try {
       render(Home, { navigate })
       const field = screen.getByLabelText('Join an existing room') as HTMLInputElement
       const first = field.placeholder
       await vi.advanceTimersByTimeAsync(HINT_MS)
-      expect(field.classList.contains('fading')).toBe(true)
-      await vi.advanceTimersByTimeAsync(HINT_FADE_MS)
-      expect(field.classList.contains('fading')).toBe(false)
+      expect(field.placeholder).toBe(first.slice(0, -1))
+      await fireEvent.focus(field)
+      expect(field.placeholder).toBe(first)
+      await vi.advanceTimersByTimeAsync(3 * HINT_MS)
+      expect(field.placeholder).toBe(first)
+
+      await fireEvent.blur(field)
+      await vi.advanceTimersByTimeAsync(HINT_MS)
+      expect(field.placeholder).toBe(first.slice(0, -1))
+      await vi.advanceTimersByTimeAsync((first.length - 1) * HINT_UNTYPE_MS)
+      expect(field.placeholder).toBe('')
+      await vi.advanceTimersByTimeAsync(HINT_EMPTY_MS)
+      expect(field.placeholder).toHaveLength(1)
+      await vi.advanceTimersByTimeAsync((HINT_MAX_LETTERS - 1) * HINT_TYPE_MS)
       const second = field.placeholder
       expect(second).not.toBe(first)
       expect(HINT_WORDS).toContain(second)
 
-      await fireEvent.focus(field)
-      await vi.advanceTimersByTimeAsync(3 * HINT_MS)
-      expect(field.placeholder).toBe(second)
-      await fireEvent.blur(field)
       await fireEvent.input(field, { target: { value: 'Rune' } })
       await vi.advanceTimersByTimeAsync(3 * HINT_MS)
       expect(field.placeholder).toBe(second)
