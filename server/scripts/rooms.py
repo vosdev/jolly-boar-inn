@@ -15,14 +15,18 @@ never read as quiet. ``--wait`` polls until quiet or the time runs out.
 """
 
 import argparse
+import json
 import os
 import sys
 import time
+import urllib.error
+import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-import httpx
+# The app container's venv has no dev group, so this script uses the standard library alone.
+type Get = Callable[[str, dict[str, str]], tuple[int, bytes]]
 
 QUIET, ACTIVE, FAILED = 0, 1, 2
 ADMIN_ROOMS = "/api/admin/rooms"
@@ -62,26 +66,40 @@ def active(rooms: list[dict[str, Any]]) -> list[ActiveRoom]:
     return sorted(found, key=lambda room: room.status != "playing")
 
 
-def fetch(client: httpx.Client, token: str) -> list[dict[str, Any]]:
+def http_get(base_url: str, timeout: float = 10) -> Get:
+    """A ``Get`` against the server at ``base_url``, an error status being an answer too."""
+
+    def get(path: str, headers: dict[str, str]) -> tuple[int, bytes]:
+        request = urllib.request.Request(base_url.rstrip("/") + path, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.status, response.read()
+        except urllib.error.HTTPError as error:
+            return error.code, error.read()
+
+    return get
+
+
+def fetch(get: Get, token: str) -> list[dict[str, Any]]:
     """The live rooms, or ``CheckFailed`` saying why not."""
     if not token:
         raise CheckFailed("ADMIN_TOKEN is not set")
     try:
-        response = client.get(ADMIN_ROOMS, headers={"Authorization": f"Bearer {token}"})
-    except httpx.HTTPError as error:
+        status, body = get(ADMIN_ROOMS, {"Authorization": f"Bearer {token}"})
+    except OSError as error:
         raise CheckFailed(f"cannot reach the server: {error}") from error
-    if response.status_code == 404:
+    if status == 404:
         raise CheckFailed("the admin API is off: the server has no ADMIN_TOKEN")
-    if response.status_code == 401:
+    if status == 401:
         raise CheckFailed("the server refused ADMIN_TOKEN")
-    if response.status_code != 200:
-        raise CheckFailed(f"{ADMIN_ROOMS} answered {response.status_code}")
-    rooms: list[dict[str, Any]] = response.json()["rooms"]
+    if status != 200:
+        raise CheckFailed(f"{ADMIN_ROOMS} answered {status}")
+    rooms: list[dict[str, Any]] = json.loads(body)["rooms"]
     return rooms
 
 
 def check(
-    client: httpx.Client,
+    get: Get,
     token: str,
     wait: float = 0,
     every: float = 60,
@@ -93,7 +111,7 @@ def check(
     deadline = clock() + wait
     while True:
         try:
-            rooms = active(fetch(client, token))
+            rooms = active(fetch(get, token))
         except CheckFailed as error:
             out(f"error: {error}")
             return FAILED
@@ -117,8 +135,7 @@ def main() -> int:
     parser.add_argument("--wait", type=float, default=0, help="seconds to poll for quiet")
     parser.add_argument("--every", type=float, default=60, help="seconds between polls")
     args = parser.parse_args()
-    with httpx.Client(base_url=args.url, timeout=10) as client:
-        return check(client, os.environ.get("ADMIN_TOKEN", ""), args.wait, args.every)
+    return check(http_get(args.url), os.environ.get("ADMIN_TOKEN", ""), args.wait, args.every)
 
 
 if __name__ == "__main__":
