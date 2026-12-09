@@ -1,7 +1,7 @@
 /**
  * What's new, newest first: one entry per version `VERSION` has held, a stacked PR's too,
  * dated the day it reached `main`, and 0.0.0 for the first commit, in crisp, verb-first,
- * player-facing language. The footer's sheet nests each patch under its minor.
+ * player-facing language. The footer's sheet nests each patch above its minor.
  */
 
 export interface ChangelogEntry {
@@ -43,6 +43,11 @@ export function groupByMinor(entries: ChangelogEntry[]): ChangelogGroup[] {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.295.5',
+    date: '2026-12-09',
+    text: "List a version's patches above it in What's new, so the newest change comes first",
+  },
   {
     version: '0.295.4',
     date: '2026-12-05',

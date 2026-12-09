@@ -1,4 +1,4 @@
-/** The What's new sheet: minors newest first, their patches nested, and a way out. */
+/** The What's new sheet: minors newest first, their patches nested above them, and a way out. */
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -35,7 +35,7 @@ describe('Changelog', () => {
     expect(groups[1]!.textContent).toContain('A footer.')
   })
 
-  it("nests a minor's patches beneath it, newest first", () => {
+  it("nests a minor's patches above it, newest first", () => {
     render(Changelog, { onclose: () => {} })
     const minor = screen.getByText('A footer.').closest('li')!
     const patches = within(minor).getAllByRole('listitem')
@@ -45,6 +45,11 @@ describe('Changelog', () => {
     ])
     expect(screen.queryByText('0.10.0')).toBeNull()
     expect(screen.getByText('0.10')).toBeTruthy()
+    const newestPatch = screen.getByText('A build fix.')
+    expect(
+      newestPatch.compareDocumentPosition(screen.getByText('A footer.')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
   it('links every release on GitHub in a new tab', () => {
