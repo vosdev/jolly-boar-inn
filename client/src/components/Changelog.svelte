@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * What's new, as a sheet opened from the footer's version: each minor with its date and
-   * summary, its patches nested beneath, newest first.
+   * summary, its patches nested above it, newest first.
    */
   import { CHANGELOG, groupByMinor, type ChangelogEntry } from '../lib/changelog'
   import { asOfDate } from '../lib/dates'
@@ -25,10 +25,6 @@
   <ol class="groups">
     {#each groups as group (group.key)}
       <li>
-        {#if group.minor !== null}
-          <p class="head">{@render head(group.minor)}</p>
-          <p class="text">{group.minor.text}</p>
-        {/if}
         {#if group.patches.length > 0}
           <ol class="patches">
             {#each group.patches as patch (patch.version)}
@@ -38,6 +34,10 @@
               </li>
             {/each}
           </ol>
+        {/if}
+        {#if group.minor !== null}
+          <p class="head">{@render head(group.minor)}</p>
+          <p class="text">{group.minor.text}</p>
         {/if}
       </li>
     {/each}
@@ -70,7 +70,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    margin-top: 0.4rem;
+    margin-bottom: 0.4rem;
     padding-left: 0.85rem;
     border-left: 2px solid var(--line);
   }
