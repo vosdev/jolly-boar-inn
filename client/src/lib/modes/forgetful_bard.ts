@@ -5,11 +5,12 @@ import type { Sample } from '../samples'
 export const mode: Mode = {
   id: 'forgetful_bard',
   label: 'The Forgetful Bard',
-  hint: "He's forgotten what this verse was about. Can you help him out?",
+  hint: 'He’s forgotten what this verse was about. Can you help him out?',
   host: { id: 'falo', name: 'Falo the Bard' },
-  greeting: "Ah, a crowd! I remember the song, just not which item it's about.",
-  blurb:
-    "I'll sing you a verse about an iconic item, if only I could remember which one. Find it on the list to jog my memory.",
+  group: 'name',
+  tags: ['Puzzle', 'Party'],
+  greeting: 'Ah, a crowd! I remember the song, just not which item it’s about.',
+  blurb: 'Listen to my verse about an iconic item, then help me jog my memory.',
   ask: [
     'Listen to the verse. Which item is it about?',
     'Right on the tip of my tongue! Name the item.',

@@ -389,6 +389,7 @@
       hero={shown === null ? heroArt : null}
       bubble="on"
       paper={shown === null ? sheet : undefined}
+      between={shown === null ? entry : undefined}
     >
       {#snippet said()}
         {#if howToMode !== null}
@@ -422,50 +423,50 @@
 </div>
 
 {#snippet sheet()}
+  <ModeShowcase onpick={open} ontry={tryMode} />
+{/snippet}
+
+{#snippet entry()}
   <h1 class="sr">{siteName}</h1>
-  <div class="halves">
-    <div class="entry">
-      <form class="join" onsubmit={join}>
-        <div class="field">
-          <label for="code">Join an existing room</label>
-          <input
-            id="code"
-            type="text"
-            bind:value={code}
-            oninput={() => (codeProblem = null)}
-            aria-invalid={codeProblem !== null}
-            aria-describedby={codeProblem === null ? undefined : 'code-problem'}
-            placeholder={hint.word.slice(0, hint.shown)}
-            onfocus={() => (codeFocused = true)}
-            onblur={() => (codeFocused = false)}
-            autocomplete="off"
-            spellcheck="false"
-          />
-        </div>
-        <button class="primary big" type="submit" disabled={code.trim() === ''}>Join</button>
-      </form>
-      {#if codeProblem !== null}
-        <p id="code-problem" class="error">{codeProblem}</p>
-      {/if}
-      <p class="or">or</p>
-      {#if full === true}
-        <p id="room-limit" class="banner">
-          You already have 5 rooms open. Remove one under "Your rooms" to create another.
-        </p>
-      {/if}
-      <button
-        type="button"
-        class="big"
-        disabled={full === true}
-        aria-describedby={full === true ? 'room-limit' : undefined}
-        onclick={() => navigate('/create')}
-      >
-        Create a room
-      </button>
-    </div>
-    <span class="split" aria-hidden="true"></span>
-    <ModeShowcase onpick={open} />
-  </div>
+  <section class="panel entry" aria-label="Join or create a room">
+    <form class="join" onsubmit={join}>
+      <div class="field">
+        <label for="code">Join an existing room</label>
+        <input
+          id="code"
+          type="text"
+          bind:value={code}
+          oninput={() => (codeProblem = null)}
+          aria-invalid={codeProblem !== null}
+          aria-describedby={codeProblem === null ? undefined : 'code-problem'}
+          placeholder={hint.word.slice(0, hint.shown)}
+          onfocus={() => (codeFocused = true)}
+          onblur={() => (codeFocused = false)}
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <button class="primary big" type="submit" disabled={code.trim() === ''}>Join</button>
+    </form>
+    <p class="or">or</p>
+    <button
+      type="button"
+      class="big create"
+      disabled={full === true}
+      aria-describedby={full === true ? 'room-limit' : undefined}
+      onclick={() => navigate('/create')}
+    >
+      Create a room
+    </button>
+    {#if codeProblem !== null}
+      <p id="code-problem" class="error">{codeProblem}</p>
+    {/if}
+    {#if full === true}
+      <p id="room-limit" class="banner">
+        You already have 5 rooms open. Remove one under "Your rooms" to create another.
+      </p>
+    {/if}
+  </section>
 {/snippet}
 
 {#snippet rest()}
@@ -610,10 +611,17 @@
   <section class="reldo" aria-labelledby="suggest-heading">
     <h2 id="suggest-heading" class="sr">Talk to Reldo</h2>
     <DialogueBox npc="reldo" name="Reldo" side="right">
-      <p>
-        First time at the inn? You can play free for all, team against team, or on the sofa with a
-        TV and your phones.
-      </p>
+      {#if past.length > 0 || scores.length > 0}
+        <p>
+          Welcome back! Fancy something different? Try team against team, or play on the sofa with a
+          TV and your phones.
+        </p>
+      {:else}
+        <p>
+          First time at the inn? You can play free for all, team against team, or on the sofa with a
+          TV and your phones.
+        </p>
+      {/if}
       {#if suggesting || adminToken !== null}
         <p>Have a question idea of your own, or spotted a mistake or outdated fact?</p>
       {/if}
@@ -692,36 +700,41 @@
     }
   }
 
-  /* Join and Create beside the game modes, one over the other once two would be cramped. */
-  .halves {
+  /* Join and Create on one row under the dialogue box; on a phone Join's row, an "or" rule,
+     then Create at full width. */
+  .entry {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr);
-    gap: 1.75rem;
-    padding-block: 0.5rem;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: end;
+    gap: 0.75rem 1rem;
+    margin: 0;
     text-align: start;
   }
 
-  @media (max-width: 47.98rem) {
-    .halves {
-      grid-template-columns: minmax(0, 1fr);
+  .entry > .error,
+  .entry > .banner {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 48rem) {
+    .entry > .or {
+      min-height: 56px;
     }
 
-    .split {
+    .entry > .or::before,
+    .entry > .or::after {
       display: none;
     }
+
+    .create {
+      min-width: 12rem;
+    }
   }
 
-  .split {
-    background: repeating-linear-gradient(var(--scroll-edge) 0 6px, transparent 6px 11px);
-    opacity: 0.6;
-  }
-
-  /* The sheet writes in Quill; its controls keep the page's face, as they do everywhere else. */
-  .entry {
-    display: grid;
-    gap: 0.75rem;
-    align-content: center;
-    font-family: var(--font-body);
+  @media (max-width: 47.98rem) {
+    .entry {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   /* Join beside the field, or under it at full width once the field would be too short. */
@@ -733,7 +746,7 @@
   }
 
   .join .field {
-    flex: 999 1 16rem;
+    flex: 999 1 12rem;
     min-width: 0;
     margin: 0;
     text-align: start;

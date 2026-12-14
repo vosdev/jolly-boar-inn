@@ -6,9 +6,11 @@ export const mode: Mode = {
   label: 'Pixel Hunt',
   hint: 'How fast can you recognize the item?',
   host: { id: 'sherlock', name: 'Sherlock' },
-  greeting: "Step up to the flax field. Let's see how sharp your eyes really are.",
+  group: 'name',
+  tags: ['Party'],
+  greeting: 'Step up to the flax field. Let’s see how sharp your eyes really are.',
   blurb:
-    "I'll reveal an item a few pixels at a time. Pick it from the list as soon as you recognize it — the fewer pixels you need, the more points you score.",
+    'I’ll reveal an item a few pixels at a time. Pick it from the list as soon as you recognize it — the fewer pixels you need, the more points you score.',
   // Answering early means naming it from less of the picture, so steps still pay in a team game.
   teams: 'Unlike most rounds in a team game, guessing earlier still scores more points here.',
   ask: [

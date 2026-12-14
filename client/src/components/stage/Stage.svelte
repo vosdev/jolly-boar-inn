@@ -21,6 +21,7 @@
   let {
     paper,
     said,
+    between,
     children,
     ...look
   }: {
@@ -34,6 +35,8 @@
     returning?: boolean
     tall?: boolean
     said?: Snippet
+    /** Between the dialogue box and the sheet; Home's alone, so never on a room's shared stage. */
+    between?: Snippet
     children?: Snippet
     scene?: string | null
     within?: number
@@ -67,7 +70,7 @@
 </script>
 
 {#if shared === null}
-  <StageView {...look} {paper} {said} {children} />
+  <StageView {...look} {paper} {said} {between} {children} />
 {:else}
   <!-- Each part is moved onto the shared stage whole, and lays out as if it were the slot
        it lands in. -->

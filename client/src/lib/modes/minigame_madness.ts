@@ -7,10 +7,12 @@ export const mode: Mode = {
   label: 'Minigame Madness',
   hint: 'Every lobby in Gielinor, from Castle Wars to Tempoross.',
   host: { id: 'lanthus', name: 'Lanthus' },
+  group: 'quiz',
+  tags: ['Trivia'],
   greeting:
-    "Are you team Castle Wars, Barbarian Assault or Pest Control? It doesn't matter tonight. Everyone's on the quiz team!",
+    'Are you team Castle Wars, Barbarian Assault or Pest Control? It doesn’t matter tonight. Everyone’s on the quiz team!',
   blurb:
-    "I've watched every minigame lobby in Gielinor fill up. Rewards, points, and strategies — let's see what you know.",
+    'I’ve watched every minigame lobby in Gielinor fill up. Rewards, points, and strategies — let’s see what you know.',
   ask: [
     "Next game's starting! Step through the portal.",
     'The lobby is full. Let’s see what you know!',

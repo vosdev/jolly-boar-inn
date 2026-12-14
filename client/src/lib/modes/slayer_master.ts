@@ -5,8 +5,10 @@ import type { Sample } from '../samples'
 export const mode: Mode = {
   id: 'slayer_master',
   label: 'Slayer Master',
-  hint: 'A real slayer master knows the weaknesses, tasks, and the best way to bring down the monsters.',
+  hint: 'Monster weaknesses, Slayer levels, and where to bring them down.',
   host: { id: 'konar_quo_maten', name: 'Konar quo Maten' },
+  group: 'quiz',
+  tags: ['Trivia'],
   greeting: 'I need your help. There is balance to be brought.',
   blurb:
     'Every monster has a weakness, a Slayer level, and a lair where it belongs. Prove you know your quarry, adventurer.',

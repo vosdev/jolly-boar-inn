@@ -6,6 +6,8 @@ export const mode: Mode = {
   label: 'More or Less',
   hint: 'A mix of Grand Exchange, High Alchemy and NPC prices.',
   host: { id: 'ali_morrisane', name: 'Ali Morrisane' },
+  group: 'puzzle',
+  tags: ['Party'],
   greeting: 'Ah, my friend! Step closer, step closer, and see what I have on my stall today.',
   blurb:
     'Two fine wares, one simple question: which is worth more, or less? My prices are always honest. Mostly.',

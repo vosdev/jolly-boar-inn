@@ -187,12 +187,29 @@ export function trophyLine(rank: number, tier: string, tied: boolean, seed: stri
   return line.replaceAll('{place}', place).replaceAll('{tier}', tier)
 }
 
+/** A heading on Home's roster of hosts, in the order Home draws them. */
+export const MODE_GROUPS = [
+  { id: 'quiz', label: 'Quiz rounds' },
+  { id: 'name', label: 'Name that thing' },
+  { id: 'puzzle', label: 'Prices and puzzles' },
+  { id: 'map', label: 'On the map' },
+] as const
+
+export type ModeGroup = (typeof MODE_GROUPS)[number]['id']
+
+/** What kind of round a mode makes, as Home's featured host shows it. */
+export type ModeTag = 'Trivia' | 'Party' | 'Map' | 'Puzzle'
+
 export interface Mode extends HostLines {
   id: string
   /** Two or three words. The splash headline and the checkbox label. */
   label: string
   /** One line, for the create form. */
   hint: string
+  /** Its heading on Home's roster; left out for a mode Home does not show. */
+  group?: ModeGroup
+  /** One or two, the main one first. */
+  tags?: readonly [ModeTag] | readonly [ModeTag, ModeTag]
   /** One or two sentences, for the splash, in the host's voice. Say what to do, not how it is scored. */
   blurb: string
   /** After the blurb in a team game, for a mode that keeps paying for speed there. */

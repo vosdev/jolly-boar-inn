@@ -1,85 +1,131 @@
 <script lang="ts" module>
-  import { MODES, type Mode } from '../lib/modes'
+  import { MODES, MODE_GROUPS, type Mode, type ModeTag } from '../lib/modes'
   import { STRANGER } from '../lib/randomEvents'
+  import { SAMPLES } from '../lib/samples'
   import { NOT_SHOWN_MODES } from '../lib/seo'
 
-  /** The modes Home shows; each visit walks them in its own order. */
+  /** The modes Home shows. */
   export const SHOWN: readonly Mode[] = Object.values(MODES).filter(
     (mode) => !NOT_SHOWN_MODES.has(mode.id),
   )
 
-  /** What a slide shows: a mode, or the random events under their stranger. */
+  /** What the featured host shows: a mode, or the random events under their stranger. */
   interface Slide {
     /** A mode's id, or `events`, as `howToPath` knows the views. */
     id: string
     label: string
-    hint: string
     host: { id: string; name: string }
+    greeting: string
+    blurb: string
+    /** Its tags, or for the random events what stands in their place. */
+    tags: readonly string[]
+    /** Answer chips that need no word from the server. */
+    chips: readonly string[] | null
   }
 
-  /** The Mysterious Old Man stands for every random event; his name opens their page. */
+  /** The Mysterious Old Man stands for every random event. */
   const EVENTS: Slide = {
     id: 'events',
     label: 'Random events',
-    hint: 'Every now and then, an NPC drops in mid-round with a surprise question.',
     host: { id: STRANGER, name: 'Mysterious Old Man' },
+    greeting: MODES.random_event?.greeting ?? '',
+    blurb:
+      'Every now and then, an unexpected visitor interrupts a round with a question of their own. Answer it, and they’ll be on their way.',
+    tags: ['Drops into any round'],
+    chips: ['Any question type'],
   }
 
-  /** Every slide there is; each visit walks them in its own order. */
-  export const SLIDES: readonly Slide[] = [...SHOWN, EVENTS]
+  function slideOf(mode: Mode): Slide {
+    const tags: readonly ModeTag[] = mode.tags ?? []
+    return { ...mode, greeting: mode.greeting ?? '', tags, chips: null }
+  }
 
-  /** How long a mode stays before the next fades in. */
-  export const ADVANCE_MS = 4500
+  /** The roster's groups, each with its modes in the registry's order. */
+  export const ROSTER = MODE_GROUPS.map((group) => ({
+    ...group,
+    slides: SHOWN.filter((mode) => mode.group === group.id).map(slideOf),
+  }))
 
-  /** A face's button, and the space between two, as the picker's styles draw them. */
-  const PICK_PX = 32
+  /** Every slide, in the roster's order and the random events last: the order it walks. */
+  export const SLIDES: readonly Slide[] = [...ROSTER.flatMap((group) => group.slides), EVENTS]
+
+  /** How long a host stays featured before the next. */
+  export const ADVANCE_MS = 6000
+
+  /** How often the bar moves on. */
+  const TICK_MS = 100
+
+  /** A face's button, and the space between two, as the roster's styles draw them. */
+  const PICK_PX = 48
   const PICK_GAP_PX = 4
 </script>
 
 <script lang="ts">
   /**
-   * One game mode (or the random events) at a time on Home's sheet (section 8 of ideas/design.md): its host's
-   * chathead, its name, its hint and who presents it, moving on by itself. The order is
-   * shuffled per visit, so the first mode is not always the same one.
+   * Home's sheet (section 8 of ideas/design.md): one mode featured at a time, its host's
+   * chathead, name, greeting, blurb, tags and how it is answered, beside every host's face
+   * in its group. The first is drawn at random each visit; the next follow the roster.
    *
    * Every slide is drawn in the same cell and only the current one shows, so the tallest
    * sets the height and nothing under the sheet moves as they change. The region is not
-   * live: a screen reader announcing every 4.5 s would talk over the rest of the page.
+   * live: a screen reader announcing every few seconds would talk over the rest of the page.
+   *
+   * Hovering or keyboard focus holds it until the player takes charge: a face stops on its
+   * host and the bar's button stops or restarts it, and after that only they decide.
    */
   import { onMount } from 'svelte'
 
   import { fitting, perRow } from '../lib/evenRows'
+  import { loadModes, modeTypes } from '../lib/howToPlay'
   import { reducedMotion } from '../lib/interlude'
   import { npcArt } from '../lib/npcs'
+  import { answerChips } from '../lib/showcase'
 
-  /** A slide's name opens its view on the How to play page. */
-  let { onpick }: { onpick: (view: string) => void } = $props()
+  let {
+    onpick,
+    ontry,
+  }: {
+    /** A mode's How to play. */
+    onpick: (view: string) => void
+    /** A mode's Try a question, for one with a sample. */
+    ontry: (mode: string) => void
+  } = $props()
 
-  const order = shuffled(SLIDES)
-  let index = $state(0)
+  let index = $state(Math.floor(Math.random() * SLIDES.length))
+  let elapsed = $state(0)
+  let stopped = $state(reducedMotion())
+  let taken = $state(false)
   let hovered = $state(false)
   let focused = $state(false)
   let hidden = $state(false)
-  /** Read once, as every other moving part of the site reads it. */
-  const still = reducedMotion()
+  let types = $state<Awaited<ReturnType<typeof loadModes>> | null>(null)
 
-  /** The faces' row, at most as wide as an even share of them, so no face sits alone. */
-  let rowWidth = $state<number | null>(null)
-  let picker = $state<HTMLElement | null>(null)
+  const held = $derived(stopped || hidden || (!taken && (hovered || focused)))
+
+  let fit = $state<number | null>(null)
+  let roster = $state<HTMLElement | null>(null)
 
   $effect(() => {
-    const room = picker?.parentElement
-    if (!room) return
+    if (roster === null) return
     const observer = new ResizeObserver(([entry]) => {
-      if (entry === undefined) return
-      const across = perRow(order.length, fitting(entry.contentRect.width, PICK_PX, PICK_GAP_PX))
-      rowWidth = across * PICK_PX + (across - 1) * PICK_GAP_PX
+      if (entry !== undefined) fit = fitting(entry.contentRect.width, PICK_PX, PICK_GAP_PX)
     })
-    observer.observe(room)
+    observer.observe(roster)
     return () => observer.disconnect()
   })
 
+  /** A group's faces at most as wide as an even share of them, so no face sits alone. */
+  function rowWidth(count: number): string | null {
+    if (fit === null) return null
+    const across = perRow(count, fit)
+    return `${across * PICK_PX + (across - 1) * PICK_GAP_PX}px`
+  }
+
   onMount(() => {
+    loadModes().then(
+      (modes) => (types = modes),
+      () => {},
+    )
     const onVisibility = (): void => {
       hidden = document.visibilityState === 'hidden'
     }
@@ -89,13 +135,37 @@
   })
 
   $effect(() => {
-    if (still || hovered || focused || hidden) return
-    const shown = index
-    const timer = setTimeout(() => (index = (shown + 1) % order.length), ADVANCE_MS)
-    return () => clearTimeout(timer)
+    if (held) return
+    const timer = setInterval(() => {
+      if (elapsed + TICK_MS < ADVANCE_MS) {
+        elapsed += TICK_MS
+        return
+      }
+      elapsed = 0
+      index = (index + 1) % SLIDES.length
+    }, TICK_MS)
+    return () => clearInterval(timer)
   })
 
-  /** A click focuses its chathead too, and only keyboard focus should hold the slideshow. */
+  function chipsOf(slide: Slide): readonly string[] {
+    if (slide.chips !== null) return slide.chips
+    return answerChips(types === null ? null : [...(modeTypes(slide.id, types) ?? [])])
+  }
+
+  function pick(i: number): void {
+    taken = true
+    stopped = true
+    elapsed = 0
+    index = i
+  }
+
+  function toggle(): void {
+    taken = true
+    stopped = !stopped
+    elapsed = 0
+  }
+
+  /** A click focuses its button too, and only keyboard focus should hold the walk. */
   function onFocusIn(event: FocusEvent): void {
     const target = event.target
     focused = target instanceof Element && keyboardFocused(target)
@@ -104,16 +174,6 @@
   function onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget
     if (!(next instanceof Node) || !(event.currentTarget as Element).contains(next)) focused = false
-  }
-
-  /** A Fisher-Yates shuffle of a copy of `list`. */
-  function shuffled<T>(list: readonly T[]): T[] {
-    const copy = [...list]
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      ;[copy[i], copy[j]] = [copy[j] as T, copy[i] as T]
-    }
-    return copy
   }
 
   function keyboardFocused(element: Element): boolean {
@@ -125,6 +185,22 @@
   }
 </script>
 
+{#snippet face(slide: Slide)}
+  {@const art = npcArt(slide.host.id)}
+  {@const i = SLIDES.indexOf(slide)}
+  <button
+    type="button"
+    class="pick"
+    class:on={i === index}
+    aria-label={slide.label}
+    aria-pressed={i === index}
+    title={slide.label}
+    onclick={() => pick(i)}
+  >
+    <img class="face {art.cut}" src={art.url} alt="" draggable="false" />
+  </button>
+{/snippet}
+
 <section
   class="showcase"
   aria-label="Game modes"
@@ -133,60 +209,128 @@
   onfocusin={onFocusIn}
   onfocusout={onFocusOut}
 >
-  <div class="stack">
-    {#each order as mode, i (mode.id)}
-      {@const art = npcArt(mode.host.id)}
-      <div class="slide" class:on={i === index} inert={i !== index} data-mode={mode.id}>
-        <img class="face {art.cut}" src={art.url} alt="" draggable="false" />
-        <p class="name">
-          <button type="button" class="open" onclick={() => onpick(mode.id)}>
-            {mode.label}<span class="sr">, how to play</span>
-          </button>
-        </p>
-        <p class="hint">{mode.hint}</p>
-        <p class="by">Presented by: {mode.host.name}</p>
-      </div>
-    {/each}
-  </div>
-  <div
-    class="picker"
-    bind:this={picker}
-    style:--row-width={rowWidth === null ? null : `${rowWidth}px`}
-  >
-    {#each order as mode, i (mode.id)}
-      {@const art = npcArt(mode.host.id)}
+  <div class="featured">
+    <div class="stack">
+      {#each SLIDES as slide, i (slide.id)}
+        {@const art = npcArt(slide.host.id)}
+        <div class="slide" class:on={i === index} inert={i !== index} data-mode={slide.id}>
+          <div class="who">
+            <img class="face {art.cut}" src={art.url} alt="" draggable="false" />
+            <div>
+              <p class="name">{slide.label}</p>
+              <p class="by">Hosted by {slide.host.name}</p>
+            </div>
+          </div>
+          <p class="greeting">“{slide.greeting}”</p>
+          <p class="blurb">{slide.blurb}</p>
+          <ul class="chips">
+            {#each slide.tags as tag (tag)}<li class="kind">{tag}</li>{/each}
+            {#each chipsOf(slide) as chip (chip)}<li>{chip}</li>{/each}
+          </ul>
+          <div class="actions">
+            {#if slide.id in SAMPLES}
+              <button
+                type="button"
+                class="primary"
+                aria-label="Try a question from {slide.label}"
+                onclick={() => ontry(slide.id)}
+              >
+                Try a question
+              </button>
+            {/if}
+            <button
+              type="button"
+              aria-label="How to play {slide.label}"
+              onclick={() => onpick(slide.id)}
+            >
+              How to play
+            </button>
+          </div>
+        </div>
+      {/each}
+    </div>
+    <div class="timer">
+      <span class="track" aria-hidden="true">
+        <span class="fill" style:width={stopped ? '0%' : `${(elapsed / ADVANCE_MS) * 100}%`}></span>
+      </span>
       <button
         type="button"
-        class="pick"
-        class:on={i === index}
-        aria-label={mode.label}
-        aria-pressed={i === index}
-        onclick={() => (index = i)}
+        class="toggle"
+        aria-label={stopped ? 'Play the hosts in turn' : 'Stop on this host'}
+        onclick={toggle}
       >
-        <img class="face {art.cut}" src={art.url} alt="" draggable="false" />
+        <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+          {#if stopped}
+            <path d="M2.5 1 L9 5 L2.5 9 Z" />
+          {:else}
+            <rect x="1.5" y="1" width="2.4" height="8" />
+            <rect x="6.1" y="1" width="2.4" height="8" />
+          {/if}
+        </svg>
       </button>
+    </div>
+  </div>
+  <span class="split" aria-hidden="true"></span>
+  <div class="roster" bind:this={roster}>
+    {#each ROSTER as group (group.id)}
+      <div class="group">
+        <h3>{group.label}</h3>
+        <div class="faces" style:max-width={rowWidth(group.slides.length)}>
+          {#each group.slides as slide (slide.id)}{@render face(slide)}{/each}
+        </div>
+      </div>
     {/each}
+    <div class="group events">
+      <h3>Random events</h3>
+      <div class="event">
+        {@render face(SLIDES[SLIDES.length - 1] as Slide)}
+        <p>In any round, a random event can drop in with a surprise question.</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
   .showcase {
     display: grid;
-    gap: 0.75rem;
-    align-content: center;
+    grid-template-columns: minmax(0, 1fr) 2px 22.5rem;
+    gap: 1.75rem;
+    padding-block: 0.25rem;
+    text-align: start;
+    font-family: var(--font-body);
+  }
+
+  @media (max-width: 47.98rem) {
+    .showcase {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .split {
+      display: none;
+    }
+  }
+
+  .split {
+    background: repeating-linear-gradient(var(--scroll-edge) 0 6px, transparent 6px 11px);
+    opacity: 0.6;
+  }
+
+  .featured {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
   }
 
   .stack {
     display: grid;
   }
 
-  /* The name and who presents it keep their rows whatever the hint's length. */
   .slide {
     grid-area: 1 / 1;
-    display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
-    column-gap: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
     opacity: 0;
     visibility: hidden;
     transition:
@@ -203,11 +347,20 @@
       visibility 0s;
   }
 
-  .slide .face {
-    grid-row: 1 / -1;
-    align-self: start;
-    width: 96px;
-    height: 96px;
+  .slide p {
+    margin: 0;
+  }
+
+  .who {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .who .face {
+    width: 112px;
+    height: 112px;
     object-fit: contain;
   }
 
@@ -217,64 +370,143 @@
     transform: scaleX(-1);
   }
 
-  .slide p {
-    grid-column: 2;
-    margin: 0;
-  }
-
   .name {
-    font-size: 1.5rem;
-    line-height: 1.15;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.1;
   }
 
-  /* The name in the sheet's own face and ink, underlined as How to play is beside it. */
-  .open {
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--scroll-ink);
-    font: inherit;
-    text-align: start;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.15em;
-  }
-
-  .hint,
-  .by {
-    font-family: var(--font-body);
-  }
-
-  .hint {
+  .slide .by {
     margin-top: 0.35rem;
-  }
-
-  .by {
-    margin-top: 0.5rem;
     color: var(--scroll-muted);
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     font-weight: 600;
   }
 
-  .picker {
+  .greeting {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .blurb {
+    max-width: 60ch;
+    line-height: 1.5;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chips li {
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--scroll-muted);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .chips .kind {
+    background: var(--scroll-muted);
+    color: var(--scroll-paper);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .timer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 26rem;
+  }
+
+  .track {
+    flex: 1;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--scroll-muted) 30%, transparent);
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 100ms linear;
+  }
+
+  .toggle {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    fill: var(--accent-ink);
+  }
+
+  .roster {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .group h3 {
+    margin: 0 0 0.25rem;
+    color: var(--scroll-muted);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .faces {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    max-width: var(--row-width, none);
+  }
+
+  .events {
+    padding-top: 0.6rem;
+    border-top: 1px solid color-mix(in srgb, var(--scroll-muted) 40%, transparent);
+  }
+
+  .event {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .event p {
+    margin: 0;
+    color: var(--scroll-muted);
+    font-size: 0.8rem;
+    line-height: 1.35;
   }
 
   .pick {
     display: grid;
+    flex: none;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    height: 48px;
     min-height: 0;
     padding: 0;
     border: 2px solid transparent;
     border-radius: 6px;
     background: none;
-    opacity: 0.55;
+    opacity: 0.7;
   }
 
   .pick:hover,
@@ -287,45 +519,43 @@
   }
 
   .pick .face {
-    width: 24px;
-    height: 24px;
+    width: 40px;
+    height: 40px;
     object-fit: contain;
   }
 
-  /* A row of eleven faces is too fine to aim at on a phone: dots, each a full finger wide. */
   @media (max-width: 26rem) {
-    .picker {
-      justify-content: center;
-      gap: 0;
+    .who {
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .who .face {
+      width: 72px;
+      height: 72px;
+    }
+
+    .name {
+      font-size: 1.5rem;
+    }
+
+    .greeting {
+      font-size: 1rem;
+    }
+
+    .actions > button {
+      flex: 1 1 100%;
+    }
+
+    .timer {
       max-width: none;
-    }
-
-    .pick {
-      width: 28px;
-      height: 44px;
-      border: 0;
-    }
-
-    .pick .face {
-      display: none;
-    }
-
-    .pick::before {
-      content: '';
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 2px solid var(--scroll-ink);
-    }
-
-    .pick.on::before {
-      background: var(--scroll-ink);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .slide,
-    .slide.on {
+    .slide.on,
+    .fill {
       transition: none;
     }
   }

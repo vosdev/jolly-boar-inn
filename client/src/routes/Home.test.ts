@@ -210,10 +210,10 @@ describe('How to play on Home', () => {
     }
   })
 
-  it("goes to a mode's address from its name in the slideshow", async () => {
+  it("goes to a mode's address from the featured host's How to play", async () => {
     render(Home, { navigate })
     const slide = document.querySelector<HTMLElement>('.showcase .slide.on')!
-    await fireEvent.click(slide.querySelector('.name button')!)
+    await fireEvent.click(within(slide).getByRole('button', { name: /^How to play / }))
     const slug =
       slide.dataset.mode === 'events'
         ? 'random-events'
@@ -233,15 +233,14 @@ describe('Home', () => {
     expect(navigate).toHaveBeenCalledWith('/create')
   })
 
-  it("puts Join and Create on the theme's own sheet: the clue scroll in the inn", () => {
+  it("puts the game modes on the theme's own sheet: the clue scroll in the inn", () => {
     document.documentElement.dataset.theme = 'jolly'
     try {
       const { unmount } = render(Home, { navigate })
       const sheet = () =>
-        (screen.getByLabelText('Join an existing room').closest('.scroll') as HTMLElement).dataset
-          .sheet
+        (screen.getByRole('region', { name: 'Game modes' }).closest('.scroll') as HTMLElement)
+          .dataset.sheet
       expect(sheet()).toBe('scroll')
-      expect(screen.getByRole('button', { name: 'Create a room' }).closest('.scroll')).toBeTruthy()
       unmount()
       document.documentElement.dataset.theme = 'tzhaar'
       render(Home, { navigate })
@@ -251,10 +250,16 @@ describe('Home', () => {
     }
   })
 
-  it('shows the game modes on the same sheet as Join and Create', () => {
+  it('puts Join and Create in their own panel, between the dialogue box and the sheet', () => {
     render(Home, { navigate })
-    const sheet = screen.getByLabelText('Join an existing room').closest('.scroll')
-    expect(screen.getByRole('region', { name: 'Game modes' }).closest('.scroll')).toBe(sheet)
+    const panel = screen.getByRole('region', { name: 'Join or create a room' })
+    expect(within(panel).getByLabelText('Join an existing room')).toBeTruthy()
+    expect(within(panel).getByRole('button', { name: 'Create a room' })).toBeTruthy()
+    expect(panel.closest('.scroll')).toBeNull()
+    const bubble = document.querySelector('.stage .bubble')!
+    const sheet = screen.getByRole('region', { name: 'Game modes' })
+    expect(bubble.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(panel.compareDocumentPosition(sheet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('is hosted by the Wise Old Man, in the dialogue box, without a hero in the branding', () => {
@@ -586,6 +591,13 @@ describe('the daily', () => {
     others: null,
     beaten: null,
   }
+
+  it('has Reldo welcome back a browser with a Daily score', () => {
+    saveScore(RESULT)
+    render(Home, { navigate })
+    const reldo = screen.getByRole('heading', { name: 'Talk to Reldo' }).closest('section')!
+    expect(reldo.textContent).toContain('Welcome back! Fancy something different?')
+  })
 
   it('says when the first daily opens before there is one, and offers nothing to play', async () => {
     vi.mocked(api.getDaily).mockRejectedValue(
@@ -927,6 +939,21 @@ describe('Suggest or report a question', () => {
     const section = screen.getByRole('heading', { name: heading }).closest('section')!
     await fireEvent.click(within(section).getByRole('button', { name: 'Suggest a question' }))
     expect(navigate).toHaveBeenCalledWith('/suggest')
+  })
+
+  it('asks a first-time visitor whether it is their first time', () => {
+    render(Home, { navigate })
+    const section = screen.getByRole('heading', { name: heading }).closest('section')!
+    expect(section.textContent).toContain('First time at the inn?')
+    expect(section.textContent).not.toContain('Welcome back!')
+  })
+
+  it('welcomes back a browser with a past game', () => {
+    played()
+    render(Home, { navigate })
+    const section = screen.getByRole('heading', { name: heading }).closest('section')!
+    expect(section.textContent).toContain('Welcome back! Fancy something different?')
+    expect(section.textContent).not.toContain('First time at the inn?')
   })
 
   it("is Reldo's dialogue box, his chathead on the right", () => {

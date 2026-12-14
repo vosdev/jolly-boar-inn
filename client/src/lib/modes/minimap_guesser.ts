@@ -6,9 +6,11 @@ export const mode: Mode = {
   label: 'Minimap Guesser',
   hint: 'Where in the name of Gielinor is that?',
   host: { id: 'captain_errdo', name: 'Captain Errdo' },
-  greeting: "Climb aboard! Don't worry, I've only crashed once. Well, twice.",
+  group: 'map',
+  tags: ['Map', 'Party'],
+  greeting: 'Climb aboard! Don’t worry, I’ve only crashed once. Well, twice.',
   blurb:
-    "My flight charts blew right out of the glider, so all we've got left is the minimap. Pin where you think we are; the closer your pin, the more points you score.",
+    'My flight charts blew right out of the glider, so all we’ve got left is the minimap. Pin where you think we are; the closer your pin, the more points you score.',
   ask: [
     'Look down! Where in Gielinor are we?',
     'I think the wind spun my compass. Where is this?',

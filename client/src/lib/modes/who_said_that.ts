@@ -7,6 +7,8 @@ export const mode: Mode = {
   label: 'Who Said That?',
   hint: 'Name the character behind the line.',
   host: { id: 'cracked_jennys_tea_cup', name: "Cracked Jenny's Tea Cup" },
+  group: 'name',
+  tags: ['Trivia', 'Party'],
   greeting: 'Squawk! Careful with the teacup, there’s a parrot listening in!',
   blurb:
     'I sit on shoulders in every tavern from Port Sarim to Mos Le’Harmless and repeat whatever I overhear. Tell me who said it first!',

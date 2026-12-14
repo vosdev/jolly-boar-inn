@@ -5,9 +5,11 @@ export const mode: Mode = {
   label: 'Mark the Map',
   hint: 'Arr, ye a pirate? Show me where the treasure be.',
   host: { id: 'bill_teach', name: 'Bill Teach' },
+  group: 'map',
+  tags: ['Map', 'Trivia'],
   greeting: 'Ahoy, landlubber! Fetch me map and a pin.',
   blurb:
-    "I need places to plunder, and you know the land. Point me in the right direction and I'll share the loot with ye.",
+    'I need places to plunder, and you know the land. Point me in the right direction and I’ll share the loot with ye.',
   ask: [
     'Where be this spot on the chart, matey?',
     'Mark me the next place to plunder!',

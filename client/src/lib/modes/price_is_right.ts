@@ -6,9 +6,11 @@ export const mode: Mode = {
   label: 'The Price is Right',
   hint: 'Test your Grand Exchange knowledge.',
   host: { id: 'grand_exchange_clerk', name: 'Grand Exchange Clerk' },
-  greeting: "Welcome to the Grand Exchange. Step up to the booth whenever you're ready.",
+  group: 'puzzle',
+  tags: ['Party'],
+  greeting: 'Welcome to the Grand Exchange. Step up to the booth whenever you’re ready.',
   blurb:
-    'One item and a slider of prices. Slide to what it really trades for on the Grand Exchange - no +5% button to save you here.',
+    'One item and a slider of prices. Slide to what it really trades for on the GE — no +5% button to save you here.',
   ask: [
     'What does this item go for on the Grand Exchange?',
     'What would this item fetch on the Grand Exchange?',

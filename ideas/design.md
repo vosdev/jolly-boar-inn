@@ -253,7 +253,7 @@ bottom at scale 1, and draws only inside its box but for the pin, so the same wo
 same sheet in every theme.
 The sheet carries the round on the splash and then every question, and nothing else; the
 answers sit under it. Every sheet centres its text, in every theme; only the dialogue box's line
-reads from the left.
+and Home's sheet read from the left.
 Create shows each mode on a card with its host's chathead. The stage was agreed in
 `client/prototypes/clue-scroll.html`, on the real tokens; under `make dev` it is at
 `/prototypes/clue-scroll.html`.
@@ -341,14 +341,18 @@ Create shows each mode on a card with its host's chathead. The stage was agreed 
 - **The art** is the wiki's chathead, or the head of its render, mirrored to face the
   sheet. A mode with no host, or a host with no art, gets the generic boar.
 - **Home** is a 960px column. Its host, as the lobby's (§9), is the selfhoster's hero for the theme
-  (§14), else the Wise Old Man, saying the site's line in the dialogue box at its usual sizes. The
-  theme's sheet under it holds the code field, Join and Create a room, and beside them
-  one playable mode at a time, shuffled per visit: host's chathead, name, hint, "Presented by: <host>". It crossfades
-  every 4.5 s, holds on hover or keyboard focus and under reduced motion, and is as tall as the
-  tallest mode; a row of chatheads (dots on a phone) picks one. The label over the field is "Join an existing room". Then Public
+  (§14), else the Wise Old Man, saying the site's line in the dialogue box at its usual sizes. Under
+  it a panel holds "Join an existing room", the field, Join, "or" and Create a room on one row (on a
+  phone Create goes under an "or" rule). The theme's sheet below is the modes' (`ModeShowcase`): one
+  host featured (chathead, name, "Hosted by <host>", greeting, blurb, its tags and how it is answered
+  as chips, Try a question and How to play, a bar filling over 6 s with a stop/play button) beside
+  every host's face under its group (`group` in `lib/modes/`), then the Mysterious Old Man for random
+  events; one column on a phone, no face alone on a row. It starts on a random host and follows the
+  roster; hover or keyboard focus holds it until a face (which stops on it) or the button is
+  clicked, and reduced motion starts it stopped. Then Public
   rooms while any are listed; Rooms you created here, Past party games while they have rows, and
   the Daily challenge in two columns, under the shorter of those two, one panel alone at full width (By yourself, 10 questions,
-  One try and Play, then a ring with the points, with Your dailies under it); and Reldo's dialogue box, his chathead right: *How to play* and *Give feedback* (the Discord) for all, and for
+  One try and Play, then a ring with the points, with Your dailies under it); and Reldo's dialogue box, his chathead right, welcoming back a browser with a past game or Daily score: *How to play* and *Give feedback* (the Discord) for all, and for
   a browser that may suggest or holds the admin token also Suggest a question, Report a question and *Admin (n)*, n the pending suggestions.
 
 ## 9. The table panel, the splash and the ready check
