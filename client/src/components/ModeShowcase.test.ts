@@ -3,8 +3,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ModePacing } from '../lib/api'
-import * as howToPlay from '../lib/howToPlay'
 import * as interlude from '../lib/interlude'
 import { MODES, MODE_GROUPS, UPCOMING_MODES } from '../lib/modes'
 import { npcArt } from '../lib/npcs'
@@ -20,7 +18,6 @@ function startFirst(): void {
 beforeEach(() => {
   vi.useFakeTimers()
   startFirst()
-  vi.spyOn(howToPlay, 'loadModes').mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -72,7 +69,7 @@ describe('ModeShowcase', () => {
       expect(slide.textContent).toContain(`Hosted by ${mode.host.name}`)
       expect(slide.textContent).toContain(`“${mode.greeting}”`)
       expect(slide.textContent).toContain(mode.blurb)
-      const tags = [...slide.querySelectorAll('.kind')].map((t) => t.textContent)
+      const tags = [...slide.querySelectorAll('.tags li')].map((t) => t.textContent)
       expect(tags).toEqual(mode.tags)
     }
   })
@@ -115,8 +112,7 @@ describe('ModeShowcase', () => {
     expect(slide.querySelector('img')?.getAttribute('src')).toBe(npcArt(STRANGER).url)
     expect(slide.textContent).toContain('Hosted by Mysterious Old Man')
     expect(slide.textContent).toContain(MODES.random_event?.greeting)
-    expect(slide.textContent).toContain('Drops into any round')
-    expect(slide.textContent).toContain('Any question type')
+    expect([...slide.querySelectorAll('.tags li')].map((t) => t.textContent)).toEqual(['Any'])
     expect(within(slide).queryByRole('button', { name: /Try a question/ })).toBeNull()
     await fireEvent.click(within(slide).getByRole('button', { name: 'How to play Random events' }))
     expect(onpick).toHaveBeenCalledWith('events')
@@ -219,18 +215,6 @@ describe('ModeShowcase', () => {
       within(current()).getByRole('button', { name: `How to play ${mode.label}` }),
     )
     expect(onpick).toHaveBeenCalledWith(mode.id)
-  })
-
-  it('adds how a mode is answered once the server has said', async () => {
-    const mode = SLIDES[0]!
-    const answer: ModePacing[] = [
-      { id: mode.id, types: ['pick_from_list', 'multiple_choice'], questions: null, pacing: null },
-    ] as unknown as ModePacing[]
-    vi.mocked(howToPlay.loadModes).mockResolvedValue(answer)
-    render(ModeShowcase, { onpick, ontry })
-    await act(async () => {})
-    const chips = [...current().querySelectorAll('.chips li:not(.kind)')].map((c) => c.textContent)
-    expect(chips).toEqual(['Find it in a list', 'Pick one'])
   })
 
   it('is a region, not a live one', () => {

@@ -344,8 +344,7 @@ Create shows each mode on a card with its host's chathead. The stage was agreed 
   (§14), else the Wise Old Man, saying the site's line in the dialogue box at its usual sizes. Under
   it a panel holds "Join an existing room", the field, Join, "or" and Create a room on one row (on a
   phone Create goes under an "or" rule). The theme's sheet below is the modes' (`ModeShowcase`): one
-  host featured (chathead, name, "Hosted by <host>", greeting, blurb, its tags and how it is answered
-  as chips, Try a question and How to play, a bar filling over 6 s with a stop/play button) beside
+  host featured (chathead, name, "Hosted by <host>", greeting, blurb, its tags, Try a question and How to play, a bar filling over 6 s with a stop/play button) beside
   every host's face under its group (`group` in `lib/modes/`), then the Mysterious Old Man for random
   events; one column on a phone, no face alone on a row. It starts on a random host and follows the
   roster; hover or keyboard focus holds it until a face (which stops on it) or the button is

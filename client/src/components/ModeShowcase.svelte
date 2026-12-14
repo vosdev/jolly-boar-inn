@@ -19,8 +19,6 @@
     blurb: string
     /** Its tags, or for the random events what stands in their place. */
     tags: readonly string[]
-    /** Answer chips that need no word from the server. */
-    chips: readonly string[] | null
   }
 
   /** The Mysterious Old Man stands for every random event. */
@@ -31,13 +29,12 @@
     greeting: MODES.random_event?.greeting ?? '',
     blurb:
       'Every now and then, an unexpected visitor interrupts a round with a question of their own. Answer it, and they’ll be on their way.',
-    tags: ['Drops into any round'],
-    chips: ['Any question type'],
+    tags: ['Any'],
   }
 
   function slideOf(mode: Mode): Slide {
     const tags: readonly ModeTag[] = mode.tags ?? []
-    return { ...mode, greeting: mode.greeting ?? '', tags, chips: null }
+    return { ...mode, greeting: mode.greeting ?? '', tags }
   }
 
   /** The roster's groups, each with its modes in the registry's order. */
@@ -76,10 +73,8 @@
   import { onMount } from 'svelte'
 
   import { fitting, perRow } from '../lib/evenRows'
-  import { loadModes, modeTypes } from '../lib/howToPlay'
   import { reducedMotion } from '../lib/interlude'
   import { npcArt } from '../lib/npcs'
-  import { answerChips } from '../lib/showcase'
 
   let {
     onpick,
@@ -98,7 +93,6 @@
   let hovered = $state(false)
   let focused = $state(false)
   let hidden = $state(false)
-  let types = $state<Awaited<ReturnType<typeof loadModes>> | null>(null)
 
   const held = $derived(stopped || hidden || (!taken && (hovered || focused)))
 
@@ -122,10 +116,6 @@
   }
 
   onMount(() => {
-    loadModes().then(
-      (modes) => (types = modes),
-      () => {},
-    )
     const onVisibility = (): void => {
       hidden = document.visibilityState === 'hidden'
     }
@@ -146,11 +136,6 @@
     }, TICK_MS)
     return () => clearInterval(timer)
   })
-
-  function chipsOf(slide: Slide): readonly string[] {
-    if (slide.chips !== null) return slide.chips
-    return answerChips(types === null ? null : [...(modeTypes(slide.id, types) ?? [])])
-  }
 
   function pick(i: number): void {
     taken = true
@@ -223,9 +208,8 @@
           </div>
           <p class="greeting">“{slide.greeting}”</p>
           <p class="blurb">{slide.blurb}</p>
-          <ul class="chips">
-            {#each slide.tags as tag (tag)}<li class="kind">{tag}</li>{/each}
-            {#each chipsOf(slide) as chip (chip)}<li>{chip}</li>{/each}
+          <ul class="tags">
+            {#each slide.tags as tag (tag)}<li>{tag}</li>{/each}
           </ul>
           <div class="actions">
             {#if slide.id in SAMPLES}
@@ -394,7 +378,7 @@
     line-height: 1.5;
   }
 
-  .chips {
+  .tags {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -403,15 +387,12 @@
     list-style: none;
   }
 
-  .chips li {
+  .tags li {
     padding: 0.2rem 0.65rem;
     border: 1px solid var(--scroll-muted);
     border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 600;
-  }
-
-  .chips .kind {
     background: var(--scroll-muted);
     color: var(--scroll-paper);
   }
