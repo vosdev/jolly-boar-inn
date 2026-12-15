@@ -4,11 +4,13 @@ import type { Sample } from '../samples'
 export const mode: Mode = {
   id: 'whos_that_npc',
   label: 'Who is That NPC?',
-  hint: "It's Elvarg!",
+  hint: 'It’s Elvarg!',
   host: { id: 'postie_pete', name: 'Postie Pete' },
-  greeting: 'Parcel for you! Smudged address, mind - all I’ve got is a silhouette.',
+  group: 'name',
+  tags: ['Party'],
+  greeting: 'Parcel for you! Smudged address, mind — all I’ve got is a silhouette.',
   blurb:
-    "Everyone in Gielinor gets post from me. I'll show you their shadow; you tell me whose letterbox it goes in.",
+    'Everyone in Gielinor gets post from me. I’ll show you their shadow; you tell me whose letterbox it goes in.',
   ask: [
     "Parcel with no name on it! Who's this one for?",
     'Only a silhouette on the envelope. Who is it?',

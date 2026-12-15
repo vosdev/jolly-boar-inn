@@ -76,7 +76,7 @@
     {:else if stop === 'splash'}
       <div class="paper">
         <p class="big">Sort It Out</p>
-        <p class="centre">Are you a skiller or a slacker?</p>
+        <p class="centre">Put Gielinor’s history, stats and items in the right order.</p>
         <p class="small centre">Round 1 of 4, 5 questions</p>
         <div class="tonight">
           <img class="now" src={host('historian_minas')} alt="" />

@@ -7,6 +7,8 @@ export const mode: Mode = {
   label: 'Know Your Content Creator',
   hint: 'Are you sure you are a fan?',
   host: { id: 'gnome_child', name: 'Gnome child' },
+  group: 'quiz',
+  tags: ['Trivia', 'Party'],
   greeting: 'Do you ever think about what it means to watch someone else click trees?',
   blurb:
     'Streamers say things, and things are said about streamers. Close the second monitor and show me what you know.',

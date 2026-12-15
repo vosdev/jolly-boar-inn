@@ -78,6 +78,7 @@
     children,
     bubble = null,
     said,
+    between,
     slots = false,
     presence = 'here',
     tv = false,
@@ -106,6 +107,8 @@
     bubble?: Bubble | null
     /** The speaker's words in the bubble. */
     said?: Snippet
+    /** Between the bubble and the sheet: Home's Join and Create. */
+    between?: Snippet
     /** Keep the sheet and the line empty for parts moved in. */
     slots?: boolean
     /** A hand-over: whoever stands beside the scroll leaving, gone or walking on. */
@@ -188,6 +191,9 @@
       {/if}
     </div>
   {/if}
+  {#if between}
+    <div class="between">{@render between()}</div>
+  {/if}
   {#if paper !== undefined || slots}
     <div
       class="stage-row presence-{presence}"
@@ -225,6 +231,9 @@
     --head: var(--head-size, 92px);
     position: relative;
     margin-bottom: 0.75rem;
+  }
+  .between {
+    margin-bottom: 1rem;
   }
 
   /* In its panel, never on the sheet: the beside-the-sheet layout's phone and TV placement

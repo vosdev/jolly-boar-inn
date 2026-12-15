@@ -7,9 +7,11 @@ export const mode: Mode = {
   label: 'Riddles of the Sphinx',
   hint: 'Five clues, starting vague. How fast can you guess it?',
   host: { id: 'sphinx', name: 'Sphinx' },
+  group: 'name',
+  tags: ['Puzzle'],
   greeting: 'Welcome to Sophanem, traveller. Answer my riddles, if you can.',
   blurb:
-    "I'll describe someone or something from Gielinor in five clues. Pick the answer from the list — the fewer clues you need, the more points you score.",
+    'I’ll describe someone or something from Gielinor in five clues, starting vague. Pick the answer from the list as soon as you know it.',
   ask: [
     'Hear my riddle, traveller. What do I describe?',
     'Who or what am I? Listen closely.',

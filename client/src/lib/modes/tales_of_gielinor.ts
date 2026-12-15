@@ -6,11 +6,13 @@ import type { Sample } from '../samples'
 export const mode: Mode = {
   id: 'tales_of_gielinor',
   label: 'Tales of Gielinor',
-  hint: 'Quests, lore and the tales of Gielinor.',
+  hint: 'Quests, lore, and the history of Gielinor.',
   host: { id: 'wise_old_man', name: 'Wise Old Man' },
+  group: 'quiz',
+  tags: ['Trivia'],
   greeting: 'Pull up a chair by the bookshelf. I have stories older than Draynor Village.',
   blurb:
-    "I've walked every road in Gielinor, fought Elvarg's kin, and retired with a blue partyhat. Let's see how much of the lore you actually paid attention to.",
+    'I’ve walked every road in Gielinor, fought Elvarg’s kin, and retired with a blue partyhat. Let’s see how much of the lore you actually paid attention to.',
   ask: [
     'Tell me, do you remember how this tale goes?',
     'Here is one from my adventuring days.',

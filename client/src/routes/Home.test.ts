@@ -13,6 +13,7 @@ import { MODES } from '../lib/modes'
 import { npcArt } from '../lib/npcs'
 import { RANDOM_EVENTS } from '../lib/randomEvents'
 import { SHOWN } from '../components/ModeShowcase.svelte'
+import { SAMPLES, type OneAnswerSample } from '../lib/samples'
 import { rememberCreated, setSession } from '../lib/session'
 import { petsDrawn } from '../test-pets'
 import {
@@ -210,10 +211,10 @@ describe('How to play on Home', () => {
     }
   })
 
-  it("goes to a mode's address from its name in the slideshow", async () => {
+  it("goes to a mode's address from the featured host's How to play", async () => {
     render(Home, { navigate })
     const slide = document.querySelector<HTMLElement>('.showcase .slide.on')!
-    await fireEvent.click(slide.querySelector('.name button')!)
+    await fireEvent.click(within(slide).getByRole('button', { name: /^How to play / }))
     const slug =
       slide.dataset.mode === 'events'
         ? 'random-events'
@@ -233,15 +234,14 @@ describe('Home', () => {
     expect(navigate).toHaveBeenCalledWith('/create')
   })
 
-  it("puts Join and Create on the theme's own sheet: the clue scroll in the inn", () => {
+  it("puts the game modes on the theme's own sheet: the clue scroll in the inn", () => {
     document.documentElement.dataset.theme = 'jolly'
     try {
       const { unmount } = render(Home, { navigate })
       const sheet = () =>
-        (screen.getByLabelText('Join an existing room').closest('.scroll') as HTMLElement).dataset
-          .sheet
+        (screen.getByRole('region', { name: 'Game modes' }).closest('.scroll') as HTMLElement)
+          .dataset.sheet
       expect(sheet()).toBe('scroll')
-      expect(screen.getByRole('button', { name: 'Create a room' }).closest('.scroll')).toBeTruthy()
       unmount()
       document.documentElement.dataset.theme = 'tzhaar'
       render(Home, { navigate })
@@ -251,10 +251,48 @@ describe('Home', () => {
     }
   })
 
-  it('shows the game modes on the same sheet as Join and Create', () => {
+  it('comes back from a question tried on the sheet to Join, Create and the modes', async () => {
     render(Home, { navigate })
-    const sheet = screen.getByLabelText('Join an existing room').closest('.scroll')
-    expect(screen.getByRole('region', { name: 'Game modes' }).closest('.scroll')).toBe(sheet)
+    const modes = () => screen.getByRole('region', { name: 'Game modes' })
+    await fireEvent.click(within(modes()).getByRole('button', { name: 'Guess the Examine' }))
+    await fireEvent.click(
+      within(modes()).getByRole('button', { name: 'Try a question from Guess the Examine' }),
+    )
+    expect(screen.queryByRole('region', { name: 'Game modes' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Join or create a room' })).toBeNull()
+    const sample = SAMPLES.guess_examine as OneAnswerSample
+    const option = (sample.view.options as string[])[sample.answer]!
+    await fireEvent.click(screen.getByRole('button', { name: new RegExp(option) }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('region', { name: 'Game modes' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Join or create a room' })).toBeTruthy()
+    expect(history.state).toBeNull()
+  })
+
+  it("closes a question tried on the sheet with the browser's Back, staying on Home", async () => {
+    render(Home, { navigate })
+    const modes = () => screen.getByRole('region', { name: 'Game modes' })
+    await fireEvent.click(within(modes()).getByRole('button', { name: 'Guess the Examine' }))
+    await fireEvent.click(
+      within(modes()).getByRole('button', { name: 'Try a question from Guess the Examine' }),
+    )
+    expect(screen.queryByRole('region', { name: 'Game modes' })).toBeNull()
+    history.back()
+    expect(await screen.findByRole('region', { name: 'Game modes' })).toBeTruthy()
+    expect(location.pathname).toBe('/')
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('puts Join and Create in their own panel, between the dialogue box and the sheet', () => {
+    render(Home, { navigate })
+    const panel = screen.getByRole('region', { name: 'Join or create a room' })
+    expect(within(panel).getByLabelText('Join an existing room')).toBeTruthy()
+    expect(within(panel).getByRole('button', { name: 'Create a room' })).toBeTruthy()
+    expect(panel.closest('.scroll')).toBeNull()
+    const bubble = document.querySelector('.stage .bubble')!
+    const sheet = screen.getByRole('region', { name: 'Game modes' })
+    expect(bubble.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(panel.compareDocumentPosition(sheet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('is hosted by the Wise Old Man, in the dialogue box, without a hero in the branding', () => {
@@ -321,7 +359,8 @@ describe('Home', () => {
   it('says so when what was typed is not a code, and stays put', async () => {
     render(Home, { navigate })
     await typeCode('- -')
-    expect(screen.getByText("That doesn't look like a room code.")).toBeTruthy()
+    const problem = screen.getByText("That doesn't look like a room code.")
+    expect(problem.previousElementSibling?.matches('form.join')).toBe(true)
     expect(navigate).not.toHaveBeenCalled()
     await fireEvent.input(screen.getByLabelText('Join an existing room'), {
       target: { value: 'dragon' },
@@ -532,7 +571,13 @@ describe('Layout', () => {
     render(Home, { navigate })
     await screen.findByRole('heading', { name: 'Public rooms' })
     const order = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(order).toEqual(['Public rooms', 'Your rooms', 'Past party games', 'Talk to Reldo'])
+    expect(order).toEqual([
+      'Game modes',
+      'Public rooms',
+      'Your rooms',
+      'Past party games',
+      'Talk to Reldo',
+    ])
     const field = screen.getByLabelText('Join an existing room')
     const first = screen.getByRole('heading', { name: 'Public rooms' })
     expect(field.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -587,6 +632,13 @@ describe('the daily', () => {
     beaten: null,
   }
 
+  it('has Reldo welcome back a browser with a Daily score', () => {
+    saveScore(RESULT)
+    render(Home, { navigate })
+    const reldo = screen.getByRole('heading', { name: 'Talk to Reldo' }).closest('section')!
+    expect(reldo.textContent).toContain('Welcome back! Fancy something different?')
+  })
+
   it('says when the first daily opens before there is one, and offers nothing to play', async () => {
     vi.mocked(api.getDaily).mockRejectedValue(
       new api.ApiFailure(404, 'daily_not_open', 'not yet', undefined, {
@@ -632,7 +684,7 @@ describe('the daily', () => {
     render(Home, { navigate })
     await screen.findByRole('heading', { name: 'Daily challenge' })
     const order = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(order).toEqual(['Your rooms', 'Daily challenge', 'Talk to Reldo'])
+    expect(order).toEqual(['Game modes', 'Your rooms', 'Daily challenge', 'Talk to Reldo'])
   })
 
   it('sits under the shorter of your rooms and your past games', async () => {
@@ -927,6 +979,21 @@ describe('Suggest or report a question', () => {
     const section = screen.getByRole('heading', { name: heading }).closest('section')!
     await fireEvent.click(within(section).getByRole('button', { name: 'Suggest a question' }))
     expect(navigate).toHaveBeenCalledWith('/suggest')
+  })
+
+  it('asks a first-time visitor whether it is their first time', () => {
+    render(Home, { navigate })
+    const section = screen.getByRole('heading', { name: heading }).closest('section')!
+    expect(section.textContent).toContain('First time at the inn?')
+    expect(section.textContent).not.toContain('Welcome back!')
+  })
+
+  it('welcomes back a browser with a past game', () => {
+    played()
+    render(Home, { navigate })
+    const section = screen.getByRole('heading', { name: heading }).closest('section')!
+    expect(section.textContent).toContain('Welcome back! Fancy something different?')
+    expect(section.textContent).not.toContain('First time at the inn?')
   })
 
   it("is Reldo's dialogue box, his chathead on the right", () => {

@@ -5,11 +5,13 @@ import type { Sample } from '../samples'
 export const mode: Mode = {
   id: 'bestiary',
   label: 'Bestiary',
-  hint: "Combat levels, appearances, and where Gielinor's monsters lurk.",
+  hint: 'Combat levels, appearances, and where Gielinor’s monsters lurk.',
   host: { id: 'zoo_keeper', name: 'Zoo keeper' },
+  group: 'quiz',
+  tags: ['Trivia'],
   greeting: 'Welcome to Ardougne Zoo! Keep your fingers outside the bars, some of these bite.',
   blurb:
-    'From Lumbridge goblins to slayer cave horrors, I have notes on every creature in Gielinor. Let’s see how well you know your monsters.',
+    'From Lumbridge goblins to Slayer cave horrors, I have notes on every creature in Gielinor. Let’s see how well you know your monsters.',
   ask: [
     'What do you make of this creature?',
     'Careful by the bars! What do you know about it?',

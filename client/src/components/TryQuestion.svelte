@@ -32,11 +32,14 @@
     sample,
     next,
     onnext,
+    onclose,
   }: {
     sample: Sample
     /** The mode to try after this one. */
     next: string
     onnext: (mode: string) => void
+    /** Back to the page it was tried from; no Back button without it. */
+    onclose?: () => void
   } = $props()
 
   let startedAt = $state(get(serverNow))
@@ -119,6 +122,9 @@
       {@render answers?.()}
       {#if revealed}
         <p class="after">
+          {#if onclose !== undefined}
+            <button type="button" onclick={onclose}>Back</button>
+          {/if}
           <button type="button" onclick={again}>Again</button>
           {#if next !== sample.mode}
             <button type="button" class="primary" onclick={() => onnext(next)}>

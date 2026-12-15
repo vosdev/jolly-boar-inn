@@ -1,22 +1,23 @@
-/** Home's game modes: every round once, in a shuffled order, held while someone is looking at it. */
+/** Home's game modes: one host featured at a time beside every host's face, in groups. */
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/svelte'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as interlude from '../lib/interlude'
-import { MODES, UPCOMING_MODES } from '../lib/modes'
+import { MODES, MODE_GROUPS, UPCOMING_MODES } from '../lib/modes'
 import { npcArt } from '../lib/npcs'
 import { STRANGER } from '../lib/randomEvents'
-import ModeShowcase, { ADVANCE_MS, SLIDES } from './ModeShowcase.svelte'
+import { SAMPLES } from '../lib/samples'
+import ModeShowcase, { ADVANCE_MS, ROSTER, SHOWN, SLIDES } from './ModeShowcase.svelte'
 
-/** A draw of 1 - ε leaves the shuffle as it was, so most tests can name slides by `SLIDES`. */
-function unshuffled(): void {
-  vi.spyOn(Math, 'random').mockReturnValue(0.999999)
+/** A draw of 0 starts on the first slide, so most tests can name slides by `SLIDES`. */
+function startFirst(): void {
+  vi.spyOn(Math, 'random').mockReturnValue(0)
 }
 
 beforeEach(() => {
   vi.useFakeTimers()
-  unshuffled()
+  startFirst()
 })
 
 afterEach(() => {
@@ -26,6 +27,7 @@ afterEach(() => {
 })
 
 const onpick = vi.fn()
+const ontry = vi.fn()
 
 function current(): HTMLElement {
   const on = document.querySelectorAll<HTMLElement>('.slide.on')
@@ -37,59 +39,90 @@ async function wait(ms: number): Promise<void> {
   await act(() => vi.advanceTimersByTime(ms))
 }
 
+function region(): HTMLElement {
+  return screen.getByRole('region', { name: 'Game modes' })
+}
+
+function face(label: string | undefined): HTMLElement {
+  return within(region()).getByRole('button', { name: label })
+}
+
 describe('ModeShowcase', () => {
-  it('shows every playable mode once per cycle, with its chathead, name, hint and host', async () => {
-    vi.mocked(Math.random).mockRestore()
-    render(ModeShowcase, { onpick })
+  it('walks every shown mode once, in the roster order, then the random events', async () => {
+    render(ModeShowcase, { onpick, ontry })
     const seen: string[] = []
     for (let i = 0; i < SLIDES.length; i++) {
-      const slide = current()
-      const mode = SLIDES.find((s) => s.id === slide.dataset.mode) as (typeof SLIDES)[number]
-      seen.push(mode.id)
-      expect(slide.querySelector('img')?.getAttribute('src')).toBe(npcArt(mode.host.id).url)
-      expect(slide.textContent).toContain(mode.label)
-      expect(slide.textContent).toContain(mode.hint)
-      expect(slide.textContent).toContain(`Presented by: ${mode.host.name}`)
+      seen.push(current().dataset.mode as string)
       await wait(ADVANCE_MS)
     }
-    expect([...seen].sort()).toEqual(
-      [
-        ...Object.keys(MODES).filter(
-          (id) => !['custom', 'random_event', 'random_events_only'].includes(id),
-        ),
-        'events',
-      ].sort(),
-    )
+    expect(seen).toEqual([...ROSTER.flatMap((g) => g.slides.map((s) => s.id)), 'events'])
+    expect([...seen].sort()).toEqual([...SHOWN.map((m) => m.id), 'events'].sort())
     expect(current().dataset.mode).toBe(seen[0])
   })
 
-  it('starts each visit on a different shuffle, the chathead row in the same order', () => {
-    vi.mocked(Math.random).mockReturnValue(0)
-    render(ModeShowcase, { onpick })
-    const first = current().dataset.mode
-    expect(first).not.toBe(SLIDES[0]?.id)
-    const slides = [...document.querySelectorAll<HTMLElement>('.slide')].map(
-      (s) => SLIDES.find((x) => x.id === s.dataset.mode)?.label,
-    )
-    const row = [...document.querySelectorAll('.pick')].map((b) => b.getAttribute('aria-label'))
-    expect(row).toEqual(slides)
-    cleanup()
-    unshuffled()
-    render(ModeShowcase, { onpick })
-    expect(current().dataset.mode).toBe(SLIDES[0]?.id)
+  it('shows the host, name, greeting, blurb and tags of the featured mode', () => {
+    render(ModeShowcase, { onpick, ontry })
+    for (const mode of SHOWN) {
+      const slide = document.querySelector<HTMLElement>(`.slide[data-mode="${mode.id}"]`)!
+      expect(slide.querySelector('img')?.getAttribute('src')).toBe(npcArt(mode.host.id).url)
+      expect(slide.textContent).toContain(mode.label)
+      expect(slide.textContent).toContain(`Hosted by ${mode.host.name}`)
+      expect(slide.textContent).toContain(`“${mode.greeting}”`)
+      expect(slide.textContent).toContain(mode.blurb)
+      const tags = [...slide.querySelectorAll('.tags li')].map((t) => t.textContent)
+      expect(tags).toEqual(mode.tags)
+    }
   })
 
-  it('stands for the random events with the Mysterious Old Man, opening their how-to', async () => {
-    render(ModeShowcase, { onpick })
-    const slide = document.querySelector<HTMLElement>('.slide[data-mode="events"]') as HTMLElement
+  it('starts each visit on a host drawn at random, then follows the roster', async () => {
+    vi.mocked(Math.random).mockReturnValue(0.5)
+    render(ModeShowcase, { onpick, ontry })
+    const start = Math.floor(0.5 * SLIDES.length)
+    expect(current().dataset.mode).toBe(SLIDES[start]?.id)
+    await wait(ADVANCE_MS)
+    expect(current().dataset.mode).toBe(SLIDES[start + 1]?.id)
+  })
+
+  it('puts every shown mode in exactly one group, each with one or two tags', () => {
+    const grouped = ROSTER.flatMap((group) => group.slides.map((slide) => slide.id))
+    expect([...grouped].sort()).toEqual(SHOWN.map((mode) => mode.id).sort())
+    for (const mode of SHOWN) {
+      expect(MODE_GROUPS.map((group) => group.id)).toContain(mode.group)
+      expect(mode.tags?.length).toBeGreaterThanOrEqual(1)
+      expect(mode.tags?.length).toBeLessThanOrEqual(2)
+    }
+  })
+
+  it('draws the groups in order under their headings, then the random events', () => {
+    render(ModeShowcase, { onpick, ontry })
+    const headings = (level: number) =>
+      within(region())
+        .getAllByRole('heading', { level })
+        .map((h) => h.textContent)
+    expect(headings(2)).toEqual(['Game modes'])
+    expect(headings(3)).toEqual([...MODE_GROUPS.map((group) => group.label), 'Random events'])
+    expect(region().textContent).toContain(
+      'In any round, a random event can drop in with a surprise question.',
+    )
+  })
+
+  it('stands for the random events with the Mysterious Old Man', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    await fireEvent.click(face('Random events'))
+    const slide = current()
+    expect(slide.dataset.mode).toBe('events')
     expect(slide.querySelector('img')?.getAttribute('src')).toBe(npcArt(STRANGER).url)
-    expect(slide.textContent).toContain('Presented by: Mysterious Old Man')
-    await fireEvent.click(screen.getByRole('button', { name: 'Random events, how to play' }))
+    expect(slide.textContent).toContain('Surprise visitors from across Gielinor')
+    expect(slide.textContent).not.toContain('Hosted by')
+    expect(slide.textContent).toContain(MODES.random_event?.greeting)
+    expect([...slide.querySelectorAll('.tags li')].map((t) => t.textContent)).toEqual(['Any'])
+    expect(within(slide).queryByRole('button', { name: /Try a question/ })).toBeNull()
+    await fireEvent.click(within(slide).getByRole('button', { name: 'How to play Random events' }))
     expect(onpick).toHaveBeenCalledWith('events')
   })
 
   it('never shows a random event mode or upcoming modes', () => {
-    render(ModeShowcase, { onpick })
+    render(ModeShowcase, { onpick, ontry })
     const ids = [...document.querySelectorAll<HTMLElement>('.slide')].map((s) => s.dataset.mode)
     for (const never of ['random_event', 'random_events_only', 'custom']) {
       expect(ids).not.toContain(never)
@@ -98,7 +131,7 @@ describe('ModeShowcase', () => {
   })
 
   it('draws every slide in one cell, so the tallest sets the height', () => {
-    render(ModeShowcase, { onpick })
+    render(ModeShowcase, { onpick, ontry })
     const slides = document.querySelectorAll('.slide')
     expect(slides).toHaveLength(SLIDES.length)
     for (const slide of slides) expect(slide.parentElement?.classList).toContain('stack')
@@ -107,28 +140,29 @@ describe('ModeShowcase', () => {
     expect(inert).not.toContain(current())
   })
 
-  it('advances after 4.5 s and not before', async () => {
-    render(ModeShowcase, { onpick })
-    await wait(ADVANCE_MS - 1)
+  it('advances after 6 s and not before, filling the bar meanwhile', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    const fill = document.querySelector<HTMLElement>('.fill')!
+    await wait(ADVANCE_MS / 2)
+    expect(fill.style.width).toBe('50%')
+    await wait(ADVANCE_MS / 2 - 100)
     expect(current().dataset.mode).toBe(SLIDES[0]?.id)
-    await wait(1)
+    await wait(100)
     expect(current().dataset.mode).toBe(SLIDES[1]?.id)
+    expect(fill.style.width).toBe('0%')
   })
 
-  it('stays put while hovered, and moves on again once left', async () => {
-    render(ModeShowcase, { onpick })
-    const region = screen.getByRole('region', { name: 'Game modes' })
-    await fireEvent.pointerEnter(region)
-    await wait(ADVANCE_MS * 3)
-    expect(current().dataset.mode).toBe(SLIDES[0]?.id)
-    await fireEvent.pointerLeave(region)
+  it('keeps moving while the pointer is over it', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    await fireEvent.pointerEnter(region())
+    await fireEvent.pointerMove(face(SLIDES[0]?.label))
     await wait(ADVANCE_MS)
     expect(current().dataset.mode).toBe(SLIDES[1]?.id)
   })
 
-  it('stays put while a chathead has keyboard focus', async () => {
-    render(ModeShowcase, { onpick })
-    const first = screen.getByRole('button', { name: SLIDES[0]?.label })
+  it('stays put while a face has keyboard focus', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    const first = face(SLIDES[0]?.label)
     vi.spyOn(first, 'matches').mockImplementation((selector) => selector === ':focus-visible')
     await fireEvent.focusIn(first)
     await wait(ADVANCE_MS * 3)
@@ -138,35 +172,87 @@ describe('ModeShowcase', () => {
     expect(current().dataset.mode).toBe(SLIDES[1]?.id)
   })
 
-  it('shows the mode whose chathead is clicked', async () => {
-    render(ModeShowcase, { onpick })
+  it('stops on the host whose face is clicked', async () => {
+    render(ModeShowcase, { onpick, ontry })
     const pick = SLIDES[4]
-    await fireEvent.click(screen.getByRole('button', { name: pick?.label }))
+    await fireEvent.click(face(pick?.label))
     expect(current().dataset.mode).toBe(pick?.id)
-    expect(screen.getByRole('button', { name: pick?.label }).getAttribute('aria-pressed')).toBe(
-      'true',
-    )
+    expect(face(pick?.label).getAttribute('aria-pressed')).toBe('true')
+    await wait(ADVANCE_MS * 3)
+    expect(current().dataset.mode).toBe(pick?.id)
   })
 
-  it("opens a mode's How to play from its name", async () => {
-    render(ModeShowcase, { onpick })
-    await fireEvent.click(screen.getByRole('button', { name: `${SLIDES[0]?.label}, how to play` }))
-    expect(onpick).toHaveBeenCalledWith(SLIDES[0]?.id)
+  it('restarts from the bar, and stops again from it', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    await fireEvent.click(face(SLIDES[2]?.label))
+    await fireEvent.click(screen.getByRole('button', { name: 'Play the hosts in turn' }))
+    await wait(ADVANCE_MS)
+    expect(current().dataset.mode).toBe(SLIDES[3]?.id)
+    await fireEvent.click(screen.getByRole('button', { name: 'Stop on this host' }))
+    await wait(ADVANCE_MS * 2)
+    expect(current().dataset.mode).toBe(SLIDES[3]?.id)
   })
 
-  it('does not advance by itself with reduced motion', async () => {
-    vi.spyOn(interlude, 'reducedMotion').mockReturnValue(true)
-    render(ModeShowcase, { onpick })
+  it("holds while the featured host's own button has focus, even once restarted", async () => {
+    render(ModeShowcase, { onpick, ontry })
+    await fireEvent.click(screen.getByRole('button', { name: 'Stop on this host' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Play the hosts in turn' }))
+    const howTo = within(current()).getByRole('button', { name: /^How to play / })
+    await fireEvent.focusIn(howTo)
     await wait(ADVANCE_MS * 3)
     expect(current().dataset.mode).toBe(SLIDES[0]?.id)
-    await fireEvent.click(screen.getByRole('button', { name: SLIDES[2]?.label }))
+    await fireEvent.focusOut(howTo)
+    await wait(ADVANCE_MS)
+    expect(current().dataset.mode).toBe(SLIDES[1]?.id)
+  })
+
+  it('steps back and on from the bar, wrapping round, and keeps playing', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    await fireEvent.click(screen.getByRole('button', { name: 'Previous host' }))
+    expect(current().dataset.mode).toBe(SLIDES.at(-1)?.id)
+    await fireEvent.click(screen.getByRole('button', { name: 'Next host' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Next host' }))
+    expect(current().dataset.mode).toBe(SLIDES[1]?.id)
+    await wait(ADVANCE_MS)
     expect(current().dataset.mode).toBe(SLIDES[2]?.id)
   })
 
+  it('steps while stopped and stays stopped', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    await fireEvent.click(screen.getByRole('button', { name: 'Stop on this host' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Next host' }))
+    expect(current().dataset.mode).toBe(SLIDES[1]?.id)
+    await wait(ADVANCE_MS * 3)
+    expect(current().dataset.mode).toBe(SLIDES[1]?.id)
+  })
+
+  it('starts stopped with reduced motion, and plays once asked', async () => {
+    vi.spyOn(interlude, 'reducedMotion').mockReturnValue(true)
+    render(ModeShowcase, { onpick, ontry })
+    await wait(ADVANCE_MS * 3)
+    expect(current().dataset.mode).toBe(SLIDES[0]?.id)
+    await fireEvent.click(screen.getByRole('button', { name: 'Play the hosts in turn' }))
+    await wait(ADVANCE_MS)
+    expect(current().dataset.mode).toBe(SLIDES[1]?.id)
+  })
+
+  it("offers a mode's Try a question when it has a sample, and its How to play", async () => {
+    render(ModeShowcase, { onpick, ontry })
+    const mode = SHOWN.find((m) => m.id in SAMPLES)!
+    await fireEvent.click(face(mode.label))
+    await fireEvent.click(
+      within(current()).getByRole('button', { name: `Try a question from ${mode.label}` }),
+    )
+    expect(ontry).toHaveBeenCalledWith(mode.id)
+    await fireEvent.click(
+      within(current()).getByRole('button', { name: `How to play ${mode.label}` }),
+    )
+    expect(onpick).toHaveBeenCalledWith(mode.id)
+  })
+
   it('is a region, not a live one', () => {
-    render(ModeShowcase, { onpick })
-    const region = screen.getByRole('region', { name: 'Game modes' })
-    expect(region.querySelector('[aria-live]')).toBeNull()
-    expect(region.hasAttribute('aria-live')).toBe(false)
+    render(ModeShowcase, { onpick, ontry })
+    expect(region().querySelector('[aria-live]')).toBeNull()
+    expect(region().hasAttribute('aria-live')).toBe(false)
   })
 })

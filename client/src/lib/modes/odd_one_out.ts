@@ -7,9 +7,11 @@ export const mode: Mode = {
   label: 'Odd One Out',
   hint: 'All alike but one. Spot the odd one out.',
   host: { id: 'dunce', name: 'Dunce' },
-  greeting: "I'm in the corner for getting it wrong. Let's see if you do better.",
+  group: 'puzzle',
+  tags: ['Puzzle'],
+  greeting: 'I’m in the corner for getting it wrong. Let’s see if you do better.',
   blurb:
-    "Most of these belong together, but one doesn't. Find it before Mr. Mordaut punishes me again!",
+    'Most of these belong together, but one doesn’t. Find it before Mr. Mordaut punishes me again!',
   ask: [
     "One of these is like me: it doesn't fit.",
     "Find the one that doesn't belong here.",

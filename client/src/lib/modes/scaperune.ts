@@ -8,6 +8,8 @@ export const mode: Mode = {
   label: 'ScapeRune',
   hint: 'Welcome to the opposite of Gielinor.',
   host: { id: 'mr_mordaut', name: 'Mr. Mordaut' },
+  group: 'puzzle',
+  tags: ['Puzzle', 'Party'],
   greeting: 'Welcome to ScapeRune.',
   blurb:
     'Fish come cooked and go in the uncooking pot, and exams start with the answer. Find the question. Sit down.',

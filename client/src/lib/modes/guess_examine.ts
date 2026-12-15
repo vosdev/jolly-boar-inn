@@ -7,9 +7,11 @@ export const mode: Mode = {
   label: 'Guess the Examine',
   hint: 'Identify the item, NPC, or object from its examine text.',
   host: { id: 'examiner', name: 'The Examiner' },
+  group: 'name',
+  tags: ['Puzzle', 'Trivia'],
   greeting: 'Welcome to the Digsite exam hall. Have your trowel and specimen brush ready.',
   blurb:
-    "Every true adventurer right-clicks and examines everything in sight. I'll read you an examine text — you tell me what it belongs to.",
+    'Every true adventurer right-clicks and examines everything in sight. I’ll read you an examine text — you tell me what it belongs to.',
   ask: [
     'What is this the examine of?',
     'Next specimen: what is this the examine of?',

@@ -6,9 +6,11 @@ export const mode: Mode = {
   label: 'Lost in Gielinor',
   hint: 'Hans has wandered off. Follow his clues and find him.',
   host: { id: 'hans', name: 'Hans' },
+  group: 'map',
+  tags: ['Map', 'Puzzle'],
   greeting: 'Hello? Is someone there? This is not the castle courtyard.',
   blurb:
-    "I only meant to walk round the castle once more, and now I've no idea where I am. I'll tell you what I can see; pin where you think I am, and the closer your pin, the more points you score.",
+    'I only meant to walk round the castle once more, and now I’ve no idea where I am. Listen to what I can see and pin me on the map.',
   ask: [
     'Where am I? This is not Lumbridge.',
     'I took a wrong turn. Where could I be?',

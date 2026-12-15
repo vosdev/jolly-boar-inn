@@ -7,8 +7,10 @@ export const mode: Mode = {
   label: 'Drop Table',
   hint: 'Ironmen should know this.',
   host: { id: 'nieve', name: 'Nieve' },
+  group: 'quiz',
+  tags: ['Trivia'],
   greeting: 'Got a task for you. Not a task to kill, but a question to solve.',
-  blurb: 'Your task is simple: know the loot. Who drops it, what they drop, and how rare it is.',
+  blurb: 'Know the loot: who drops it, what they drop, and how rare it is.',
   ask: [
     'Next on your task: how well do you know this drop?',
     'Every ironman has wiki-searched this one at 2 a.m.',

@@ -8,7 +8,7 @@ export const mode: Mode = {
   label: 'Random Event',
   hint: 'An NPC interrupts the round with a question of their own.',
   host: HOUSE,
-  greeting: 'Someone has come in off the road, and they want a word.',
+  greeting: 'Ah, there you are! Don’t ignore me, I’ve got a surprise for you.',
   blurb: "Someone has turned up with a question. Answer it, and they'll be on their way.",
   ask: [
     "Someone's come in off the road.",
