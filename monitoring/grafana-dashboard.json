@@ -206,6 +206,242 @@
         { "expr": "histogram_quantile(0.95, sum by (le) (rate(jbi_event_loop_lag_seconds_bucket[5m])))", "legendFormat": "p95", "refId": "B" },
         { "expr": "histogram_quantile(0.99, sum by (le) (rate(jbi_event_loop_lag_seconds_bucket[5m])))", "legendFormat": "p99", "refId": "C" }
       ]
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "Players' Browsers (Faro)",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 32 },
+      "panels": []
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Browser Sessions",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "gridPos": { "h": 8, "w": 4, "x": 0, "y": 33 },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "count(sum by (session_id) (count_over_time({service_name=\"jolly-boar-inn\"} | logfmt session_id [$__range])))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Browser Errors by Version",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "interval": "10m",
+      "gridPos": { "h": 8, "w": 12, "x": 4, "y": 33 },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": { "mode": "normal" }
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum by (app_version) (count_over_time({service_name=\"jolly-boar-inn\"} | logfmt | kind=\"exception\" [$__interval]))",
+          "legendFormat": "{{app_version}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "piechart",
+      "title": "Browser Errors by Browser",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "interval": "10m",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 33 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": ["value"]
+        },
+        "reduceOptions": {
+          "calcs": ["sum"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (browser_name) (count_over_time({service_name=\"jolly-boar-inn\"} | logfmt | kind=\"exception\" [$__interval]))",
+          "legendFormat": "{{browser_name}}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Most Frequent Browser Errors",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 41 },
+      "targets": [
+        {
+          "expr": "topk(10, sum by (type, value) (count_over_time({service_name=\"jolly-boar-inn\"} | logfmt | kind=\"exception\" [$__range])))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": true },
+            "renameByName": {
+              "type": "Type",
+              "value": "Message",
+              "Value #A": "Count"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [{ "field": "Count", "desc": true }]
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "logs",
+      "title": "Recent Browser Errors",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 41 },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "expr": "{service_name=\"jolly-boar-inn\"} | logfmt | kind=\"exception\" | line_format \"{{.app_version}} {{.browser_name}} {{.page_url}}: {{.type}}: {{.value}}\"",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Page Load p75 (LCP, FCP, TTFB)",
+      "description": "Measured once per tab, when a page opens: joining a room and playing don't count. 75% of page loads were at or below each line.\n\n- **TTFB**: until the first byte arrives (network, Cloudflare, server). Good < 800 ms, poor > 1.8 s.\n- **FCP**: until the first text or image shows. Good < 1.8 s, poor > 3 s.\n- **LCP**: until the largest element is drawn, when the page looks loaded. Good < 2.5 s, poor > 4 s.",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "interval": "10m",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 51 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "spanNulls": true }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.75, {service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and lcp!=\"\" | unwrap lcp | __error__=\"\" [$__interval]) by ()",
+          "legendFormat": "LCP",
+          "refId": "A"
+        },
+        {
+          "expr": "quantile_over_time(0.75, {service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and fcp!=\"\" | unwrap fcp | __error__=\"\" [$__interval]) by ()",
+          "legendFormat": "FCP",
+          "refId": "B"
+        },
+        {
+          "expr": "quantile_over_time(0.75, {service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and ttfb!=\"\" | unwrap ttfb | __error__=\"\" [$__interval]) by ()",
+          "legendFormat": "TTFB",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Tap Response p75 (INP, good < 200 ms)",
+      "description": "**INP**: from a tap or click until the screen visibly responds, the slowest in a visit, so it covers answering, Ready and the lobby. Sent when the tab is hidden or closed, so it arrives late. 75% of visits were at or below the line. Good < 200 ms, poor > 500 ms.",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "interval": "10m",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 51 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "spanNulls": true,
+            "thresholdsStyle": { "mode": "line" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 200 },
+              { "color": "red", "value": 500 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.75, {service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and inp!=\"\" | unwrap inp | __error__=\"\" [$__interval]) by ()",
+          "legendFormat": "INP",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Layout Shift p75 (CLS, good < 0.1)",
+      "description": "**CLS**: how far things jump while a player looks, such as a picture pushing the answers down. A score, not a time. 75% of visits were at or below the line. Good < 0.1, poor > 0.25.",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "interval": "10m",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 51 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "custom": {
+            "spanNulls": true,
+            "thresholdsStyle": { "mode": "line" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0.1 },
+              { "color": "red", "value": 0.25 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.75, {service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and cls!=\"\" | unwrap cls | __error__=\"\" [$__interval]) by ()",
+          "legendFormat": "CLS",
+          "refId": "A"
+        }
+      ]
     }
   ],
   "schemaVersion": 39,
@@ -215,6 +451,12 @@
       {
         "name": "DS_PROMETHEUS",
         "query": "prometheus",
+        "type": "datasource"
+      },
+      {
+        "name": "DS_LOKI",
+        "label": "Loki",
+        "query": "loki",
         "type": "datasource"
       }
     ]

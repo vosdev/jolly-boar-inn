@@ -77,3 +77,5 @@ The simplest setup is a path, `FARO_URL=/faro/collect`, with your reverse proxy 
 `/faro/collect` to the receiver's `/collect`. An absolute URL works too: the app adds its origin to
 the CSP, and the receiver's `cors_allowed_origins` must list your site. Sessions end when the tab
 closes; how long Loki keeps them is its retention setting.
+The starter dashboard's Faro row reads Loki streams labelled `service_name="jolly-boar-inn"`;
+set it with the receiver's `extra_log_labels`.
