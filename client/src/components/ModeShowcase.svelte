@@ -400,11 +400,13 @@
     line-height: 1.5;
   }
 
+  /* Every slide fills the tallest one's cell; pushing the tags and buttons to its foot keeps them
+     in one place whatever the length of the greeting and blurb. */
   .tags {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin: 0;
+    margin: auto 0 0;
     padding: 0;
     list-style: none;
   }
@@ -556,8 +558,14 @@
       font-size: 1rem;
     }
 
-    .actions > button {
-      flex: 1 1 100%;
+    /* Two rows even where there is no Try a question, so the tags above stay level. */
+    .actions {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .actions > :last-child {
+      grid-row: 2;
     }
 
     .timer {
