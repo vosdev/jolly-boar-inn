@@ -8,7 +8,7 @@ export const mode: Mode = {
   host: { id: 'ali_morrisane', name: 'Ali Morrisane' },
   group: 'puzzle',
   tags: ['Party'],
-  greeting: 'Ah, my friend! Step closer, step closer, and see what I have on my stall today.',
+  greeting: 'Ah, my friend! Step closer, step closer, and see what we’re trading today.',
   blurb:
     'Two fine wares, one simple question: which is worth more, or less? My prices are always honest. Mostly.',
   ask: [

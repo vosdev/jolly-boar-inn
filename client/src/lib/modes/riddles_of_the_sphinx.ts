@@ -9,7 +9,7 @@ export const mode: Mode = {
   host: { id: 'sphinx', name: 'Sphinx' },
   group: 'name',
   tags: ['Puzzle'],
-  greeting: 'Welcome to Sophanem, traveller. Answer my riddles, if you can.',
+  greeting: 'I came all the way from Sophanem. Answer my riddles, if you can.',
   blurb:
     'I’ll describe someone or something from Gielinor in five clues, starting vague. Pick the answer from the list as soon as you know it.',
   ask: [

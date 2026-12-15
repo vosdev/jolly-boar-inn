@@ -8,7 +8,7 @@ export const mode: Mode = {
   host: { id: 'postie_pete', name: 'Postie Pete' },
   group: 'name',
   tags: ['Party'],
-  greeting: 'Parcel for you! Smudged address, mind — all I’ve got is a silhouette.',
+  greeting: 'Postie Pete, at your service! Got a bag full of mystery faces tonight.',
   blurb:
     'Everyone in Gielinor gets post from me. I’ll show you their shadow; you tell me whose letterbox it goes in.',
   ask: [
