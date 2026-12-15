@@ -67,7 +67,8 @@
    * live: a screen reader announcing every few seconds would talk over the rest of the page.
    *
    * Hovering or keyboard focus holds it until the player takes charge: a face stops on its
-   * host and the bar's button stops or restarts it, and after that only they decide.
+   * host and the bar's button stops or restarts it, and after that only they decide. Focus on
+   * the featured host's own buttons always holds it, or they would turn inert under the focus.
    */
   import { onMount } from 'svelte'
 
@@ -91,9 +92,10 @@
   let taken = $state(false)
   let hovered = $state(false)
   let focused = $state(false)
+  let inSlide = $state(false)
   let hidden = $state(false)
 
-  const held = $derived(stopped || hidden || (!taken && (hovered || focused)))
+  const held = $derived(stopped || hidden || inSlide || (!taken && (hovered || focused)))
 
   let fit = $state<number | null>(null)
   let roster = $state<HTMLElement | null>(null)
@@ -159,11 +161,15 @@
   function onFocusIn(event: FocusEvent): void {
     const target = event.target
     focused = target instanceof Element && keyboardFocused(target)
+    inSlide = target instanceof Element && target.closest('.slide') !== null
   }
 
   function onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget
-    if (!(next instanceof Node) || !(event.currentTarget as Element).contains(next)) focused = false
+    if (!(next instanceof Node) || !(event.currentTarget as Element).contains(next)) {
+      focused = false
+      inSlide = false
+    }
   }
 
   function keyboardFocused(element: Element): boolean {

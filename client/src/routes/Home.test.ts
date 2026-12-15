@@ -264,8 +264,23 @@ describe('Home', () => {
     const option = (sample.view.options as string[])[sample.answer]!
     await fireEvent.click(screen.getByRole('button', { name: new RegExp(option) }))
     await fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(modes()).toBeTruthy()
+    expect(await screen.findByRole('region', { name: 'Game modes' })).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Join or create a room' })).toBeTruthy()
+    expect(history.state).toBeNull()
+  })
+
+  it("closes a question tried on the sheet with the browser's Back, staying on Home", async () => {
+    render(Home, { navigate })
+    const modes = () => screen.getByRole('region', { name: 'Game modes' })
+    await fireEvent.click(within(modes()).getByRole('button', { name: 'Guess the Examine' }))
+    await fireEvent.click(
+      within(modes()).getByRole('button', { name: 'Try a question from Guess the Examine' }),
+    )
+    expect(screen.queryByRole('region', { name: 'Game modes' })).toBeNull()
+    history.back()
+    expect(await screen.findByRole('region', { name: 'Game modes' })).toBeTruthy()
+    expect(location.pathname).toBe('/')
+    expect(navigate).not.toHaveBeenCalled()
   })
 
   it('puts Join and Create in their own panel, between the dialogue box and the sheet', () => {
@@ -344,7 +359,8 @@ describe('Home', () => {
   it('says so when what was typed is not a code, and stays put', async () => {
     render(Home, { navigate })
     await typeCode('- -')
-    expect(screen.getByText("That doesn't look like a room code.")).toBeTruthy()
+    const problem = screen.getByText("That doesn't look like a room code.")
+    expect(problem.previousElementSibling?.matches('form.join')).toBe(true)
     expect(navigate).not.toHaveBeenCalled()
     await fireEvent.input(screen.getByLabelText('Join an existing room'), {
       target: { value: 'dragon' },

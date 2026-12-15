@@ -195,6 +195,19 @@ describe('ModeShowcase', () => {
     expect(current().dataset.mode).toBe(SLIDES[3]?.id)
   })
 
+  it("holds while the featured host's own button has focus, even once restarted", async () => {
+    render(ModeShowcase, { onpick, ontry })
+    await fireEvent.click(screen.getByRole('button', { name: 'Stop on this host' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Play the hosts in turn' }))
+    const howTo = within(current()).getByRole('button', { name: /^How to play / })
+    await fireEvent.focusIn(howTo)
+    await wait(ADVANCE_MS * 3)
+    expect(current().dataset.mode).toBe(SLIDES[0]?.id)
+    await fireEvent.focusOut(howTo)
+    await wait(ADVANCE_MS)
+    expect(current().dataset.mode).toBe(SLIDES[1]?.id)
+  })
+
   it('steps back and on from the bar, wrapping round, and keeps playing', async () => {
     render(ModeShowcase, { onpick, ontry })
     await fireEvent.click(screen.getByRole('button', { name: 'Previous host' }))

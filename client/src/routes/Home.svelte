@@ -162,13 +162,39 @@
   /** While the old view fades out and before the new one fades in. */
   let fading = $state(false)
   let swap = 0
+  /** The mode a question tried from Home's sheet was for, if this history entry is one. */
+  function triedNow(): string | null {
+    const state: unknown = history.state
+    if (typeof state !== 'object' || state === null || !('trying' in state)) return null
+    const mode = (state as { trying: unknown }).trying
+    return typeof mode === 'string' ? mode : null
+  }
+
   /** The mode whose sample question is being tried in the dialogue box's place, if any. */
-  let trying = $state<string | null>(null)
+  let trying = $state<string | null>(untrack(() => howTo) === null ? triedNow() : null)
 
   function tryMode(mode: string): void {
+    // From the sheet it gets an entry of its own, or the browser's Back would leave Home.
+    if (shown === null) {
+      if (triedNow() === null) history.pushState({ trying: mode }, '')
+      else history.replaceState({ trying: mode }, '')
+    }
     trying = mode
     scrollTo(0, 0)
   }
+
+  function closeTry(): void {
+    if (shown === null && triedNow() !== null) history.back()
+    else trying = null
+  }
+
+  onMount(() => {
+    const onPop = (): void => {
+      if (shown === null) trying = triedNow()
+    }
+    addEventListener('popstate', onPop)
+    return () => removeEventListener('popstate', onPop)
+  })
 
   /** The view's top, or the part of it the address names, as the footer's All game modes does. */
   function scrollIntoPlace(): void {
@@ -187,6 +213,7 @@
     const mine = ++swap
     if (cuts()) {
       shown = next
+      if (next === null) trying = triedNow()
       await tick()
       scrollIntoPlace()
       return
@@ -195,6 +222,7 @@
     await new Promise((done) => setTimeout(done, OUT_MS))
     if (mine !== swap) return
     shown = next
+    if (next === null) trying = triedNow()
     await tick()
     scrollIntoPlace()
     // A frame at opacity 0 first, or the new view would not fade in.
@@ -380,7 +408,7 @@
           SHOWN.map((mode) => mode.id),
         )}
         onnext={tryMode}
-        onclose={() => (trying = null)}
+        onclose={closeTry}
       />
     {/key}
   {:else}
@@ -449,6 +477,9 @@
       </div>
       <button class="primary big" type="submit" disabled={code.trim() === ''}>Join</button>
     </form>
+    {#if codeProblem !== null}
+      <p id="code-problem" class="error">{codeProblem}</p>
+    {/if}
     <p class="or">or</p>
     <button
       type="button"
@@ -459,9 +490,6 @@
     >
       Create a room
     </button>
-    {#if codeProblem !== null}
-      <p id="code-problem" class="error">{codeProblem}</p>
-    {/if}
     {#if full === true}
       <p id="room-limit" class="banner">
         You already have 5 rooms open. Remove one under "Your rooms" to create another.
@@ -717,7 +745,24 @@
     grid-column: 1 / -1;
   }
 
+  /* The error follows the field for a screen reader, but stays off Join's row on a wide screen. */
   @media (min-width: 48rem) {
+    .entry > .error {
+      grid-row: 2;
+    }
+
+    .entry > .join {
+      grid-area: 1 / 1;
+    }
+
+    .entry > .or {
+      grid-area: 1 / 2;
+    }
+
+    .entry > .create {
+      grid-area: 1 / 3;
+    }
+
     .entry > .or {
       min-height: 56px;
     }

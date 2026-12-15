@@ -45,7 +45,7 @@ export function groupByMinor(entries: ChangelogEntry[]): ChangelogGroup[] {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '0.296.0',
-    date: '2026-12-14',
+    date: '2026-12-15',
     text: "Give the game modes Home's whole scroll, each host with its tags, and move Join and Create to their own panel",
   },
   {
