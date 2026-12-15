@@ -9,7 +9,7 @@ export const mode: Mode = {
   host: { id: 'zoo_keeper', name: 'Zoo keeper' },
   group: 'quiz',
   tags: ['Trivia'],
-  greeting: 'Welcome to Ardougne Zoo! Keep your fingers outside the bars, some of these bite.',
+  greeting: 'Welcome to Ardougne Zoo! Keep an eye on those penguins for me.',
   blurb:
     'From Lumbridge goblins to Slayer cave horrors, I have notes on every creature in Gielinor. Let’s see how well you know your monsters.',
   ask: [

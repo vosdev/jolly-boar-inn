@@ -9,7 +9,7 @@ export const mode: Mode = {
   host: { id: 'historian_minas', name: 'Historian Minas' },
   group: 'puzzle',
   tags: ['Puzzle', 'Trivia'],
-  greeting: 'Welcome up to the first floor of the Varrock Museum! Mind the display cases.',
+  greeting: 'Welcome to the Varrock Museum! Mind the display cases.',
   blurb:
     'Someone has muddled up our museum placards from the First Age to the Fifth. Put them back in the right order and there may be Kudos in it for you.',
   ask: [
