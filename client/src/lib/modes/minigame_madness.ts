@@ -9,8 +9,7 @@ export const mode: Mode = {
   host: { id: 'lanthus', name: 'Lanthus' },
   group: 'quiz',
   tags: ['Trivia'],
-  greeting:
-    'Are you team Castle Wars, Barbarian Assault or Pest Control? It doesn’t matter tonight. Everyone’s on the quiz team!',
+  greeting: 'Castle Wars or Pest Control? Tonight, everyone’s on the quiz team!',
   blurb:
     'I’ve watched every minigame lobby in Gielinor fill up. Rewards, points, and strategies — let’s see what you know.',
   ask: [
