@@ -29,7 +29,7 @@ export const mode: Mode = {
   pace: {
     quick: [
       'Squawk! Faster than a seagull stealing a kebab!',
-      'Sharp ears! You recognized that voice right away!',
+      'Sharp ears! You recognised that voice right away!',
       'Quick on the perch! Polly’s impressed!',
       'Straight in! You eavesdrop even more than I do!',
     ],

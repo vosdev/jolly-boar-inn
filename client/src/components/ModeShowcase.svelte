@@ -15,17 +15,20 @@
     id: string
     label: string
     host: { id: string; name: string }
+    /** Under the name: who hosts it, or for the random events who they are. */
+    byline: string
     greeting: string
     blurb: string
     /** Its tags, or for the random events what stands in their place. */
     tags: readonly string[]
   }
 
-  /** The Mysterious Old Man stands for every random event. */
+  /** The Mysterious Old Man's face stands for every random event; he hosts none of them. */
   const EVENTS: Slide = {
     id: 'events',
     label: 'Random events',
     host: { id: STRANGER, name: 'Mysterious Old Man' },
+    byline: 'Surprise visitors from across Gielinor',
     greeting: MODES.random_event?.greeting ?? '',
     blurb:
       'Every now and then, an unexpected visitor interrupts a round with a question of their own. Answer it, and they’ll be on their way.',
@@ -34,7 +37,7 @@
 
   function slideOf(mode: Mode): Slide {
     const tags: readonly ModeTag[] = mode.tags ?? []
-    return { ...mode, greeting: mode.greeting ?? '', tags }
+    return { ...mode, byline: `Hosted by ${mode.host.name}`, greeting: mode.greeting ?? '', tags }
   }
 
   /** The roster's groups, each with its modes in the registry's order. */
@@ -215,7 +218,7 @@
             <img class="face {art.cut}" src={art.url} alt="" draggable="false" />
             <div>
               <p class="name">{slide.label}</p>
-              <p class="by">Hosted by {slide.host.name}</p>
+              <p class="by">{slide.byline}</p>
             </div>
           </div>
           <p class="greeting">“{slide.greeting}”</p>

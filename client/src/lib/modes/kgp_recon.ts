@@ -10,7 +10,7 @@ export const mode: Mode = {
   tags: ['Map', 'Party'],
   greeting: 'Psst. Over here, by the crates. You were not followed?',
   blurb:
-    'Our agents have photographed every corner of Gielinor. Look at each recon photo and pin where it was taken; the closer your pin, the more points you earn.',
+    'Our agents have photographed every corner of Gielinor. Inspect each recon photo and pin the spot on the map.',
   ask: [
     'A fresh photo from the field. Where was it taken?',
     'Our agent snapped this behind enemy lines.',
