@@ -8,7 +8,7 @@ export const mode: Mode = {
   host: { id: 'sherlock', name: 'Sherlock' },
   group: 'name',
   tags: ['Party'],
-  greeting: 'Step up to the flax field. Let’s see how sharp your eyes really are.',
+  greeting: 'A master clue hunter spots anything. Let’s see how sharp your eyes are.',
   blurb:
     'I’ll reveal an item a few pixels at a time. Call it from the list the moment you recognise it.',
   // Answering early means naming it from less of the picture, so steps still pay in a team game.

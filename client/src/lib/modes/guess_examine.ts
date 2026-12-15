@@ -9,7 +9,7 @@ export const mode: Mode = {
   host: { id: 'examiner', name: 'The Examiner' },
   group: 'name',
   tags: ['Puzzle', 'Trivia'],
-  greeting: 'Welcome to the Digsite exam hall. Have your trowel and specimen brush ready.',
+  greeting: 'Everyone gets an exam sheet tonight. Have your trowel and brush ready.',
   blurb:
     'Every true adventurer right-clicks and examines everything in sight. I’ll read you an examine text — you tell me what it belongs to.',
   ask: [

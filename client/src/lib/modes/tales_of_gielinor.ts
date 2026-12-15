@@ -10,7 +10,7 @@ export const mode: Mode = {
   host: { id: 'wise_old_man', name: 'Wise Old Man' },
   group: 'quiz',
   tags: ['Trivia'],
-  greeting: 'Pull up a chair by the bookshelf. I have stories older than Draynor Village.',
+  greeting: 'Pull up a chair by the fire. I have stories older than Draynor Village.',
   blurb:
     'I’ve walked every road in Gielinor, fought Elvarg’s kin, and retired with a blue partyhat. Let’s see how much of the lore you actually paid attention to.',
   ask: [
