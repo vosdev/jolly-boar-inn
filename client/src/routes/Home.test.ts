@@ -13,6 +13,7 @@ import { MODES } from '../lib/modes'
 import { npcArt } from '../lib/npcs'
 import { RANDOM_EVENTS } from '../lib/randomEvents'
 import { SHOWN } from '../components/ModeShowcase.svelte'
+import { SAMPLES, type OneAnswerSample } from '../lib/samples'
 import { rememberCreated, setSession } from '../lib/session'
 import { petsDrawn } from '../test-pets'
 import {
@@ -248,6 +249,23 @@ describe('Home', () => {
     } finally {
       delete document.documentElement.dataset.theme
     }
+  })
+
+  it('comes back from a question tried on the sheet to Join, Create and the modes', async () => {
+    render(Home, { navigate })
+    const modes = () => screen.getByRole('region', { name: 'Game modes' })
+    await fireEvent.click(within(modes()).getByRole('button', { name: 'Guess the Examine' }))
+    await fireEvent.click(
+      within(modes()).getByRole('button', { name: 'Try a question from Guess the Examine' }),
+    )
+    expect(screen.queryByRole('region', { name: 'Game modes' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Join or create a room' })).toBeNull()
+    const sample = SAMPLES.guess_examine as OneAnswerSample
+    const option = (sample.view.options as string[])[sample.answer]!
+    await fireEvent.click(screen.getByRole('button', { name: new RegExp(option) }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(modes()).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Join or create a room' })).toBeTruthy()
   })
 
   it('puts Join and Create in their own panel, between the dialogue box and the sheet', () => {
@@ -537,7 +555,13 @@ describe('Layout', () => {
     render(Home, { navigate })
     await screen.findByRole('heading', { name: 'Public rooms' })
     const order = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(order).toEqual(['Public rooms', 'Your rooms', 'Past party games', 'Talk to Reldo'])
+    expect(order).toEqual([
+      'Game modes',
+      'Public rooms',
+      'Your rooms',
+      'Past party games',
+      'Talk to Reldo',
+    ])
     const field = screen.getByLabelText('Join an existing room')
     const first = screen.getByRole('heading', { name: 'Public rooms' })
     expect(field.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -644,7 +668,7 @@ describe('the daily', () => {
     render(Home, { navigate })
     await screen.findByRole('heading', { name: 'Daily challenge' })
     const order = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(order).toEqual(['Your rooms', 'Daily challenge', 'Talk to Reldo'])
+    expect(order).toEqual(['Game modes', 'Your rooms', 'Daily challenge', 'Talk to Reldo'])
   })
 
   it('sits under the shorter of your rooms and your past games', async () => {

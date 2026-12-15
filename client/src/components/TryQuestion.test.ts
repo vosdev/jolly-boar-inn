@@ -97,6 +97,18 @@ describe('Try a question', () => {
     expect(screen.queryByRole('button', { name: 'Again' })).toBeNull()
   })
 
+  it('offers Back only where the page gives a way back', async () => {
+    const onclose = vi.fn()
+    const { unmount } = render(TryQuestion, { sample, next: 'bestiary', onnext: noop })
+    await fireEvent.click(screen.getByRole('button', { name: new RegExp(options[0]!) }))
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+    unmount()
+    render(TryQuestion, { sample, next: 'bestiary', onnext: noop, onclose })
+    await fireEvent.click(screen.getByRole('button', { name: new RegExp(options[0]!) }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(onclose).toHaveBeenCalledOnce()
+  })
+
   it('counts in no stats: nothing is sent', async () => {
     const socket = vi.fn()
     vi.stubGlobal('WebSocket', socket)

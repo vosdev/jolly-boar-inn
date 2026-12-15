@@ -60,8 +60,7 @@
 <script lang="ts">
   /**
    * Home's sheet (section 8 of ideas/design.md): one mode featured at a time, its host's
-   * chathead, name, greeting, blurb, tags and how it is answered, beside every host's face
-   * in its group. The first is drawn at random each visit; the next follow the roster.
+   * chathead, name, greeting, blurb and tags, beside every host's face in its group. The first is drawn at random each visit; the next follow the roster.
    *
    * Every slide is drawn in the same cell and only the current one shows, so the tallest
    * sets the height and nothing under the sheet moves as they change. The region is not
@@ -144,6 +143,12 @@
     index = i
   }
 
+  /** One host back or on; playing or stopped stays as it was. */
+  function step(by: number): void {
+    index = (index + by + SLIDES.length) % SLIDES.length
+    elapsed = 0
+  }
+
   function toggle(): void {
     taken = true
     stopped = !stopped
@@ -188,12 +193,13 @@
 
 <section
   class="showcase"
-  aria-label="Game modes"
+  aria-labelledby="showcase-title"
   onpointerenter={() => (hovered = true)}
   onpointerleave={() => (hovered = false)}
   onfocusin={onFocusIn}
   onfocusout={onFocusOut}
 >
+  <h2 class="sr" id="showcase-title">Game modes</h2>
   <div class="featured">
     <div class="stack">
       {#each SLIDES as slide, i (slide.id)}
@@ -237,9 +243,14 @@
       <span class="track" aria-hidden="true">
         <span class="fill" style:width={stopped ? '0%' : `${(elapsed / ADVANCE_MS) * 100}%`}></span>
       </span>
+      <button type="button" class="control" aria-label="Previous host" onclick={() => step(-1)}>
+        <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+          <path d="M7 1 L2.5 5 L7 9" />
+        </svg>
+      </button>
       <button
         type="button"
-        class="toggle"
+        class="control toggle"
         aria-label={stopped ? 'Play the hosts in turn' : 'Stop on this host'}
         onclick={toggle}
       >
@@ -250,6 +261,11 @@
             <rect x="1.5" y="1" width="2.4" height="8" />
             <rect x="6.1" y="1" width="2.4" height="8" />
           {/if}
+        </svg>
+      </button>
+      <button type="button" class="control" aria-label="Next host" onclick={() => step(1)}>
+        <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+          <path d="M3 1 L7.5 5 L3 9" />
         </svg>
       </button>
     </div>
@@ -425,17 +441,27 @@
     transition: width 100ms linear;
   }
 
-  .toggle {
+  .control {
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     min-height: 0;
     padding: 0;
     border: 0;
     border-radius: 50%;
+    background: transparent;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .toggle {
     background: var(--accent);
     fill: var(--accent-ink);
+    stroke: none;
   }
 
   .roster {
@@ -530,6 +556,11 @@
 
     .timer {
       max-width: none;
+    }
+
+    .control {
+      width: 44px;
+      height: 44px;
     }
   }
 

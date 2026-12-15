@@ -95,10 +95,12 @@ describe('ModeShowcase', () => {
 
   it('draws the groups in order under their headings, then the random events', () => {
     render(ModeShowcase, { onpick, ontry })
-    const headings = within(region())
-      .getAllByRole('heading')
-      .map((h) => h.textContent)
-    expect(headings).toEqual([...MODE_GROUPS.map((group) => group.label), 'Random events'])
+    const headings = (level: number) =>
+      within(region())
+        .getAllByRole('heading', { level })
+        .map((h) => h.textContent)
+    expect(headings(2)).toEqual(['Game modes'])
+    expect(headings(3)).toEqual([...MODE_GROUPS.map((group) => group.label), 'Random events'])
     expect(region().textContent).toContain(
       'In any round, a random event can drop in with a surprise question.',
     )
@@ -191,6 +193,26 @@ describe('ModeShowcase', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Stop on this host' }))
     await wait(ADVANCE_MS * 2)
     expect(current().dataset.mode).toBe(SLIDES[3]?.id)
+  })
+
+  it('steps back and on from the bar, wrapping round, and keeps playing', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    await fireEvent.click(screen.getByRole('button', { name: 'Previous host' }))
+    expect(current().dataset.mode).toBe(SLIDES.at(-1)?.id)
+    await fireEvent.click(screen.getByRole('button', { name: 'Next host' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Next host' }))
+    expect(current().dataset.mode).toBe(SLIDES[1]?.id)
+    await wait(ADVANCE_MS)
+    expect(current().dataset.mode).toBe(SLIDES[2]?.id)
+  })
+
+  it('steps while stopped and stays stopped', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    await fireEvent.click(screen.getByRole('button', { name: 'Stop on this host' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Next host' }))
+    expect(current().dataset.mode).toBe(SLIDES[1]?.id)
+    await wait(ADVANCE_MS * 3)
+    expect(current().dataset.mode).toBe(SLIDES[1]?.id)
   })
 
   it('starts stopped with reduced motion, and plays once asked', async () => {

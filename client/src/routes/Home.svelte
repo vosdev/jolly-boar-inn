@@ -380,6 +380,7 @@
           SHOWN.map((mode) => mode.id),
         )}
         onnext={tryMode}
+        onclose={() => (trying = null)}
       />
     {/key}
   {:else}
