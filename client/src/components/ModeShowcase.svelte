@@ -93,12 +93,11 @@
   let elapsed = $state(0)
   let stopped = $state(reducedMotion())
   let taken = $state(false)
-  let hovered = $state(false)
   let focused = $state(false)
   let inSlide = $state(false)
   let hidden = $state(false)
 
-  const held = $derived(stopped || hidden || inSlide || (!taken && (hovered || focused)))
+  const held = $derived(stopped || hidden || inSlide || (!taken && focused))
 
   let fit = $state<number | null>(null)
   let roster = $state<HTMLElement | null>(null)
@@ -203,8 +202,6 @@
 <section
   class="showcase"
   aria-labelledby="showcase-title"
-  onpointerenter={() => (hovered = true)}
-  onpointerleave={() => (hovered = false)}
   onfocusin={onFocusIn}
   onfocusout={onFocusOut}
 >

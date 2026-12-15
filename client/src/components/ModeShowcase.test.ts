@@ -152,12 +152,10 @@ describe('ModeShowcase', () => {
     expect(fill.style.width).toBe('0%')
   })
 
-  it('stays put while hovered, and moves on again once left', async () => {
+  it('keeps moving while the pointer is over it', async () => {
     render(ModeShowcase, { onpick, ontry })
     await fireEvent.pointerEnter(region())
-    await wait(ADVANCE_MS * 3)
-    expect(current().dataset.mode).toBe(SLIDES[0]?.id)
-    await fireEvent.pointerLeave(region())
+    await fireEvent.pointerMove(face(SLIDES[0]?.label))
     await wait(ADVANCE_MS)
     expect(current().dataset.mode).toBe(SLIDES[1]?.id)
   })
@@ -184,9 +182,8 @@ describe('ModeShowcase', () => {
     expect(current().dataset.mode).toBe(pick?.id)
   })
 
-  it('restarts from the bar, and then a hover no longer holds it', async () => {
+  it('restarts from the bar, and stops again from it', async () => {
     render(ModeShowcase, { onpick, ontry })
-    await fireEvent.pointerEnter(region())
     await fireEvent.click(face(SLIDES[2]?.label))
     await fireEvent.click(screen.getByRole('button', { name: 'Play the hosts in turn' }))
     await wait(ADVANCE_MS)
