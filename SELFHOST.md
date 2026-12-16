@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Linux system
+- Linux system with at least 3 GiB of memory
 - Docker
 - `make`
 - `git`
@@ -15,7 +15,7 @@ This repository only includes the game itself. It needs local preparation before
 
 Assets like NPC/Pet chatheads, sounds and other art is downloaded through `make fetch-assets`.
 
-This can take up to 15 minutes. The `fetch-assets` script adheres to the OSRS Wiki guidelines for automated script usage, which is:
+This can take over 15 minutes to complete. The `fetch-assets` script adheres to the OSRS Wiki guidelines for automated script usage, which is:
 
 - 1 api call per second
 - A mandatory User Agent describing what you are using the api for + a way to contact you
@@ -40,7 +40,7 @@ Besides assets, some questions are dynamically generated based on Grand Exchange
 
 5. `make all`: fetches the assets, renders the map, generates the price questions and builds the images
 
-6. `docker compose up -d`
+6. `make deploy` to launch the server
 
 7. Set up a reverse proxy for port 8000. Give it an idle timeout (a few minutes) for client
    connections: the app never closes one that opens and sends nothing, and each counts against
@@ -48,9 +48,9 @@ Besides assets, some questions are dynamically generated based on Grand Exchange
 
 ## Update instructions
 
-1. git pull
-2. `make all`
-3. `docker compose up -d` once no games are running: it restarts the app
+1. `git pull`
+2. `make all` to make sure all assets are up to date.
+3. `make deploy`
 
 ## Branding
 
