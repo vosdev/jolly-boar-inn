@@ -3,6 +3,7 @@
 import json
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -11,10 +12,27 @@ from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketTestSession
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
+from app.config import Settings
 from app.http import rooms as rooms_http
+from app.main import create_app
+from tests.conftest import BASE
+from tests.packs import PACKS_DIR
 from tests.rooms_api import hello, join, next_of
 
 MODES = [{"mode": "more_less", "questions": 3}, {"mode": "price_is_right", "questions": 3}]
+
+
+@pytest.fixture
+def app(test_db_dsn: str, dist: Path) -> FastAPI:
+    """The app with public rooms switched on, since they are off by default."""
+    settings = Settings(
+        _env_file=None,
+        database_url=test_db_dsn,
+        packs_dir=PACKS_DIR,
+        public_base_url=BASE,
+        public_rooms=True,
+    )
+    return create_app(settings, dist)
 
 
 def create(client: TestClient, public: bool = True, **settings: Any) -> tuple[str, dict[str, Any]]:
@@ -204,14 +222,20 @@ def test_public_and_invite_only_is_a_422(client: TestClient) -> None:
     assert response.status_code == 422
 
 
-def test_public_rooms_off_serves_an_empty_list(
-    app: FastAPI, client: TestClient, clock: list[float]
-) -> None:
-    manager = app.state.rooms
-    manager.settings = manager.settings.model_copy(update={"public_rooms": False})
-    code, admin = create(client)
-    with seated(client, code, admin["session"]):
-        assert listed(client, clock) == []
+def test_public_rooms_off_by_default_serves_an_empty_list(test_db_dsn: str, dist: Path) -> None:
+    settings = Settings(
+        _env_file=None,
+        database_url=test_db_dsn,
+        packs_dir=PACKS_DIR,
+        public_base_url=BASE,
+    )
+    default_app = create_app(settings, dist)
+    with TestClient(default_app) as default_client:
+        clock = [1000.0]
+        default_app.state.rooms.clock = lambda: clock[0]
+        code, admin = create(default_client)
+        with seated(default_client, code, admin["session"]):
+            assert listed(default_client, clock) == []
 
 
 def test_a_hidden_rounds_room_lists_no_mode_names(client: TestClient, clock: list[float]) -> None:

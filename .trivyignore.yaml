@@ -13,3 +13,6 @@ vulnerabilities:
   - id: CVE-2026-136270
     statement: glibc OUTPUT_CHARSET handling; needs control of the process environment, which players never have. Fixed in 2.41-12+deb13u6, which waits on a rebuilt python slim-trixie image.
     expired_at: 2026-12-23
+  - id: CVE-2026-150246
+    statement: shadow-utils usermod --prefix LPE (via AccountsService); the container has no AccountsService or local users and never runs usermod. Fixed in 1:4.17.5-0+deb13u1, which waits on a rebuilt python slim-trixie image.
+    expired_at: 2026-12-30

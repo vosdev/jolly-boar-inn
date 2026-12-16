@@ -51,8 +51,8 @@ class Settings(BaseSettings):
     # is what keeps ``/api/health``, joins and the page itself answering when the sockets are
     # full. A socket past it is closed with 1013, and the client retries on its backoff.
     max_sockets: int = Field(default=2250, gt=0)
-    # Whether hosts can list a room on Home. Off, the list is always empty.
-    public_rooms: bool = True
+    # Whether hosts can list a room on Home. Off by default, the list is always empty.
+    public_rooms: bool = False
     # Whether hosts can pick Random Events Only, a round of nothing but the NPCs' questions.
     random_event_game_mode: bool = False
     # The day the daily counts as #1; its number shows in what players share.
