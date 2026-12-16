@@ -2,13 +2,13 @@
   "pack": "lost_in_gielinor",
   "questions": [
     {
-      "id": "q_cdcc2f9842baa578",
+      "id": "q_5e2573cc6334366a",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
       "tags": [],
       "payload": {
-        "prompt": "Big white walls, knights in shiny white armour, and a park where moles keep stealing my shoes. Nice castle. Not my castle.",
+        "prompt": "Enormous white walls, stern knights in gleaming white armour, and a giant mole just popped out of the park and ran off with my shoe. Very grand castle, mind you, just not mine.",
         "targets": [
           {
             "name": "Falador",
@@ -24,13 +24,13 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_b4b6ba6799831b87",
+      "id": "q_2adabc1c6a2c6f4c",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
       "tags": [],
       "payload": {
-        "prompt": "Fishing boats, a beach full of lobster cages and a man who will not stop talking about his harpoon. Lovely sea air. Very far from home.",
+        "prompt": "I am standing on a sandy beach tripping over lobster cages, and a cheerful fellow by the boats will not stop trying to sell me pineapples and harpoons. Lovely sea air, though I have no idea how I walked this far.",
         "targets": [
           {
             "name": "Catherby",
@@ -44,6 +44,1106 @@
       },
       "wiki": "https://oldschool.runescape.wiki/w/Catherby",
       "difficulty": "medium"
+    },
+    {
+      "id": "q_45cccdb5fbd087aa",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "A scruffy stray dog keeps following me round a big stone fountain, and some hooded fellows by the southern stones just threw fire at my coat. Far too busy here—give me a quiet courtyard any day.",
+        "targets": [
+          {
+            "name": "Varrock",
+            "min_x": 3175,
+            "max_x": 3285,
+            "min_y": 3380,
+            "max_y": 3505
+          }
+        ],
+        "explanation": "Varrock is home to the Stray Dog, Varrock Square's fountain, and the Dark Wizards south of the city."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Varrock",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_ff884cfca81a7001",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "My boots are full of sand, everyone is trying to sell me silk and kebabs, and I had to squeeze through a dusty gate just east of the river to get here. There is a big palace ahead, and it is far too hot for my tunic.",
+        "targets": [
+          {
+            "name": "Al Kharid",
+            "min_x": 3266,
+            "max_x": 3330,
+            "min_y": 3140,
+            "max_y": 3215
+          }
+        ],
+        "explanation": "Al Kharid is the desert town east of Lumbridge, known for its palace, silk and kebab stalls, and gate east of the River Lum."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Al_Kharid",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_536fd9b9a5c302f2",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I am hiding under some weeping willows by the water. A grumpy old man in a blue paper hat just shooed me off his porch, and the bank wall looks freshly bricked up. I feel like I am close to home, yet not quite.",
+        "targets": [
+          {
+            "name": "Draynor Village",
+            "min_x": 3075,
+            "max_x": 3115,
+            "min_y": 3238,
+            "max_y": 3285
+          }
+        ],
+        "explanation": "Draynor Village features willow trees, the Wise Old Man in his blue partyhat, and the bank robbed in a famous cutscene."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Draynor_Village",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_532dcc5605c59846",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Please send help! The chairs in this creaky old house are following me, a dead tree outside slapped my hat off, and a wild-haired man upstairs asked if I had seen a chicken named Ernest.",
+        "targets": [
+          {
+            "name": "Draynor Manor",
+            "min_x": 3083,
+            "max_x": 3130,
+            "min_y": 3329,
+            "max_y": 3388
+          }
+        ],
+        "explanation": "Draynor Manor is the haunted house north of Draynor Village, filled with attacking trees, following chairs, and Professor Oddenstein."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Draynor_Manor",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_3185b213bad22412",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Wooden piers everywhere, a noisy little jail right by the water, and sailors shouting at me to hop aboard a ship to the tropics. There is a tavern with a big anchor outside, and everything smells of wet fish.",
+        "targets": [
+          {
+            "name": "Port Sarim",
+            "min_x": 3005,
+            "max_x": 3058,
+            "min_y": 3172,
+            "max_y": 3265
+          }
+        ],
+        "explanation": "Port Sarim is the busy harbour south of Falador, with its jail, ships to Karamja and Entrana, and the Rusty Anchor pub."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Port_Sarim",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_3a432c345dc15938",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "There is a long trench to the north with frightful warning signs, a roaring furnace right by the bank, and a scarred fellow in a shack who laughed when I asked to try on a blue-metal breastplate. I am staying well south of that ditch.",
+        "targets": [
+          {
+            "name": "Edgeville",
+            "min_x": 3062,
+            "max_x": 3125,
+            "min_y": 3462,
+            "max_y": 3520
+          }
+        ],
+        "explanation": "Edgeville sits right below the Wilderness ditch, with a popular furnace and Oziach's hut."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Edgeville",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_39a4ca4b2efa6b25",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Huge folk in horned helmets are shouting inside a wooden hall, people are fishing trout out of the river, and there is a deep hole in the middle of the square where a voice asked me to guard my secret words. Very strange neighbours.",
+        "targets": [
+          {
+            "name": "Barbarian Village",
+            "min_x": 3068,
+            "max_x": 3098,
+            "min_y": 3405,
+            "max_y": 3452
+          }
+        ],
+        "explanation": "Barbarian Village (Gunnarsgrunn) has a longhall of barbarians, fly-fishing spots on the River Lum, and the Stronghold of Security."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Barbarian_Village",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_447cf48800deff10",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I nearly tumbled into a roped-off trench! Dozens of earnest people are brushing dirt off old pots, and folks by the stream are panning for shiny bits. Nobody here has time to point me back toward the river.",
+        "targets": [
+          {
+            "name": "Digsite",
+            "min_x": 3330,
+            "max_x": 3380,
+            "min_y": 3395,
+            "max_y": 3445
+          }
+        ],
+        "explanation": "The Digsite east of Varrock is an archaeological excavation with trenches, panning spots, and the Exam Centre."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Digsite",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_13cef2c02cac930d",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I crossed a long stone bridge onto a tiny island and climbed a tall round building full of arguing scholars in pointy hats. There is a furious red demon rattling a cage on the top floor, so I am coming straight back down.",
+        "targets": [
+          {
+            "name": "Wizards' Tower",
+            "min_x": 3094,
+            "max_x": 3121,
+            "min_y": 3148,
+            "max_y": 3176
+          }
+        ],
+        "explanation": "The Wizards' Tower stands on an island south of Draynor Village, housing arcane scholars and a caged lesser demon."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Wizards%27_Tower",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_6fce16c4c71b475a",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "A quiet little place by the sea. People keep walking straight into a glowing purple doorway and vanishing, and a lady next door asked me for a rat's tail. I only wanted directions!",
+        "targets": [
+          {
+            "name": "Rimmington",
+            "min_x": 2906,
+            "max_x": 2991,
+            "min_y": 3188,
+            "max_y": 3263
+          }
+        ],
+        "explanation": "Rimmington is the small Asgarnian town south-west of Falador, home to Hetty the witch and a Player-owned house portal."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Rimmington",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_fc5d40eabdba4716",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Palm trees, rows and rows of bananas, and a brisk fellow just handed me an empty crate and offered thirty coins to pack it. There is a tiny shack selling rum by the dock, and I am fairly sure I took the wrong boat.",
+        "targets": [
+          {
+            "name": "Musa Point",
+            "min_x": 2880,
+            "max_x": 2960,
+            "min_y": 3140,
+            "max_y": 3185
+          }
+        ],
+        "explanation": "Musa Point is the eastern shore of Karamja, known for Luthas's banana plantation, a rum tavern, and lobster-fishing docks."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Musa_Point",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_4a6dd9d93fd7f161",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Everyone here insists I bake a loaf of bread, light a log, and poke a giant rat with a bronze dagger before they will let me leave! I have worked at the castle for years—why am I starting over?",
+        "targets": [
+          {
+            "name": "Tutorial Island",
+            "min_x": 3055,
+            "max_x": 3150,
+            "min_y": 3055,
+            "max_y": 3145
+          }
+        ],
+        "explanation": "Tutorial Island is where new adventurers learn basic skills from survival, cooking, and combat instructors before heading to Lumbridge."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Tutorial_Island",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_49eb4666de8d4083",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Everything here is scorched black rock and smashed shipwrecks. Mossy giants are stomping about the hills, and something huge just breathed fire up from a hole in the ground. I should never have boarded that leaky boat.",
+        "targets": [
+          {
+            "name": "Crandor",
+            "min_x": 2812,
+            "max_x": 2862,
+            "min_y": 3235,
+            "max_y": 3310
+          }
+        ],
+        "explanation": "Crandor is the ruined volcanic island home to moss giants, shipwrecks, and Elvarg the green dragon from Dragon Slayer I."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Crandor",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_d0eccf44b7324dbd",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I wandered up a cold mountain and ended up outside a grim dark keep full of guards in jet-coloured armour. Someone whispered to me about dropping a cabbage into their cauldron, which seems terribly rude.",
+        "targets": [
+          {
+            "name": "Black Knights' Fortress",
+            "min_x": 3007,
+            "max_x": 3033,
+            "min_y": 3505,
+            "max_y": 3522
+          }
+        ],
+        "explanation": "The Black Knights' Fortress sits on Ice Mountain, guarded by Black Knights and sabotaged with a cabbage during its namesake quest."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Black_Knights%27_Fortress_(location)",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_0a46c1cbcfa4c511",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I ran behind these sturdy walls to escape a frightful wasteland! A glowing blue pool inside fixed my aching knees, and the dusty tavern is full of very jumpy travellers. I am not setting one foot back outside.",
+        "targets": [
+          {
+            "name": "Ferox Enclave",
+            "min_x": 3118,
+            "max_x": 3158,
+            "min_y": 3605,
+            "max_y": 3648
+          }
+        ],
+        "explanation": "Ferox Enclave is the safe hub in the low-level Wilderness, featuring the Pool of Refreshment and the Old Nite's tavern."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Ferox_Enclave",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_ee5bf7a43af6d836",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "A loud man by a big stone archway just told me I will shrivel up like a raisin if I walk south without a waterskin and white robes. I only packed a cheese sandwich—where on earth have I ended up?",
+        "targets": [
+          {
+            "name": "Shantay Pass",
+            "min_x": 3294,
+            "max_x": 3314,
+            "min_y": 3113,
+            "max_y": 3133
+          }
+        ],
+        "explanation": "Shantay Pass is the southern gateway into the Kharidian Desert, where Shantay sells waterskins and desert gear."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Shantay_Pass",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_87d8fa2ab0dbeea3",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "A huge city cut straight down the middle by a tall wall! Folk in the square keep snatching cakes right off the baker's stall, and I can hear lions roaring from a zoo down the lane. My feet are killing me.",
+        "targets": [
+          {
+            "name": "Ardougne",
+            "min_x": 2459,
+            "max_x": 2690,
+            "min_y": 3255,
+            "max_y": 3345
+          }
+        ],
+        "explanation": "Ardougne is divided into East and West by a wall, and features the famous cake stalls in its market and the Ardougne Zoo."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Ardougne",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_deb89b24b409868d",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Lovely maple trees and fields of blue flax, and there is a proper courthouse down the road—except the locals keep nodding at me and saying they already knew I was going to get lost here today. Gives me the shivers.",
+        "targets": [
+          {
+            "name": "Seers' Village",
+            "min_x": 2685,
+            "max_x": 2735,
+            "min_y": 3460,
+            "max_y": 3510
+          }
+        ],
+        "explanation": "Seers' Village in Kandarin is known for its maple trees, flax fields, courthouse, and prophetic residents."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Seers%27_Village",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_e1a4d59e29d6dede",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Blue banners flapping from a grand stone castle, a massive round table inside, and knights who will not stop arguing about where to find some golden cup. Very impressive stonework, though I still prefer the Duke's.",
+        "targets": [
+          {
+            "name": "Camelot",
+            "min_x": 2743,
+            "max_x": 2777,
+            "min_y": 3483,
+            "max_y": 3519
+          }
+        ],
+        "explanation": "Camelot Castle is the seat of King Arthur and the Knights of the Round Table, who quest for the Holy Grail."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Camelot",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_b21d781d962b6e3c",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "White-robed folk are chanting round a ring of standing stones, there is a shiny crystal chest sitting in a house, and a dark cave entrance just south of the cottages. Smells strongly of crushed herbs round here.",
+        "targets": [
+          {
+            "name": "Taverley",
+            "min_x": 2875,
+            "max_x": 2940,
+            "min_y": 3415,
+            "max_y": 3490
+          }
+        ],
+        "explanation": "Taverley is home to the Druids' Circle, the crystal chest, and the entrance to Taverley Dungeon."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Taverley",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_350650fca1578ae5",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Soldiers are marching up and down the grass, the pub cellar is packed with people playing board games, and if I look north up the rocky slope I can see angry trolls throwing boulders. Far too lively for me.",
+        "targets": [
+          {
+            "name": "Burthorpe",
+            "min_x": 2835,
+            "max_x": 2935,
+            "min_y": 3520,
+            "max_y": 3580
+          }
+        ],
+        "explanation": "Burthorpe houses the Imperial Guard, the Burthorpe Games Room beneath the Toad and Chicken, and borders Death Plateau."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Burthorpe",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_6bce423f6b0c4a42",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I ducked inside these sturdy town walls because massive ogres were stomping about outside the gate! There is a glowing house doorway down the lane and a tall magic hall crackling with sparks. I am staying inside till dark.",
+        "targets": [
+          {
+            "name": "Yanille",
+            "min_x": 2532,
+            "max_x": 2622,
+            "min_y": 3068,
+            "max_y": 3112
+          }
+        ],
+        "explanation": "Yanille is a walled Kandarin town near ogre territory, containing the Wizards' Guild and a Player-owned house portal."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Yanille",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_156f5f28e8ee49b6",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Thick fog, dead-looking pines, and a tavern serving suspiciously raw cuts of meat. The shopkeepers seemed friendly enough until the moon peeked out and they all got terribly hairy. I have lost my appetite.",
+        "targets": [
+          {
+            "name": "Canifis",
+            "min_x": 3467,
+            "max_x": 3518,
+            "min_y": 3465,
+            "max_y": 3510
+          }
+        ],
+        "explanation": "Canifis is the Morytania town populated by werewolves, featuring the Hair of the Dog tavern and Rufus's Meat Emporium."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Canifis",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_70caf2444f6458c3",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Six grassy mounds sticking out of a misty swamp, a twitchy fellow outside offering to lend me a spade, and angry ghostly knights clanking around underneath the grass! I dropped the spade and ran.",
+        "targets": [
+          {
+            "name": "Barrows",
+            "min_x": 3548,
+            "max_x": 3584,
+            "min_y": 3266,
+            "max_y": 3310
+          }
+        ],
+        "explanation": "Barrows consists of six burial mounds in Morytania where the six Barrows brothers are fought, with the Strange Old Man outside."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Barrows",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_1f5438cc9a4e43db",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Green glowing ghosts everywhere, all wailing 'wooo' at me, and the gate guards would not let me in without some strange green coins. Nobody here is making any sense, and my breath is freezing in the air.",
+        "targets": [
+          {
+            "name": "Port Phasmatys",
+            "min_x": 3652,
+            "max_x": 3711,
+            "min_y": 3458,
+            "max_y": 3515
+          }
+        ],
+        "explanation": "Port Phasmatys is the ghostly Morytania town entered with ecto-tokens, where a ghostspeak amulet is needed to understand residents."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Port_Phasmatys",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_4e349b07417a3d7f",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "A huge snowy timber hall, pebbles on the beach that suddenly grew legs and pinched my ankles, and tall northerners who called me an outerlander and refused to even sell me a warm stew.",
+        "targets": [
+          {
+            "name": "Rellekka",
+            "min_x": 2600,
+            "max_x": 2706,
+            "min_y": 3643,
+            "max_y": 3717
+          }
+        ],
+        "explanation": "Rellekka is the Fremennik capital with a grand longhall, rock crabs along its coast, and trials for outerlanders."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Rellekka",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_2bbf7eb364ab8dc6",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Palm trees, a rowdy pirate pub, and a very grumpy tree with a face down by the docks. Someone tried to push me into a room full of spinning blades. Too warm and far too pointy here.",
+        "targets": [
+          {
+            "name": "Brimhaven",
+            "min_x": 2730,
+            "max_x": 2815,
+            "min_y": 3150,
+            "max_y": 3230
+          }
+        ],
+        "explanation": "Brimhaven is a pirate-tinged Karamjan port featuring the Dead Man's Chest pub, the Brimhaven Agility Arena, and a spirit tree patch."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Brimhaven",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_8ca3ad5095c3bb0f",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I rattled here in the back of an armed jungle cart! There are sturdy walls keeping the undead out, anglers pulling trout from a bright river, and folks ducking underground with pickaxes looking for sparkling gems.",
+        "targets": [
+          {
+            "name": "Shilo Village",
+            "min_x": 2824,
+            "max_x": 2874,
+            "min_y": 2947,
+            "max_y": 2997
+          }
+        ],
+        "explanation": "Shilo Village is a walled Karamjan town accessed via Hajedy's cart, famous for its fly-fishing river and underground gem mine."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Shilo_Village_(location)",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_cc951360bd2ec341",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I am standing under the biggest hollow oak I have ever seen, with walkways high up in the branches! Tiny cheerful folk are racing over logs, giant birds are squawking at me, and someone just offered me a flat bread stuffed with worms.",
+        "targets": [
+          {
+            "name": "Tree Gnome Stronghold",
+            "min_x": 2365,
+            "max_x": 2500,
+            "min_y": 3380,
+            "max_y": 3530
+          }
+        ],
+        "explanation": "The Tree Gnome Stronghold is home to the Grand Tree, terrorbirds, Gnome cooking, and the Gnome Stronghold Agility Course."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Tree_Gnome_Stronghold",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_226ae1ed6b6aa35d",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Two rival stone forts across a stream, red and blue flags snapping in the wind, and catapults hurling rocks overhead! Everyone keeps yelling at me to pick a side and grab a banner—I am only a servant!",
+        "targets": [
+          {
+            "name": "Castle Wars",
+            "min_x": 2366,
+            "max_x": 2445,
+            "min_y": 3075,
+            "max_y": 3137
+          }
+        ],
+        "explanation": "Castle Wars is the capture-the-flag minigame in Kandarin where Saradomin and Zamorak teams battle between two forts."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Castle_Wars",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_50a400109a007309",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I stepped off a pier with three painted boats and landed on an island full of purple-robed knights shouting about portals. Weird spiky beasts are swarming a poor fellow in the middle, and I am hiding behind a barricade.",
+        "targets": [
+          {
+            "name": "Pest Control",
+            "min_x": 2625,
+            "max_x": 2690,
+            "min_y": 2563,
+            "max_y": 2680
+          }
+        ],
+        "explanation": "Pest Control is the Void Knights' Outpost minigame where players board novice, intermediate, or veteran landers to defend the Void Knight."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Pest_Control",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_417436a69ec6e1c0",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "The monks at the boat made me hand over my broom and even my butter knife before letting me ashore! It is terribly peaceful here, mind you, with a nice glassblowing furnace, though I feel quite underdressed.",
+        "targets": [
+          {
+            "name": "Entrana",
+            "min_x": 2800,
+            "max_x": 2870,
+            "min_y": 3326,
+            "max_y": 3393
+          }
+        ],
+        "explanation": "Entrana is the peaceful island of Saradominist monks where all weapons and armour are forbidden."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Entrana",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_63ff78d8654b1d44",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I took a barge across the eastern sea and now I am surrounded by towering mushrooms, crabs with spirally shells on the beach, and enormous old bones poking out of every hill. The museum scholars back on the mainland would faint.",
+        "targets": [
+          {
+            "name": "Fossil Island",
+            "min_x": 3636,
+            "max_x": 3842,
+            "min_y": 3680,
+            "max_y": 3900
+          }
+        ],
+        "explanation": "Fossil Island is reached by barge from the Digsite and is famous for Ammonite Crabs, Sulliuscep mushrooms, and fossils."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Fossil_Island",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_3c885fddead4bee1",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "My fingers are numb! Four roaring braziers are fighting off a howling snowstorm, and hooded folk keep yelling at me to grab an axe, chop logs, and feed the flames. I just want a mug of tea!",
+        "targets": [
+          {
+            "name": "Wintertodt Camp",
+            "min_x": 1620,
+            "max_x": 1640,
+            "min_y": 3928,
+            "max_y": 3948
+          }
+        ],
+        "explanation": "Wintertodt Camp sits in northern Kourend, where pyromancers tend four braziers to subdue the Wintertodt."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Wintertodt_Camp",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_e8c6add2917371d0",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Neat ploughed fields as far as I can see, rows of grapevines, and a huge bustling kitchen that smells wonderfully of fresh pies. The farmers here are even prouder of their cabbages than I am of my flagstones.",
+        "targets": [
+          {
+            "name": "Hosidius",
+            "min_x": 1700,
+            "max_x": 1830,
+            "min_y": 3500,
+            "max_y": 3640
+          }
+        ],
+        "explanation": "Hosidius is Kourend's agricultural house, home to the Hosidius Kitchen, vinery, and sprawling farmlands."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Hosidius",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_00a021cdbae97e36",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Purple glowing spires everywhere, a towering library where the books keep fluttering off the shelves, and quiet robed scholars chatting politely with floating spirits. Very tidy, yet deeply unsettling.",
+        "targets": [
+          {
+            "name": "Arceuus",
+            "min_x": 1575,
+            "max_x": 1770,
+            "min_y": 3715,
+            "max_y": 3880
+          }
+        ],
+        "explanation": "Arceuus is Kourend's magical house, known for its dark essence crystals, sprawling library, and necromancy."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Arceuus",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_b70ac740d08a3d77",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Sun-baked marble streets, a bustling golden bazaar, and the roar of a massive fighting arena just to the north! I feel awfully scruffy standing here in my old castle tunic—this place is enormous.",
+        "targets": [
+          {
+            "name": "Civitas illa Fortis",
+            "min_x": 1615,
+            "max_x": 1792,
+            "min_y": 3075,
+            "max_y": 3195
+          }
+        ],
+        "explanation": "Civitas illa Fortis is the gleaming capital of Varlamore, home to the Grand Bazaar and the Fortis Colosseum."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Civitas_illa_Fortis",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_ba4f2910ce8d2b06",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "A dusty canyon town where every single person I asked for directions introduced himself as Ali! Camels are spitting outside the walls, and ruffians keep glaring at me from behind the curtains.",
+        "targets": [
+          {
+            "name": "Pollnivneach",
+            "min_x": 3340,
+            "max_x": 3380,
+            "min_y": 2945,
+            "max_y": 3010
+          }
+        ],
+        "explanation": "Pollnivneach is the Kharidian canyon town where virtually every resident is named Ali, known for its camels and bandits."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Pollnivneach",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_9103bedf37299f59",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I somehow squeezed through a dense western forest into a secret clearing full of tall elves singing crystals into tools. There is a lovely fruit patch here, and not a single signpost back to the main road.",
+        "targets": [
+          {
+            "name": "Lletya",
+            "min_x": 2318,
+            "max_x": 2358,
+            "min_y": 3148,
+            "max_y": 3190
+          }
+        ],
+        "explanation": "Lletya is the hidden elven village in Tirannwn, known for crystal singing and its fruit tree patch."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Lletya",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_1b72266092fc069d",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Crimson banners, jagged dark spires, and very pale ladies and gentlemen in fine red clothes who keep sniffing my neck and asking why I am not wearing a hood. I am crouching behind a planter.",
+        "targets": [
+          {
+            "name": "Darkmeyer",
+            "min_x": 3525,
+            "max_x": 3670,
+            "min_y": 3333,
+            "max_y": 3400
+          }
+        ],
+        "explanation": "Darkmeyer is the upper-tier vampyre city in Morytania where humans must wear Vyre noble clothing to avoid being attacked."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Darkmeyer",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_615706417528afc7",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Crumbling wooden shacks in a gloomy southern swamp. The poor townsfolk are hammering boards over a ruined bank, and the tavern looks one stiff breeze away from collapsing. Nobody here has eaten properly in weeks.",
+        "targets": [
+          {
+            "name": "Burgh de Rott",
+            "min_x": 3478,
+            "max_x": 3532,
+            "min_y": 3197,
+            "max_y": 3245
+          }
+        ],
+        "explanation": "Burgh de Rott is the dilapidated Morytania village rebuilt during In Aid of the Myreque."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Burgh_de_Rott",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_7ba4c05992f7e88e",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Eyepatches, rum barrels, and a rowdy brewery full of pirates—and when I peeked into the jungle out back, something shrieked so loud my knees gave out! Whoever gave this island its cheerful name was having a laugh.",
+        "targets": [
+          {
+            "name": "Mos Le'Harmless",
+            "min_x": 3646,
+            "max_x": 3850,
+            "min_y": 2932,
+            "max_y": 3071
+          }
+        ],
+        "explanation": "Mos Le'Harmless is the pirate island south-east of Morytania, home to the Trouble Brewing brewery and Cave Horrors."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Mos_Le%27Harmless",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_7bd6dacd6d46d844",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "I drifted onto a crescent-shaped northern island where mages in starry robes immediately shooed me back toward the docks for not wearing the right necklace. Something about a spellbook made of dreams—I only wanted directions!",
+        "targets": [
+          {
+            "name": "Lunar Isle",
+            "min_x": 2050,
+            "max_x": 2170,
+            "min_y": 3845,
+            "max_y": 3955
+          }
+        ],
+        "explanation": "Lunar Isle is the home of the Moon Clan in the Fremennik Sea, requiring a Seal of Passage and unlocking the Lunar spellbook."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Lunar_Isle",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_b548bf9765a97d91",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Shaggy yaks munching in the snow, tall arctic pines, and a proud burgher who spent ten whole minutes complaining to me about the king across the bridge. Lovely soft wool on those beasts, though.",
+        "targets": [
+          {
+            "name": "Neitiznot",
+            "min_x": 2307,
+            "max_x": 2368,
+            "min_y": 3780,
+            "max_y": 3842
+          }
+        ],
+        "explanation": "Neitiznot is the western Fremennik isle ruled by Burgher Mawnis Burowgar, known for its yaks, arctic pines, and rivalry with Jatizso."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Neitiznot",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_07183044449c9bd3",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "A chilly northern town where the king just tried to tax me for breathing the air! Ice trolls are stomping right outside the gate, and everyone here seems furious at the island next door.",
+        "targets": [
+          {
+            "name": "Jatizso",
+            "min_x": 2370,
+            "max_x": 2430,
+            "min_y": 3778,
+            "max_y": 3835
+          }
+        ],
+        "explanation": "Jatizso is the eastern Fremennik isle ruled by King Gjuki Sorvott IV, known for its heavy taxes, ice trolls, and feud with Neitiznot."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Jatizso",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_087d68d905f43057",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "A freezing island where the locals keep handing me a rake and asking if I am their new regent! One fellow told me to chop maple logs to boost my approval. I only sweep a courtyard—I do not run a kingdom!",
+        "targets": [
+          {
+            "name": "Miscellania",
+            "min_x": 2495,
+            "max_x": 2572,
+            "min_y": 3840,
+            "max_y": 3902
+          }
+        ],
+        "explanation": "Miscellania is the Fremennik island kingdom players manage by keeping citizen approval high through chores like raking and woodcutting."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Miscellania",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_18cbc66547615634",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "A quiet desert oasis! I touched a gleaming statue in the shrine and my aching knees felt twenty years younger. There is a stall selling chocolate ices, and I swear I just saw a genie duck down a crack in the sand.",
+        "targets": [
+          {
+            "name": "Nardah",
+            "min_x": 3400,
+            "max_x": 3452,
+            "min_y": 2890,
+            "max_y": 2940
+          }
+        ],
+        "explanation": "Nardah is a desert town featuring the Elidinis Statuette, Rokuh's choc-ice stall, and a genie in a nearby crevice."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Nardah",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_ef9d38fa2d62cdb6",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "A walled golden desert city swarming with locusts! A giant stone lion outside asked me a riddle I could not answer, and folks keep running out of a pyramid clutching urns and yelping about snakes.",
+        "targets": [
+          {
+            "name": "Sophanem",
+            "min_x": 3275,
+            "max_x": 3325,
+            "min_y": 2750,
+            "max_y": 2810
+          }
+        ],
+        "explanation": "Sophanem is the southern desert city featuring the Sphinx, a plague of locusts, and the Pyramid Plunder minigame."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Sophanem",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_acdfab80e89af046",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Rickety wooden walkways perched over a bubbling green marsh, and hooded folk chanting toward a massive three-headed serpent out in the water! I am walking backwards very, very carefully.",
+        "targets": [
+          {
+            "name": "Zul-Andra",
+            "min_x": 2180,
+            "max_x": 2215,
+            "min_y": 3045,
+            "max_y": 3075
+          }
+        ],
+        "explanation": "Zul-Andra is the swamp settlement in Tirannwn inhabited by cultists who worship Zulrah."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Zul-Andra",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_f8e7fb473bd9723b",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Terraced vineyards overlooking a breezy south-western bay, stacks of wine casks by a quiet little harbour, and not a goblin or giant rat in sight. Honestly, I might not even tell the Duke where I am.",
+        "targets": [
+          {
+            "name": "Aldarin",
+            "min_x": 1350,
+            "max_x": 1445,
+            "min_y": 2900,
+            "max_y": 2985
+          }
+        ],
+        "explanation": "Aldarin is the coastal Varlamore town in the far south-west, famous for its vineyards, wine trade, and quiet harbour."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Aldarin",
+      "difficulty": "hard"
     }
   ]
 }
