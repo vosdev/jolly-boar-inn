@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Linux system with at least 3GiB worth of memory
+- Linux system with at least 3 GiB of memory
 - Docker
 - `make`
 - `git`
@@ -48,7 +48,7 @@ Besides assets, some questions are dynamically generated based on Grand Exchange
 
 ## Update instructions
 
-1. git pull
+1. `git pull`
 2. `make all` to make sure all assets are up to date.
 3. `make deploy`
 
