@@ -191,6 +191,8 @@ def test_a_surprise_is_drawn_at_the_start_and_counted_before_it(client: TestClie
 
 
 def test_a_public_lobby_lists_its_rounds_as_they_are_picked(client: TestClient) -> None:
+    manager = client.app.state.rooms  # type: ignore[attr-defined]
+    manager.settings = manager.settings.model_copy(update={"public_rooms": True})
     body = {"returning": False, "display_name": "Host", "public": True, "settings": {"modes": []}}
     created = client.post("/api/rooms", json=body).json()
     code = created["code"].upper()

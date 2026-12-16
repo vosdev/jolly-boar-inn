@@ -821,7 +821,7 @@ After 10 per address in 10 minutes, any token attempt is 429 until the window fr
   and a free seat, at most 2 per creating address (kept in memory; rooms with a second player
   win), as `{code, host: {id, display_name, avatar}, players, max_players, rounds,
   modes?}`, `modes` left out with `hide_rounds`. Every caller shares one copy for 5 s.
-  `PUBLIC_ROOMS=false` makes it `[]`.
+  Off by default (`PUBLIC_ROOMS=false`), making it `[]`.
 - `returning` says the browser had a `jbi:profile` when the page loaded. It, `theme` (a picked one
   only), `device` (`mobile` for a coarse pointer, else `desktop`) and `via` (`public`, `invite`,
   `code` typed on Home, or a plain `link`) are counted, never stored; a request's only once let in.
