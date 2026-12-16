@@ -19,6 +19,14 @@ export async function roomHours(): Promise<number | null> {
   )
 }
 
+/** Whether this server lists public rooms; false where it could not say. */
+export async function publicRooms(): Promise<boolean> {
+  return loadConfig().then(
+    (config) => config.public_rooms,
+    () => false,
+  )
+}
+
 /** For tests: forget the config fetched so far. */
 export function clearConfigCache(): void {
   loading = null

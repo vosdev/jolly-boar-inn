@@ -63,7 +63,7 @@ beforeEach(() => {
   vi.mocked(api.deleteRoom).mockResolvedValue(undefined)
   vi.mocked(api.getModes).mockResolvedValue(structuredClone(PACING))
   vi.mocked(api.getFreeCode).mockResolvedValue('AbyssalWhip')
-  vi.mocked(api.getConfig).mockResolvedValue({ room_ttl_hours: 48 })
+  vi.mocked(api.getConfig).mockResolvedValue({ room_ttl_hours: 48, public_rooms: true })
   vi.mocked(api.createRoom).mockResolvedValue({
     code: 'ABYSSAL',
     session: 's',
@@ -175,6 +175,15 @@ describe('Create', () => {
     const panel = screen.getByRole('region', { name: 'Your room' }).textContent ?? ''
     expect(panel).toContain('locked once you open the doors')
     expect(panel).not.toContain('Rooms stay open')
+  })
+
+  it('offers no Public rooms where the server lists none, a kept draft included', async () => {
+    vi.mocked(api.getConfig).mockResolvedValue({ room_ttl_hours: 48, public_rooms: false })
+    localStorage.setItem('jbi:draft', JSON.stringify({ access: 'public' }))
+    await loaded(...BOTH)
+    await waitFor(() => expect(radioIn('Who can join', 'Room code').checked).toBe(true))
+    expect(screen.queryByRole('radio', { name: 'Public' })).toBeNull()
+    expect(screen.getByRole('radio', { name: 'Invite link' })).toBeTruthy()
   })
 
   it('seats a host with no profile yet as a cat, not the boar', async () => {
