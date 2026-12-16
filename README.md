@@ -12,7 +12,7 @@ An Oldschool RuneScape themed trivia game, playable in your browser on mobile an
 
 Create your lobby, customize it and play with your friends or clan.
 
-With 15 game modes available, there is enough for everyone's liking. You can even mix in custom questions to add a personal flair for your clan trivia game night.
+With over 20 game modes available, there is enough for everyone's liking. You can even mix in custom questions to add a personal flair for your clan trivia game night.
 
 Use the public version available at https://jollyboar.com, or [self-host](SELFHOST.md) your own version for your clan.
 
