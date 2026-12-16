@@ -180,12 +180,13 @@ export function getCredits(): Promise<{ authors: Author[] }> {
   return request<{ authors: Author[] }>('/api/credits')
 }
 
-/** `GET /api/config`: the instance settings the copy quotes. */
+/** `GET /api/config`: the instance settings the pages follow. */
 export interface InstanceConfig {
   room_ttl_hours: number
+  public_rooms: boolean
 }
 
-/** The instance settings the copy quotes; `lib/config.ts` caches it. */
+/** The instance settings; `lib/config.ts` caches it. */
 export function getConfig(): Promise<InstanceConfig> {
   return request<InstanceConfig>('/api/config')
 }

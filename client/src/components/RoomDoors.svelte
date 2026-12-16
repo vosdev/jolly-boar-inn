@@ -7,7 +7,7 @@
   import { onMount } from 'svelte'
 
   import type { RoomAccess } from '../lib/api'
-  import { roomHours } from '../lib/config'
+  import { publicRooms, roomHours } from '../lib/config'
   import Segmented from './Segmented.svelte'
   import Switch from './Switch.svelte'
 
@@ -44,15 +44,22 @@
 
   const id = $props.id()
   let hours = $state<number | null>(null)
+  let listed = $state(false)
+  const options = $derived(ACCESS.filter((option) => listed || option.value !== 'public'))
 
   onMount(() => {
     void roomHours().then((loaded) => (hours = loaded))
+    void publicRooms().then((loaded) => {
+      listed = loaded
+      // A draft kept from before may still ask for what this server no longer offers.
+      if (!loaded && access === 'public') access = 'code'
+    })
   })
 </script>
 
 <section class="panel doors" aria-labelledby="{id}-title">
   <h2 id="{id}-title">Your room</h2>
-  <Segmented legend="Who can join" hideLegend options={ACCESS} bind:value={access} />
+  <Segmented legend="Who can join" hideLegend {options} bind:value={access} />
   <p class="note">{ACCESS.find((option) => option.value === access)?.note}</p>
   <Switch label="Surprise rounds" checked={hideRounds} onclick={() => (hideRounds = !hideRounds)} />
   <p class="note">Hide the chosen game modes from players in the lobby.</p>
