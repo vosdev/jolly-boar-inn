@@ -9,6 +9,7 @@ import io
 import json
 import shutil
 import sys
+import time
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -32,10 +33,20 @@ def disk_zip() -> bytes:
     """A ``disk.zip`` with the files a cache has, and one it should never unpack."""
     body = io.BytesIO()
     with zipfile.ZipFile(body, "w") as archive:
-        archive.writestr("cache/main_file_cache.dat2", b"data")
-        archive.writestr("cache/main_file_cache.idx255", b"index")
-        archive.writestr("cache/../../outside", b"no")
+        # Fixed stamps: the pin and the fetch each build a zip, and the clock must not tell them apart.
+        for name, data in (
+            ("cache/main_file_cache.dat2", b"data"),
+            ("cache/main_file_cache.idx255", b"index"),
+            ("cache/../../outside", b"no"),
+        ):
+            archive.writestr(zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0)), data)
     return body.getvalue()
+
+
+def test_the_test_zip_is_the_same_whenever_it_is_built(monkeypatch: pytest.MonkeyPatch) -> None:
+    first = disk_zip()
+    monkeypatch.setattr(time, "localtime", lambda *_: time.gmtime(1_900_000_000))
+    assert disk_zip() == first
 
 
 def pin_of(body: bytes, cache_id: int = 2752) -> gen_map.Pin:
