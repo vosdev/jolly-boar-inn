@@ -21,6 +21,7 @@ beforeEach(() => {
 afterEach(() => {
   pricesAsOf.byMode = {}
   questionCounts.counts = null
+  document.head.querySelector('meta[name="faro-url"]')?.remove()
   vi.unstubAllGlobals()
 })
 
@@ -61,6 +62,19 @@ describe('Footer', () => {
     expect(
       screen.getByText(
         'We only count games and rounds played per day. No cookies, no personal data.',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('mentions performance measurement when Faro reporting is configured', () => {
+    const meta = document.createElement('meta')
+    meta.name = 'faro-url'
+    meta.content = '/faro/collect'
+    document.head.append(meta)
+    render(Footer)
+    expect(
+      screen.getByText(
+        'We measure performance and count games and rounds played per day. No cookies, no personal data.',
       ),
     ).toBeTruthy()
   })

@@ -15,6 +15,7 @@
   import Icon from './Icon.svelte'
   import QuestionCounts from './QuestionCounts.svelte'
   import { asOfDate } from '../lib/dates'
+  import { faroUrl } from '../lib/faro'
   import { DISCORD_URL, LICENSE_URL, REPO_URL, VERSION_LABEL, WIKI_URL } from '../lib/links'
   import { HOW_TO_PATH } from '../lib/seo'
   import { loadPricesAsOf, newestAsOf, pricesAsOf } from '../lib/pricesAsOf.svelte'
@@ -73,6 +74,7 @@
   }
 
   const asOf = $derived(newestAsOf(pricesAsOf.byMode))
+  const faroEnabled = faroUrl() !== null
 
   $effect(() => {
     void loadPricesAsOf()
@@ -92,7 +94,14 @@
       </ul>
     </nav>
     <p>RuneScape and RuneScape Old School are the trademarks of Jagex Limited.</p>
-    <p>We only count games and rounds played per day. No cookies, no personal data.</p>
+    <p>
+      {#if faroEnabled}
+        We measure performance and count games and rounds played per day. No cookies, no personal
+        data.
+      {:else}
+        We only count games and rounds played per day. No cookies, no personal data.
+      {/if}
+    </p>
     <ul>
       <li>
         <a class="repo" href={REPO_URL} target="_blank" rel="noopener">
