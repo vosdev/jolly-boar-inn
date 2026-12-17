@@ -10,7 +10,7 @@ After months of building and fine-tuning, Jolly Boar Inn 1.0 is here! It's an Ol
 - **Team against team:** Pledge allegiance to up to 6 gods (Saradomin, Zamorak, Guthix, Armadyl, Bandos, Zaros).
 - **On the sofa (TV mode):** Put the questions up on a big screen while everyone answers on their phones.
 - **Daily Challenge:** Play a fresh solo quiz every day, track your streak (Available from January 1st).
-- **Private & public rooms:** Share a memorable room code or invite link, or hop into an open table.
+- **Private & public rooms:** Share a memorable room code or invite link.
 
 ### 22 game modes, each with its own OSRS host
 

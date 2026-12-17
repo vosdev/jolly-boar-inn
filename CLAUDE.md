@@ -28,7 +28,6 @@ Kahoot-style OSRS quiz game. Server: Python 3.14, FastAPI, asyncpg with hand-wri
 - Before starting an issue, read the issues on its `Related:` line too. Propose taking the small ones (a bug, a tweak, a few files) into the same PR; never a placeholder or a large feature.
 - Ask before deciding anything a player can see, or anything in the websocket protocol, the database schema, scoring or room settings. Decide internal details yourself and list them in your reply.
 - Departing from architecture.md needs my OK. Then update architecture.md in the same PR.
-- As long as we are on major version 0, there is no need to take compatibility with previous versions into account.
 
 ## Tests
 
@@ -43,7 +42,6 @@ Kahoot-style OSRS quiz game. Server: Python 3.14, FastAPI, asyncpg with hand-wri
 ## Git and PRs
 
 - Always branch: `<N>-<slug>` for issue N (`82-release-order`), a short descriptive name otherwise. A PR for an issue says `Closes #N`, one line per issue it closes.
-- Every PR but Dependabot's bumps the version once, however many issues it closes: minor if any is a `feature` or `design` issue, patch otherwise. Update `VERSION`, `server/pyproject.toml` and `client/package.json` together, then run `cd server && uv lock`. Add the version to `CHANGELOG.md` (`## <version> - <D Mon YYYY>`), dated today, in player-facing language.
 - PR descriptions under 10 lines.
 - Give each new issue a milestone and a board Size: XS a line or a doc, S a few files, M one module with its tests, L several modules or a protocol or schema change, XL too big, so split it. When you start an issue, set its Status to In progress; the board adds issues and marks them Done on merge by itself. Item, field and option ids for `gh project item-edit` come from `gh project item-list 3 --owner vosdev` and `gh project field-list 3 --owner vosdev`.
 - No attribution footers on PRs or issues
