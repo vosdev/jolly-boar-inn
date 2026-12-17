@@ -47,7 +47,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # what the checkout ignores; Docker Desktop shows the mount point as root's, so git is told to
 # trust it. The scripts and the app package come from the mounted repo, so a run uses the
 # checkout's code rather than the code this image was built with.
-FROM python:3.14.10-slim-trixie AS data
+FROM python:3.14.11-slim-trixie AS data
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/* \
@@ -88,7 +88,7 @@ COPY --from=map-render /build/target/*.jar /opt/map-render/
 # ---- Stage 3: runtime ------------------------------------------------------
 # Same image the uv base is built from, so the venv's interpreter symlink into
 # /usr/local and the absolute shebang in .venv/bin/uvicorn still resolve.
-FROM python:3.14.10-slim-trixie AS runtime
+FROM python:3.14.11-slim-trixie AS runtime
 
 # `make image` passes the contents of /VERSION; a plain `docker build` leaves it unset.
 ARG VERSION=dev
