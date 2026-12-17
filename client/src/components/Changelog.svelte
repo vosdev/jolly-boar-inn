@@ -1,10 +1,16 @@
 <script lang="ts">
   /**
-   * What's new, as a sheet opened from the footer's version: each minor with its date and
-   * summary, its patches nested above it, newest first.
+   * What's new, as a sheet opened from the footer's version: parsed from `/CHANGELOG.md`,
+   * each minor or milestone with its date and markdown body, patches nested above their minor.
    */
-  import { CHANGELOG, groupByMinor, type ChangelogEntry } from '../lib/changelog'
-  import { asOfDate } from '../lib/dates'
+  import {
+    CHANGELOG,
+    groupByMinor,
+    parseChangelogDate,
+    type ChangelogBlock,
+    type ChangelogEntry,
+    type InlineSpan,
+  } from '../lib/changelog'
   import { RELEASES_URL, versionLabel } from '../lib/links'
   import Sheet from './Sheet.svelte'
   import SheetHead from './SheetHead.svelte'
@@ -16,61 +22,101 @@
 </script>
 
 {#snippet head(entry: ChangelogEntry)}
+  {@const iso = parseChangelogDate(entry.date)}
   <span class="version">{versionLabel(entry.version)}</span>
-  <time datetime={entry.date}>{asOfDate(entry.date)}</time>
+  {#if iso !== null}
+    <time datetime={iso}>{entry.date}</time>
+  {:else}
+    <span class="when">{entry.date}</span>
+  {/if}
 {/snippet}
 
-<Sheet labelledby="{id}-title" {onclose}>
+{#snippet inline(spans: InlineSpan[])}
+  {#each spans as span, i (i)}
+    {#if span.kind === 'strong'}
+      <strong>{span.text}</strong>
+    {:else if span.kind === 'em'}
+      <em>{span.text}</em>
+    {:else if span.kind === 'code'}
+      <code>{span.text}</code>
+    {:else}
+      {span.text}
+    {/if}
+  {/each}
+{/snippet}
+
+{#snippet body(blocks: ChangelogBlock[])}
+  <div class="entry-body">
+    {#each blocks as block, i (i)}
+      {#if block.kind === 'heading'}
+        <h3 class="subheading">{block.text}</h3>
+      {:else if block.kind === 'paragraph'}
+        <p class="text">{@render inline(block.spans)}</p>
+      {:else}
+        <ul class="bullets">
+          {#each block.items as item, j (j)}
+            <li>{@render inline(item)}</li>
+          {/each}
+        </ul>
+      {/if}
+    {/each}
+  </div>
+{/snippet}
+
+<Sheet labelledby="{id}-title" wide full {onclose}>
   <SheetHead id="{id}-title" {onclose}>What's new</SheetHead>
   <ol class="groups">
     {#each groups as group (group.key)}
-      <li>
+      <li class="group">
         {#if group.patches.length > 0}
           <ol class="patches">
             {#each group.patches as patch (patch.version)}
               <li>
                 <p class="head">{@render head(patch)}</p>
-                <p class="text">{patch.text}</p>
+                {@render body(patch.blocks)}
               </li>
             {/each}
           </ol>
         {/if}
         {#if group.minor !== null}
           <p class="head">{@render head(group.minor)}</p>
-          <p class="text">{group.minor.text}</p>
+          {@render body(group.minor.blocks)}
         {/if}
       </li>
     {/each}
   </ol>
-  <p class="all">
-    <a class="link" href={RELEASES_URL} target="_blank" rel="noopener">All releases on GitHub</a>
-  </p>
-  <button type="button" class="primary done" onclick={onclose}>Got it</button>
+  {#snippet footer()}
+    <div class="actions">
+      <a class="link" href={RELEASES_URL} target="_blank" rel="noopener">All releases on GitHub</a>
+      <button type="button" class="primary done" onclick={onclose}>Got it</button>
+    </div>
+  {/snippet}
 </Sheet>
 
 <style>
-  ol {
+  .groups,
+  .patches {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* The list scrolls on its own, so focus landing on the buttons below it still shows the
-     newest versions first. */
   .groups {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
-    max-height: min(60dvh, 32rem);
-    overflow-y: auto;
-    scrollbar-width: thin;
+    gap: 1.25rem;
+  }
+
+  .group + .group {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
   }
 
   .patches {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    margin-bottom: 0.4rem;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
     padding-left: 0.85rem;
     border-left: 2px solid var(--line);
   }
@@ -81,30 +127,86 @@
 
   .head {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: 0.5rem;
   }
 
   .version {
+    font-size: 1.05rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
-  time {
+  .patches .version {
+    font-size: 0.95rem;
+  }
+
+  time,
+  .when {
     color: var(--muted);
     font-size: 0.85rem;
   }
 
-  .patches .text {
+  .entry-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-top: 0.3rem;
+    line-height: 1.5;
+  }
+
+  .patches .entry-body {
     font-size: 0.9rem;
   }
 
-  .all {
-    margin-top: 1rem;
+  .subheading {
+    margin: 0.55rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .bullets li::marker {
+    color: var(--muted);
+  }
+
+  code {
+    font-size: 0.9em;
+    padding: 0.05rem 0.25rem;
+    border-radius: 4px;
+    background: var(--well);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
   }
 
   .done {
-    width: 100%;
-    margin-top: 1rem;
+    min-width: 8rem;
+  }
+
+  @media (max-width: 49.99rem) {
+    .actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .done {
+      width: 100%;
+    }
   }
 </style>

@@ -16,8 +16,8 @@ COPY data/player-names.json ../data/player-names.json
 COPY data/room-words.json ../data/room-words.json
 COPY data/pets.json data/assets.json data/map.json ../data/
 COPY schema/question.schema.json schema/modes.json ../schema/
-# The app's version, which the top bar shows (ideas/architecture.md, Versioning).
-COPY VERSION ../VERSION
+# The app's version and changelog, which the top bar and footer show (ideas/architecture.md, Versioning).
+COPY VERSION CHANGELOG.md ../
 # A selfhoster's name, logo and default theme are baked into the bundle (.env.example).
 ARG PUBLIC_SITE_NAME PUBLIC_SITE_LOGO PUBLIC_HERO_NAME PUBLIC_DEFAULT_THEME
 COPY branding/ ../branding/
