@@ -44,6 +44,11 @@ export function groupByMinor(entries: ChangelogEntry[]): ChangelogGroup[] {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.296.3',
+    date: '2026-12-17',
+    text: 'Keep a map-building check from failing at random on slow machines',
+  },
+  {
     version: '0.296.2',
     date: '2026-12-16',
     text: 'Hide the Public room choice on inns that do not list public rooms',
