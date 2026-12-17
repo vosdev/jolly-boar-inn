@@ -33,7 +33,7 @@ def disk_zip() -> bytes:
     """A ``disk.zip`` with the files a cache has, and one it should never unpack."""
     body = io.BytesIO()
     with zipfile.ZipFile(body, "w") as archive:
-        # Fixed stamps: the pin and the fetch each build a zip, and the clock must not tell them apart.
+        # Fixed stamps, so the pin and the fetch agree whatever the clock says.
         for name, data in (
             ("cache/main_file_cache.dat2", b"data"),
             ("cache/main_file_cache.idx255", b"index"),
