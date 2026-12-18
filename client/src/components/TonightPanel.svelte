@@ -203,6 +203,8 @@
       ? null
       : `${roundsWord} · ${surprise ? 'at least ' : ''}${totalCount} question${totalCount === 1 ? '' : 's'} · ${duration}`,
   )
+  /** The summary beside the tag chips: the Running order beside it already counts the questions. */
+  const rosterSummary = $derived(summary === null ? null : `${roundsWord} · ${duration}`)
   const tally = $derived(
     `${questionCount} question${questionCount === 1 ? '' : 's'} in the rounds` +
       (eventCount > 0 ? `, plus ${eventCount} random event${eventCount === 1 ? '' : 's'}.` : '.'),
@@ -378,7 +380,7 @@
           {playable}
           picked={tickedModes}
           shown={narrow ? null : shown}
-          aside={narrow ? null : summary}
+          aside={narrow ? null : rosterSummary}
           ontoggle={toggle}
           onshow={(mode) => (shown = mode)}
         />
