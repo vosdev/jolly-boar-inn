@@ -351,7 +351,7 @@ describe('Create', () => {
     for (const name of BOTH) {
       expect((screen.getByRole('checkbox', { name }) as HTMLInputElement).checked).toBe(false)
     }
-    expect(status()).toBe('None yet')
+    expect(document.querySelector('.sum')).toBeNull()
     expect(document.body.textContent).toContain('Pick at least one round to start.')
     await pick('More or Less')
     expect(status()).toBe('1 round · 5 questions · ~2 min')
@@ -401,6 +401,13 @@ describe('Create', () => {
       ['Name that thing', []],
     ])
     expect(rows.find(([label]) => label === 'Prices and puzzles')?.[1]).toEqual(BOTH)
+  })
+
+  it("says what the game adds up to beside the chips, leaving the tabs' row alone", async () => {
+    await loaded('More or Less')
+    const chips = screen.getByRole('group', { name: 'Light up a kind of round' })
+    expect(chips.querySelector('.sum')?.textContent).toBe('1 round · 5 questions · ~2 min')
+    expect(document.querySelector('.head .sum')).toBeNull()
   })
 
   it('dims the faces without the tag lit up, and lights them all again', async () => {
@@ -496,7 +503,7 @@ describe('Create', () => {
   it('keeps the order choice in place with nothing picked', async () => {
     await loaded(...BOTH)
     await pick(...BOTH)
-    expect(status()).toBe('None yet')
+    expect(status()).toBe('')
     expect(screen.getByRole('radio', { name: 'Shuffled' })).toBeTruthy()
   })
 
@@ -677,7 +684,7 @@ describe('Create', () => {
     await submitted()
     cleanup()
     await loaded()
-    expect(status()).toBe('None yet')
+    expect(status()).toBe('')
   })
 
   it('names who got it wrong unless the host turns it off', async () => {
@@ -913,6 +920,13 @@ describe('Create on a phone', () => {
   function strip(): HTMLElement | null {
     return document.querySelector<HTMLElement>('.toast')
   }
+
+  it("says what the game adds up to under its title, with the chips' row left to the chips", async () => {
+    await loaded('More or Less')
+    expect(document.querySelector('.head .sum')?.textContent).toBe('1 round · 5 questions · ~2 min')
+    const chips = screen.getByRole('group', { name: 'Light up a kind of round' })
+    expect(chips.querySelector('.sum')).toBeNull()
+  })
 
   it('says what a tap did in a strip at the foot, in place of the host card', async () => {
     await loaded()

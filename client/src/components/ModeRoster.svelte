@@ -18,6 +18,7 @@
     playable,
     picked,
     shown,
+    aside = null,
     ontoggle,
     onshow,
   }: {
@@ -26,6 +27,8 @@
     picked: readonly string[]
     /** The face on the host card, outlined here. */
     shown: string | null
+    /** At the far end of the chips' row: what the game adds up to. */
+    aside?: string | null
     ontoggle: (id: string, on: boolean) => void
     onshow: (id: string) => void
   } = $props()
@@ -54,7 +57,6 @@
 
 <div class="roster">
   <div class="light" role="group" aria-label="Light up a kind of round">
-    <span class="lead">Light up</span>
     {#each ROSTER_TAGS as tag (tag)}
       <button
         type="button"
@@ -65,6 +67,7 @@
         {tag} <span class="n">{counts[tag]}</span>
       </button>
     {/each}
+    {#if aside !== null}<p class="sum">{aside}</p>{/if}
   </div>
   <div class="rows">
     {#each rows as row (row.id)}
@@ -137,7 +140,8 @@
     gap: 0.4rem;
   }
 
-  .lead {
+  .sum {
+    margin: 0 0 0 auto;
     color: var(--muted);
     font-size: 0.85rem;
   }
@@ -161,12 +165,8 @@
     color: var(--accent-ink);
   }
 
-  /* On a phone the four chips take the whole row; the group's name says what they do. */
+  /* On a phone the four chips share the whole row. */
   @container (max-width: 36rem) {
-    .lead {
-      display: none;
-    }
-
     .light {
       flex-wrap: nowrap;
     }

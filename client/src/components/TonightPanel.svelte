@@ -197,9 +197,10 @@
       ? `${randomRounds} surprise round${randomRounds === 1 ? '' : 's'}`
       : `${rounds.length} round${rounds.length === 1 ? '' : 's'}`,
   )
+  /** What the game adds up to, or null with nothing picked. */
   const summary = $derived(
     !picked
-      ? 'None yet'
+      ? null
       : `${roundsWord} · ${surprise ? 'at least ' : ''}${totalCount} question${totalCount === 1 ? '' : 's'} · ${duration}`,
   )
   const tally = $derived(
@@ -332,7 +333,8 @@
   <div class="head">
     <div class="title">
       <h2 id="{id}-title">Tonight's game</h2>
-      <p class="sum">{summary}</p>
+      <!-- Beside the roster on a wide panel: here its changing width moved the tabs. -->
+      {#if narrow && summary !== null}<p class="sum">{summary}</p>{/if}
     </div>
     <div class="tabs" role="tablist" aria-label="Tonight's settings">
       {#each TABS as one, index (one.id)}
@@ -367,6 +369,7 @@
       {:else if pacing === null}
         <p class="note">Loading game modes…</p>
       {:else if surprise}
+        {#if !narrow && summary !== null}<p class="sum">{summary}</p>{/if}
         <p class="count">{roundsWord}, drawn when the game starts</p>
         <p class="note">Nobody sees the rounds — not even you — until each one starts.</p>
         <button type="button" onclick={() => (surprise = false)}>Choose the rounds instead</button>
@@ -375,6 +378,7 @@
           {playable}
           picked={tickedModes}
           shown={narrow ? null : shown}
+          aside={narrow ? null : summary}
           ontoggle={toggle}
           onshow={(mode) => (shown = mode)}
         />
