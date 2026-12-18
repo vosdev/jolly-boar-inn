@@ -125,6 +125,12 @@ export function suggestRulesOf(mode: string): SuggestRules | undefined {
   return SUGGESTIBLE.get(mode)
 }
 
+/** Whether every question of `mode`'s rounds is pinned on the world map. */
+export function isMapRound(mode: string): boolean {
+  const types = rulesOf(mode)?.types ?? []
+  return types.length > 0 && types.every((type) => type === 'map_pin')
+}
+
 /**
  * How a mode's picture shows while a question is open: `shadow` for one that is the whole
  * question, `build` for one that builds up, `reveal` for one held back until the reveal. A

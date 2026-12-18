@@ -6,6 +6,7 @@ import {
   COMING_SOON,
   MODE_RULES,
   SUGGESTIBLE,
+  isMapRound,
   pictureOf,
 } from './modeRules'
 import { MODES, MODE_FILES, modeCopy } from './modes'
@@ -35,6 +36,16 @@ const NOT_A_LIST = new Set([
   'questionEdits.ts:random_event',
   'reports.ts:random_event',
 ])
+
+describe('isMapRound', () => {
+  it('is a round pinned on the world map only, not a round that never is', () => {
+    expect(isMapRound('lost_in_gielinor')).toBe(true)
+    expect(isMapRound('mark_the_map')).toBe(true)
+    expect(isMapRound('prop_hunt')).toBe(false)
+    expect(isMapRound('bestiary')).toBe(false)
+    expect(isMapRound('scrying_pool')).toBe(false)
+  })
+})
 
 describe('schema/modes.json', () => {
   it('lists every mode under lib/modes/, built or coming soon, and nothing else', () => {

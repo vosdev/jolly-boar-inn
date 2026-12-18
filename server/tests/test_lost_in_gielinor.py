@@ -28,7 +28,6 @@ FALADOR = {"name": "Falador", "min_x": 2935, "max_x": 3066, "min_y": 3309, "max_
 PAYLOAD: dict[str, Any] = {
     "prompt": "Big white walls and knights in white armour. Nice castle. Not my castle.",
     "targets": [FALADOR],
-    "explanation": "The White Knights guard Falador's castle.",
 }
 SUGGESTED = {
     "kind": "question",
@@ -70,7 +69,7 @@ def test_the_mode_is_sound_and_reads_for_ten_seconds_more() -> None:
     assert mode.types == frozenset({"map_pin"})
     assert mode.steps is None and mode.clues == 0
     assert map_pin.ANSWER.seconds(1, "run", 5, mode.extra_answer) == 40
-    assert SUGGESTIBLE["lost_in_gielinor"].explanation
+    assert not SUGGESTIBLE["lost_in_gielinor"].explanation
 
 
 def test_a_described_mode_plays_only_map_pin() -> None:
@@ -91,10 +90,11 @@ def test_an_open_question_carries_the_description_and_no_place() -> None:
         assert map_pin.client_view(payload) == {"prompt": payload["prompt"], "pins": 1}
 
 
-def test_the_reveal_carries_the_place_and_the_explanation() -> None:
+def test_the_reveal_carries_the_place_and_no_explanation() -> None:
     shown = map_pin.reveal(PAYLOAD)
     assert shown["targets"] == [FALADOR]
-    assert shown["explanation"] == PAYLOAD["explanation"]
+    assert "explanation" not in shown
+    assert all("explanation" not in question["payload"] for question in questions())
 
 
 # --- the description --------------------------------------------------------------------
@@ -126,14 +126,14 @@ def test_the_small_words_of_a_name_do_not_count() -> None:
     assert errors(prompt="Out at the edge of a lake, in a fog.", targets=targets) == []
 
 
-def test_a_description_is_of_one_place_and_explained() -> None:
+def test_a_description_is_of_one_place_and_unexplained() -> None:
     second = {**FALADOR, "name": "Lumbridge", "min_x": 3185, "max_x": 3255}
     assert errors(targets=[FALADOR, second]) == [
         "$.payload.targets: 'lost_in_gielinor' describes one place"
     ]
-    payload = {key: value for key, value in PAYLOAD.items() if key != "explanation"}
-    question = envelope(payload, mode="lost_in_gielinor", source="pack", difficulty="easy")
-    assert "explanation" in schema.mode_errors(question)[0]
+    assert errors(explanation="The White Knights guard Falador's castle.") == [
+        "$.payload.explanation: 'lost_in_gielinor' shows no explanation"
+    ]
 
 
 def test_another_map_round_may_name_its_place() -> None:
@@ -210,13 +210,13 @@ def test_points_are_the_distance_from_the_box_however_late(mapped: Any) -> None:
     points = {by_name[pid]: row["points"] for pid, row in closed["results"].items()}
     assert points == {"Zezima": 1000, "Woox": 1000, "Lynx": 500, "Durial": 0}
     assert closed["reveal"]["targets"] == [target]
-    assert closed["reveal"]["explanation"] == payload["explanation"]
+    assert "explanation" not in closed["reveal"]
 
 
 # --- suggesting -------------------------------------------------------------------------
 
 
-def test_a_description_is_suggested_with_its_explanation(client: TestClient) -> None:
+def test_a_description_is_suggested_on_its_own(client: TestClient) -> None:
     suggest(client, suggested(reach=60))
     (row,) = queue(client)["suggestions"]
     assert row["content"]["payload"] == {**PAYLOAD, "reach": 60}
@@ -227,9 +227,8 @@ def test_a_suggestion_naming_its_place_is_refused(client: TestClient) -> None:
     assert "names its place" in found["message"]
 
 
-def test_a_suggestion_needs_an_explanation(client: TestClient) -> None:
-    body = suggested()
-    del body["content"]["payload"]["explanation"]
+def test_a_suggestion_with_an_explanation_is_refused(client: TestClient) -> None:
+    body = suggested(explanation="The White Knights guard Falador's castle.")
     assert "explanation" in refused(client, body)["message"]
 
 

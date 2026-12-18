@@ -23,6 +23,8 @@ export interface Cast {
   tall: boolean
   /** The host above the sheet, speaking in a bubble. */
   speaks: boolean
+  /** A map fills the stage, and a speaker's box stands at its foot instead of above the sheet. */
+  map: boolean
   /** What the screen shows, so a question going from open to revealed stays put. */
   scene: string | null
   /** A random event playing its own entrance (section 12). */
@@ -48,6 +50,10 @@ export const HOST_IN_MS = 200
 export const WORDS_IN_MS = 150
 /** An event's entrance: the host fades out and the scroll slides left (`StageView`). */
 export const ENTER_MOVE_MS = 375
+/** Off a map the whole stage changes, the map fading with the host, so it goes slower. */
+export const OFF_MAP_OUT_MS = 300
+export const OFF_MAP_MOVE_MS = 375
+export const OFF_MAP_IN_MS = 250
 
 /** No hand-over: the new screen is simply there. */
 export const CUT: Handoff = { kind: 'cut', out: 0, move: 0, in: 0, arrival: 0 }
@@ -72,6 +78,19 @@ const ENTER: Handoff = {
   in: 0,
   arrival: WORDS_OUT_MS + ENTER_MOVE_MS,
 }
+const OFF_MAP: Handoff = {
+  kind: 'swap',
+  out: OFF_MAP_OUT_MS,
+  move: OFF_MAP_MOVE_MS,
+  in: OFF_MAP_IN_MS,
+  arrival: OFF_MAP_OUT_MS + OFF_MAP_MOVE_MS + OFF_MAP_IN_MS,
+}
+/** An entrance from a map: the host's box leaves its place at the map's foot first. */
+const ENTER_FROM_MAP: Handoff = {
+  ...ENTER,
+  out: HOST_OUT_MS,
+  arrival: HOST_OUT_MS + ENTER_MOVE_MS,
+}
 
 /** A cast from what a screen says about its stage; the rest is a round's plain stage. */
 export function castOf(parts: Partial<Cast> & { host: string }): Cast {
@@ -80,6 +99,7 @@ export function castOf(parts: Partial<Cast> & { host: string }): Cast {
     guest: null,
     tall: false,
     speaks: false,
+    map: false,
     scene: null,
     entering: false,
     within: Infinity,
@@ -90,7 +110,12 @@ export function castOf(parts: Partial<Cast> & { host: string }): Cast {
 /** Who the room sees standing there, and where. */
 function standing(cast: Cast): string {
   const who = cast.hero !== null ? `hero ${cast.hero}` : (cast.guest ?? cast.host)
-  return `${who} ${cast.speaks ? 'above' : cast.tall ? 'top' : 'foot'}`
+  return `${who} ${cast.speaks ? (cast.map ? 'on the map' : 'above') : cast.tall ? 'top' : 'foot'}`
+}
+
+/** Whether the speaker's box stands somewhere else on `to` than on `from`. */
+export function boxMoves(from: Cast, to: Cast): boolean {
+  return from.speaks && to.speaks && from.map !== to.map
 }
 
 /**
@@ -100,11 +125,21 @@ function standing(cast: Cast): string {
  * stage, the same screen moving on (a question's reveal), and an event already standing
  * are cuts. So is anything under reduced motion, and a screen that could not wait for the
  * hand-over: a question that arrived late must not hide its answers past `answerable_at`.
+ * A speaker's box that changes places, onto a map or off one, leaves and comes back rather
+ * than jumping across the stage, and off a map a little slower.
  */
 export function handoffFor(from: Cast | null, to: Cast, motion = !reducedMotion()): Handoff {
   if (from === null || !motion) return CUT
   if (to.scene !== null && to.scene === from.scene) return CUT
   if (!to.entering && to.guest !== null) return CUT
-  const handoff = to.entering ? ENTER : standing(from) === standing(to) ? SAME : SWAP
+  const handoff = to.entering
+    ? boxMoves(from, to)
+      ? ENTER_FROM_MAP
+      : ENTER
+    : standing(from) === standing(to)
+      ? SAME
+      : boxMoves(from, to) && from.map
+        ? OFF_MAP
+        : SWAP
   return handoff.arrival > to.within ? CUT : handoff
 }

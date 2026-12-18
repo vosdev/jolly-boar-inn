@@ -27,7 +27,6 @@ vi.mock('../../lib/map', async (importOriginal) => {
 
 const FIELD = 'textarea, input:not([type=radio])'
 const SEES = /^What Hans sees/
-const GIVES = /^What gives it away/
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -90,11 +89,11 @@ describe('descriptionProblem', () => {
 })
 
 describe('PlaceForm, described', () => {
-  it('sends the description as the question, with its explanation', async () => {
+  it('sends the description as the question, with no explanation', async () => {
     await open()
     await type(/^Place/, 'Falador')
     await type(SEES, 'Big white walls and knights in white armour.')
-    await type(GIVES, 'The White Knights guard Falador.')
+    expect(screen.queryByLabelText(/^What gives it away/)).toBeNull()
     await tapMap()
     await trySend()
     await waitFor(() => expect(api.sendSuggestion).toHaveBeenCalled())
@@ -102,9 +101,9 @@ describe('PlaceForm, described', () => {
     expect(sent.mode).toBe('lost_in_gielinor')
     expect(sent.payload).toMatchObject({
       prompt: 'Big white walls and knights in white armour.',
-      explanation: 'The White Knights guard Falador.',
       targets: [{ name: 'Falador' }],
     })
+    expect(sent.payload).not.toHaveProperty('explanation')
   })
 
   it('shows the places already in the game only once asked, beside the new box', async () => {
@@ -157,14 +156,13 @@ describe('PlaceForm, described', () => {
     expect(screen.queryByLabelText('Show places already in the game')).toBeNull()
   })
 
-  it('refuses a description naming the place, and one with no explanation', async () => {
+  it('refuses a description naming the place', async () => {
     await open()
     await type(/^Place/, 'Falador')
     await type(SEES, 'The castle in Falador.')
     await tapMap()
     await trySend()
     expect(await screen.findByText('It names the place: “falador”.')).toBeTruthy()
-    expect(screen.getByText('Required: what gives it away.')).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
   })
 })

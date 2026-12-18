@@ -19,7 +19,15 @@
 import { getContext, setContext, tick } from 'svelte'
 
 import type { Award } from './award'
-import { CUT, WORDS_IN_MS, castOf, handoffFor, type Cast, type Handoff } from './stageMoves'
+import {
+  CUT,
+  WORDS_IN_MS,
+  boxMoves,
+  castOf,
+  handoffFor,
+  type Cast,
+  type Handoff,
+} from './stageMoves'
 
 /** A speech bubble shown, dimmed, or keeping its room unseen. */
 export type Bubble = 'on' | 'dim' | 'off'
@@ -41,6 +49,8 @@ export interface Look {
   map?: 'open' | 'reveal' | null
   /** Whoever speaks stands above the sheet with a bubble; null or none, beside it. */
   bubble?: Bubble | null
+  /** A random event whose host stands elsewhere before and after it: on a map round's map. */
+  hostElsewhere?: boolean
 }
 
 /** The screen's nodes that go on the stage, each null where the screen has none. */
@@ -71,6 +81,7 @@ export class Scene {
       guest: this.look.returning ? null : (this.look.guest ?? null),
       tall: this.look.tall ?? false,
       speaks: speaks(this.look),
+      map: (this.look.map ?? null) !== null,
       scene: this.look.scene ?? null,
       entering: this.look.entering ?? false,
     })
@@ -89,6 +100,8 @@ export class SharedStage {
   /** The screen whose look the stage draws; null leaves the stage empty. */
   shown = $state<Scene | null>(null)
   presence = $state<Presence>('here')
+  /** How long whoever stands takes to leave and walk on, in ms, for `StageView`'s fades. */
+  pace = $state({ out: 0, in: 0 })
   /** The last screen to take the stage, which the next one takes it over from. */
   #latest: Scene | null = null
   /** The last screen, ended, until the next one claims the stage or nothing does. */
@@ -117,7 +130,12 @@ export class SharedStage {
 
   /** How a screen with `look` would take the stage over now. */
   handoffFor(look: Look): Handoff {
-    const to = castOf({ host: look.host ?? '', ...withoutUndefined(look), speaks: speaks(look) })
+    const to = castOf({
+      host: look.host ?? '',
+      ...withoutUndefined(look),
+      speaks: speaks(look),
+      map: (look.map ?? null) !== null,
+    })
     if (this.#root === null || typeof this.#root.animate !== 'function') return CUT
     if (document.visibilityState === 'hidden') return CUT
     return handoffFor(this.#latest?.cast ?? null, to)
@@ -161,6 +179,7 @@ export class SharedStage {
     const root = this.#root
     const scroll = root?.querySelector<HTMLElement>('.scroll') ?? null
     const handoff = to.handoff
+    const enter = handoff.kind === 'enter'
     if (root === null || scroll === null || from === null || handoff.kind === 'cut') {
       this.#settle()
       if (from !== null) removeParts(from)
@@ -183,7 +202,12 @@ export class SharedStage {
     if (stays.length > 0) from.parts?.under?.remove()
     this.#ghosts = from.parts === null ? [] : ghostsOf(root, from.parts, handoff.out, stays)
     this.#place(to, true, stays)
-    if (handoff.kind === 'swap') this.presence = 'leaving'
+    // The host's box leaves its place on the map before an event's NPC comes on elsewhere.
+    const leaves = handoff.kind === 'swap' || (enter && boxMoves(from.cast, to.cast))
+    if (leaves) {
+      this.pace = { out: handoff.out, in: handoff.in }
+      this.presence = 'leaving'
+    }
 
     await wait(handoff.out)
     if (run !== this.#run) return
@@ -191,6 +215,7 @@ export class SharedStage {
     if (bubble !== null) unlock(bubble)
     this.shown = to
     if (handoff.kind === 'swap') this.presence = 'away'
+    else if (leaves) this.presence = 'here'
     await tick()
     if (run !== this.#run) return
     // The new screen's look may draw a slot the old one had not: its bubble.
@@ -202,9 +227,9 @@ export class SharedStage {
     lock(scroll, end)
     const before: Keyframe = { width: `${start.width}px`, height: `${start.height}px` }
     const after: Keyframe = { width: `${end.width}px`, height: `${end.height}px` }
-    // An event's entrance slides the scroll itself (`StageView`), so only its size moves here.
-    const enter = handoff.kind === 'enter'
-    if (!enter) {
+    // An event's entrance beside the sheet slides the scroll itself (`StageView`), so only its
+    // size moves here; above the sheet nothing slides it, and it may come off a map.
+    if (!enter || to.cast.speaks) {
       before.transform = `translate(${startAt.x - endAt.x}px, ${startAt.y - endAt.y}px)`
       after.transform = 'none'
     }

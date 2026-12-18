@@ -71,6 +71,8 @@
     bind:this={box}
     style:--tv-scale={tv ? scale : null}
     style:--tv-min-height={tv ? `${minHeight}px` : null}
+    style:--leave-ms={stage.pace.out > 0 ? `${stage.pace.out}ms` : null}
+    style:--arrive-ms={stage.pace.in > 0 ? `${stage.pace.in}ms` : null}
   >
     <StageView {...stage.shown?.look} slots presence={stage.presence} bind:root />
   </div>

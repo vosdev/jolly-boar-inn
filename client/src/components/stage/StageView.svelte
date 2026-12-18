@@ -39,8 +39,9 @@
    * game's dialogue box, one panel holding whoever speaks, its chathead at the left and its
    * words, `said`, beside it, and the sheet holds only the question. A random event's NPC
    * sits at the panel's right; the scroll does not move for it, since nobody stands beside
-   * it. `bubble` says whether the line under the speaker's name shows, dimmed or not at
-   * all; hidden, it keeps its room, so nothing under the panel moves when it speaks. The
+   * it. In a map round (`hostElsewhere`) the host's box stands on the map before and after,
+   * so the NPC's comes and goes without the host's panel under it. `bubble` says whether
+   * the line under the speaker's name shows, dimmed or not at all; hidden, it keeps its room, so nothing under the panel moves when it speaks. The
    * name always shows, pinned to the panel's top.
    *
    * A `tv` stage is the room's TV's (section 16): what goes under the line stands beside
@@ -84,6 +85,7 @@
     tv = false,
     wide = false,
     map = null,
+    hostElsewhere = false,
     root = $bindable(null),
   }: {
     /** A picture to stand in the host's place instead, larger: Home's, from the branding. */
@@ -119,6 +121,8 @@
     wide?: boolean
     /** Under the line is the whole stage, with the sheet and the speaker on top of it. */
     map?: 'open' | 'reveal' | null
+    /** No host's panel under the guest's: the host stands on a map before and after. */
+    hostElsewhere?: boolean
     root?: HTMLElement | null
   } = $props()
 
@@ -184,7 +188,7 @@
       </div>
       <!-- The host's panel, without words, fading out as the guest comes on and back as it
            leaves. -->
-      {#if guestArt !== null}
+      {#if guestArt !== null && !hostElsewhere}
         <div class="bubble surface shell" aria-hidden="true">
           <div class="npc host">{@render hostFace()}</div>
         </div>
@@ -336,7 +340,7 @@
   }
 
   .speaker.presence-leaving .bubble:not(.shell) {
-    animation: leave 200ms ease-in both;
+    animation: leave var(--leave-ms, 200ms) ease-in both;
   }
 
   .speaker.presence-away .bubble:not(.shell) {
@@ -344,7 +348,7 @@
   }
 
   .speaker.presence-arriving .bubble:not(.shell) {
-    animation: fade-in 200ms ease-out both;
+    animation: fade-in var(--arrive-ms, 200ms) ease-out both;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -509,9 +513,9 @@
   }
 
   /* A hand-over to somebody else: whoever stands leaves, and the next walks on once the
-     scroll is in place, in `HOST_OUT_MS` and `HOST_IN_MS` of `lib/stageMoves.ts`. */
+     scroll is in place, in the hand-over's own `out` and `in` (`lib/stageMoves.ts`). */
   .presence-leaving :is(.host, .guest) {
-    animation: leave 200ms ease-in both;
+    animation: leave var(--leave-ms, 200ms) ease-in both;
   }
 
   .presence-away :is(.host, .guest) {
@@ -519,7 +523,7 @@
   }
 
   .presence-arriving :is(.host, .guest) {
-    animation: fade-in 200ms ease-out both;
+    animation: fade-in var(--arrive-ms, 200ms) ease-out both;
   }
 
   @keyframes leave {

@@ -87,7 +87,7 @@ export const mode: Mode = {
 
 export const hints: FieldHints = {
   prompt: 'Big white walls, knights in white armour, and moles in the park. Nice castle. Not mine.',
-  explanation: 'The White Knights guard Falador, and the Giant Mole digs under Falador Park.',
+  explanation: '',
 }
 
 export const card: SuggestCard = {

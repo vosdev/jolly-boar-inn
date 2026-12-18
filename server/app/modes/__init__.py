@@ -212,13 +212,13 @@ MODES: dict[str, Mode] = {
         suggest=Suggest(fixed_prompt="Where is this?", wiki_only=True, minimap=True),
     ),
     # Hans describes where he is, in one or two sentences, and players pin the place. A
-    # description takes longer to read than a name.
+    # description takes longer to read than a name. Hans is lost, so nothing explains it.
     "lost_in_gielinor": Mode(
         id="lost_in_gielinor",
         types=frozenset({"map_pin"}),
         described=True,
         extra_answer=10,
-        suggest=Suggest(wiki_only=True),
+        suggest=Suggest(explanation=False, wiki_only=True),
     ),
     # The NPCs' questions as a round, to test them in a row. Off unless the instance says so.
     "random_events_only": Mode(

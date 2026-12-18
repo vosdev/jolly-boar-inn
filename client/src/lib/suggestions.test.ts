@@ -179,6 +179,7 @@ describe('the choices', () => {
       'mark_the_map',
       'prop_hunt',
       'riddles_of_the_sphinx',
+      'lost_in_gielinor',
     ])
     expect(CHOICES.find((c) => c.id === 'prop_hunt')?.host).toBe('leela')
   })

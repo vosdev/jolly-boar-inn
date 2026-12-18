@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest'
 import {
   CUT,
   ENTER_MOVE_MS,
+  OFF_MAP_IN_MS,
+  OFF_MAP_MOVE_MS,
+  OFF_MAP_OUT_MS,
   HOST_IN_MS,
   HOST_OUT_MS,
   MOVE_MS,
@@ -68,6 +71,45 @@ describe('handoffFor', () => {
       in: 0,
       arrival: WORDS_OUT_MS + ENTER_MOVE_MS,
     })
+  })
+
+  it('walks the box off and on when it moves between a map’s foot and above the sheet', () => {
+    const above = castOf({ host: 'hans', speaks: true, scene: 'splash' })
+    const onMap = castOf({ host: 'hans', speaks: true, map: true, scene: 'q1' })
+    expect(handoffFor(above, onMap, true).kind).toBe('swap')
+    expect(handoffFor(onMap, { ...above, scene: 'q2' }, true).kind).toBe('swap')
+    expect(handoffFor(onMap, { ...onMap, scene: 'q2' }, true).kind).toBe('same')
+  })
+
+  it('takes longer off a map, to the hiscores, than onto one', () => {
+    const onMap = castOf({ host: 'hans', speaks: true, map: true, scene: 'q1' })
+    const hiscores = castOf({ host: 'wise_old_man', speaks: true })
+    expect(handoffFor(onMap, hiscores, true)).toEqual({
+      kind: 'swap',
+      out: OFF_MAP_OUT_MS,
+      move: OFF_MAP_MOVE_MS,
+      in: OFF_MAP_IN_MS,
+      arrival: OFF_MAP_OUT_MS + OFF_MAP_MOVE_MS + OFF_MAP_IN_MS,
+    })
+    expect(handoffFor(hiscores, onMap, true).arrival).toBe(HOST_OUT_MS + MOVE_MS + HOST_IN_MS)
+  })
+
+  it('takes the host’s box off the map before a random event’s entrance', () => {
+    const onMap = castOf({ host: 'hans', speaks: true, map: true, scene: 'q1' })
+    const event = castOf({ host: 'hans', guest: 'evil_bob', speaks: true, entering: true })
+    expect(handoffFor(onMap, event, true)).toEqual({
+      kind: 'enter',
+      out: HOST_OUT_MS,
+      move: ENTER_MOVE_MS,
+      in: 0,
+      arrival: HOST_OUT_MS + ENTER_MOVE_MS,
+    })
+  })
+
+  it('swaps the box for an event’s return to a map round', () => {
+    const back = castOf({ host: 'hans', speaks: true, scene: 'q2' })
+    const onMap = castOf({ host: 'hans', speaks: true, map: true, scene: 'q3' })
+    expect(handoffFor(back, onMap, true).kind).toBe('swap')
   })
 
   it('cuts to a random event already standing', () => {

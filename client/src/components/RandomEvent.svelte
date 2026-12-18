@@ -24,7 +24,9 @@
    * is whole in the DOM, and whole for a screen reader, from the first frame. In the
    * reveal the bubble comes back with the NPC's `right` or `wrong` to your answer and the
    * `explanation`, your points go on a chip on the bubble's name row, and the NPC hands the stage back
-   * in its last `RETURN_MS`, counted to `nextAt`.
+   * in its last `RETURN_MS`, counted to `nextAt`. An event is always in the middle of a
+   * round, so in a map round the host's box is on the map before and after it, and never
+   * shows in the NPC's place.
    *
    * The bubble keeps room for the reveal's words, two lines of explanation among them, from
    * the start, so nothing under them moves when they arrive.
@@ -45,6 +47,7 @@
 
   import { NO_AWARD, awardFor } from '../lib/award'
   import { RETURN_MS, SETTLED, interludeFor, reducedMotion } from '../lib/interlude'
+  import { isMapRound } from '../lib/modeRules'
   import { hostOf } from '../lib/modes'
   import type { OpenQuestion, PlayerResult } from '../lib/protocol'
   import { randomEventFor } from '../lib/randomEvents'
@@ -199,6 +202,7 @@
     guest={npc.asset.replace(/^npc:/, '')}
     entering={interlude.enter}
     {returning}
+    hostElsewhere={isMapRound(question.segment.mode)}
     scene={question.question_id}
     paper={sheet}
     said={tv ? undefined : said}

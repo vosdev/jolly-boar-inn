@@ -2,7 +2,7 @@
   "pack": "lost_in_gielinor",
   "questions": [
     {
-      "id": "q_5e2573cc6334366a",
+      "id": "q_c6a05b57e872bbbc",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -17,14 +17,13 @@
             "min_y": 3309,
             "max_y": 3395
           }
-        ],
-        "explanation": "The White Knights guard Falador's castle, and the Giant Mole digs under Falador Park."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Falador",
       "difficulty": "easy"
     },
     {
-      "id": "q_2adabc1c6a2c6f4c",
+      "id": "q_d26d719df9b27622",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -39,14 +38,13 @@
             "min_y": 3425,
             "max_y": 3475
           }
-        ],
-        "explanation": "Catherby's beach is a fishing hotspot for lobsters, swordfish and sharks, with Arhein's boat at the docks."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Catherby",
       "difficulty": "medium"
     },
     {
-      "id": "q_45cccdb5fbd087aa",
+      "id": "q_f13bf84e5dea8cd1",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -61,14 +59,13 @@
             "min_y": 3380,
             "max_y": 3505
           }
-        ],
-        "explanation": "Varrock is home to the Stray Dog, Varrock Square's fountain, and the Dark Wizards south of the city."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Varrock",
       "difficulty": "easy"
     },
     {
-      "id": "q_ff884cfca81a7001",
+      "id": "q_1063e6c5731754b7",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -83,14 +80,13 @@
             "min_y": 3140,
             "max_y": 3215
           }
-        ],
-        "explanation": "Al Kharid is the desert town east of Lumbridge, known for its palace, silk and kebab stalls, and gate east of the River Lum."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Al_Kharid",
       "difficulty": "easy"
     },
     {
-      "id": "q_536fd9b9a5c302f2",
+      "id": "q_299b16bfc08cd981",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -105,14 +101,13 @@
             "min_y": 3238,
             "max_y": 3285
           }
-        ],
-        "explanation": "Draynor Village features willow trees, the Wise Old Man in his blue partyhat, and the bank robbed in a famous cutscene."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Draynor_Village",
       "difficulty": "easy"
     },
     {
-      "id": "q_532dcc5605c59846",
+      "id": "q_efd915cf1755bf9a",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -127,14 +122,13 @@
             "min_y": 3329,
             "max_y": 3388
           }
-        ],
-        "explanation": "Draynor Manor is the haunted house north of Draynor Village, filled with attacking trees, following chairs, and Professor Oddenstein."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Draynor_Manor",
       "difficulty": "easy"
     },
     {
-      "id": "q_3185b213bad22412",
+      "id": "q_9e715bdee7b890fd",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -149,14 +143,13 @@
             "min_y": 3172,
             "max_y": 3265
           }
-        ],
-        "explanation": "Port Sarim is the busy harbour south of Falador, with its jail, ships to Karamja and Entrana, and the Rusty Anchor pub."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Port_Sarim",
       "difficulty": "easy"
     },
     {
-      "id": "q_3a432c345dc15938",
+      "id": "q_d4cb97543f0d4ff4",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -171,14 +164,13 @@
             "min_y": 3462,
             "max_y": 3520
           }
-        ],
-        "explanation": "Edgeville sits right below the Wilderness ditch, with a popular furnace and Oziach's hut."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Edgeville",
       "difficulty": "easy"
     },
     {
-      "id": "q_39a4ca4b2efa6b25",
+      "id": "q_f4cba0550788f336",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -193,14 +185,13 @@
             "min_y": 3405,
             "max_y": 3452
           }
-        ],
-        "explanation": "Barbarian Village (Gunnarsgrunn) has a longhall of barbarians, fly-fishing spots on the River Lum, and the Stronghold of Security."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Barbarian_Village",
       "difficulty": "easy"
     },
     {
-      "id": "q_447cf48800deff10",
+      "id": "q_a12bc14ba85000ab",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -215,14 +206,13 @@
             "min_y": 3395,
             "max_y": 3445
           }
-        ],
-        "explanation": "The Digsite east of Varrock is an archaeological excavation with trenches, panning spots, and the Exam Centre."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Digsite",
       "difficulty": "easy"
     },
     {
-      "id": "q_13cef2c02cac930d",
+      "id": "q_26b530fe57bf82b8",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -237,14 +227,13 @@
             "min_y": 3148,
             "max_y": 3176
           }
-        ],
-        "explanation": "The Wizards' Tower stands on an island south of Draynor Village, housing arcane scholars and a caged lesser demon."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Wizards%27_Tower",
       "difficulty": "easy"
     },
     {
-      "id": "q_6fce16c4c71b475a",
+      "id": "q_cdecaa4917c450fd",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -259,14 +248,13 @@
             "min_y": 3188,
             "max_y": 3263
           }
-        ],
-        "explanation": "Rimmington is the small Asgarnian town south-west of Falador, home to Hetty the witch and a Player-owned house portal."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Rimmington",
       "difficulty": "easy"
     },
     {
-      "id": "q_fc5d40eabdba4716",
+      "id": "q_2cd1c0d2dcf21bd1",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -281,14 +269,13 @@
             "min_y": 3140,
             "max_y": 3185
           }
-        ],
-        "explanation": "Musa Point is the eastern shore of Karamja, known for Luthas's banana plantation, a rum tavern, and lobster-fishing docks."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Musa_Point",
       "difficulty": "easy"
     },
     {
-      "id": "q_4a6dd9d93fd7f161",
+      "id": "q_0df1950a2c82651c",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -303,14 +290,13 @@
             "min_y": 3055,
             "max_y": 3145
           }
-        ],
-        "explanation": "Tutorial Island is where new adventurers learn basic skills from survival, cooking, and combat instructors before heading to Lumbridge."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Tutorial_Island",
       "difficulty": "easy"
     },
     {
-      "id": "q_49eb4666de8d4083",
+      "id": "q_45a42dd0f842745d",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -325,14 +311,13 @@
             "min_y": 3235,
             "max_y": 3310
           }
-        ],
-        "explanation": "Crandor is the ruined volcanic island home to moss giants, shipwrecks, and Elvarg the green dragon from Dragon Slayer I."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Crandor",
       "difficulty": "easy"
     },
     {
-      "id": "q_d0eccf44b7324dbd",
+      "id": "q_398a845f3763fcaf",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -347,14 +332,13 @@
             "min_y": 3505,
             "max_y": 3522
           }
-        ],
-        "explanation": "The Black Knights' Fortress sits on Ice Mountain, guarded by Black Knights and sabotaged with a cabbage during its namesake quest."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Black_Knights%27_Fortress_(location)",
       "difficulty": "easy"
     },
     {
-      "id": "q_0a46c1cbcfa4c511",
+      "id": "q_b401277992d57908",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -369,14 +353,13 @@
             "min_y": 3605,
             "max_y": 3648
           }
-        ],
-        "explanation": "Ferox Enclave is the safe hub in the low-level Wilderness, featuring the Pool of Refreshment and the Old Nite's tavern."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Ferox_Enclave",
       "difficulty": "easy"
     },
     {
-      "id": "q_ee5bf7a43af6d836",
+      "id": "q_92dd6d97b22998d4",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -391,14 +374,13 @@
             "min_y": 3113,
             "max_y": 3133
           }
-        ],
-        "explanation": "Shantay Pass is the southern gateway into the Kharidian Desert, where Shantay sells waterskins and desert gear."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Shantay_Pass",
       "difficulty": "easy"
     },
     {
-      "id": "q_87d8fa2ab0dbeea3",
+      "id": "q_7599c643d454ad41",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -413,14 +395,13 @@
             "min_y": 3255,
             "max_y": 3345
           }
-        ],
-        "explanation": "Ardougne is divided into East and West by a wall, and features the famous cake stalls in its market and the Ardougne Zoo."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Ardougne",
       "difficulty": "medium"
     },
     {
-      "id": "q_deb89b24b409868d",
+      "id": "q_1f2a6e1ac97a7c2a",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -435,14 +416,13 @@
             "min_y": 3460,
             "max_y": 3510
           }
-        ],
-        "explanation": "Seers' Village in Kandarin is known for its maple trees, flax fields, courthouse, and prophetic residents."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Seers%27_Village",
       "difficulty": "medium"
     },
     {
-      "id": "q_e1a4d59e29d6dede",
+      "id": "q_2f5fe5cc65cee90b",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -457,14 +437,13 @@
             "min_y": 3483,
             "max_y": 3519
           }
-        ],
-        "explanation": "Camelot Castle is the seat of King Arthur and the Knights of the Round Table, who quest for the Holy Grail."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Camelot",
       "difficulty": "medium"
     },
     {
-      "id": "q_b21d781d962b6e3c",
+      "id": "q_5f6179711b4e1c17",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -479,14 +458,13 @@
             "min_y": 3415,
             "max_y": 3490
           }
-        ],
-        "explanation": "Taverley is home to the Druids' Circle, the crystal chest, and the entrance to Taverley Dungeon."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Taverley",
       "difficulty": "medium"
     },
     {
-      "id": "q_350650fca1578ae5",
+      "id": "q_35a4ac1da47f2b3f",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -501,14 +479,13 @@
             "min_y": 3520,
             "max_y": 3580
           }
-        ],
-        "explanation": "Burthorpe houses the Imperial Guard, the Burthorpe Games Room beneath the Toad and Chicken, and borders Death Plateau."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Burthorpe",
       "difficulty": "medium"
     },
     {
-      "id": "q_6bce423f6b0c4a42",
+      "id": "q_604c02a0cdbfece3",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -523,14 +500,13 @@
             "min_y": 3068,
             "max_y": 3112
           }
-        ],
-        "explanation": "Yanille is a walled Kandarin town near ogre territory, containing the Wizards' Guild and a Player-owned house portal."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Yanille",
       "difficulty": "medium"
     },
     {
-      "id": "q_156f5f28e8ee49b6",
+      "id": "q_ad8ba1c1842d1d91",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -545,14 +521,13 @@
             "min_y": 3465,
             "max_y": 3510
           }
-        ],
-        "explanation": "Canifis is the Morytania town populated by werewolves, featuring the Hair of the Dog tavern and Rufus's Meat Emporium."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Canifis",
       "difficulty": "medium"
     },
     {
-      "id": "q_70caf2444f6458c3",
+      "id": "q_41960b1b7de637c1",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -567,14 +542,13 @@
             "min_y": 3266,
             "max_y": 3310
           }
-        ],
-        "explanation": "Barrows consists of six burial mounds in Morytania where the six Barrows brothers are fought, with the Strange Old Man outside."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Barrows",
       "difficulty": "medium"
     },
     {
-      "id": "q_1f5438cc9a4e43db",
+      "id": "q_34b0621289d9ff74",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -589,14 +563,13 @@
             "min_y": 3458,
             "max_y": 3515
           }
-        ],
-        "explanation": "Port Phasmatys is the ghostly Morytania town entered with ecto-tokens, where a ghostspeak amulet is needed to understand residents."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Port_Phasmatys",
       "difficulty": "medium"
     },
     {
-      "id": "q_4e349b07417a3d7f",
+      "id": "q_b9f67fe86912e7c3",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -611,14 +584,13 @@
             "min_y": 3643,
             "max_y": 3717
           }
-        ],
-        "explanation": "Rellekka is the Fremennik capital with a grand longhall, rock crabs along its coast, and trials for outerlanders."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Rellekka",
       "difficulty": "medium"
     },
     {
-      "id": "q_2bbf7eb364ab8dc6",
+      "id": "q_0ca3dec864eb15f3",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -633,14 +605,13 @@
             "min_y": 3150,
             "max_y": 3230
           }
-        ],
-        "explanation": "Brimhaven is a pirate-tinged Karamjan port featuring the Dead Man's Chest pub, the Brimhaven Agility Arena, and a spirit tree patch."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Brimhaven",
       "difficulty": "medium"
     },
     {
-      "id": "q_8ca3ad5095c3bb0f",
+      "id": "q_16b51a8e7da6041a",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -655,14 +626,13 @@
             "min_y": 2947,
             "max_y": 2997
           }
-        ],
-        "explanation": "Shilo Village is a walled Karamjan town accessed via Hajedy's cart, famous for its fly-fishing river and underground gem mine."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Shilo_Village_(location)",
       "difficulty": "medium"
     },
     {
-      "id": "q_cc951360bd2ec341",
+      "id": "q_80473cabb68d1628",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -677,14 +647,13 @@
             "min_y": 3380,
             "max_y": 3530
           }
-        ],
-        "explanation": "The Tree Gnome Stronghold is home to the Grand Tree, terrorbirds, Gnome cooking, and the Gnome Stronghold Agility Course."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Tree_Gnome_Stronghold",
       "difficulty": "medium"
     },
     {
-      "id": "q_226ae1ed6b6aa35d",
+      "id": "q_784e9cb38098d8d6",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -699,14 +668,13 @@
             "min_y": 3075,
             "max_y": 3137
           }
-        ],
-        "explanation": "Castle Wars is the capture-the-flag minigame in Kandarin where Saradomin and Zamorak teams battle between two forts."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Castle_Wars",
       "difficulty": "medium"
     },
     {
-      "id": "q_50a400109a007309",
+      "id": "q_aefc0890c0284a44",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -721,14 +689,13 @@
             "min_y": 2563,
             "max_y": 2680
           }
-        ],
-        "explanation": "Pest Control is the Void Knights' Outpost minigame where players board novice, intermediate, or veteran landers to defend the Void Knight."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Pest_Control",
       "difficulty": "medium"
     },
     {
-      "id": "q_417436a69ec6e1c0",
+      "id": "q_4976ad20fd74a9a9",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -743,14 +710,13 @@
             "min_y": 3326,
             "max_y": 3393
           }
-        ],
-        "explanation": "Entrana is the peaceful island of Saradominist monks where all weapons and armour are forbidden."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Entrana",
       "difficulty": "medium"
     },
     {
-      "id": "q_63ff78d8654b1d44",
+      "id": "q_853394d143b633ad",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -765,14 +731,13 @@
             "min_y": 3680,
             "max_y": 3900
           }
-        ],
-        "explanation": "Fossil Island is reached by barge from the Digsite and is famous for Ammonite Crabs, Sulliuscep mushrooms, and fossils."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Fossil_Island",
       "difficulty": "medium"
     },
     {
-      "id": "q_3c885fddead4bee1",
+      "id": "q_9a787519ac22b359",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -787,14 +752,13 @@
             "min_y": 3928,
             "max_y": 3948
           }
-        ],
-        "explanation": "Wintertodt Camp sits in northern Kourend, where pyromancers tend four braziers to subdue the Wintertodt."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Wintertodt_Camp",
       "difficulty": "medium"
     },
     {
-      "id": "q_e8c6add2917371d0",
+      "id": "q_70516ac34d87a3f3",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -809,14 +773,13 @@
             "min_y": 3500,
             "max_y": 3640
           }
-        ],
-        "explanation": "Hosidius is Kourend's agricultural house, home to the Hosidius Kitchen, vinery, and sprawling farmlands."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Hosidius",
       "difficulty": "medium"
     },
     {
-      "id": "q_00a021cdbae97e36",
+      "id": "q_74c0a09c47775e7e",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -831,14 +794,13 @@
             "min_y": 3715,
             "max_y": 3880
           }
-        ],
-        "explanation": "Arceuus is Kourend's magical house, known for its dark essence crystals, sprawling library, and necromancy."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Arceuus",
       "difficulty": "medium"
     },
     {
-      "id": "q_b70ac740d08a3d77",
+      "id": "q_ecf4326a65181f12",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -853,14 +815,13 @@
             "min_y": 3075,
             "max_y": 3195
           }
-        ],
-        "explanation": "Civitas illa Fortis is the gleaming capital of Varlamore, home to the Grand Bazaar and the Fortis Colosseum."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Civitas_illa_Fortis",
       "difficulty": "medium"
     },
     {
-      "id": "q_ba4f2910ce8d2b06",
+      "id": "q_c2e2a78d40a82a5d",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -875,14 +836,13 @@
             "min_y": 2945,
             "max_y": 3010
           }
-        ],
-        "explanation": "Pollnivneach is the Kharidian canyon town where virtually every resident is named Ali, known for its camels and bandits."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Pollnivneach",
       "difficulty": "medium"
     },
     {
-      "id": "q_9103bedf37299f59",
+      "id": "q_2c4a087d0346978d",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -897,14 +857,13 @@
             "min_y": 3148,
             "max_y": 3190
           }
-        ],
-        "explanation": "Lletya is the hidden elven village in Tirannwn, known for crystal singing and its fruit tree patch."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Lletya",
       "difficulty": "hard"
     },
     {
-      "id": "q_1b72266092fc069d",
+      "id": "q_c920d88e5792b73b",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -919,14 +878,13 @@
             "min_y": 3333,
             "max_y": 3400
           }
-        ],
-        "explanation": "Darkmeyer is the upper-tier vampyre city in Morytania where humans must wear Vyre noble clothing to avoid being attacked."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Darkmeyer",
       "difficulty": "hard"
     },
     {
-      "id": "q_615706417528afc7",
+      "id": "q_866ac260d92ca3c1",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -941,14 +899,13 @@
             "min_y": 3197,
             "max_y": 3245
           }
-        ],
-        "explanation": "Burgh de Rott is the dilapidated Morytania village rebuilt during In Aid of the Myreque."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Burgh_de_Rott",
       "difficulty": "hard"
     },
     {
-      "id": "q_7ba4c05992f7e88e",
+      "id": "q_b9e428040894789c",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -963,14 +920,13 @@
             "min_y": 2932,
             "max_y": 3071
           }
-        ],
-        "explanation": "Mos Le'Harmless is the pirate island south-east of Morytania, home to the Trouble Brewing brewery and Cave Horrors."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Mos_Le%27Harmless",
       "difficulty": "hard"
     },
     {
-      "id": "q_7bd6dacd6d46d844",
+      "id": "q_26f2d49ffd7e9bfd",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -985,14 +941,13 @@
             "min_y": 3845,
             "max_y": 3955
           }
-        ],
-        "explanation": "Lunar Isle is the home of the Moon Clan in the Fremennik Sea, requiring a Seal of Passage and unlocking the Lunar spellbook."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Lunar_Isle",
       "difficulty": "hard"
     },
     {
-      "id": "q_b548bf9765a97d91",
+      "id": "q_3f9dcd3fd2174c5c",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -1007,14 +962,13 @@
             "min_y": 3780,
             "max_y": 3842
           }
-        ],
-        "explanation": "Neitiznot is the western Fremennik isle ruled by Burgher Mawnis Burowgar, known for its yaks, arctic pines, and rivalry with Jatizso."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Neitiznot",
       "difficulty": "hard"
     },
     {
-      "id": "q_07183044449c9bd3",
+      "id": "q_d36aca9845110877",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -1029,14 +983,13 @@
             "min_y": 3778,
             "max_y": 3835
           }
-        ],
-        "explanation": "Jatizso is the eastern Fremennik isle ruled by King Gjuki Sorvott IV, known for its heavy taxes, ice trolls, and feud with Neitiznot."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Jatizso",
       "difficulty": "hard"
     },
     {
-      "id": "q_087d68d905f43057",
+      "id": "q_0fcd2a09292a337d",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -1051,14 +1004,13 @@
             "min_y": 3840,
             "max_y": 3902
           }
-        ],
-        "explanation": "Miscellania is the Fremennik island kingdom players manage by keeping citizen approval high through chores like raking and woodcutting."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Miscellania",
       "difficulty": "hard"
     },
     {
-      "id": "q_18cbc66547615634",
+      "id": "q_be8ebfc83b02be13",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -1073,14 +1025,13 @@
             "min_y": 2890,
             "max_y": 2940
           }
-        ],
-        "explanation": "Nardah is a desert town featuring the Elidinis Statuette, Rokuh's choc-ice stall, and a genie in a nearby crevice."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Nardah",
       "difficulty": "hard"
     },
     {
-      "id": "q_ef9d38fa2d62cdb6",
+      "id": "q_e066a260df6f9a9e",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -1095,14 +1046,13 @@
             "min_y": 2750,
             "max_y": 2810
           }
-        ],
-        "explanation": "Sophanem is the southern desert city featuring the Sphinx, a plague of locusts, and the Pyramid Plunder minigame."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Sophanem",
       "difficulty": "hard"
     },
     {
-      "id": "q_acdfab80e89af046",
+      "id": "q_f7739daceb88c233",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -1117,14 +1067,13 @@
             "min_y": 3045,
             "max_y": 3075
           }
-        ],
-        "explanation": "Zul-Andra is the swamp settlement in Tirannwn inhabited by cultists who worship Zulrah."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Zul-Andra",
       "difficulty": "hard"
     },
     {
-      "id": "q_f8e7fb473bd9723b",
+      "id": "q_23340418ae2b8694",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
@@ -1139,8 +1088,7 @@
             "min_y": 2900,
             "max_y": 2985
           }
-        ],
-        "explanation": "Aldarin is the coastal Varlamore town in the far south-west, famous for its vineyards, wine trade, and quiet harbour."
+        ]
       },
       "wiki": "https://oldschool.runescape.wiki/w/Aldarin",
       "difficulty": "hard"

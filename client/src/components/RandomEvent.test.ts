@@ -150,6 +150,18 @@ describe('RandomEvent', () => {
     expect(error).not.toHaveBeenCalled()
   })
 
+  it('leaves the host’s panel out from under the NPC in a map round, whose host is on the map', () => {
+    const { container } = render(RandomEvent, {
+      question: event({
+        segment: { mode: 'lost_in_gielinor', index: 0, total: 1, start: 0, count: 11 },
+      }),
+      yourValue: null,
+      onAnswer: () => {},
+    })
+    expect(container.querySelector('.bubble.right:not(.shell) .npc.guest')).not.toBeNull()
+    expect(container.querySelector('.bubble.shell')).toBeNull()
+  })
+
   it('stands the NPC on the right above the sheet, the host gone, its question on the sheet', () => {
     const { container } = render(RandomEvent, {
       question: event(),
