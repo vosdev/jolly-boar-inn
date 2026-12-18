@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 - 17 Dec 2026
+## 1.0.0 - 18 Dec 2026
 
 After months of building and fine-tuning, Jolly Boar Inn 1.0 is here! It's an Old School RuneScape party trivia game for friends, clans, and solo dailies, playable right in your browser on phone or desktop with no account needed.
 
