@@ -1,22 +1,15 @@
 <script lang="ts">
   /**
    * The face last hovered or tapped on the roster, told in full: its host, what the round
-   * asks and its tags, with the same tick the face gives. Beside the roster only: a phone
+   * asks and its tags. Picking is the face's alone: a button here would move to another
+   * mode as soon as the pointer crossed a face on its way. Beside the roster only: a phone
    * has no room for it and says what a tap did in `RoundToast` instead.
    */
   import { MODES, UPCOMING_MODES, hostOf, modeLabel } from '../lib/modes'
   import { npcArt } from '../lib/npcs'
   import { tagsOf } from '../lib/roster'
 
-  let {
-    mode,
-    picked,
-    ontoggle,
-  }: {
-    mode: string
-    picked: boolean
-    ontoggle: (on: boolean) => void
-  } = $props()
+  let { mode }: { mode: string } = $props()
 
   const upcoming = $derived(UPCOMING_MODES.find((entry) => entry.id === mode))
   const soon = $derived(upcoming !== undefined && MODES[mode] === undefined)
@@ -36,13 +29,7 @@
       {#each tags as tag (tag)}<li>{tag}</li>{/each}
     </ul>
   {/if}
-  {#if soon}
-    <p class="soon">Coming soon</p>
-  {:else}
-    <button type="button" class:primary={!picked} onclick={() => ontoggle(!picked)}>
-      {picked ? 'Remove round' : 'Add round'}
-    </button>
-  {/if}
+  {#if soon}<p class="soon">Coming soon</p>{/if}
 </div>
 
 <style>
@@ -107,10 +94,6 @@
     color: var(--panel);
     font-size: 0.75rem;
     font-weight: 600;
-  }
-
-  button {
-    margin-top: 0.25rem;
   }
 
   .soon {

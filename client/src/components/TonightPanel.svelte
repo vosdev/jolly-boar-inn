@@ -382,11 +382,7 @@
     </div>
     <div class="side">
       {#if !narrow && !surprise && pacing !== null && cardMode !== null}
-        <RosterHostCard
-          mode={cardMode}
-          picked={tickedModes.includes(cardMode)}
-          ontoggle={(on) => toggle(cardMode, on)}
-        />
+        <RosterHostCard mode={cardMode} />
       {/if}
       <button
         type="button"

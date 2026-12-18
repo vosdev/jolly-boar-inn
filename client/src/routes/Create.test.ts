@@ -378,15 +378,11 @@ describe('Create', () => {
     expect(within(host).getByText('Party')).toBeTruthy()
   })
 
-  it('adds and removes a round from the host card, as a tap on the face does', async () => {
+  it('picks nothing from the host card: the face is what picks', async () => {
     await loaded()
     await fireEvent.mouseEnter(card('More or Less'))
     const host = document.querySelector<HTMLElement>('.host-card')!
-    await fireEvent.click(within(host).getByRole('button', { name: 'Add round' }))
-    const box = screen.getByRole('checkbox', { name: 'More or Less' }) as HTMLInputElement
-    expect(box.checked).toBe(true)
-    await fireEvent.click(within(host).getByRole('button', { name: 'Remove round' }))
-    expect(box.checked).toBe(false)
+    expect(within(host).queryByRole('button')).toBeNull()
   })
 
   it("draws the faces in Home's groups, in the server's order, the same every visit", async () => {
