@@ -8,7 +8,7 @@ export const mode: Mode = {
   hint: 'Identify the item, NPC, or object from its examine text.',
   host: { id: 'examiner', name: 'The Examiner' },
   group: 'name',
-  tags: ['Puzzle', 'Trivia'],
+  tags: ['Trivia', 'Puzzle'],
   greeting: 'Everyone gets an exam sheet tonight. Have your trowel and brush ready.',
   blurb:
     'Every true adventurer right-clicks and examines everything in sight. I’ll read you an examine text — you tell me what it belongs to.',

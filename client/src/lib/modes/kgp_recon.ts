@@ -7,7 +7,8 @@ export const mode: Mode = {
   hint: 'Somewhere in Gielinor, a penguin took a photo. Pin the spot on the map.',
   host: { id: 'kgp_agent', name: 'KGP Agent' },
   group: 'map',
-  tags: ['Map', 'Party'],
+  tags: ['Map', 'Picture'],
+  soon: true,
   greeting: 'Psst. Over here, by the crates. You were not followed?',
   blurb:
     'Our agents have photographed every corner of Gielinor. Inspect each recon photo and pin the spot on the map.',

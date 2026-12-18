@@ -5,4 +5,5 @@ export const upcoming: UpcomingMode = {
   label: "What's That Noise?",
   hint: 'Every question is a noise from Gielinor. Sound on!',
   host: 'town_crier',
+  group: 'name',
 }

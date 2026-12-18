@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The room panel of a lobby with its doors shut: who can join, whether its rounds are a
-   * surprise, and Open the doors. All of it is settled by opening, since rounds already
+   * surprise, and Open the lobby. All of it is settled by opening, since rounds already
    * shown cannot be hidden again, so the panel goes with the doors.
    */
   import { onMount } from 'svelte'
@@ -67,13 +67,13 @@
     <p class="note">{blocked}</p>
   {/if}
   <button type="button" class="primary open" disabled={busy || blocked !== null} onclick={onopen}>
-    {busy ? 'Opening…' : 'Open the doors'}
+    {busy ? 'Opening…' : 'Open the lobby'}
   </button>
   {#if failure !== null}
     <p class="banner bad">{failure}</p>
   {/if}
   <p class="note">
-    These settings and the room code are locked once you open the doors.
+    These settings and the room code are locked once you open the lobby.
     {#if hours !== null}Rooms stay open for {hours} hours.{/if}
   </p>
 </section>

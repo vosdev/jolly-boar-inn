@@ -4,11 +4,15 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as interlude from '../lib/interlude'
-import { MODES, MODE_GROUPS, UPCOMING_MODES } from '../lib/modes'
+import { MODES, MODE_GROUPS, hostOf } from '../lib/modes'
 import { npcArt } from '../lib/npcs'
 import { STRANGER } from '../lib/randomEvents'
+import { COMING_SOON } from '../lib/roster'
 import { SAMPLES } from '../lib/samples'
-import ModeShowcase, { ADVANCE_MS, ROSTER, SHOWN, SLIDES } from './ModeShowcase.svelte'
+import ModeShowcase, { ADVANCE_MS, ROSTER, SHOWN, SLIDES, WALK } from './ModeShowcase.svelte'
+
+/** The modes Home features in turn: every shown one but those coming soon. */
+const LIVE = SHOWN.filter((mode) => mode.soon !== true)
 
 /** A draw of 0 starts on the first slide, so most tests can name slides by `SLIDES`. */
 function startFirst(): void {
@@ -51,18 +55,19 @@ describe('ModeShowcase', () => {
   it('walks every shown mode once, in the roster order, then the random events', async () => {
     render(ModeShowcase, { onpick, ontry })
     const seen: string[] = []
-    for (let i = 0; i < SLIDES.length; i++) {
+    for (let i = 0; i < WALK.length; i++) {
       seen.push(current().dataset.mode as string)
       await wait(ADVANCE_MS)
     }
-    expect(seen).toEqual([...ROSTER.flatMap((g) => g.slides.map((s) => s.id)), 'events'])
-    expect([...seen].sort()).toEqual([...SHOWN.map((m) => m.id), 'events'].sort())
+    const walked = ROSTER.flatMap((g) => g.slides.filter((s) => !s.soon).map((s) => s.id))
+    expect(seen).toEqual([...walked, 'events'])
+    expect([...seen].sort()).toEqual([...LIVE.map((m) => m.id), 'events'].sort())
     expect(current().dataset.mode).toBe(seen[0])
   })
 
   it('shows the host, name, greeting, blurb and tags of the featured mode', () => {
     render(ModeShowcase, { onpick, ontry })
-    for (const mode of SHOWN) {
+    for (const mode of LIVE) {
       const slide = document.querySelector<HTMLElement>(`.slide[data-mode="${mode.id}"]`)!
       expect(slide.querySelector('img')?.getAttribute('src')).toBe(npcArt(mode.host.id).url)
       expect(slide.textContent).toContain(mode.label)
@@ -77,15 +82,16 @@ describe('ModeShowcase', () => {
   it('starts each visit on a host drawn at random, then follows the roster', async () => {
     vi.mocked(Math.random).mockReturnValue(0.5)
     render(ModeShowcase, { onpick, ontry })
-    const start = Math.floor(0.5 * SLIDES.length)
-    expect(current().dataset.mode).toBe(SLIDES[start]?.id)
+    const start = Math.floor(0.5 * WALK.length)
+    expect(current().dataset.mode).toBe(WALK[start]?.id)
     await wait(ADVANCE_MS)
-    expect(current().dataset.mode).toBe(SLIDES[start + 1]?.id)
+    expect(current().dataset.mode).toBe(WALK[start + 1]?.id)
   })
 
   it('puts every shown mode in exactly one group, each with one or two tags', () => {
     const grouped = ROSTER.flatMap((group) => group.slides.map((slide) => slide.id))
-    expect([...grouped].sort()).toEqual(SHOWN.map((mode) => mode.id).sort())
+    const coming = COMING_SOON.map((mode) => mode.id)
+    expect([...grouped].sort()).toEqual([...LIVE.map((mode) => mode.id), ...coming].sort())
     for (const mode of SHOWN) {
       expect(MODE_GROUPS.map((group) => group.id)).toContain(mode.group)
       expect(mode.tags?.length).toBeGreaterThanOrEqual(1)
@@ -121,13 +127,49 @@ describe('ModeShowcase', () => {
     expect(onpick).toHaveBeenCalledWith('events')
   })
 
-  it('never shows a random event mode or upcoming modes', () => {
+  it('never shows a random event mode', () => {
     render(ModeShowcase, { onpick, ontry })
     const ids = [...document.querySelectorAll<HTMLElement>('.slide')].map((s) => s.dataset.mode)
     for (const never of ['random_event', 'random_events_only', 'custom']) {
       expect(ids).not.toContain(never)
     }
-    for (const upcoming of UPCOMING_MODES) expect(ids).not.toContain(upcoming.id)
+  })
+
+  it('greys the modes coming soon at the end of their group, KGP Recon among them, unlabelled', () => {
+    expect(COMING_SOON.map((mode) => mode.id)).toContain('kgp_recon')
+    render(ModeShowcase, { onpick, ontry })
+    for (const group of ROSTER) {
+      const soon = group.slides.map((slide) => slide.soon)
+      expect(soon).toEqual([...soon].sort((a, b) => Number(a) - Number(b)))
+    }
+    for (const mode of COMING_SOON) {
+      const button = face(`${mode.label}, coming soon`)
+      expect(button.classList.contains('soon')).toBe(true)
+      expect(button.textContent).not.toContain('Soon')
+    }
+  })
+
+  it('features a mode coming soon only when picked, with its hint and nothing to try', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    await fireEvent.click(face('Diary Dash, coming soon'))
+    const slide = current()
+    const diary = COMING_SOON.find((mode) => mode.id === 'diary_dash')!
+    expect(slide.dataset.mode).toBe('diary_dash')
+    expect(slide.textContent).toContain(`Hosted by ${hostOf('diary_dash').host.name}`)
+    expect(slide.textContent).toContain(diary.hint)
+    expect(slide.querySelector('.greeting')).toBeNull()
+    expect([...slide.querySelectorAll('.tags li')].map((t) => t.textContent)).toEqual(['Soon'])
+    expect(within(slide).queryByRole('button')).toBeNull()
+  })
+
+  it('steps past the modes coming soon', async () => {
+    render(ModeShowcase, { onpick, ontry })
+    const seen = new Set<string>()
+    for (let i = 0; i < SLIDES.length; i++) {
+      seen.add(current().dataset.mode as string)
+      await fireEvent.click(within(region()).getByRole('button', { name: 'Next host' }))
+    }
+    for (const mode of COMING_SOON) expect(seen.has(mode.id)).toBe(false)
   })
 
   it('draws every slide in one cell, so the tallest sets the height', () => {

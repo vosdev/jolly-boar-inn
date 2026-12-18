@@ -10,7 +10,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte'
 import { tick } from 'svelte'
 import { get } from 'svelte/store'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as api from '../lib/api'
 import { clearModesCache } from '../lib/howToPlay'
@@ -85,7 +85,7 @@ beforeEach(() => {
 
 /** The button that makes the room. */
 function createButton(): HTMLButtonElement {
-  return screen.getByRole('button', { name: 'Open the doors' }) as HTMLButtonElement
+  return screen.getByRole('button', { name: 'Open the lobby' }) as HTMLButtonElement
 }
 
 /** The settings sent; `modes` is typed as present, since only a surprise room leaves it out. */
@@ -97,7 +97,7 @@ async function submitted(): Promise<api.NewRoomSettings & { modes: ModeSettings[
   }
 }
 
-/** Mode `name`'s card, found by the box that picks it. */
+/** Mode `name`'s face on the roster, found by the box that picks it. */
 function card(name: string): HTMLElement {
   return screen.getByRole('checkbox', { name }).closest('li')!
 }
@@ -173,7 +173,7 @@ describe('Create', () => {
     vi.mocked(api.getConfig).mockRejectedValue(new api.ApiFailure(503, 'unavailable', 'down'))
     await loaded(...BOTH)
     const panel = screen.getByRole('region', { name: 'Your room' }).textContent ?? ''
-    expect(panel).toContain('locked once you open the doors')
+    expect(panel).toContain('locked once you open the lobby')
     expect(panel).not.toContain('Rooms stay open')
   })
 
@@ -254,7 +254,7 @@ describe('Create', () => {
     const field = (await screen.findByRole('textbox')) as HTMLInputElement
     await fireEvent.input(field, { target: { value: 'Zezima' } })
     await fireEvent.click(
-      within(field.closest('dialog')!).getByRole('button', { name: 'Open the doors' }),
+      within(field.closest('dialog')!).getByRole('button', { name: 'Open the lobby' }),
     )
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/r/ABYSSAL'))
     const [name, , pet, returning] = vi.mocked(api.createRoom).mock.calls[0]!
@@ -272,7 +272,7 @@ describe('Create', () => {
     await fireEvent.click(createButton())
     const field = await screen.findByRole('textbox')
     await fireEvent.click(
-      within(field.closest('dialog')!).getByRole('button', { name: 'Open the doors' }),
+      within(field.closest('dialog')!).getByRole('button', { name: 'Open the lobby' }),
     )
     expect(await screen.findByText(/./, { selector: '.banner.bad' })).toBeTruthy()
     expect(get(profile)).not.toBeNull()
@@ -351,7 +351,7 @@ describe('Create', () => {
     for (const name of BOTH) {
       expect((screen.getByRole('checkbox', { name }) as HTMLInputElement).checked).toBe(false)
     }
-    expect(status()).toBe('None yet')
+    expect(document.querySelector('.sum')).toBeNull()
     expect(document.body.textContent).toContain('Pick at least one round to start.')
     await pick('More or Less')
     expect(status()).toBe('1 round · 5 questions · ~2 min')
@@ -365,11 +365,84 @@ describe('Create', () => {
     expect(screen.queryByText(/presents/)).toBeNull()
   })
 
-  it("names each card's box after its mode alone, and puts the hint on the card", async () => {
+  it("names each face's box after its mode alone, and tells the face hovered on the host card", async () => {
     await loaded()
-    const hint = screen.getByText('A mix of Grand Exchange, High Alchemy and NPC prices.')
-    expect(card('More or Less').contains(hint)).toBe(true)
-    expect(hint.classList.contains('note')).toBe(true)
+    await fireEvent.mouseEnter(card('The Price is Right'))
+    const host = document.querySelector<HTMLElement>('.host-card')!
+    expect(within(host).getByRole('heading', { name: 'The Price is Right' })).toBeTruthy()
+    await fireEvent.mouseEnter(card('More or Less'))
+    expect(within(host).getByRole('heading', { name: 'More or Less' })).toBeTruthy()
+    expect(
+      within(host).getByText('A mix of Grand Exchange, High Alchemy and NPC prices.'),
+    ).toBeTruthy()
+    expect(within(host).getByText('Prices')).toBeTruthy()
+  })
+
+  it('picks nothing from the host card: the face is what picks', async () => {
+    await loaded()
+    await fireEvent.mouseEnter(card('More or Less'))
+    const host = document.querySelector<HTMLElement>('.host-card')!
+    expect(within(host).queryByRole('button')).toBeNull()
+  })
+
+  it("draws the faces in Home's groups, in the server's order, the same every visit", async () => {
+    vi.mocked(api.getModes).mockResolvedValue([
+      ...structuredClone(PACING),
+      { ...PACING[0]!, id: 'slayer_master' },
+      { ...PACING[0]!, id: 'bestiary' },
+    ])
+    await loaded()
+    const rows = [...document.querySelectorAll('.roster .shelf')].map((row) => [
+      row.querySelector('h3')!.textContent!.replace(/ ·.*/, ''),
+      [...row.querySelectorAll('input')].map((box) => box.closest('label')!.textContent!.trim()),
+    ])
+    expect(rows.slice(0, 2)).toEqual([
+      ['Quiz rounds', ['Slayer Master', 'Bestiary']],
+      ['Name that thing', []],
+    ])
+    expect(rows.find(([label]) => label === 'Prices and puzzles')?.[1]).toEqual(BOTH)
+  })
+
+  it("says what the game adds up to beside the chips, leaving the tabs' row alone", async () => {
+    await loaded('More or Less')
+    const chips = screen.getByRole('group', { name: 'Light up a kind of round' })
+    expect(chips.querySelector('.sum')?.textContent).toBe('1 round · 5 questions · ~2 min')
+    expect(document.querySelector('.head .sum')).toBeNull()
+    for (const name of ['House rules', 'Random events and custom questions']) {
+      await tab(name)
+      const pane = screen.getByRole('tabpanel')
+      expect(pane.querySelector('.sum')?.textContent).toBe('1 round · 5 questions · ~2 min')
+    }
+  })
+
+  it('dims the faces without the tag lit up, and lights them all again', async () => {
+    vi.mocked(api.getModes).mockResolvedValue([
+      ...structuredClone(PACING),
+      { ...PACING[0]!, id: 'slayer_master' },
+    ])
+    await loaded()
+    const chips = screen.getByRole('group', { name: 'Light up a kind of round' })
+    const trivia = within(chips).getByRole('button', { name: /^Trivia/ })
+    await fireEvent.click(trivia)
+    expect(trivia.getAttribute('aria-pressed')).toBe('true')
+    expect(card('Slayer Master').classList.contains('dim')).toBe(false)
+    expect(card('More or Less').classList.contains('dim')).toBe(true)
+    await fireEvent.click(trivia)
+    expect(card('More or Less').classList.contains('dim')).toBe(false)
+  })
+
+  it('gives a round of random events a row of its own only when the server plays it', async () => {
+    await loaded()
+    expect(screen.queryByRole('heading', { name: /^Random events/ })).toBeNull()
+    cleanup()
+    clearModesCache()
+    vi.mocked(api.getModes).mockResolvedValue([
+      ...structuredClone(PACING),
+      { ...PACING[0]!, id: 'random_events_only' },
+    ])
+    await loaded()
+    const row = screen.getByRole('heading', { name: /^Random events/ }).closest('section')!
+    expect(within(row).getByRole('checkbox', { name: 'Random Events Only' })).toBeTruthy()
   })
 
   it('keeps a picked card as it was: its round is set among the rounds, not on the card', async () => {
@@ -382,30 +455,55 @@ describe('Create', () => {
     ).toBeTruthy()
   })
 
-  it('names the modes still coming by face and name, with nothing to pick', async () => {
+  it('greys the modes still coming in their own row, with nothing to pick', async () => {
     await loaded()
-    for (const name of ['Scrying Pool', "What's That Noise?", 'Diary Dash']) {
+    for (const [name, row] of [
+      ['Scrying Pool', 'On the map'],
+      ["What's That Noise?", 'Name that thing'],
+      ['Diary Dash', 'Quiz rounds'],
+    ] as const) {
       const soon = screen.getByText(name).closest('li')!
-      expect(soon.classList.contains('upcoming')).toBe(true)
+      expect(soon.classList.contains('soon')).toBe(true)
       expect(soon.querySelector('img')).toBeTruthy()
       expect(within(soon).queryByRole('checkbox')).toBeNull()
-      expect(within(soon).queryByRole('button')).toBeNull()
+      expect(soon.closest('section')!.querySelector('h3')!.textContent).toMatch(
+        new RegExp(`^${row}`),
+      )
     }
-    expect(screen.getByRole('heading', { name: 'Coming soon' })).toBeTruthy()
   })
 
-  it('picks a mode by a tap anywhere on its card', async () => {
+  it('greys a built mode the server switches off, and offers it once the server plays it', async () => {
+    await loaded()
+    const kgp = screen.getByRole('button', { name: 'KGP Recon, coming soon' })
+    expect(kgp.closest('li')!.classList.contains('soon')).toBe(true)
+    cleanup()
+    clearModesCache()
+    vi.mocked(api.getModes).mockResolvedValue([
+      ...structuredClone(PACING),
+      { ...PACING[0]!, id: 'kgp_recon' },
+    ])
+    await loaded()
+    expect(screen.getByRole('checkbox', { name: 'KGP Recon' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'KGP Recon, coming soon' })).toBeNull()
+  })
+
+  it('tells a mode still coming on the host card, with no round to add', async () => {
+    await loaded()
+    await fireEvent.click(screen.getByRole('button', { name: 'Diary Dash, coming soon' }))
+    const host = document.querySelector<HTMLElement>('.host-card')!
+    expect(within(host).getByRole('heading', { name: 'Diary Dash' })).toBeTruthy()
+    expect(within(host).getByText('Coming soon')).toBeTruthy()
+    expect(within(host).queryByRole('button')).toBeNull()
+  })
+
+  it('picks a mode by a tap on its face, and unpicks it by another', async () => {
     await loaded('The Price is Right')
     const box = (): HTMLInputElement =>
       screen.getByRole('checkbox', { name: 'More or Less' }) as HTMLInputElement
     expect(box().checked).toBe(false)
     await fireEvent.click(within(card('More or Less')).getByText('More or Less'))
     expect(box().checked).toBe(true)
-    await fireEvent.click(
-      within(card('More or Less')).getByText(
-        'A mix of Grand Exchange, High Alchemy and NPC prices.',
-      ),
-    )
+    await fireEvent.click(card('More or Less').querySelector('img')!)
     expect(box().checked).toBe(false)
     await fireEvent.click(within(card('More or Less')).getByText('More or Less'))
     await fireEvent.click(box())
@@ -425,7 +523,7 @@ describe('Create', () => {
   it('keeps the order choice in place with nothing picked', async () => {
     await loaded(...BOTH)
     await pick(...BOTH)
-    expect(status()).toBe('None yet')
+    expect(status()).toBe('')
     expect(screen.getByRole('radio', { name: 'Shuffled' })).toBeTruthy()
   })
 
@@ -515,9 +613,9 @@ describe('Create', () => {
     for (const id of ['scrying_pool', 'diary_dash']) {
       expect((screen.getByRole('checkbox', { name: id }) as HTMLInputElement).checked).toBe(false)
     }
-    expect(
-      screen.getByText("What's That Noise?").closest('li')?.classList.contains('upcoming'),
-    ).toBe(true)
+    expect(screen.getByText("What's That Noise?").closest('li')?.classList.contains('soon')).toBe(
+      true,
+    )
   })
 
   it('sends the rounds picked and how often events come, and no order', async () => {
@@ -606,7 +704,7 @@ describe('Create', () => {
     await submitted()
     cleanup()
     await loaded()
-    expect(status()).toBe('None yet')
+    expect(status()).toBe('')
   })
 
   it('names who got it wrong unless the host turns it off', async () => {
@@ -830,6 +928,60 @@ describe('Create', () => {
   })
 })
 
+describe('Create on a phone', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(360)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  function strip(): HTMLElement | null {
+    return document.querySelector<HTMLElement>('.toast')
+  }
+
+  it("says what the game adds up to under its title, with the chips' row left to the chips", async () => {
+    await loaded('More or Less')
+    expect(document.querySelector('.head .sum')?.textContent).toBe('1 round · 5 questions · ~2 min')
+    const chips = screen.getByRole('group', { name: 'Light up a kind of round' })
+    expect(chips.querySelector('.sum')).toBeNull()
+  })
+
+  it('says what a tap did in a strip at the foot, in place of the host card', async () => {
+    await loaded()
+    expect(document.querySelector('.host-card')).toBeNull()
+    expect(strip()).toBeNull()
+    await pick('More or Less')
+    expect(strip()!.textContent).toContain('More or Less added')
+    expect(strip()!.textContent).toContain('A mix of Grand Exchange, High Alchemy and NPC prices.')
+    await pick('More or Less')
+    expect(strip()!.textContent).toContain('More or Less removed')
+  })
+
+  it('takes the tap back with Undo, a removed round returning to its place', async () => {
+    await loaded(...BOTH)
+    await pick('More or Less')
+    await fireEvent.click(within(strip()!).getByRole('button', { name: 'Undo' }))
+    expect(strip()).toBeNull()
+    expect((await submitted()).modes.map((round) => round.mode)).toEqual([
+      'more_less',
+      'price_is_right',
+    ])
+  })
+
+  it('stays until closed', async () => {
+    await loaded('More or Less')
+    await tick()
+    expect(strip()).toBeTruthy()
+    await fireEvent.click(within(strip()!).getByRole('button', { name: 'Close' }))
+    expect(strip()).toBeNull()
+    expect(
+      (screen.getByRole('checkbox', { name: 'More or Less' }) as HTMLInputElement).checked,
+    ).toBe(true)
+  })
+})
+
 describe('Writing a question', () => {
   it('opens in a wide pop-up, which Cancel closes', async () => {
     await loaded(...BOTH)
@@ -982,7 +1134,7 @@ describe('Create with five rooms already', () => {
     expect(banner.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'You already have 5 rooms open. Remove one on the homepage to create another.',
     )
-    expect(screen.queryByRole('button', { name: 'Open the doors' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Open the lobby' })).toBeNull()
     await fireEvent.click(within(banner).getByRole('link', { name: 'homepage' }))
     expect(navigate).toHaveBeenCalledWith('/')
     expect(api.createRoom).not.toHaveBeenCalled()

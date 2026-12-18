@@ -7,7 +7,7 @@ export const mode: Mode = {
   hint: 'It’s Elvarg!',
   host: { id: 'postie_pete', name: 'Postie Pete' },
   group: 'name',
-  tags: ['Party'],
+  tags: ['Picture'],
   greeting: 'Postie Pete, at your service! Got a bag full of mystery faces tonight.',
   blurb:
     'I’ve bumped into just about everyone in Gielinor. I’ll show you who’s up, and you tell me their name.',

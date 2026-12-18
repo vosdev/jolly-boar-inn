@@ -55,6 +55,8 @@ class Settings(BaseSettings):
     public_rooms: bool = False
     # Whether hosts can pick Random Events Only, a round of nothing but the NPCs' questions.
     random_event_game_mode: bool = False
+    # Whether hosts can pick KGP Recon, kept off until its pack holds enough photos.
+    kgp_recon_game_mode: bool = False
     # The day the daily counts as #1; its number shows in what players share.
     daily_first_day: date = date(2026, 10, 31)
     packs_dir: Path = Path("../data/packs")

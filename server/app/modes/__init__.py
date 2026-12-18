@@ -191,7 +191,8 @@ MODES: dict[str, Mode] = {
         types=frozenset({"map_pin"}),
         suggest=Suggest(explanation=False, wiki_only=True),
     ),
-    # A player's own photo of a place to pin, which takes longer to read than a name.
+    # A player's own photo of a place to pin, which takes longer to read than a name. Off
+    # unless the instance says so, until its pack holds enough photos.
     "kgp_recon": Mode(
         id="kgp_recon",
         types=frozenset({"map_pin"}),
@@ -200,6 +201,7 @@ MODES: dict[str, Mode] = {
         map_labels=True,
         stem="photo",
         suggest=Suggest(fixed_prompt="Where was this photo taken?", picture=True),
+        setting="kgp_recon_game_mode",
     ),
     # The minimap round a spot, turned as the suggester saw it, to pin on the whole surface.
     "minimap_guesser": Mode(

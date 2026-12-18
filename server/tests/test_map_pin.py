@@ -219,6 +219,7 @@ def test_a_host_or_an_event_cannot_ask_it() -> None:
 
 class Instance:
     random_event_game_mode = False
+    kgp_recon_game_mode = False
 
 
 @pytest.fixture

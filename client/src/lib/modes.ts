@@ -198,7 +198,7 @@ export const MODE_GROUPS = [
 export type ModeGroup = (typeof MODE_GROUPS)[number]['id']
 
 /** What kind of round a mode makes, as Home's featured host shows it. */
-export type ModeTag = 'Trivia' | 'Party' | 'Map' | 'Puzzle'
+export type ModeTag = 'Trivia' | 'Puzzle' | 'Picture' | 'Map' | 'Prices'
 
 export interface Mode extends HostLines {
   id: string
@@ -210,6 +210,11 @@ export interface Mode extends HostLines {
   group?: ModeGroup
   /** One or two, the main one first. */
   tags?: readonly [ModeTag] | readonly [ModeTag, ModeTag]
+  /**
+   * Built but not ready for everyone, so the server switches it off: coming soon on Home,
+   * and on Create unless this server plays it.
+   */
+  soon?: true
   /** One or two sentences, for the splash, in the host's voice. Say what to do, not how it is scored. */
   blurb: string
   /** After the blurb in a team game, for a mode that keeps paying for speed there. */
@@ -347,6 +352,8 @@ export interface UpcomingMode {
   label: string
   hint: string
   host: string
+  /** Its row on Create's roster, a guess at where it will sit once built. */
+  group: ModeGroup
 }
 
 /**

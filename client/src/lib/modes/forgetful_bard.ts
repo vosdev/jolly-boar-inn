@@ -8,7 +8,7 @@ export const mode: Mode = {
   hint: 'He’s forgotten what this verse was about. Can you help him out?',
   host: { id: 'falo', name: 'Falo the Bard' },
   group: 'name',
-  tags: ['Puzzle', 'Party'],
+  tags: ['Puzzle'],
   greeting: 'Ah, a crowd! I remember the song, just not which item it’s about.',
   blurb: 'Listen to my verse about an iconic item, then help me jog my memory.',
   ask: [

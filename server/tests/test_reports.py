@@ -262,6 +262,7 @@ def test_a_screenshot_choice_carries_its_picture_and_its_place(
     offline: TestClient,
 ) -> None:
     state = offline.app.state
+    state.settings = state.settings.model_copy(update={"kgp_recon_game_mode": True})
     state.packs = [*PACKS, Pack(name="kgp", generated_at=None, questions=PHOTOS, path=Path("k"))]
     state.rooms.pictures.update(dict(zip(SHOTS, FILES, strict=True)))
     body = offline.get("/api/questions?mode=kgp_recon").json()

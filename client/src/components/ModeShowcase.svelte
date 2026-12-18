@@ -1,6 +1,7 @@
 <script lang="ts" module>
-  import { MODES, MODE_GROUPS, type Mode, type ModeTag } from '../lib/modes'
+  import { MODES, MODE_GROUPS, hostOf, type Mode, type ModeTag } from '../lib/modes'
   import { STRANGER } from '../lib/randomEvents'
+  import { COMING_SOON } from '../lib/roster'
   import { SAMPLES } from '../lib/samples'
   import { NOT_SHOWN_MODES } from '../lib/seo'
 
@@ -21,6 +22,8 @@
     blurb: string
     /** Its tags, or for the random events what stands in their place. */
     tags: readonly string[]
+    /** Coming soon: its face greyed, shown only when picked, with nothing to try or read. */
+    soon: boolean
   }
 
   /** The Mysterious Old Man's face stands for every random event; he hosts none of them. */
@@ -33,21 +36,59 @@
     blurb:
       'Every now and then, an unexpected visitor interrupts a round with a question of their own. Answer it, and they’ll be on their way.',
     tags: ['Any'],
+    soon: false,
   }
 
   function slideOf(mode: Mode): Slide {
     const tags: readonly ModeTag[] = mode.tags ?? []
-    return { ...mode, byline: `Hosted by ${mode.host.name}`, greeting: mode.greeting ?? '', tags }
+    return {
+      ...mode,
+      byline: `Hosted by ${mode.host.name}`,
+      greeting: mode.greeting ?? '',
+      tags,
+      soon: false,
+    }
   }
 
-  /** The roster's groups, each with its modes in the registry's order. */
+  /** A mode coming soon has no greeting or blurb yet: its hint stands in for both. */
+  function soonOf(id: string, label: string, hint: string): Slide {
+    const host = hostOf(id).host
+    return {
+      id,
+      label,
+      host,
+      byline: `Hosted by ${host.name}`,
+      greeting: '',
+      blurb: hint,
+      tags: [],
+      soon: true,
+    }
+  }
+
+  /** The roster's groups: each with its modes in the registry's order, then those coming. */
   export const ROSTER = MODE_GROUPS.map((group) => ({
     ...group,
-    slides: SHOWN.filter((mode) => mode.group === group.id).map(slideOf),
+    slides: [
+      ...SHOWN.filter((mode) => mode.group === group.id && mode.soon !== true).map(slideOf),
+      ...COMING_SOON.filter((mode) => mode.group === group.id).map((mode) =>
+        soonOf(mode.id, mode.label, mode.hint),
+      ),
+    ],
   }))
 
-  /** Every slide, in the roster's order and the random events last: the order it walks. */
+  /** Every slide, in the roster's order and the random events last. */
   export const SLIDES: readonly Slide[] = [...ROSTER.flatMap((group) => group.slides), EVENTS]
+
+  /** The slides it walks, in order: every one but those coming soon. */
+  export const WALK: readonly Slide[] = SLIDES.filter((slide) => !slide.soon)
+
+  /** The slide `by` steps from slide `i` along the walk, coming-soon slides skipped. */
+  function along(i: number, by: number): number {
+    let next = i
+    do next = (next + by + SLIDES.length) % SLIDES.length
+    while (SLIDES[next]?.soon === true)
+    return next
+  }
 
   /** How long a host stays featured before the next. */
   export const ADVANCE_MS = 6000
@@ -64,6 +105,7 @@
   /**
    * Home's sheet (section 8 of ideas/design.md): one mode featured at a time, its host's
    * chathead, name, greeting, blurb and tags, beside every host's face in its group. The first is drawn at random each visit; the next follow the roster.
+   * Modes coming soon stand greyed at the end of their group and show only when picked.
    *
    * Every slide is drawn in the same cell and only the current one shows, so the tallest
    * sets the height and nothing under the sheet moves as they change. The region is not
@@ -89,7 +131,7 @@
     ontry: (mode: string) => void
   } = $props()
 
-  let index = $state(Math.floor(Math.random() * SLIDES.length))
+  let index = $state(SLIDES.indexOf(WALK[Math.floor(Math.random() * WALK.length)] as Slide))
   let elapsed = $state(0)
   let stopped = $state(reducedMotion())
   let taken = $state(false)
@@ -135,7 +177,7 @@
         return
       }
       elapsed = 0
-      index = (index + 1) % SLIDES.length
+      index = along(index, 1)
     }, TICK_MS)
     return () => clearInterval(timer)
   })
@@ -149,7 +191,7 @@
 
   /** One host back or on; playing or stopped stays as it was. */
   function step(by: number): void {
-    index = (index + by + SLIDES.length) % SLIDES.length
+    index = along(index, by)
     elapsed = 0
   }
 
@@ -190,7 +232,8 @@
     type="button"
     class="pick"
     class:on={i === index}
-    aria-label={slide.label}
+    class:soon={slide.soon}
+    aria-label={slide.soon ? `${slide.label}, coming soon` : slide.label}
     aria-pressed={i === index}
     title={slide.label}
     onclick={() => pick(i)}
@@ -218,30 +261,31 @@
               <p class="by">{slide.byline}</p>
             </div>
           </div>
-          <p class="greeting">“{slide.greeting}”</p>
+          {#if slide.greeting}<p class="greeting">“{slide.greeting}”</p>{/if}
           <p class="blurb">{slide.blurb}</p>
           <ul class="tags">
+            {#if slide.soon}<li class="soon">Soon</li>{/if}
             {#each slide.tags as tag (tag)}<li>{tag}</li>{/each}
           </ul>
-          <div class="actions">
-            {#if slide.id in SAMPLES}
+          {#if !slide.soon}<div class="actions">
+              {#if slide.id in SAMPLES}
+                <button
+                  type="button"
+                  class="primary"
+                  aria-label="Try a question from {slide.label}"
+                  onclick={() => ontry(slide.id)}
+                >
+                  Try a question
+                </button>
+              {/if}
               <button
                 type="button"
-                class="primary"
-                aria-label="Try a question from {slide.label}"
-                onclick={() => ontry(slide.id)}
+                aria-label="How to play {slide.label}"
+                onclick={() => onpick(slide.id)}
               >
-                Try a question
+                How to play
               </button>
-            {/if}
-            <button
-              type="button"
-              aria-label="How to play {slide.label}"
-              onclick={() => onpick(slide.id)}
-            >
-              How to play
-            </button>
-          </div>
+            </div>{/if}
         </div>
       {/each}
     </div>
@@ -527,6 +571,26 @@
   .pick:hover,
   .pick.on {
     opacity: 1;
+  }
+
+  .pick.soon {
+    opacity: 0.45;
+  }
+
+  .pick.soon .face {
+    filter: grayscale(0.4);
+  }
+
+  .pick.soon:hover,
+  .pick.soon.on {
+    opacity: 0.8;
+  }
+
+  /* Where the tags would be: dashed, since it is a state rather than a kind of round. */
+  .tags .soon {
+    border-style: dashed;
+    background: none;
+    color: var(--scroll-muted);
   }
 
   .pick.on {

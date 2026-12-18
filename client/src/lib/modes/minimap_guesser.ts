@@ -7,7 +7,7 @@ export const mode: Mode = {
   hint: 'Where in the name of Gielinor is that?',
   host: { id: 'captain_errdo', name: 'Captain Errdo' },
   group: 'map',
-  tags: ['Map', 'Party'],
+  tags: ['Map', 'Picture'],
   greeting: 'Climb aboard! Don’t worry, I’ve only crashed once. Well, twice.',
   blurb:
     'My flight charts blew right out of the glider, so all we’ve got left is the minimap. Spot where we are and drop a pin on the map.',

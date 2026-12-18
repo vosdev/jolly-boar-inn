@@ -8,7 +8,7 @@ export const mode: Mode = {
   hint: 'Can you actually solve the clue without the help of a blinking yellow arrow?',
   host: { id: 'uri', name: 'Uri' },
   group: 'quiz',
-  tags: ['Trivia', 'Puzzle'],
+  tags: ['Puzzle', 'Trivia'],
   greeting: 'I once named a duck after a girl. Big mistake.',
   blurb:
     'No RuneLite plugin or blinking yellow arrow to save you here. Just the clue scroll, your wits, and a man in a bowler hat.',

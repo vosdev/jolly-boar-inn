@@ -111,7 +111,7 @@ async function writeChoice(panel: HTMLElement, prompt: string, npc = ''): Promis
 }
 
 async function submitted(): Promise<CustomQuestion[]> {
-  await fireEvent.click(screen.getByRole('button', { name: 'Open the doors' }))
+  await fireEvent.click(screen.getByRole('button', { name: 'Open the lobby' }))
   await waitFor(() => expect(api.createRoom).toHaveBeenCalledOnce())
   return vi.mocked(api.createRoom).mock.calls[0]![5] as CustomQuestion[]
 }
@@ -478,7 +478,7 @@ describe('CustomQuestions', () => {
   it('will not create the room while a question is open and unsaved', async () => {
     const panel = await loaded()
     await click(panel, 'Write a question')
-    const create = screen.getByRole('button', { name: 'Open the doors' }) as HTMLButtonElement
+    const create = screen.getByRole('button', { name: 'Open the lobby' }) as HTMLButtonElement
     expect(create.disabled).toBe(true)
     expect(document.body.textContent).toContain("Finish or cancel the question you're writing")
     await click(editor(), 'Cancel')
@@ -513,7 +513,7 @@ describe('CustomQuestions', () => {
     await setFrequency('Default')
     expect(screen.queryByText(message)).toBeNull()
     expect(
-      (screen.getByRole('button', { name: 'Open the doors' }) as HTMLButtonElement).disabled,
+      (screen.getByRole('button', { name: 'Open the lobby' }) as HTMLButtonElement).disabled,
     ).toBe(false)
   })
 

@@ -4,8 +4,9 @@ import type { FieldHints } from '../placeholders'
 export const upcoming: UpcomingMode = {
   id: 'prop_hunt',
   label: 'Prop Hunt',
-  hint: 'Something in this screenshot is not what it seems. Tap it.',
+  hint: 'Something in this photo is not what it seems. Find it.',
   host: 'leela',
+  group: 'puzzle',
 }
 
 export const hints: FieldHints = {

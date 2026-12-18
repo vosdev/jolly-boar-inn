@@ -194,8 +194,8 @@ The profile, `localStorage["jbi:profile"]`, holds this browser's name and pet pe
 player is per room and temporary. There are no accounts.
 
 - **Join and Create** ask once. A browser with no profile gets a modal before its first room (on
-  Create, when Open the doors is pressed): a generated name and pet,
-  pre-filled so one tap on *Join* or *Open the doors* is an answer. Nothing dismisses it, the room is joined or made only on that tap,
+  Create, when Open the lobby is pressed): a generated name and pet,
+  pre-filled so one tap on *Join* or *Open the lobby* is an answer. Nothing dismisses it, the room is joined or made only on that tap,
   and the answer becomes the profile. A browser with a profile is never asked.
 - **Renaming** is `set_profile`. Most players take the pre-filled name, so every generated name
   must be one you are happy to see win.
@@ -345,8 +345,9 @@ Create shows each mode on a card with its host's chathead. The stage was agreed 
   it a panel holds "Join an existing room", the field, Join, "or" and Create a room on one row (on a
   phone Create goes under an "or" rule). The theme's sheet below is the modes' (`ModeShowcase`): one
   host featured (chathead, name, "Hosted by <host>", greeting, blurb, its tags, Try a question and How to play, a bar filling over 6 s with a stop/play button) beside
-  every host's face under its group (`group` in `lib/modes/`), then the Mysterious Old Man for random
-  events; one column on a phone, no face alone on a row. It starts on a random host and follows the
+  every host's face under its group (`group` in `lib/modes/`), those coming soon greyed at its end
+  (picked, they show their hint and a Soon pill, nothing to press, and the walk skips them),
+  then the Mysterious Old Man for random events; one column on a phone, no face alone on a row. It starts on a random host and follows the
   roster; keyboard focus holds it until a face (which stops on it) or the button is
   clicked, and reduced motion starts it stopped. Then Public
   rooms while any are listed; Rooms you created here, Past party games while they have rows, and
@@ -401,7 +402,7 @@ and a disabled Answered, and its reveal says "Answered by the Book of Knowledge"
   motion holds both still. No sound.
 - **Doors shut.** `/create` is that lobby before the room exists: "Your room's code" and Reroll on
   the scroll, Tonight's game under it, and at the head of the table column a room panel, Who can
-  join, Surprise rounds and Open the doors, which goes when they open. Those stay as they are from
+  join, Surprise rounds and Open the lobby, which goes when they open. Those stay as they are from
   then on, and only a room with Surprise rounds lets Pick for me keep its draw from the host too.
   Under 1024px the room panel stands under the scroll, and Tonight's game scrolls inside itself so
   the table stays in reach.

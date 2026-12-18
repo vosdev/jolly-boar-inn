@@ -5,4 +5,5 @@ export const upcoming: UpcomingMode = {
   label: 'Entrana Customs',
   hint: 'Empty your pockets. What is this inventory up to?',
   host: 'monk_of_entrana',
+  group: 'puzzle',
 }
