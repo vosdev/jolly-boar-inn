@@ -113,13 +113,26 @@ def test_a_photo_this_instance_lacks_is_not_drawn() -> None:
     assert not drawable(question, {SHOT: "a1b2.webp"})
 
 
+class SwitchedOn(Instance):
+    kgp_recon_game_mode = True
+
+
 def test_it_is_offered_once_it_has_a_photo_it_can_draw() -> None:
     question = {"type": "map_pin", "mode": "kgp_recon", "payload": PHOTO}
     packs = [Pack(name="kgp", generated_at=None, questions=(question,), path=Path("kgp.json"))]
-    assert "kgp_recon" not in {mode.id for mode in offered(Instance(), [], {TILES: "clean"})}
-    assert "kgp_recon" not in {mode.id for mode in offered(Instance(), packs, {TILES: "clean"})}
-    shown = {mode.id for mode in offered(Instance(), packs, {TILES: "clean", SHOT: "a1b2.webp"})}
+    on = SwitchedOn()
+    assert "kgp_recon" not in {mode.id for mode in offered(on, [], {TILES: "clean"})}
+    assert "kgp_recon" not in {mode.id for mode in offered(on, packs, {TILES: "clean"})}
+    shown = {mode.id for mode in offered(on, packs, {TILES: "clean", SHOT: "a1b2.webp"})}
     assert "kgp_recon" in shown
+
+
+def test_it_is_offered_only_where_the_instance_switches_it_on() -> None:
+    question = {"type": "map_pin", "mode": "kgp_recon", "payload": PHOTO}
+    packs = [Pack(name="kgp", generated_at=None, questions=(question,), path=Path("kgp.json"))]
+    drawn = {TILES: "clean", SHOT: "a1b2.webp"}
+    assert "kgp_recon" not in {mode.id for mode in offered(Instance(), packs, drawn)}
+    assert "kgp_recon" in {mode.id for mode in offered(SwitchedOn(), packs, drawn)}
 
 
 def test_a_pin_scores_as_any_map_pin() -> None:

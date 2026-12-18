@@ -17,6 +17,7 @@ def test_defaults_match_architecture_table() -> None:
     assert s.max_sockets == 2250
     assert s.public_rooms is False
     assert s.random_event_game_mode is False
+    assert s.kgp_recon_game_mode is False
     assert s.packs_dir == Path("../data/packs")
     assert s.log_level == "info"
     assert s.faro_url == ""
@@ -32,6 +33,7 @@ def test_env_overrides(monkeypatch) -> None:
     monkeypatch.setenv("MAX_SOCKETS", "900")
     monkeypatch.setenv("PUBLIC_ROOMS", "true")
     monkeypatch.setenv("RANDOM_EVENT_GAME_MODE", "true")
+    monkeypatch.setenv("KGP_RECON_GAME_MODE", "true")
     monkeypatch.setenv("PACKS_DIR", "/data/packs")
     monkeypatch.setenv("LOG_LEVEL", "debug")
     s = Settings(_env_file=None)
@@ -44,6 +46,7 @@ def test_env_overrides(monkeypatch) -> None:
     assert s.max_sockets == 900
     assert s.public_rooms is True
     assert s.random_event_game_mode is True
+    assert s.kgp_recon_game_mode is True
     assert s.packs_dir == Path("/data/packs")
     assert s.log_level == "debug"
 

@@ -472,6 +472,21 @@ describe('Create', () => {
     }
   })
 
+  it('greys a built mode the server switches off, and offers it once the server plays it', async () => {
+    await loaded()
+    const kgp = screen.getByRole('button', { name: 'KGP Recon, coming soon' })
+    expect(kgp.closest('li')!.classList.contains('soon')).toBe(true)
+    cleanup()
+    clearModesCache()
+    vi.mocked(api.getModes).mockResolvedValue([
+      ...structuredClone(PACING),
+      { ...PACING[0]!, id: 'kgp_recon' },
+    ])
+    await loaded()
+    expect(screen.getByRole('checkbox', { name: 'KGP Recon' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'KGP Recon, coming soon' })).toBeNull()
+  })
+
   it('tells a mode still coming on the host card, with no round to add', async () => {
     await loaded()
     await fireEvent.click(screen.getByRole('button', { name: 'Diary Dash, coming soon' }))

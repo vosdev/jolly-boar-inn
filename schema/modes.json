@@ -891,7 +891,7 @@
       "is_round": true,
       "questions": null,
       "pool": null,
-      "setting": null,
+      "setting": "kgp_recon_game_mode",
       "options": null,
       "steps": null,
       "clues": 0,

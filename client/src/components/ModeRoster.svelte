@@ -9,9 +9,9 @@
    * same way a pointer does. Modes still being built are a plain button: it shows their
    * host on the card beside the roster and ticks nothing.
    */
-  import { UPCOMING_MODES, hostOf, modeLabel } from '../lib/modes'
+  import { hostOf, modeLabel } from '../lib/modes'
   import { npcArt } from '../lib/npcs'
-  import { ROSTER_TAGS, rosterRows, tagsOf } from '../lib/roster'
+  import { COMING_SOON, ROSTER_TAGS, rosterRows, tagsOf } from '../lib/roster'
   import type { ModeTag } from '../lib/modes'
 
   let {
@@ -36,7 +36,7 @@
   const id = $props.id()
   let lit = $state<ModeTag | null>(null)
 
-  const rows = $derived(rosterRows(playable, UPCOMING_MODES))
+  const rows = $derived(rosterRows(playable, COMING_SOON))
   const counts = $derived(
     Object.fromEntries(
       ROSTER_TAGS.map((tag) => [tag, playable.filter((mode) => tagsOf(mode).includes(tag)).length]),
@@ -45,7 +45,7 @@
 
   function labelOf(face: { id: string; soon: boolean }): string {
     if (!face.soon) return modeLabel(face.id)
-    return UPCOMING_MODES.find((mode) => mode.id === face.id)?.label ?? face.id
+    return COMING_SOON.find((mode) => mode.id === face.id)?.label ?? face.id
   }
 
   function note(row: { id: string; faces: { id: string; soon: boolean }[] }): string {

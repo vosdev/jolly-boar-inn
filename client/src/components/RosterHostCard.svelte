@@ -5,23 +5,29 @@
    * mode as soon as the pointer crossed a face on its way. Beside the roster only: a phone
    * has no room for it and says what a tap did in `RoundToast` instead.
    */
-  import { MODES, UPCOMING_MODES, hostOf, modeLabel } from '../lib/modes'
+  import { MODES, hostOf, modeLabel } from '../lib/modes'
   import { npcArt } from '../lib/npcs'
-  import { tagsOf } from '../lib/roster'
+  import { COMING_SOON, tagsOf } from '../lib/roster'
 
-  let { mode }: { mode: string } = $props()
+  let {
+    mode,
+    soon,
+  }: {
+    mode: string
+    /** Not played on this server yet: its face is greyed on the roster. */
+    soon: boolean
+  } = $props()
 
-  const upcoming = $derived(UPCOMING_MODES.find((entry) => entry.id === mode))
-  const soon = $derived(upcoming !== undefined && MODES[mode] === undefined)
+  const upcoming = $derived(COMING_SOON.find((entry) => entry.id === mode))
   const host = $derived(hostOf(mode).host)
   const art = $derived(npcArt(host.id))
   const hint = $derived(MODES[mode]?.hint ?? upcoming?.hint ?? null)
-  const tags = $derived(tagsOf(mode))
+  const tags = $derived(soon ? [] : tagsOf(mode))
 </script>
 
 <div class="host-card">
   <img class={art.cut} src={art.url} alt="" draggable="false" />
-  <h3>{soon ? upcoming?.label : modeLabel(mode)}</h3>
+  <h3>{MODES[mode] === undefined ? (upcoming?.label ?? mode) : modeLabel(mode)}</h3>
   <p class="by">Hosted by {host.name}</p>
   {#if hint}<p class="hint">{hint}</p>{/if}
   {#if tags.length > 0}

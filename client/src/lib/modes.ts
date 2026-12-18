@@ -210,6 +210,11 @@ export interface Mode extends HostLines {
   group?: ModeGroup
   /** One or two, the main one first. */
   tags?: readonly [ModeTag] | readonly [ModeTag, ModeTag]
+  /**
+   * Built but not ready for everyone, so the server switches it off: coming soon on Home,
+   * and on Create unless this server plays it.
+   */
+  soon?: true
   /** One or two sentences, for the splash, in the host's voice. Say what to do, not how it is scored. */
   blurb: string
   /** After the blurb in a team game, for a mode that keeps paying for speed there. */

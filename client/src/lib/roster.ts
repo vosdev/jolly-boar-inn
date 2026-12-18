@@ -4,10 +4,23 @@
  * for every visit, so a host learns where each face stands.
  */
 
-import { MODES, MODE_GROUPS, type ModeTag, type UpcomingMode } from './modes'
+import { MODES, MODE_GROUPS, UPCOMING_MODES, type ModeTag, type UpcomingMode } from './modes'
 
 /** The mode that is a whole round of random events: it has no group on Home. */
 export const EVENTS_ROUND = 'random_events_only'
+
+/**
+ * Every mode coming soon, as an upcoming one: those still being built, then the built ones
+ * the server switches off until they are ready. `rosterRows` drops any this server plays.
+ */
+export const COMING_SOON: readonly UpcomingMode[] = [
+  ...UPCOMING_MODES,
+  ...Object.values(MODES).flatMap((mode) =>
+    mode.soon === true && mode.group !== undefined
+      ? [{ id: mode.id, label: mode.label, hint: mode.hint, host: mode.host.id, group: mode.group }]
+      : [],
+  ),
+]
 
 /** The light-up chips, the commonest first. */
 export const ROSTER_TAGS: readonly ModeTag[] = ['Trivia', 'Puzzle', 'Picture', 'Map', 'Prices']

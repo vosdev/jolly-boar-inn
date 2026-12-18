@@ -169,13 +169,13 @@ def items(payload) -> int             # optional: options or entries; 0 without 
 | `uris_unravelling` | Uri's Unravelling | Bestiary's seven types, `extra_answer` 5 | hand-written | done: a clue is `multiple_choice`, its text the `quote`, never `free_text`; no map or coordinate clues |
 | `slayer_master` | Slayer Master | Bestiary's seven types | hand-written | done: how to fight a monster; what it is stays in Bestiary |
 | `mark_the_map` | Mark the Map | `map_pin`, one pin on the whole surface | hand-written, drafted once by `gen_locations.py` | done, hosted by Bill Teach; a place inside a town opens on both (`view`) with `reach` 50 |
-| `kgp_recon` | KGP Recon | `map_pin` on a suggester's own photo of the place, one pin, `extra_answer` 10 | player suggestions; the first import writes the pack | done, hosted by a KGP Agent; the `photo` stem sets the photo, under a camera overlay, on a card of its own beside the sheet |
+| `kgp_recon` | KGP Recon | `map_pin` on a suggester's own photo of the place, one pin, `extra_answer` 10 | player suggestions; the first import writes the pack | done, hosted by a KGP Agent; the `photo` stem sets the photo, under a camera overlay, on a card of its own beside the sheet; `KGP_RECON_GAME_MODE`, and `soon` on the client |
 | `prop_hunt` | Prop Hunt | `picture_pin` on the suggester's own screenshot | player suggestions | upcoming: takes suggestions (#438) |
 | `minimap_guesser` | Minimap Guesser | `map_pin` on a minimap round a spot, one pin anywhere on it for full points | hand-written, then suggestions | done, hosted by Captain Errdo; the `minimap` stem sets it on a card of its own, as KGP Recon's photo, in the game's minimap ring with its compass turned to the angle |
 | `lost_in_gielinor` | Lost in Gielinor | `map_pin`, one pin on the whole surface, `described`, `extra_answer` 10 | hand-written, then suggestions | done, hosted by Hans: his description is the prompt, towns and landmarks only |
 | `whats_that_noise`, `scrying_pool`, `diary_dash`, `entrana_customs` | planned | see each issue | | #260, #330, #927, #930 |
 
-Create shows the unbuilt ones greyed in the roster row their file's `group` names.
+Create and Home show the unbuilt ones greyed in the roster row their file's `group` names, as they do a built mode whose file says `soon`; Create offers that one where the server plays it.
 
 - A sort into bins is `matching` with `bins` (section 4), which every round with `matching`
   takes, timed and scored alike; players read "Sort" where a plain one says "Match".

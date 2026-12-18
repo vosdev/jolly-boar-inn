@@ -386,7 +386,7 @@
     </div>
     <div class="side">
       {#if !narrow && !surprise && pacing !== null && cardMode !== null}
-        <RosterHostCard mode={cardMode} />
+        <RosterHostCard mode={cardMode} soon={!playable.includes(cardMode)} />
       {/if}
       <button
         type="button"
