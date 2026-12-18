@@ -1,9 +1,8 @@
-/** The What's new sheet: minors newest first, their patches nested above them, and a way out. */
+/** The What's new sheet: minors newest first, patches nested above them, markdown rendered. */
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { asOfDate } from '../lib/dates'
 import { RELEASES_URL } from '../lib/links'
 import Changelog from './Changelog.svelte'
 
@@ -11,12 +10,32 @@ vi.mock('../lib/changelog', async (importOriginal) => {
   const real = await importOriginal<typeof import('../lib/changelog')>()
   return {
     ...real,
-    CHANGELOG: [
-      { version: '0.11.0', date: '2026-09-26', text: 'Five rooms at once.' },
-      { version: '0.10.2', date: '2026-09-26', text: 'A build fix.' },
-      { version: '0.10.1', date: '2026-09-26', text: 'Our own machines.' },
-      { version: '0.10.0', date: '2026-09-25', text: 'A footer.' },
-    ],
+    CHANGELOG: real.parseChangelog(`# Changelog
+
+## 1.1.0 - 26 Dec 2026
+
+Five rooms at once.
+
+### Highlights
+
+- **Bold feature** — With \`code\` inline.
+
+## 1.0.2 - 26 Dec 2026
+
+A build fix.
+
+## 1.0.1 - 26 Dec 2026
+
+Our own machines.
+
+## 1.0.0 - 25 Dec 2026
+
+A footer.
+
+## The initial idea - Summer of 2026
+
+Popped into my head.
+`),
   }
 })
 
@@ -25,14 +44,19 @@ afterEach(() => {
 })
 
 describe('Changelog', () => {
-  it('lists the minors newest first, labelled and dated', () => {
+  it('lists minors and milestones newest first, with headings, lists and bold text', () => {
     render(Changelog, { onclose: () => {} })
     const groups = screen.getAllByRole('list')[0]!.querySelectorAll(':scope > li')
-    expect(groups).toHaveLength(2)
-    expect(groups[0]!.textContent).toContain('0.11')
+    expect(groups).toHaveLength(3)
+    expect(groups[0]!.textContent).toContain('1.1')
     expect(groups[0]!.textContent).toContain('Five rooms at once.')
-    expect(groups[1]!.textContent).toContain(asOfDate('2026-09-25'))
+    expect(screen.getByRole('heading', { name: 'Highlights' })).toBeTruthy()
+    expect(groups[0]!.querySelector('strong')?.textContent).toBe('Bold feature')
+    expect(groups[0]!.querySelector('code')?.textContent).toBe('code')
+    expect(groups[1]!.textContent).toContain('25 Dec 2026')
     expect(groups[1]!.textContent).toContain('A footer.')
+    expect(groups[2]!.textContent).toContain('The initial idea')
+    expect(groups[2]!.textContent).toContain('Summer of 2026')
   })
 
   it("nests a minor's patches above it, newest first", () => {
@@ -40,11 +64,11 @@ describe('Changelog', () => {
     const minor = screen.getByText('A footer.').closest('li')!
     const patches = within(minor).getAllByRole('listitem')
     expect(patches.map((patch) => patch.textContent)).toEqual([
-      expect.stringContaining('0.10.2'),
-      expect.stringContaining('0.10.1'),
+      expect.stringContaining('1.0.2'),
+      expect.stringContaining('1.0.1'),
     ])
-    expect(screen.queryByText('0.10.0')).toBeNull()
-    expect(screen.getByText('0.10')).toBeTruthy()
+    expect(screen.queryByText('1.0.0')).toBeNull()
+    expect(screen.getByText('1.0')).toBeTruthy()
     const newestPatch = screen.getByText('A build fix.')
     expect(
       newestPatch.compareDocumentPosition(screen.getByText('A footer.')) &

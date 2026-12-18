@@ -1081,8 +1081,8 @@ CLAUDE.md has the bump rule.
   task, even when one session does several.
 - `/VERSION` is the source; `pyproject.toml` and `package.json` copy it and `test_version.py` fails
   on drift. The client builds it in as `__APP_VERSION__` and shows `0.6` for `0.6.0`; the server
-  sends it in `welcome`. The footer's version opens What's new from `lib/changelog.ts`, which
-  needs an entry for every version, a stacked PR's too.
+  sends it in `welcome`. The footer's version opens What's new from `/CHANGELOG.md`, which
+  needs an entry for every version from 1.0.0 onward, a stacked PR's too.
 - CI's `release` job tags `v<VERSION>` with a GitHub Release once the other jobs but `audit` pass,
   and fails if `VERSION` went backwards. `/api/health` returns the version for the README badge. `make image` builds locally; no registry.
 - A restart costs every room a reconnect, a reload and an open question (section 9). `make deploy` runs

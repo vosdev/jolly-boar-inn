@@ -44,7 +44,7 @@ def test_the_runtime_image_carries_the_version() -> None:
 
 
 def test_the_changelog_lists_every_version_main_has_held() -> None:
-    """A stack of PRs merges several bumps at once, and each still needs a What's new entry."""
+    """Every version from 1.0.0 onward (plus 0.1.0) needs an entry in CHANGELOG.md."""
     git = ["git", "-C", str(REPO_ROOT)]
     shallow = subprocess.run(
         [*git, "rev-parse", "--is-shallow-repository"], capture_output=True, text=True, check=True
@@ -56,8 +56,13 @@ def test_the_changelog_lists_every_version_main_has_held() -> None:
         text=True,
         check=True,
     ).stdout
-    held = set(re.findall(r"^\+(\d+\.\d+\.\d+)$", log, re.MULTILINE))
-    changelog = (REPO_ROOT / "client" / "src" / "lib" / "changelog.ts").read_text(encoding="utf-8")
-    listed = set(re.findall(r"version: '(\d+\.\d+\.\d+)'", changelog))
+    held = {
+        v
+        for v in re.findall(r"^\+(\d+\.\d+\.\d+)$", log, re.MULTILINE)
+        if v == "0.1.0" or tuple(map(int, v.split("."))) >= (1, 0, 0)
+    }
+    held.add(VERSION)
+    changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    listed = set(re.findall(r"^## (\d+\.\d+\.\d+)\s+[-–—]", changelog, re.MULTILINE))
     missing = sorted(held - listed, key=lambda v: tuple(map(int, v.split("."))))
     assert missing == []

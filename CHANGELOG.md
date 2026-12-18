@@ -1,0 +1,49 @@
+# Changelog
+
+## 1.0.0 - 18 Dec 2026
+
+After months of building and fine-tuning, Jolly Boar Inn 1.0 is here! It's an Old School RuneScape party trivia game for friends, clans, and solo dailies, playable right in your browser on phone or desktop with no account needed.
+
+### Ways to play
+
+- **Free for all:** Play on your own device for up to 50 players, with faster correct answers scoring more.
+- **Team against team:** Pledge allegiance to up to 6 gods (Saradomin, Zamorak, Guthix, Armadyl, Bandos, Zaros).
+- **On the sofa (TV mode):** Put the questions up on a big screen while everyone answers on their phones.
+- **Daily Challenge:** Play a fresh solo quiz every day, track your streak (Available from January 1st).
+- **Private & public rooms:** Share a memorable room code or invite link.
+
+### 22 game modes, each with its own OSRS host
+
+- **Quiz rounds:** Bestiary, Drop Table, Know Your Content Creator, Minigame Madness, Slayer Master, Tales of Gielinor, and Uri's Unravelling.
+- **Name that thing:** Guess the Examine, Pixel Hunt, Riddles of the Sphinx, The Forgetful Bard, Who is That NPC?, and Who Said That?
+- **Prices & puzzles:** More or Less, Odd One Out, ScapeRune, Sort It Out, and The Price is Right.
+- **On the map:** KGP Recon, Lost in Gielinor, Mark the Map, and Minimap Guesser on an interactive Gielinor world map.
+
+### 9 different question types
+
+Single-tap multiple choice, Pick all that apply, Put in order, Match them up (and sort into bins), typo-tolerant typed answers, Closest number (with k/m shorthand), Sliders, searchable Pick from a list, and Drop a pin on maps or photos.
+
+### Random Events & Mystery Boxes
+
+- **17 Random Event NPCs:** From the Sandwich Lady and Dr Jekyll to Evil Bob, Thurgo, and Krystilia, NPCs can interrupt rounds with themed bonus questions.
+- **Mystery Boxes:** Optional catch-up items for the lower half of the hiscores (Super restore, Ring of Life, Phoenix necklace, Kebab, Ring of Charos (a), Book of Knowledge, XP lamp, and Ring of wealth).
+
+### Host controls & custom questions
+
+- **Add your own questions to your game:** Write, import, export, and save up to 100 custom clan or friend questions in your browser across 6 question types, complete with your choice of NPC host.
+- **House rules:** Pick the pace (Walk, Run, Teleport), difficulty (Easy, Mixed, Hard), and more.
+
+### OSRS touch & feel
+
+- **9 OSRS themes:** Jolly Boar Inn, Pollnivneach, Jungle, Party Room, Zanaris, Prifddinas, Toktz, Wilderness, and Morytania.
+- **236 pets & 8 emotes:** Pick a pet avatar for your seat and react at the table with classic OSRS chat colours and animations.
+- **Trophies, sharing & history:** Wise Old Man trophy ceremony, copy-and-share final standings, and a local history of your last 20 finished games.
+- **How to play & community:** Interactive guide with playable sample questions, plus built-in forms to suggest new questions or report issues.
+
+## 0.1.0 - 21 Sep 2026
+
+Initial playable version: host rooms, join by code, and two playable game modes: More or Less and The Price is Right.
+
+## The initial idea - Summer of 2026
+
+The idea of a party trivia game for OSRS players popped into my head.
