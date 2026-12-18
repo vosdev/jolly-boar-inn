@@ -85,7 +85,7 @@ beforeEach(() => {
 
 /** The button that makes the room. */
 function createButton(): HTMLButtonElement {
-  return screen.getByRole('button', { name: 'Open the doors' }) as HTMLButtonElement
+  return screen.getByRole('button', { name: 'Open the lobby' }) as HTMLButtonElement
 }
 
 /** The settings sent; `modes` is typed as present, since only a surprise room leaves it out. */
@@ -173,7 +173,7 @@ describe('Create', () => {
     vi.mocked(api.getConfig).mockRejectedValue(new api.ApiFailure(503, 'unavailable', 'down'))
     await loaded(...BOTH)
     const panel = screen.getByRole('region', { name: 'Your room' }).textContent ?? ''
-    expect(panel).toContain('locked once you open the doors')
+    expect(panel).toContain('locked once you open the lobby')
     expect(panel).not.toContain('Rooms stay open')
   })
 
@@ -254,7 +254,7 @@ describe('Create', () => {
     const field = (await screen.findByRole('textbox')) as HTMLInputElement
     await fireEvent.input(field, { target: { value: 'Zezima' } })
     await fireEvent.click(
-      within(field.closest('dialog')!).getByRole('button', { name: 'Open the doors' }),
+      within(field.closest('dialog')!).getByRole('button', { name: 'Open the lobby' }),
     )
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/r/ABYSSAL'))
     const [name, , pet, returning] = vi.mocked(api.createRoom).mock.calls[0]!
@@ -272,7 +272,7 @@ describe('Create', () => {
     await fireEvent.click(createButton())
     const field = await screen.findByRole('textbox')
     await fireEvent.click(
-      within(field.closest('dialog')!).getByRole('button', { name: 'Open the doors' }),
+      within(field.closest('dialog')!).getByRole('button', { name: 'Open the lobby' }),
     )
     expect(await screen.findByText(/./, { selector: '.banner.bad' })).toBeTruthy()
     expect(get(profile)).not.toBeNull()
@@ -1104,7 +1104,7 @@ describe('Create with five rooms already', () => {
     expect(banner.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'You already have 5 rooms open. Remove one on the homepage to create another.',
     )
-    expect(screen.queryByRole('button', { name: 'Open the doors' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Open the lobby' })).toBeNull()
     await fireEvent.click(within(banner).getByRole('link', { name: 'homepage' }))
     expect(navigate).toHaveBeenCalledWith('/')
     expect(api.createRoom).not.toHaveBeenCalled()

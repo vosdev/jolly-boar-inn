@@ -221,7 +221,10 @@
     display: flex;
   }
 
+  /* Holds the face's hidden checkbox: one placed against the stage would stretch it past
+     the pane that scrolls the roster. */
   .face {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;

@@ -194,8 +194,8 @@ The profile, `localStorage["jbi:profile"]`, holds this browser's name and pet pe
 player is per room and temporary. There are no accounts.
 
 - **Join and Create** ask once. A browser with no profile gets a modal before its first room (on
-  Create, when Open the doors is pressed): a generated name and pet,
-  pre-filled so one tap on *Join* or *Open the doors* is an answer. Nothing dismisses it, the room is joined or made only on that tap,
+  Create, when Open the lobby is pressed): a generated name and pet,
+  pre-filled so one tap on *Join* or *Open the lobby* is an answer. Nothing dismisses it, the room is joined or made only on that tap,
   and the answer becomes the profile. A browser with a profile is never asked.
 - **Renaming** is `set_profile`. Most players take the pre-filled name, so every generated name
   must be one you are happy to see win.
@@ -401,7 +401,7 @@ and a disabled Answered, and its reveal says "Answered by the Book of Knowledge"
   motion holds both still. No sound.
 - **Doors shut.** `/create` is that lobby before the room exists: "Your room's code" and Reroll on
   the scroll, Tonight's game under it, and at the head of the table column a room panel, Who can
-  join, Surprise rounds and Open the doors, which goes when they open. Those stay as they are from
+  join, Surprise rounds and Open the lobby, which goes when they open. Those stay as they are from
   then on, and only a room with Surprise rounds lets Pick for me keep its draw from the host too.
   Under 1024px the room panel stands under the scroll, and Tonight's game scrolls inside itself so
   the table stays in reach.

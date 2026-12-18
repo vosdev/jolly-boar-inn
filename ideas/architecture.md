@@ -519,7 +519,7 @@ finished ─rematch─▶ lobby
 
 - A room is born with its host; there is no state before `lobby`. Only `lobby` is joinable. `/create`
   is a lobby with its doors shut, held in the host's browser (`jbi:draft`) because a room's code is
-  its address: Open the doors is the POST, so an unopened room costs the server nothing.
+  its address: Open the lobby is the POST, so an unopened room costs the server nothing.
   The mode picker is Home's roster: its groups in order, each with the server's modes in `MODES` order.
 - `start_game` needs an admin, a round and a connected player who is not the TV. It selects the
   questions, and a selection that fails leaves the room in the lobby. It resets `expires_at`. A team

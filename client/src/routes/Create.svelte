@@ -2,7 +2,7 @@
   /**
    * A lobby with its doors shut, the room a host starts in. Nothing here has reached the
    * server: a room's code is its address, so there is no room until the host has settled
-   * one. What they set is kept in this browser, and Open the doors sends it all in one POST,
+   * one. What they set is kept in this browser, and Open the lobby sends it all in one POST,
    * which makes the room, with them as its admin, and lands them in the same lobby with its
    * doors open. They can do that with nothing picked and set the game up while their friends
    * arrive, or set it all up first.
@@ -11,7 +11,7 @@
    * no more than it has to: the reroll becomes the invite link, and the room panel goes.
    *
    * The host is the profile, name and pet, and this screen never asks: the name lives in the
-   * top bar. A browser with none is handled the way Join handles one: Open the doors opens
+   * top bar. A browser with none is handled the way Join handles one: Open the lobby opens
    * `NamePrompt` first, and what is confirmed becomes the profile and the host's name.
    */
   import { onMount } from 'svelte'
@@ -235,7 +235,7 @@
 
 {#snippet line()}
   <p>
-    Your room isn't open yet. Pick your rounds now, or open the doors first so friends can join
+    Your room isn't open yet. Pick your rounds now, or open the lobby first so friends can join
     while you set up.
   </p>
 {/snippet}
@@ -273,7 +273,7 @@
           {/snippet}
           <Switch label="Ready" large tone="ok" checked={false} disabled onclick={() => {}} />
           <p class="hint">
-            {picked ? (startBlock ?? 'Open the doors first.') : 'Pick at least one round to start.'}
+            {picked ? (startBlock ?? 'Open the lobby first.') : 'Pick at least one round to start.'}
           </p>
           <button class="start" type="button" disabled>Start the game</button>
         </TablePanel>
@@ -295,7 +295,7 @@
 </RoomFrame>
 
 {#if naming}
-  <NamePrompt action="Open the doors" onConfirm={named} />
+  <NamePrompt action="Open the lobby" onConfirm={named} />
 {/if}
 
 <style>

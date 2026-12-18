@@ -242,7 +242,7 @@ class Lobby(RoomHost):
             except ValidationError as exc:
                 raise BadValue(_first_problem(exc)) from None
             if new.hide_rounds != room.settings.hide_rounds:
-                raise BadValue("surprise rounds are fixed once the doors are open")
+                raise BadValue("surprise rounds are fixed once the lobby is open")
             missing = sorted(set(new.mode_ids) - set(self._rounds_offered()))
             if missing:
                 raise BadValue(f"this server does not offer {', '.join(missing)}")
