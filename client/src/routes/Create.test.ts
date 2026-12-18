@@ -138,7 +138,9 @@ async function loaded(...modes: string[]): Promise<void> {
 
 /** The panel's line about the game, whole, however its parts are marked up. */
 function status(): string {
-  return document.querySelector('.sum')?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+  const shown =
+    document.querySelector('[role="tabpanel"]:not([hidden]) .sum') ?? document.querySelector('.sum')
+  return shown?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
 }
 
 function shownNames(selector: string): string[] {
@@ -354,7 +356,7 @@ describe('Create', () => {
     expect(document.querySelector('.sum')).toBeNull()
     expect(document.body.textContent).toContain('Pick at least one round to start.')
     await pick('More or Less')
-    expect(status()).toBe('1 round · 5 questions · ~2 min')
+    expect(status()).toBe('1 round · ~2 min')
     await pick('More or Less')
     expect((await submitted()).modes).toEqual([])
   })
@@ -403,10 +405,11 @@ describe('Create', () => {
     expect(rows.find(([label]) => label === 'Prices and puzzles')?.[1]).toEqual(BOTH)
   })
 
-  it("says what the game adds up to beside the chips, leaving the tabs' row alone", async () => {
+  it('says the rounds and minutes beside the chips, leaving the questions to the Running order', async () => {
     await loaded('More or Less')
     const chips = screen.getByRole('group', { name: 'Light up a kind of round' })
-    expect(chips.querySelector('.sum')?.textContent).toBe('1 round · 5 questions · ~2 min')
+    expect(chips.querySelector('.sum')?.textContent).toBe('1 round · ~2 min')
+    expect(document.querySelector('.tally')?.textContent).toBe('5 questions in the rounds.')
     expect(document.querySelector('.head .sum')).toBeNull()
     for (const name of ['House rules', 'Random events and custom questions']) {
       await tab(name)
@@ -807,6 +810,7 @@ describe('Create', () => {
   it('says a single question in the singular', async () => {
     await loaded('More or Less')
     await press(round('More or Less'), 'Fewer questions', 9)
+    await tab('House rules')
     expect(status()).toMatch(/^1 round · 1 question · /)
   })
 
@@ -814,6 +818,7 @@ describe('Create', () => {
     // One mode of ten at the default plays eleven, and Create says so.
     await loaded('More or Less')
     await press(round('More or Less'), 'More questions', 5)
+    await tab('House rules')
     expect(status()).toBe('1 round · 11 questions · ~3 min')
     expect(document.querySelector('.tally')?.textContent).toBe(
       '10 questions in the rounds, plus 1 random event.',
@@ -840,6 +845,7 @@ describe('Create', () => {
     await press(round('More or Less'), 'More questions', 5)
     // 10 × 15 + 5 × 12, one event of 30, two splashes of 15, 10 s of standings and a
     // second for the names on each of the 16 reveals: 296 s.
+    await tab('House rules')
     expect(status()).toBe('2 rounds · 16 questions · ~5 min')
     await tab('House rules')
     await fireEvent.click(screen.getByRole('radio', { name: 'Teleport' }))
@@ -858,6 +864,7 @@ describe('Create', () => {
   it('counts the events against the cap, as the server does', async () => {
     await loaded(...BOTH)
     await press(round('More or Less'), 'More questions', 25)
+    await tab('House rules')
     expect(status()).toBe('2 rounds · 38 questions · ~10 min')
   })
 
