@@ -347,6 +347,8 @@ export interface UpcomingMode {
   label: string
   hint: string
   host: string
+  /** Its row on Create's roster, a guess at where it will sit once built. */
+  group: ModeGroup
 }
 
 /**

@@ -10,7 +10,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte'
 import { tick } from 'svelte'
 import { get } from 'svelte/store'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as api from '../lib/api'
 import { clearModesCache } from '../lib/howToPlay'
@@ -97,7 +97,7 @@ async function submitted(): Promise<api.NewRoomSettings & { modes: ModeSettings[
   }
 }
 
-/** Mode `name`'s card, found by the box that picks it. */
+/** Mode `name`'s face on the roster, found by the box that picks it. */
 function card(name: string): HTMLElement {
   return screen.getByRole('checkbox', { name }).closest('li')!
 }
@@ -365,11 +365,76 @@ describe('Create', () => {
     expect(screen.queryByText(/presents/)).toBeNull()
   })
 
-  it("names each card's box after its mode alone, and puts the hint on the card", async () => {
+  it("names each face's box after its mode alone, and tells the face hovered on the host card", async () => {
     await loaded()
-    const hint = screen.getByText('A mix of Grand Exchange, High Alchemy and NPC prices.')
-    expect(card('More or Less').contains(hint)).toBe(true)
-    expect(hint.classList.contains('note')).toBe(true)
+    await fireEvent.mouseEnter(card('The Price is Right'))
+    const host = document.querySelector<HTMLElement>('.host-card')!
+    expect(within(host).getByRole('heading', { name: 'The Price is Right' })).toBeTruthy()
+    await fireEvent.mouseEnter(card('More or Less'))
+    expect(within(host).getByRole('heading', { name: 'More or Less' })).toBeTruthy()
+    expect(
+      within(host).getByText('A mix of Grand Exchange, High Alchemy and NPC prices.'),
+    ).toBeTruthy()
+    expect(within(host).getByText('Party')).toBeTruthy()
+  })
+
+  it('adds and removes a round from the host card, as a tap on the face does', async () => {
+    await loaded()
+    await fireEvent.mouseEnter(card('More or Less'))
+    const host = document.querySelector<HTMLElement>('.host-card')!
+    await fireEvent.click(within(host).getByRole('button', { name: 'Add round' }))
+    const box = screen.getByRole('checkbox', { name: 'More or Less' }) as HTMLInputElement
+    expect(box.checked).toBe(true)
+    await fireEvent.click(within(host).getByRole('button', { name: 'Remove round' }))
+    expect(box.checked).toBe(false)
+  })
+
+  it("draws the faces in Home's groups, in the server's order, the same every visit", async () => {
+    vi.mocked(api.getModes).mockResolvedValue([
+      ...structuredClone(PACING),
+      { ...PACING[0]!, id: 'slayer_master' },
+      { ...PACING[0]!, id: 'bestiary' },
+    ])
+    await loaded()
+    const rows = [...document.querySelectorAll('.roster .shelf')].map((row) => [
+      row.querySelector('h3')!.textContent!.replace(/ ·.*/, ''),
+      [...row.querySelectorAll('input')].map((box) => box.closest('label')!.textContent!.trim()),
+    ])
+    expect(rows.slice(0, 2)).toEqual([
+      ['Quiz rounds', ['Slayer Master', 'Bestiary']],
+      ['Name that thing', []],
+    ])
+    expect(rows.find(([label]) => label === 'Prices and puzzles')?.[1]).toEqual(BOTH)
+  })
+
+  it('dims the faces without the tag lit up, and lights them all again', async () => {
+    vi.mocked(api.getModes).mockResolvedValue([
+      ...structuredClone(PACING),
+      { ...PACING[0]!, id: 'slayer_master' },
+    ])
+    await loaded()
+    const chips = screen.getByRole('group', { name: 'Light up a kind of round' })
+    const trivia = within(chips).getByRole('button', { name: /^Trivia/ })
+    await fireEvent.click(trivia)
+    expect(trivia.getAttribute('aria-pressed')).toBe('true')
+    expect(card('Slayer Master').classList.contains('dim')).toBe(false)
+    expect(card('More or Less').classList.contains('dim')).toBe(true)
+    await fireEvent.click(trivia)
+    expect(card('More or Less').classList.contains('dim')).toBe(false)
+  })
+
+  it('gives a round of random events a row of its own only when the server plays it', async () => {
+    await loaded()
+    expect(screen.queryByRole('heading', { name: /^Random events/ })).toBeNull()
+    cleanup()
+    clearModesCache()
+    vi.mocked(api.getModes).mockResolvedValue([
+      ...structuredClone(PACING),
+      { ...PACING[0]!, id: 'random_events_only' },
+    ])
+    await loaded()
+    const row = screen.getByRole('heading', { name: /^Random events/ }).closest('section')!
+    expect(within(row).getByRole('checkbox', { name: 'Random Events Only' })).toBeTruthy()
   })
 
   it('keeps a picked card as it was: its round is set among the rounds, not on the card', async () => {
@@ -382,30 +447,40 @@ describe('Create', () => {
     ).toBeTruthy()
   })
 
-  it('names the modes still coming by face and name, with nothing to pick', async () => {
+  it('greys the modes still coming in their own row, with nothing to pick', async () => {
     await loaded()
-    for (const name of ['Scrying Pool', "What's That Noise?", 'Diary Dash']) {
+    for (const [name, row] of [
+      ['Scrying Pool', 'On the map'],
+      ["What's That Noise?", 'Name that thing'],
+      ['Diary Dash', 'Quiz rounds'],
+    ] as const) {
       const soon = screen.getByText(name).closest('li')!
-      expect(soon.classList.contains('upcoming')).toBe(true)
+      expect(soon.classList.contains('soon')).toBe(true)
       expect(soon.querySelector('img')).toBeTruthy()
       expect(within(soon).queryByRole('checkbox')).toBeNull()
-      expect(within(soon).queryByRole('button')).toBeNull()
+      expect(soon.closest('section')!.querySelector('h3')!.textContent).toMatch(
+        new RegExp(`^${row}`),
+      )
     }
-    expect(screen.getByRole('heading', { name: 'Coming soon' })).toBeTruthy()
   })
 
-  it('picks a mode by a tap anywhere on its card', async () => {
+  it('tells a mode still coming on the host card, with no round to add', async () => {
+    await loaded()
+    await fireEvent.click(screen.getByRole('button', { name: 'Diary Dash, coming soon' }))
+    const host = document.querySelector<HTMLElement>('.host-card')!
+    expect(within(host).getByRole('heading', { name: 'Diary Dash' })).toBeTruthy()
+    expect(within(host).getByText('Coming soon')).toBeTruthy()
+    expect(within(host).queryByRole('button')).toBeNull()
+  })
+
+  it('picks a mode by a tap on its face, and unpicks it by another', async () => {
     await loaded('The Price is Right')
     const box = (): HTMLInputElement =>
       screen.getByRole('checkbox', { name: 'More or Less' }) as HTMLInputElement
     expect(box().checked).toBe(false)
     await fireEvent.click(within(card('More or Less')).getByText('More or Less'))
     expect(box().checked).toBe(true)
-    await fireEvent.click(
-      within(card('More or Less')).getByText(
-        'A mix of Grand Exchange, High Alchemy and NPC prices.',
-      ),
-    )
+    await fireEvent.click(card('More or Less').querySelector('img')!)
     expect(box().checked).toBe(false)
     await fireEvent.click(within(card('More or Less')).getByText('More or Less'))
     await fireEvent.click(box())
@@ -515,9 +590,9 @@ describe('Create', () => {
     for (const id of ['scrying_pool', 'diary_dash']) {
       expect((screen.getByRole('checkbox', { name: id }) as HTMLInputElement).checked).toBe(false)
     }
-    expect(
-      screen.getByText("What's That Noise?").closest('li')?.classList.contains('upcoming'),
-    ).toBe(true)
+    expect(screen.getByText("What's That Noise?").closest('li')?.classList.contains('soon')).toBe(
+      true,
+    )
   })
 
   it('sends the rounds picked and how often events come, and no order', async () => {
@@ -827,6 +902,53 @@ describe('Create', () => {
       expect(createdRooms(Date.parse('2098-12-31T23:59:59Z'))).toEqual(['ABYSSAL']),
     )
     expect(createdRooms(Date.parse('2099-01-01T00:00:00Z'))).toEqual([])
+  })
+})
+
+describe('Create on a phone', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(360)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  function strip(): HTMLElement | null {
+    return document.querySelector<HTMLElement>('.toast')
+  }
+
+  it('says what a tap did in a strip at the foot, in place of the host card', async () => {
+    await loaded()
+    expect(document.querySelector('.host-card')).toBeNull()
+    expect(strip()).toBeNull()
+    await pick('More or Less')
+    expect(strip()!.textContent).toContain('More or Less added')
+    expect(strip()!.textContent).toContain('A mix of Grand Exchange, High Alchemy and NPC prices.')
+    await pick('More or Less')
+    expect(strip()!.textContent).toContain('More or Less removed')
+  })
+
+  it('takes the tap back with Undo, a removed round returning to its place', async () => {
+    await loaded(...BOTH)
+    await pick('More or Less')
+    await fireEvent.click(within(strip()!).getByRole('button', { name: 'Undo' }))
+    expect(strip()).toBeNull()
+    expect((await submitted()).modes.map((round) => round.mode)).toEqual([
+      'more_less',
+      'price_is_right',
+    ])
+  })
+
+  it('stays until closed', async () => {
+    await loaded('More or Less')
+    await tick()
+    expect(strip()).toBeTruthy()
+    await fireEvent.click(within(strip()!).getByRole('button', { name: 'Close' }))
+    expect(strip()).toBeNull()
+    expect(
+      (screen.getByRole('checkbox', { name: 'More or Less' }) as HTMLInputElement).checked,
+    ).toBe(true)
   })
 })
 

@@ -6,6 +6,7 @@ export const upcoming: UpcomingMode = {
   label: 'Prop Hunt',
   hint: 'Something in this screenshot is not what it seems. Tap it.',
   host: 'leela',
+  group: 'puzzle',
 }
 
 export const hints: FieldHints = {

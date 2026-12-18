@@ -175,7 +175,7 @@ def items(payload) -> int             # optional: options or entries; 0 without 
 | `lost_in_gielinor` | Lost in Gielinor | `map_pin`, one pin on the whole surface, `described`, `extra_answer` 10 | hand-written, then suggestions | done, hosted by Hans: his description is the prompt, towns and landmarks only |
 | `whats_that_noise`, `scrying_pool`, `diary_dash`, `entrana_customs` | planned | see each issue | | #260, #330, #927, #930 |
 
-Create lists the unbuilt ones from their files in `lib/modes/`, in `UPCOMING` then `PLANNED` order.
+Create shows the unbuilt ones greyed in the roster row their file's `group` names.
 
 - A sort into bins is `matching` with `bins` (section 4), which every round with `matching`
   takes, timed and scored alike; players read "Sort" where a plain one says "Match".
@@ -520,7 +520,7 @@ finished ─rematch─▶ lobby
 - A room is born with its host; there is no state before `lobby`. Only `lobby` is joinable. `/create`
   is a lobby with its doors shut, held in the host's browser (`jbi:draft`) because a room's code is
   its address: Open the doors is the POST, so an unopened room costs the server nothing.
-  The mode picker's order is a seed in `jbi:mode-seed`, redrawn with each new draft, so the lobby matches.
+  The mode picker is Home's roster: its groups in order, each with the server's modes in `MODES` order.
 - `start_game` needs an admin, a round and a connected player who is not the TV. It selects the
   questions, and a selection that fails leaves the room in the lobby. It resets `expires_at`. A team
   game also needs every player, connected or not, in a team and players in two teams or more.

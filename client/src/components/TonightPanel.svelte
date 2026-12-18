@@ -12,8 +12,12 @@
    * the host's to set per round: each question's type says, and the room's one pace scales
    * every one of them.
    *
-   * "Pick for me" asks how many modes. It ticks that many cards at random for the host to
-   * adjust. In a room with surprise rounds it can keep them a surprise instead: the cards
+   * The hosts stand in Home's groups (`ModeRoster`), the same order every visit. Beside
+   * them the face last hovered or tapped is told in full; on a phone, where nothing fits
+   * beside, a strip at the foot of the screen says what the last tap did instead.
+   *
+   * "Pick for me" asks how many modes. It ticks that many faces at random for the host to
+   * adjust. In a room with surprise rounds it can keep them a surprise instead: the faces
    * fold away and only the number is sent, so the server draws the modes at the start and
    * not even the host's browser knows them. Their lengths are unknown here, so the events
    * are counted as the shortest draw would have them.
@@ -32,9 +36,7 @@
   import { eventSlots, overCap, type HostQuestion } from '../lib/customQuestions'
   import { minutes, plannedSeconds } from '../lib/duration'
   import { loadModes } from '../lib/howToPlay'
-  import { MODES, UPCOMING_MODES, modeLabel } from '../lib/modes'
-  import { modeSeed, orderModes } from '../lib/modeOrder'
-  import { npcArt } from '../lib/npcs'
+  import { UPCOMING_MODES } from '../lib/modes'
   import {
     EVENT_EVERY,
     type Difficulty,
@@ -45,10 +47,12 @@
   import { tonightKey, type TonightSettings } from '../lib/gameSetup'
   import CustomQuestions from './CustomQuestions.svelte'
   import HouseRules from './HouseRules.svelte'
-  import ModeCard from './ModeCard.svelte'
+  import ModeRoster from './ModeRoster.svelte'
   import PickForMe from './PickForMe.svelte'
   import RandomEvents from './RandomEvents.svelte'
+  import RosterHostCard from './RosterHostCard.svelte'
   import RoundList from './RoundList.svelte'
+  import RoundToast from './RoundToast.svelte'
 
   /** The server's cap on a room, over every round. `NewRoomSettings` checks the same. */
   const MAX_QUESTIONS = 100
@@ -116,19 +120,25 @@
   let pacing = $state<ModePacing[] | null>(null)
   let pacingFailure = $state<string | null>(null)
 
-  const roundModes = $derived(
-    orderModes(pacing?.filter((mode) => mode.questions !== null) ?? [], modeSeed()),
-  )
+  const roundModes = $derived(pacing?.filter((mode) => mode.questions !== null) ?? [])
+  const playable = $derived(roundModes.map((mode) => mode.id))
+  const tickedModes = $derived(rounds.map((round) => round.mode))
+
+  /** The panel's width, which says whether the host card fits beside the roster. */
+  let width = $state(0)
+  /** One column, as the `.rounds` container query lays it out on a phone. */
+  const narrow = $derived(width > 0 && width <= 36 * 16)
+  /** The face on the host card: the last hovered or tapped, else the first. */
+  let shown = $state<string | null>(null)
+  /** What the last tap on the roster did, for the phone's strip, and where to undo it to. */
+  let last = $state<{ mode: string; added: boolean; at: number } | null>(null)
   const bounds = $derived(
     Object.fromEntries(roundModes.map((mode) => [mode.id, mode.questions])) as Record<
       string,
       ModeBounds
     >,
   )
-  /** Coming soon, minus any this server already plays: those are in `roundModes` instead. */
-  const upcomingModes = $derived(
-    UPCOMING_MODES.filter((mode) => !pacing?.some((entry) => entry.id === mode.id)),
-  )
+  const cardMode = $derived(shown ?? playable[0] ?? UPCOMING_MODES[0]?.id ?? null)
   /** At most every mode there is to draw, and at least one. */
   const randomMax = $derived(Math.max(1, roundModes.length))
   const randomRounds = $derived(Math.min(randomCount, randomMax))
@@ -279,10 +289,27 @@
     return { mode: mode.id, questions: mode.questions?.default ?? 1 }
   }
 
-  function toggle(mode: ModePacing, on: boolean): void {
+  function toggle(id: string, on: boolean): void {
+    const mode = roundModes.find((entry) => entry.id === id)
+    if (mode === undefined) return
+    const at = rounds.findIndex((round) => round.mode === id)
     // Click order, deliberately: the list is the running order, so a mode ticked last
     // plays last, until the host moves it or hands the order to `random`.
-    rounds = on ? [...rounds, roundFor(mode)] : rounds.filter((round) => round.mode !== mode.id)
+    rounds = on ? [...rounds, roundFor(mode)] : rounds.filter((round) => round.mode !== id)
+    shown = id
+    last = { mode: id, added: on, at: on ? rounds.length - 1 : at }
+  }
+
+  /** Take the last tap back, a removed round returning to where it stood in the order. */
+  function undo(): void {
+    if (last === null) return
+    const { mode, added, at } = last
+    last = null
+    const entry = roundModes.find((one) => one.id === mode)
+    if (added) rounds = rounds.filter((round) => round.mode !== mode)
+    else if (entry !== undefined && !rounds.some((round) => round.mode === mode)) {
+      rounds = [...rounds.slice(0, at), roundFor(entry), ...rounds.slice(at)]
+    }
   }
 
   /** Draw `count` modes for the server to keep secret, or tick that many in place of the ticked. */
@@ -301,7 +328,7 @@
   }
 </script>
 
-<section class="panel tonight" aria-labelledby="{id}-title">
+<section class="panel tonight" aria-labelledby="{id}-title" bind:clientWidth={width}>
   <div class="head">
     <div class="title">
       <h2 id="{id}-title">Tonight's game</h2>
@@ -344,34 +371,23 @@
         <p class="note">Nobody sees the rounds — not even you — until each one starts.</p>
         <button type="button" onclick={() => (surprise = false)}>Choose the rounds instead</button>
       {:else}
-        <ul class="cards">
-          {#each roundModes as mode (mode.id)}
-            <ModeCard
-              id={mode.id}
-              label={modeLabel(mode.id)}
-              hint={MODES[mode.id]?.hint ?? null}
-              picked={rounds.some((round) => round.mode === mode.id)}
-              onpick={(on) => toggle(mode, on)}
-            />
-          {/each}
-        </ul>
-      {/if}
-      {#if upcomingModes.length > 0}
-        <div class="soon">
-          <h3>Coming soon</h3>
-          <ul>
-            {#each upcomingModes as mode (mode.id)}
-              {@const art = npcArt(mode.host)}
-              <li class="upcoming">
-                <img class={art.cut} src={art.url} alt="" draggable="false" />
-                <span>{mode.label}</span>
-              </li>
-            {/each}
-          </ul>
-        </div>
+        <ModeRoster
+          {playable}
+          picked={tickedModes}
+          shown={narrow ? null : shown}
+          ontoggle={toggle}
+          onshow={(mode) => (shown = mode)}
+        />
       {/if}
     </div>
     <div class="side">
+      {#if !narrow && !surprise && pacing !== null && cardMode !== null}
+        <RosterHostCard
+          mode={cardMode}
+          picked={tickedModes.includes(cardMode)}
+          ontoggle={(on) => toggle(cardMode, on)}
+        />
+      {/if}
       <button
         type="button"
         class="pick"
@@ -432,6 +448,10 @@
     {/if}
   </div>
 </section>
+
+{#if narrow && last !== null && tab === 'rounds' && !surprise}
+  <RoundToast mode={last.mode} added={last.added} onundo={undo} onclose={() => (last = null)} />
+{/if}
 
 {#if pickingForMe}
   <PickForMe
@@ -620,6 +640,11 @@
     }
   }
 
+  .count {
+    margin: 0;
+    font-weight: 700;
+  }
+
   /* What a tab holds is already on this panel, so it brings no panel of its own. */
   .pane :global(.panel) {
     margin: 0 0 1rem;
@@ -627,64 +652,5 @@
     background: none;
     border: none;
     box-shadow: none;
-  }
-
-  .cards {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-
-  .count {
-    margin: 0;
-    font-weight: 700;
-  }
-
-  .soon {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
-    margin-top: 1rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .soon h3 {
-    margin: 0;
-    font-size: 0.9rem;
-  }
-
-  .soon ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .upcoming {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
-
-  .upcoming img {
-    height: 1.75rem;
-    opacity: 0.55;
-    filter: grayscale(0.4);
-  }
-
-  .upcoming .render {
-    width: 1.75rem;
-    object-fit: cover;
-    object-position: top;
-    transform: scaleX(-1);
   }
 </style>

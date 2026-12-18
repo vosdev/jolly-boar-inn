@@ -5,4 +5,5 @@ export const upcoming: UpcomingMode = {
   label: 'Scrying Pool',
   hint: 'Which teleport lands you here?',
   host: 'archmage_sedridor',
+  group: 'map',
 }
