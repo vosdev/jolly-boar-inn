@@ -50,10 +50,11 @@ def test_only_what_runs_lengthwise_stretches() -> None:
 
 
 def test_a_host_leaves_and_arrives_in_200ms_and_the_confetti_lasts_900ms() -> None:
-    """The scroll never opens: it is up from the lobby on, and only its host changes."""
+    """The scroll never opens: it is up from the lobby on, and only its host changes. 200ms
+    is the default; a hand-over off a map sets its own, slower."""
     npc = r":is\(\.host, \.guest\) \{\s*animation:"
-    assert re.search(rf"\.presence-leaving {npc} leave 200ms", STAGE)
-    assert re.search(rf"\.presence-arriving {npc} fade-in 200ms", STAGE)
+    assert re.search(rf"\.presence-leaving {npc} leave var\(--leave-ms, 200ms\)", STAGE)
+    assert re.search(rf"\.presence-arriving {npc} fade-in var\(--arrive-ms, 200ms\)", STAGE)
     assert re.search(r"animation: confetti 900ms", CONFETTI)
     assert re.search(r"animation: pin 200ms", SCROLL)
 
