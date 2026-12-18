@@ -5,7 +5,6 @@ export const mode: Mode = {
   label: 'Random Events Only',
   hint: 'Nothing but random NPCs turning up with random questions.',
   host: { id: 'crowned_frog', name: 'The Frog' },
-  tags: ['Party'],
   greeting:
     'Ribbit. You adventurers kept clicking Dismiss on us, so tonight we brought the whole gang.',
   blurb:

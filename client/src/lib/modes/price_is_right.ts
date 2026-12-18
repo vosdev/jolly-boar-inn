@@ -7,7 +7,7 @@ export const mode: Mode = {
   hint: 'Test your Grand Exchange knowledge.',
   host: { id: 'grand_exchange_clerk', name: 'Grand Exchange Clerk' },
   group: 'puzzle',
-  tags: ['Party'],
+  tags: ['Prices'],
   greeting: 'Off shift from the Grand Exchange! Let’s see if you know the market.',
   blurb:
     'One item and a slider of prices. Slide to what it really trades for on the GE — no +5% button to save you here.',

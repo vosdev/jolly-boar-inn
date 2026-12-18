@@ -375,7 +375,7 @@ describe('Create', () => {
     expect(
       within(host).getByText('A mix of Grand Exchange, High Alchemy and NPC prices.'),
     ).toBeTruthy()
-    expect(within(host).getByText('Party')).toBeTruthy()
+    expect(within(host).getByText('Prices')).toBeTruthy()
   })
 
   it('picks nothing from the host card: the face is what picks', async () => {
@@ -408,6 +408,11 @@ describe('Create', () => {
     const chips = screen.getByRole('group', { name: 'Light up a kind of round' })
     expect(chips.querySelector('.sum')?.textContent).toBe('1 round · 5 questions · ~2 min')
     expect(document.querySelector('.head .sum')).toBeNull()
+    for (const name of ['House rules', 'Random events and custom questions']) {
+      await tab(name)
+      const pane = screen.getByRole('tabpanel')
+      expect(pane.querySelector('.sum')?.textContent).toBe('1 round · 5 questions · ~2 min')
+    }
   })
 
   it('dims the faces without the tag lit up, and lights them all again', async () => {

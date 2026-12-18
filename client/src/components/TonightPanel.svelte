@@ -413,6 +413,7 @@
     aria-labelledby="{id}-rules"
     hidden={tab !== 'rules'}
   >
+    {@render paneSum()}
     <HouseRules
       bind:pace
       bind:difficulty
@@ -431,6 +432,7 @@
     aria-labelledby="{id}-events"
     hidden={tab !== 'events'}
   >
+    {@render paneSum()}
     <RandomEvents
       bind:frequency
       slots={eventCount}
@@ -448,6 +450,10 @@
     {/if}
   </div>
 </section>
+
+{#snippet paneSum()}
+  {#if !narrow && summary !== null}<p class="sum pane-sum">{summary}</p>{/if}
+{/snippet}
 
 {#if narrow && last !== null && tab === 'rounds' && !surprise}
   <RoundToast mode={last.mode} added={last.added} onundo={undo} onclose={() => (last = null)} />
@@ -535,6 +541,12 @@
     margin: 0;
     color: var(--muted);
     font-size: 0.85rem;
+  }
+
+  /* Where the Rounds tab has it, at the end of the chips' row. */
+  .pane-sum {
+    text-align: right;
+    line-height: 2rem;
   }
 
   .tabs {

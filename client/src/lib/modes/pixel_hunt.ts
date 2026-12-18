@@ -7,7 +7,7 @@ export const mode: Mode = {
   hint: 'How fast can you recognise the item?',
   host: { id: 'sherlock', name: 'Sherlock' },
   group: 'name',
-  tags: ['Party'],
+  tags: ['Picture'],
   greeting: 'A master clue hunter spots anything. Let’s see how sharp your eyes are.',
   blurb:
     'I’ll reveal an item a few pixels at a time. Call it from the list the moment you recognise it.',

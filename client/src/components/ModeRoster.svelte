@@ -165,15 +165,21 @@
     color: var(--accent-ink);
   }
 
-  /* On a phone the four chips share the whole row. */
+  /* On a phone the chips share one row, so their counts give way to the names. */
   @container (max-width: 36rem) {
     .light {
-      flex-wrap: nowrap;
+      gap: 0.3rem;
     }
 
     .chip {
       flex: 1 1 auto;
-      padding: 0 0.4rem;
+      padding: 0 0.3rem;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .n {
+      display: none;
     }
   }
 

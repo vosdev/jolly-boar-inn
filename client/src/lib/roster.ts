@@ -9,8 +9,8 @@ import { MODES, MODE_GROUPS, type ModeTag, type UpcomingMode } from './modes'
 /** The mode that is a whole round of random events: it has no group on Home. */
 export const EVENTS_ROUND = 'random_events_only'
 
-/** The light-up chips, in Home's order. */
-export const ROSTER_TAGS: readonly ModeTag[] = ['Trivia', 'Party', 'Puzzle', 'Map']
+/** The light-up chips, the commonest first. */
+export const ROSTER_TAGS: readonly ModeTag[] = ['Trivia', 'Puzzle', 'Picture', 'Map', 'Prices']
 
 export interface RosterFace {
   id: string

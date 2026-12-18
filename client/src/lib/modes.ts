@@ -198,7 +198,7 @@ export const MODE_GROUPS = [
 export type ModeGroup = (typeof MODE_GROUPS)[number]['id']
 
 /** What kind of round a mode makes, as Home's featured host shows it. */
-export type ModeTag = 'Trivia' | 'Party' | 'Map' | 'Puzzle'
+export type ModeTag = 'Trivia' | 'Puzzle' | 'Picture' | 'Map' | 'Prices'
 
 export interface Mode extends HostLines {
   id: string
