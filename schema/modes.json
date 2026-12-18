@@ -997,7 +997,7 @@
         ],
         "quote": false,
         "intro": false,
-        "explanation": true,
+        "explanation": false,
         "difficulty": true,
         "fixed_prompt": null,
         "wiki_only": true,

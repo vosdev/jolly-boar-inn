@@ -94,11 +94,10 @@ class Mode:
     ``steps`` is how a round's picture builds up, for its ``STEP`` questions; without it they
     score on speed. ``clues`` is how many clues each question carries, one shown a step, so a
     clued mode's steps count as many; 0 for a round whose questions carry none. ``described``
-    makes the prompt a description of its one place that never names it, with an
-    ``explanation`` that ties the two for the reveal. ``pictured``
-    keeps a question whose picture this install lacks out of the round: the picture is the
-    whole question. ``picture_at_reveal`` holds a question's picture
-    back until it closes, for a round where the picture would give the answer away.
+    makes the prompt a description of its one place that never names it, and no
+    ``explanation``. ``pictured`` keeps a question whose picture this install lacks out of
+    the round: the picture is the whole question. ``picture_at_reveal`` holds a question's
+    picture back until it closes, for a round where the picture would give the answer away.
     ``map_icons`` draws the game's map icons over a ``map_pin`` map while it is open; every
     map shows them at the reveal, so a round where they would help too much keeps them off.
     ``map_labels`` does the same with the game's place names, which can be the answer.

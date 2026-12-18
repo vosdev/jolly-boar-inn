@@ -175,8 +175,8 @@ def _description_errors(mode: str, payload: dict[str, Any]) -> list[str]:
     targets = payload["targets"]
     if len(targets) != 1:
         return [f"$.payload.targets: {mode!r} describes one place"]
-    if "explanation" not in payload:
-        return [f"$.payload.explanation: required, what ties {mode!r}'s description to the place"]
+    if "explanation" in payload:
+        return [f"$.payload.explanation: {mode!r} shows no explanation"]
     word = map_pin.naming_word(payload["prompt"], targets[0]["name"])
     if word is not None:
         return [f"$.payload.prompt: the description names its place, {word!r}"]

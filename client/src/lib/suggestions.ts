@@ -224,7 +224,7 @@ export interface Choice {
   wording?: FormWording
   /** Whether only a wiki page proves it: `wiki_only` on the server. */
   wikiOnly?: boolean
-  /** Whether a place is described, never named, and explained: `described` on the server. */
+  /** Whether a place is described, never named: `described` on the server. */
   described?: boolean
   /** Whether it may name an item to picture: `picture_item` on the server. */
   pictureItem?: boolean
@@ -608,9 +608,8 @@ export function itemPage(name: string): string {
   return trimmed === '' ? '' : `${WIKI_URL}/w/${encodeURI(trimmed.replaceAll(' ', '_'))}`
 }
 
-/** A description's and its explanation's limits: the schema's `map_pin` fields. */
+/** A description's limit: the schema's `map_pin` prompt. */
 export const DESCRIPTION_MAX = limit(field('map_pin', 'prompt'), 'maxLength') ?? 0
-export const EXPLAINED_MAX = limit(field('map_pin', 'explanation'), 'maxLength') ?? 0
 
 // The words a place's name shares with any sentence: `_COMMON_WORDS` on the server.
 const COMMON_WORDS = new Set(['the', 'of', 'a', 'an', 'and', 'in', 'on', 'at', 'to'])
@@ -628,11 +627,6 @@ export function descriptionProblem(text: string, place: string): string | null {
     if (found !== undefined) return `It names the place: “${found}”.`
   }
   return textProblem(text, DESCRIPTION_MAX, 'what Hans sees')
-}
-
-/** What ties a description to its place on the reveal, which a described round requires. */
-export function explainedProblem(text: string): string | null {
-  return textProblem(text, EXPLAINED_MAX, 'what gives it away')
 }
 
 /** What a place's round asks, from the name a player gives it. */
@@ -680,8 +674,6 @@ export function needsSource(choice: Choice): boolean {
 /** Whether a question choice offers the optional extras card (intro, picture item, or explanation). */
 export function hasExtras(choice: Choice): boolean {
   if (choice.kind !== 'question') return false
-  // A described place's explanation is required, so it sits with the question.
-  if (choice.described) return false
   return (choice.explanation ?? true) || Boolean(choice.pictureItem) || takesIntro(choice.id)
 }
 

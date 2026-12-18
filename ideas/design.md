@@ -302,9 +302,11 @@ Create shows each mode on a card with its host's chathead. The stage was agreed 
   fade off (150 ms), the scroll moves to the next screen's size and place (250 ms), and the new
   words fade up, in the bubble as on the sheet, the bubble holding its size while they fade.
   When somebody else is to stand there (the lobby's hero, the Wise Old Man, an event NPC still
-  standing, or the host stepping up above the sheet), the host and its bubble leave with the words
-  (200 ms) and the next walks on before them (200 ms). An open question's reveal, a hidden page and reduced motion cut instead. An
-  event clears the words before its own entrance and return (§12).
+  standing, the host stepping up above the sheet, or its box going onto or off a map), the host
+  and its bubble leave with the words (200 ms) and the next walks on before them (200 ms); off a
+  map, 300, 375 and 250 ms. An open
+  question's reveal, a hidden page and reduced motion cut instead. An event clears the words
+  before its own entrance and return (§12); in a map round the host's box never stands in its place.
 - **Between routes** (Create to the lobby, Home to Join), Suggest's list and editor the old screen fades out (150 ms) and the new
   one in (200 ms); reduced motion cuts. A room's first frame waits behind a "Connecting…" popup that
   only appears after 400 ms.

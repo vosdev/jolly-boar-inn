@@ -44,6 +44,7 @@
     wide?: boolean
     map?: 'open' | 'reveal' | null
     bubble?: Bubble | null
+    hostElsewhere?: boolean
   } = $props()
 
   const shared = sharedStage()
