@@ -128,6 +128,13 @@
     flex-direction: column;
   }
 
+  /* While the scroll changes hands the old screen's parts fade over the new one's, held
+     unseen under the old sheet's size, and together they run past the stage for a second:
+     no scrollbar for that. */
+  .fitted .stage-side:has(:global(.scroll.morphing)) {
+    overflow-y: hidden;
+  }
+
   /* The stage scrolls, which also clips sideways, so it holds a margin for what overhangs
      the sheet (Zanaris's stone) and gives it back, leaving the stage's own width as it is. */
   .fitted .stage-side {
