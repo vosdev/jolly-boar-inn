@@ -14,6 +14,8 @@ import { createdRooms, getSession, normalizeCode } from './session'
 const SLOT = '__FARO_URL__'
 const SESSION_PREFIX = 'jbi:session:'
 const SERVICE_NAME = 'jolly-boar-inn'
+const RESIZE_OBSERVER_NOISE =
+  /ResizeObserver loop (completed with undelivered notifications|limit exceeded)/
 
 /** What a report must not carry. */
 export interface Secrets {
@@ -95,6 +97,8 @@ export async function startFaro(url: string | null = faroUrl()): Promise<void> {
     ],
     sessionTracking: { enabled: true, persistent: false },
     trackGeolocation: false,
+    // Browsers raise it when a resize callback needs another layout pass; nothing is broken.
+    ignoreErrors: [RESIZE_OBSERVER_NOISE],
     beforeSend: (item) => scrub(item, knownSecrets()),
   })
 }
