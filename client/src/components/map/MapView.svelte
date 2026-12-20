@@ -846,6 +846,8 @@
     border-color: var(--accent-ink);
   }
 
+  /* Dressed like the pin tags rather than in the accent fill: most accents are greens and
+     browns, the colours of the map underneath. */
   .map :global(.pin-action) {
     position: absolute;
     left: 0;
@@ -854,7 +856,12 @@
     transform: translateX(-50%);
     white-space: nowrap;
     pointer-events: auto;
-    box-shadow: var(--shadow);
+    background: var(--panel);
+    border-color: var(--accent);
+    color: var(--ink);
+    box-shadow:
+      0 2px 0 rgb(0 0 0 / 0.6),
+      0 3px 10px rgb(0 0 0 / 0.35);
   }
 
   .map :global(.pin-tag) {
