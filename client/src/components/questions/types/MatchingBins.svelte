@@ -16,8 +16,9 @@
    * An answer not sent goes a second before `ends_at`, unsorted entries in the first bin,
    * since the server takes nothing from `ends_at` on: it scores what it can.
    *
-   * The reveal lists each bin with its `detail` and the entries that belong in it; one we
-   * put elsewhere fades and says "you: …" under it. An empty bin says "None".
+   * The reveal lists each bin, plain, with its `detail` and the entries that belong in it,
+   * lit in the bin's gem so the colour carries the answer; one we put elsewhere fades to the
+   * gem's wash and says "you: …" under it. An empty bin says "None".
    */
   import { untrack } from 'svelte'
 
@@ -151,7 +152,7 @@
   <ol class="bins" class:four={q.options.length === 4}>
     {#each q.options as bin, index (index)}
       <li class="bin">
-        <GemButton tag="div" gem={gemAt(index)} status="correct">
+        <GemButton tag="div" gem={null} status="correct">
           <span class="text">{bin.text}</span>
           {#if bin.detail}<span class="detail">{bin.detail}</span>{/if}
         </GemButton>
@@ -159,7 +160,7 @@
           {#each belongs(index) as entry (entry)}
             {@const had = sent[entry]}
             {@const hit = had === undefined || had === index}
-            <li class="chip" class:faded={!hit}>
+            <li class="chip gem {gemAt(index)}" class:faded={!hit}>
               {@render label(entry)}
               {#if !hit}
                 <span class="had" aria-hidden="true">you: {binName(had)}</span>
@@ -364,6 +365,31 @@
     border-style: dashed;
     color: var(--muted);
     font-weight: 400;
+  }
+
+  .chip.gem {
+    background: var(--fill);
+    border-color: color-mix(in srgb, var(--fill) 55%, var(--gem-ink));
+    color: var(--gem-ink);
+  }
+
+  /* The wash GemButton fades to, whose text check_contrast.py holds to 4.5:1. */
+  .chip.gem.faded {
+    background: color-mix(in srgb, var(--fill) 25%, var(--panel));
+    border-color: var(--line);
+  }
+
+  .sapphire {
+    --fill: var(--gem-sapphire);
+  }
+  .emerald {
+    --fill: var(--gem-emerald);
+  }
+  .ruby {
+    --fill: var(--gem-ruby);
+  }
+  .red-topaz {
+    --fill: var(--gem-red-topaz);
   }
 
   .label {

@@ -89,7 +89,8 @@
    * the list already says it. Rows move as `drag.svelte.ts` says, by pointer or keyboard,
    * and keep their gem wherever they go, so the colour names the entry. A drop on a
    * filled place pushes the rows under it down, and one pushed past the last goes back to
-   * the tray. The rewind button starts over.
+   * the tray. The rewind button starts over. The ends label the list's top and foot, as on
+   * the reveal; with `picks`, only the top, since the foot of the places is no end.
    *
    * An order not sent goes a second before `ends_at`, empty places filled from the tray's
    * top, since the server takes nothing from `ends_at` on: it scores what it can.
@@ -241,6 +242,7 @@
       </p>
     {/snippet}
     {#snippet list()}
+      <p class="end">{q.ends[0]}</p>
       {#if canAnswer}
         <div bind:this={area}>
           <ol class="entries">
@@ -256,7 +258,9 @@
               </li>
             {/each}
           </ol>
-          {#if q.picks !== undefined}
+          {#if q.picks === undefined}
+            <p class="end">{q.ends[1]}</p>
+          {:else}
             <p class="rest">the rest</p>
             <ul class="entries tray" data-tray class:over={dragging.over === 'tray'}>
               {#each tray as shown (shown)}
@@ -273,6 +277,7 @@
             </li>
           {/each}
         </ol>
+        {#if q.picks === undefined}<p class="end">{q.ends[1]}</p>{/if}
       {/if}
     {/snippet}
     {#snippet actions()}
