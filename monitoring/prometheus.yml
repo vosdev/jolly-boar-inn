@@ -16,4 +16,4 @@ scrape_configs:
       type: Bearer
       credentials_file: /etc/prometheus/jolly-boar-token
     static_configs:
-      - targets: ["jollyboar.games.nas.vos.dev:8000"]
+      - targets: ["inn.example.com:8000"]
