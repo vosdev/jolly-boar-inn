@@ -7,6 +7,7 @@
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { tick } from 'svelte'
 
 import type { OpenQuestion } from '../../lib/protocol'
 import { clearVocabCache } from '../../lib/vocab'
@@ -194,6 +195,36 @@ describe('pick_from_list', () => {
       await fireEvent.focus(box)
       expect(listbox().classList.contains('above')).toBe(false)
       expect(listbox().style.maxHeight).toBe('188px')
+      stage.remove()
+    })
+
+    it('measures again when the stage moves the box while the list is open', async () => {
+      screenOf(false, 200, 800)
+      const resized: (() => void)[] = []
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            resized.push(callback)
+          }
+          observe(): void {}
+          disconnect(): void {}
+        },
+      )
+      const stage = document.createElement('div')
+      stage.style.overflowY = 'auto'
+      vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue({ top: 0, bottom: 456 } as DOMRect)
+      document.body.append(stage)
+      const { box } = await mount(undefined, stage)
+      await fireEvent.focus(box)
+      expect(listbox().style.maxHeight).toBe('188px')
+      vi.spyOn(HTMLInputElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        top: 250,
+        bottom: 306,
+      } as DOMRect)
+      for (const callback of resized) callback()
+      await tick()
+      expect(listbox().style.maxHeight).toBe('138px')
       stage.remove()
     })
 

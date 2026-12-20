@@ -248,8 +248,11 @@ export class SharedStage {
       if (run !== this.#run) return
       this.presence = 'here'
     }
-    this.#fading = slotsOf(root, stays).map((slot) =>
-      slot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WORDS_IN_MS, easing: 'ease-out' }),
+    this.#fading = [...slotsOf(root, stays), ...cardsOf(root)].map((faded) =>
+      faded.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: WORDS_IN_MS,
+        easing: 'ease-out',
+      }),
     )
     reveal(root)
   }
@@ -276,6 +279,8 @@ export class SharedStage {
       if (node !== null && slot !== null) slot.append(node)
     }
     if (hidden) {
+      // A card leaves its slot for the stage, maybe after this, so the stage hides it.
+      root.setAttribute('data-arriving', '')
       for (const slot of slotsOf(root, stays)) {
         slot.style.opacity = '0'
         slot.style.pointerEvents = 'none'
@@ -339,7 +344,13 @@ function slotsOf(root: HTMLElement, but: Part[] = []): HTMLElement[] {
     .filter((slot) => slot !== null)
 }
 
+/** What a screen has moved out of its slots onto the stage itself (`lib/stageCard.ts`). */
+function cardsOf(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(':scope > [data-stage-card]')]
+}
+
 function reveal(root: HTMLElement): void {
+  root.removeAttribute('data-arriving')
   for (const slot of slotsOf(root)) {
     slot.style.opacity = ''
     slot.style.pointerEvents = ''

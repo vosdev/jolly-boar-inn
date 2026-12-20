@@ -174,17 +174,25 @@
   }
 
   // The keyboard opening resizes the visual viewport; the scroll that focusing starts
-  // moves the box. Either changes the room below it, so both re-measure.
+  // moves the box; the stage settling from its arrival or growing a clue moves it inside a
+  // stage that stays put. Each changes the room below it, so each re-measures. The list is
+  // absolute, so its own height resizes nothing watched here.
   $effect(() => {
     const viewport = window.visualViewport
     if (!box.expanded || viewport === null || viewport === undefined) return
+    const stage = input === null ? null : scrollerOf(input)
+    const moved = new ResizeObserver(fitList)
+    for (const child of stage?.children ?? []) moved.observe(child)
     viewport.addEventListener('resize', fitList)
     viewport.addEventListener('scroll', fitList)
     window.addEventListener('scroll', fitList, { passive: true })
+    stage?.addEventListener('scroll', fitList, { passive: true })
     return () => {
+      moved.disconnect()
       viewport.removeEventListener('resize', fitList)
       viewport.removeEventListener('scroll', fitList)
       window.removeEventListener('scroll', fitList)
+      stage?.removeEventListener('scroll', fitList)
     }
   })
 

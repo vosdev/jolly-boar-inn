@@ -743,6 +743,12 @@
     height: var(--stage-height, calc(100dvh - 9rem));
   }
 
+  /* A card a screen moved onto the stage waits, unseen, with the words it came with. */
+  .stage:global([data-arriving]) > :global([data-stage-card]) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .stage.map .under {
     position: absolute;
     inset: 0;

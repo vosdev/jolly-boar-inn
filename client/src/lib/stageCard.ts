@@ -6,13 +6,16 @@
 /**
  * Moves `card` from the sheet onto the map stage it stands on, and keeps `--below`, where the
  * sheet ends, for a stage too narrow to set the card beside it. A stem is drawn before its stage
- * turns into a map, and sometimes before it is on the stage at all, so both are waited for. Tells `onstage` once it has moved; the returned function takes it off.
+ * turns into a map, and sometimes before it is on the stage at all, so both are waited for. Tells `onstage` once it has moved; the returned function takes it off. Marked
+ * `data-stage-card`, it stays unseen while a hand-over keeps the new words off the stage and
+ * fades in with them (`lib/sharedStage.svelte.ts`).
  */
 export function toStage(card: HTMLElement, onstage: () => void): () => void {
   let undo = () => {}
   const move = (stage: Element): boolean => {
     const sheet = stage.querySelector<HTMLElement>('.stage-row')
     if (!stage.classList.contains('map') || sheet === null) return false
+    card.setAttribute('data-stage-card', '')
     stage.append(card)
     onstage()
     const place = () =>
@@ -22,6 +25,7 @@ export function toStage(card: HTMLElement, onstage: () => void): () => void {
     watch.observe(sheet)
     undo = () => {
       watch.disconnect()
+      card.removeAttribute('data-stage-card')
       card.remove()
     }
     return true

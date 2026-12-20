@@ -678,6 +678,14 @@ describe('the room’s frame', () => {
     expect(frame().getPropertyValue('--play-padding')).toBe('30px 40px 28px')
   })
 
+  it('never scrolls the stage while the scroll changes hands', () => {
+    // jsdom has no layout: the old screen's ghosts and the new one's hidden parts stand
+    // together only for the hand-over, so the rule that stops the stage scrolling is checked.
+    expect(frameSource).toMatch(
+      /\.fitted \.stage-side:has\(:global\(\.scroll\.morphing\)\) \{\s*overflow-y: hidden;/,
+    )
+  })
+
   it('puts who is in at the table, out of the stage', async () => {
     windowOf(1440, 900)
     await arrive(welcome(roomView({ phase: 'open', next_at: null })))
