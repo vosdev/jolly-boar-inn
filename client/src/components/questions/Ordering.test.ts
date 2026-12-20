@@ -4,7 +4,7 @@
  * runs out, and a reveal that lists the right order and where ours went astray.
  */
 
-import { fireEvent, render, screen } from '@testing-library/svelte'
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte'
 import { tick } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -249,6 +249,18 @@ describe('ordering', () => {
     await press('Bronze', 'ArrowUp')
     expect(placed()).toEqual(['Bronze', 'Mithril', 'Adamant', 'Iron', 'Steel'])
     expect(gems()).toEqual(GEMS.slice(0, SHOWN.length))
+  })
+
+  it('labels the first end above the rows and the last below, as the reveal does', () => {
+    const ends = () => [...document.querySelectorAll('p.end')].map((end) => end.textContent)
+    render(Question, { question: open(), yourValue: null, onAnswer: () => {} })
+    expect(ends()).toEqual(['Weakest', 'Strongest'])
+    cleanup()
+    render(Question, { question: open(VIEW, false), yourValue: null, onAnswer: () => {} })
+    expect(ends()).toEqual(['Weakest', 'Strongest'])
+    cleanup()
+    render(Question, { question: open(PICKED), yourValue: null, onAnswer: () => {} })
+    expect(ends()).toEqual(['Most valuable'])
   })
 
   it('starts in the shown order, without numbers, and sends it at once if asked', async () => {

@@ -479,4 +479,20 @@ describe('matching with bins', () => {
     expect(bins[1]?.querySelector('.chip')?.classList.contains('faded')).toBe(false)
     expect(bins[3]?.textContent).toContain('None')
   })
+
+  it('reveals the entries in their bin gem, under plain bin headers', () => {
+    render(Question, {
+      question: open(SORT),
+      reveal: { ...SORT, answer: SORTED },
+      yourValue: SORTED,
+      onAnswer: () => {},
+    })
+    const bins = [...document.querySelectorAll('ol.bins > li')]
+    expect(bins.map((li) => li.querySelector('.gem')?.classList.contains('plain'))).toEqual(
+      GODS.map(() => true),
+    )
+    expect(bins[0]?.querySelector('.chip')?.classList.contains('sapphire')).toBe(true)
+    expect(bins[1]?.querySelector('.chip')?.classList.contains('emerald')).toBe(true)
+    expect(bins[2]?.querySelector('.chip')?.classList.contains('ruby')).toBe(true)
+  })
 })
