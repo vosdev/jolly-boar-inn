@@ -677,6 +677,11 @@ export function hasExtras(choice: Choice): boolean {
   return (choice.explanation ?? true) || Boolean(choice.pictureItem) || takesIntro(choice.id)
 }
 
+/** Whether a choice's form is a tap on the world map, so a server without the map can't offer it. */
+export function needsMap(choice: Choice): boolean {
+  return choice.types.includes('map_pin')
+}
+
 /** The steps a suggestion editor walks through, with their completion and missing state. */
 export function stepsFor(state: {
   choice: Choice

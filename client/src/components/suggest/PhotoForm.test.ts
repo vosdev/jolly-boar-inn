@@ -21,6 +21,11 @@ vi.mock('../../lib/api', async (importOriginal) => {
   }
 })
 
+vi.mock('../../lib/map', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../lib/map')>()
+  return { ...real, tilesLoad: vi.fn(() => Promise.resolve(true)) }
+})
+
 // jsdom draws no picture and has no canvas, so reading and cutting one give fixed results.
 vi.mock('../../lib/suggestPicture', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../lib/suggestPicture')>()

@@ -27,6 +27,7 @@
     choicePath,
     existingMode,
     maySuggest,
+    needsMap,
     retryIn,
     type Choice,
     type SuggestionBody,
@@ -61,7 +62,7 @@
   /** A map round's places already in the game, which its picker can show. */
   let placed = $state<readonly PinTarget[]>([])
   let mapped = $state(false)
-  const offered = $derived(CHOICES.filter((option) => mapped || option.editor !== 'place'))
+  const offered = $derived(CHOICES.filter((option) => mapped || !needsMap(option)))
   const choice = $derived(choiceAt(card, offered))
   const existing = $derived(choice === null ? null : existingMode(choice))
   /** Whether the list starts open: beside the editor, at the width `.writing` sets it there. */
@@ -84,7 +85,8 @@
     if (!allowed) return
     const tiles = tilesLoad().then((found) => (mapped = found))
     // A link to a map round waits for the map, or it would open on the cards and then jump.
-    const placeLink = choiceAt(card, CHOICES)?.editor === 'place'
+    const linked = choiceAt(card, CHOICES)
+    const placeLink = linked !== null && needsMap(linked)
     void Promise.all([checkAllowance(), placeLink ? tiles : null]).then(([ok]) => {
       if (ok) view = choice === null ? 'pick' : 'write'
     })

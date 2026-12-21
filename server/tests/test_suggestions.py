@@ -18,6 +18,7 @@ from app.http.ratelimit import SUGGESTIONS_PER_HOUR, RateLimiter, client_key
 from app.main import create_app
 from app.modes import round_modes
 from app.modes.rules import MODES_PATH
+from app.questions.packs import load_packs
 from app.questions.submission import Submission
 from app.questions.types import matching, multiple_choice
 from app.rooms import queries
@@ -879,6 +880,53 @@ def test_know_your_content_creator_takes_a_number(client: TestClient) -> None:
     )
     suggest(client, number)
     assert queue(client)["suggestions"][0]["content"]["mode"] == "know_your_content_creator"
+
+
+def _as_suggested(question: dict[str, Any]) -> dict[str, Any]:
+    """A pack question as a player sends it, before the import script fills it in."""
+    keys = ("type", "mode", "random_event", "source_url", "difficulty")
+    content = {key: question[key] for key in keys if key in question}
+    payload = {
+        key: value
+        for key, value in question["payload"].items()
+        if key not in ("image", "vocab", "answer_id", "view")
+    }
+    if question["type"] == "pick_from_list":
+        payload["subject"] = {"name": payload["subject"]["name"]}
+    if question["type"] == "matching":
+        payload["fields"] = [
+            {"text": field.get("text", f"Item {index}")}
+            for index, field in enumerate(payload["fields"])
+        ]
+    return {**content, "wiki": question.get("wiki", WIKI), "payload": payload}
+
+
+def _shapes() -> list[Any]:
+    # One pack question for every round and type a player may suggest that the packs hold.
+    found: dict[tuple[str, str], dict[str, Any]] = {}
+    for pack in load_packs(PACKS_DIR):
+        for question in pack.questions:
+            key = (question["mode"], question["type"])
+            if question["type"] in QUESTION_MODES.get(question["mode"], ()):
+                found.setdefault(key, question)
+    return [pytest.param(question, id="-".join(key)) for key, question in sorted(found.items())]
+
+
+@pytest.mark.parametrize("question", _shapes())
+def test_every_round_takes_each_type_its_pack_holds(
+    client: TestClient, question: dict[str, Any]
+) -> None:
+    content = _as_suggested(question)
+    if question["mode"] == "whos_that_npc" and question["type"] == "pick_from_list":
+        content["payload"]["subject"] = {"name": "Nobody asked about yet"}
+    tried = client.post("/api/suggestions/try", json={"content": content})
+    assert tried.status_code == 200, tried.text
+    looked = client.post("/api/suggestions/similar", json={"content": content})
+    assert looked.status_code == 200, looked.text
+    body = {"kind": "question", "content": content, "credit": "AFKFisher", "credit_shown": True}
+    approve(client, suggest(client, body))
+    (sent,) = export(client)["questions"]
+    assert {key: sent[key] for key in content} == content
 
 
 def test_the_form_offers_the_modes_the_server_takes() -> None:
