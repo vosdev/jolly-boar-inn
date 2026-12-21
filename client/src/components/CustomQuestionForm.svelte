@@ -66,6 +66,7 @@
     onnpc = undefined,
     ondraft = undefined,
     onprogress = undefined,
+    onwriting = undefined,
     nearSave = undefined,
     preview = undefined,
     onsave,
@@ -126,6 +127,8 @@
       extrasFilled: boolean
       extrasValid: boolean
     }) => void
+    /** Told the question on every change, however unfinished. */
+    onwriting?: (question: CustomQuestion) => void
     /** Shown just above Save. */
     nearSave?: Snippet
     /** Draws the preview in place of the stage, from the question as it shows open. */
@@ -211,6 +214,7 @@
     onsave: (question) => onsave(question),
     ondraft: () => ondraft,
     onprogress: () => onprogress,
+    onwriting: () => onwriting,
   })
   const errorsAt = (path: string): string[] => form.errorsAt(path)
 

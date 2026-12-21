@@ -2,10 +2,11 @@
   /**
    * An item is only a name, since the import script finds its id; nothing on the wiki is
    * needed to check one. Beside it the roster, searchable, so nobody writes up an item the
-   * game already has.
+   * game already has: while the search is empty it shows the names like the one being typed.
    */
   import { onMount } from 'svelte'
 
+  import { alike, indexOf } from '../../lib/alike'
   import { itemProblem, type ItemContent } from '../../lib/suggestions'
   import { loadVocab, search, type VocabEntry } from '../../lib/vocab'
   import type { SuggestionFormProps } from './forms'
@@ -38,7 +39,11 @@
   })
 
   const error = $derived(itemProblem({ name }, typeof roster === 'string' ? [] : roster))
-  const found = $derived(typeof roster === 'string' ? [] : search(roster, query))
+  const known = $derived(indexOf(typeof roster === 'string' ? [] : roster, (entry) => entry.name))
+  const like = $derived(query.trim() === '' ? alike(known, [name]) : [])
+  const found = $derived(
+    typeof roster === 'string' ? [] : like.length > 0 ? like : search(roster, query),
+  )
 
   $effect(() =>
     onprogress({ questionDone: error === null, extrasFilled: false, extrasValid: true }),
@@ -89,6 +94,9 @@
   {:else if found.length === 0}
     <p class="note">None of them match.</p>
   {:else}
+    {#if like.length > 0}
+      <p class="note">Like yours, closest first.</p>
+    {/if}
     <ul>
       {#each found as entry (entry.id)}
         <li>{entry.name}</li>

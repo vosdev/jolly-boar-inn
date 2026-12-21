@@ -34,7 +34,7 @@ import { RANDOM_EVENTS } from './randomEvents'
 import { slugOf } from './seo'
 import { SUGGEST_PATH } from './suggestPath'
 import type { ReportChoice } from './reports'
-import { fold, words, type VocabEntry } from './vocab'
+import { bareWords, fold, type VocabEntry } from './vocab'
 
 /** How many finished games this browser needs before it is offered the form. */
 export const SUGGEST_AFTER_GAMES = 1
@@ -477,6 +477,32 @@ export function existingMode(choice: Choice): string | null {
   return choice.kind === 'question' && choice.id !== NO_ROUND ? choice.id : null
 }
 
+/** What a listed question is about, where its label leaves that out, or null. */
+export function subjectOf(row: ReportChoice): string | null {
+  const name = row.about ?? row.places?.[0]?.name
+  return name === undefined || bareWords(row.label).includes(bareWords(name)) ? null : name
+}
+
+/**
+ * What a question's author has typed that a listed question can be told by, each text on its
+ * own. Never the round's own prompt, which the form fills in and which is on every row.
+ */
+export function writtenIn(
+  question: Pick<QuestionContent, 'type' | 'payload'>,
+  choice: Choice,
+): string[] {
+  const { type, payload } = question
+  const report = rulesOf(choice.id)?.report
+  const options = (Array.isArray(payload.options) ? payload.options : []) as string[]
+  if (report === 'options') return [options.join(' ')]
+  if (report === 'npc' && type === 'multiple_choice') {
+    return [options[payload.answer_index as number] ?? '']
+  }
+  const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+  const prompt = text(payload.prompt)
+  return [`${prompt === choice.prompt?.text ? '' : prompt} ${text(payload.quote)}`.trim()]
+}
+
 const ROSTER_PLACE = new Map(RANDOM_EVENTS.map((npc, index) => [npc.id, index]))
 
 /** A mode's pack questions as the panel lists them: a random event's by roster, `npc`'s first. */
@@ -577,11 +603,6 @@ export function clueProblem(clue: string): string | null {
 
 /** A verse's limit: the schema's `pick_from_list` prompt. */
 export const VERSE_MAX = limit(field('pick_from_list', 'prompt'), 'maxLength') ?? 0
-
-/** What the server's `normalize` keeps of a name, near enough to warn before a send. */
-function bareWords(text: string): string {
-  return words(text.replace(/\p{P}/gu, '')).join(' ')
-}
 
 /** A verse, which may not give away the item it is about. */
 export function verseProblem(verse: string, item: string): string | null {

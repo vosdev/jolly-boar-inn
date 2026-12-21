@@ -70,6 +70,11 @@ export function words(text: string): string[] {
   return fold(text).match(/[\p{L}\p{N}]+/gu) ?? []
 }
 
+/** What the server's `normalize` keeps of a text, near enough: folded, with no punctuation. */
+export function bareWords(text: string): string {
+  return words(text.replace(/\p{P}/gu, '')).join(' ')
+}
+
 /** An entry with its name folded, split and ranked once, rather than on every keystroke. */
 interface Indexed {
   entry: VocabEntry

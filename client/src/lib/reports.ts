@@ -35,6 +35,8 @@ export interface ReportChoice {
   random_event?: string
   /** A question on a screenshot's: the photo players saw, under `/pictures/`. */
   picture?: string
+  /** A verse's or a riddle's: what it is about, its answer, which /suggest lists it with. */
+  about?: string
   /** A map round's: the places it asks for, its answer, which /suggest draws on a map. */
   places?: PinTarget[]
 }

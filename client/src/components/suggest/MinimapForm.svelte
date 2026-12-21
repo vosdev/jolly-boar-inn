@@ -42,6 +42,7 @@
     onsubject,
     ondraft,
     onprogress,
+    onwriting,
     onsave,
     oncancel,
   }: SuggestionFormProps = $props()
@@ -106,6 +107,7 @@
 
   const shown = $derived(questionPreview(question))
 
+  $effect(() => onwriting?.([name]))
   $effect(() => ondraft(done && explanationError === null ? question : undefined))
   $effect(() =>
     onprogress({

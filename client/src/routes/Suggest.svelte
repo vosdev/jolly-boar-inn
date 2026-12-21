@@ -57,6 +57,8 @@
   let round = $state(0)
   /** Who asks the random event being written, so the list starts with theirs. */
   let asker = $state('')
+  /** What is typed so far, which the list looks for while its search is empty. */
+  let written = $state<readonly string[]>([])
   /** The shadows' labels in Who's That NPC?: the NPCs on the list, already asked about. */
   let asked = $state<readonly string[]>([])
   /** A map round's places already in the game, which its picker can show. */
@@ -98,6 +100,7 @@
     untrack(() => {
       asked = []
       placed = []
+      written = []
       failure = null
       beside = typeof matchMedia === 'function' && matchMedia('(min-width: 70rem)').matches
       if (view === 'pick' || view === 'write' || view === 'sent') {
@@ -225,6 +228,7 @@
               hero={heroArt}
               saveLabel={view === 'sending' ? 'Sending…' : 'Send to Reldo'}
               onnpc={(npc) => (asker = npc)}
+              onwriting={(texts) => (written = texts)}
               onsave={(body) => void send(body)}
               oncancel={toCards}
             />
@@ -234,6 +238,7 @@
           <ExistingQuestions
             mode={existing}
             npc={asker}
+            {written}
             open={beside}
             onloaded={(rows) => {
               asked = rows.filter((row) => row.npc !== undefined).map((row) => row.label)

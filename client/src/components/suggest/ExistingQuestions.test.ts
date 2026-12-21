@@ -98,6 +98,88 @@ describe('ExistingQuestions', () => {
     expect(rows()).toEqual(['Evil Bob Which skill?'])
   })
 
+  describe('while a question is written', () => {
+    const written = ['Which boss drops the whip']
+
+    beforeEach(() => {
+      vi.mocked(api.getReportChoices).mockResolvedValue({
+        by: 'question',
+        choices: [
+          { id: 'a', label: 'Who sells the Pickaxe in Falador?' },
+          { id: 'b', label: 'Which boss drops a Jar of sand?' },
+          { id: 'c', label: 'Which boss drops the Abyssal whip?' },
+        ],
+      })
+    })
+
+    it('lists the ones like it, closest first, and says so', async () => {
+      const view = render(ExistingQuestions, { mode: 'bestiary', open: true })
+      await waitFor(() => expect(rows()).toHaveLength(3))
+      await view.rerender({ written })
+      expect(rows()[0]).toBe('Which boss drops the Abyssal whip?')
+      expect(rows()).not.toContain('Who sells the Pickaxe in Falador?')
+      expect(within(panel()).getByText('Like yours, closest first.')).toBeTruthy()
+    })
+
+    it('lists them all again once none is like it', async () => {
+      const view = render(ExistingQuestions, { mode: 'bestiary', open: true, written })
+      await waitFor(() => expect(rows().length).toBeLessThan(3))
+      await view.rerender({ written: ['Zzyzx'] })
+      expect(rows()).toHaveLength(3)
+      expect(within(panel()).queryByText('Like yours, closest first.')).toBeNull()
+    })
+
+    it('leaves the list to the search once something is typed there', async () => {
+      render(ExistingQuestions, { mode: 'bestiary', open: true, written })
+      const search = await screen.findByLabelText('Search the questions already in the game')
+      await fireEvent.input(search, { target: { value: 'pickaxe' } })
+      expect(rows()).toEqual(['Who sells the Pickaxe in Falador?'])
+    })
+  })
+
+  it('names what a verse is about, and finds it by that name', async () => {
+    vi.mocked(api.getReportChoices).mockResolvedValue({
+      by: 'question',
+      choices: [
+        { id: 'a', label: 'A cloak of flame.', about: 'Fire cape' },
+        { id: 'b', label: 'It cracks like thunder.', about: 'Abyssal whip' },
+      ],
+    })
+    const view = render(ExistingQuestions, { mode: 'forgetful_bard', open: true })
+    await waitFor(() => expect(rows()[0]).toBe('Fire cape A cloak of flame.'))
+    await view.rerender({ written: ['abysal whip', ''] })
+    expect(rows()).toEqual(['Abyssal whip It cracks like thunder.'])
+    await fireEvent.input(screen.getByLabelText('Search the questions already in the game'), {
+      target: { value: 'fire' },
+    })
+    expect(rows()).toEqual(['Fire cape A cloak of flame.'])
+  })
+
+  it('names each minimap’s place, and shows the ones like the place written', async () => {
+    const box = { min_x: 1, max_x: 2, min_y: 1, max_y: 2 }
+    vi.mocked(api.getReportChoices).mockResolvedValue({
+      by: 'question',
+      choices: [
+        {
+          id: 'a',
+          label: 'Where is this?',
+          picture: 'a.webp',
+          places: [{ name: 'Falador', ...box }],
+        },
+        {
+          id: 'b',
+          label: 'Where is this?',
+          picture: 'b.webp',
+          places: [{ name: 'Yanille', ...box }],
+        },
+      ],
+    })
+    const view = render(ExistingQuestions, { mode: 'minimap_guesser', open: true })
+    await waitFor(() => expect(rows()).toEqual(['Falador', 'Yanille']))
+    await view.rerender({ written: ['yanile'] })
+    expect(rows()).toEqual(['Yanille'])
+  })
+
   it('says in one line that a mode not built here has none, rather than an error', async () => {
     vi.mocked(api.getReportChoices).mockRejectedValue(
       new ApiFailure(422, 'bad_mode', "'prop_hunt' is not a mode with pack questions here"),

@@ -71,6 +71,8 @@ export interface SuggestionFormProps {
   /** Told the question whenever it changes: whole, or `undefined` while it has problems. */
   ondraft: (question: QuestionContent | undefined) => void
   onprogress: (state: FormProgress) => void
+  /** Told what is typed on every change, each text the listed questions can be found by. */
+  onwriting?: (texts: string[]) => void
   /** Given the content, and a picture read from the player's files in base64, if any. */
   onsave: (content: SuggestionContent, picture?: string) => void
   oncancel: () => void
