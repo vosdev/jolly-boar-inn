@@ -24,6 +24,7 @@ export interface SuggestRules {
   verse: boolean
   render: boolean
   picture_item: boolean
+  picture_fields: boolean
   lined: boolean
   clued: boolean
   picture: boolean

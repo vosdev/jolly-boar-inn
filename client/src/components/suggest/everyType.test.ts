@@ -43,8 +43,10 @@ function suggested(question: PackQuestion): QuestionContent {
   const named = suggestRulesOf(mode)?.named != null && type === 'pick_from_list'
   if (named) payload.subject = { name: (payload.subject as { name: string }).name }
   if (type === 'matching') {
-    const fields = payload.fields as { text?: string }[]
-    payload.fields = fields.map((field, index) => ({ text: field.text ?? `Field ${index + 1}` }))
+    const fields = payload.fields as { icon?: string }[]
+    payload.fields = fields.map((field, index) =>
+      field.icon === undefined ? field : { ...field, icon: `Item ${index + 1}` },
+    )
   }
   return {
     type: type as SuggestedType,

@@ -21,7 +21,7 @@
 
   import type { CustomQuestion, CustomType } from '../../lib/customQuestions'
   import { NAME_MAX } from '../../lib/names'
-  import type { MatchingQuestion } from '../../lib/matching'
+  import { type MatchingQuestion, readByName } from '../../lib/matching'
   import type { OrderingQuestion } from '../../lib/ordering'
   import type { PinTarget } from '../../lib/pins'
   import { profile } from '../../lib/profile'
@@ -199,7 +199,7 @@
           ...(start.random_event === undefined ? {} : { random_event: start.random_event }),
         }
       : undefined
-  const matching: MatchingQuestion | undefined =
+  const matched: MatchingQuestion | undefined =
     start?.type === 'matching'
       ? {
           type: 'matching',
@@ -207,6 +207,9 @@
           ...(start.random_event === undefined ? {} : { random_event: start.random_event }),
         }
       : undefined
+  // The operator may have moved it from a round that pictures its fields to one that does not.
+  // svelte-ignore state_referenced_locally
+  const matching = matched && !choice.pictureFields ? readByName(matched) : matched
 
   const creditError = $derived(creditProblem(credit))
   const wikiError = $derived(wikiProblem(wiki))
@@ -503,6 +506,7 @@
 {:else if choice.kind === 'question' && matches}
   <MatchingForm
     question={matching}
+    icons={choice.pictureFields ? 'names' : false}
     title={choice.label}
     mode={stageMode(choice.id)}
     asker={choice.id === 'random_event' ? 'required' : 'none'}

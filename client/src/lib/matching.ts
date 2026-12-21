@@ -8,8 +8,9 @@
  * number to a bin: the form writes the bins, then each entry with the bin it goes in.
  *
  * Like Create's questions (`lib/customQuestions.ts`) it is held to the schema's limits,
- * read from the schema, then to what `check()` adds. Only a pack question's form offers an
- * icon on a field: a host's question has no pictures, and a player names no asset ids.
+ * read from the schema, then to what `check()` adds. A pack question's form takes an icon on a
+ * field as its asset id and a suggestion's as an item's name, whose id the import script finds.
+ * A host's question has none.
  */
 
 import { at, previewShell, unstorable } from './customQuestions'
@@ -24,6 +25,9 @@ import {
   type Schema,
 } from './questionSchema'
 
+/** What a form takes as a field's icon: none, an asset id, or an item's name. */
+export type Icons = false | 'ids' | 'names'
+
 export interface MatchingQuestion {
   type: 'matching'
   payload: Record<string, unknown>
@@ -34,7 +38,7 @@ export interface MatchingQuestion {
 export interface MatchingPair {
   /** The field's name; may be empty for an icon field. */
   field: string
-  /** The field's `item:`/`npc:` asset, or empty. */
+  /** The field's `item:`/`npc:` asset, an item's name in a suggestion, or empty. */
   icon: string
   option: string
   /** Shown beside the option at the reveal. */
@@ -49,7 +53,7 @@ export interface MatchingDecoy {
 export interface MatchingEntry {
   /** The entry's name; may be empty for an icon entry. */
   field: string
-  /** The entry's `item:`/`npc:` asset, or empty. */
+  /** The same as a field's, or empty. */
   icon: string
   /** Its bin, by index in `bins`. */
   bin: number
@@ -178,8 +182,32 @@ export function questionOf(draft: MatchingDraft): MatchingQuestion {
 
 const tidy = (value: string): string => value.split(/\s+/u).filter(Boolean).join(' ').toLowerCase()
 
+/** A payload whose fields name items, with an id for each: any will do to hold it to the schema. */
+function stoodIn(payload: unknown): unknown {
+  const stored = (payload as { fields?: unknown } | null)?.fields
+  if (!Array.isArray(stored)) return payload
+  const fields = (stored as Record<string, unknown>[]).map((entry) =>
+    typeof entry?.icon === 'string' ? { ...entry, icon: 'item:0' } : entry,
+  )
+  return { ...(payload as object), fields }
+}
+
+/**
+ * A question whose fields name items to picture, without pictures: a field with no name of its
+ * own reads as its item's. For a preview, and for a round that pictures no fields.
+ */
+export function readByName(question: MatchingQuestion): MatchingQuestion {
+  const stored = question.payload.fields
+  if (!Array.isArray(stored)) return question
+  const fields = (stored as { text?: string; icon?: string }[]).map(({ text: name, icon }) => {
+    const shown = name ?? icon
+    return shown === undefined ? {} : { text: shown }
+  })
+  return { ...question, payload: { ...question.payload, fields } }
+}
+
 /** `matching.check()`, run on whatever of the payload is well formed. */
-function consistency(payload: Record<string, unknown>, icons: boolean): Problem[] {
+function consistency(payload: Record<string, unknown>, icons: Icons): Problem[] {
   const found: Problem[] = []
   const stored = Array.isArray(payload.fields) ? (payload.fields as unknown[]) : []
   const options = Array.isArray(payload.options) ? (payload.options as unknown[]) : []
@@ -214,10 +242,10 @@ function consistency(payload: Record<string, unknown>, icons: boolean): Problem[
       found.push(at(`payload.fields[${i}].text`, 'Can’t be empty.', 'missing'))
       return
     }
-    if (icon !== undefined && !icons) {
-      found.push(at(`payload.fields[${i}].icon`, 'Only a pack question shows pictures.'))
+    if (icon !== undefined && icons === false) {
+      found.push(at(`payload.fields[${i}].icon`, 'This question shows no pictures.'))
     }
-    const key = `${typeof name === 'string' ? tidy(name) : ''}\n${String(icon ?? '')}`
+    const key = `${typeof name === 'string' ? tidy(name) : ''}\n${tidy(String(icon ?? ''))}`
     const first = seenFields.get(key)
     if (first === undefined) seenFields.set(key, i)
     else found.push(at(`payload.fields[${i}].text`, `Same as field ${first + 1}.`))
@@ -237,9 +265,9 @@ function consistency(payload: Record<string, unknown>, icons: boolean): Problem[
 
 /**
  * Everything the server would refuse about `question`, or none. Without `icons`, also a
- * field with an icon: only a pack question's form may give one.
+ * field with an icon.
  */
-export function problems(question: unknown, icons = false): Problem[] {
+export function problems(question: unknown, icons: Icons = false): Problem[] {
   if (typeof question !== 'object' || question === null || Array.isArray(question)) {
     return [at('', 'A question is a JSON object.')]
   }
@@ -250,7 +278,8 @@ export function problems(question: unknown, icons = false): Problem[] {
   if (raw.type !== 'matching') found.push(at('type', 'Must be matching.'))
   if (!('payload' in raw)) return [...found, at('payload', 'Required.', 'missing')]
   const payload = raw.payload
-  found.push(...check({ $ref: '#/$defs/matching' }, payload, 'payload'))
+  const held = icons === 'names' ? stoodIn(payload) : payload
+  found.push(...check({ $ref: '#/$defs/matching' }, held, 'payload'))
   found.push(...unstorable(payload, 'payload'))
   if (typeof payload === 'object' && payload !== null && !Array.isArray(payload)) {
     found.push(...consistency(payload as Record<string, unknown>, icons))
@@ -286,6 +315,12 @@ export function previewOf(question: MatchingQuestion, mode: string): OpenQuestio
   }
 }
 
+/** A field for a reviewer, with what it pictures. */
+function nameOf({ text: name, icon }: { text?: string; icon?: string }): string {
+  if (name === undefined) return icon ?? ''
+  return icon === undefined ? name : `${name} (${icon})`
+}
+
 /**
  * The pairs for a reviewer: each field with its answer, then what is left over. A sort is
  * each bin with its entries.
@@ -298,13 +333,13 @@ export function answerLine(payload: Record<string, unknown>): string {
     return options
       .map((bin, index) => {
         const held = stored.filter((_, i) => answer[i] === index)
-        const names = held.map((entry) => entry.text ?? entry.icon ?? '')
+        const names = held.map(nameOf)
         return `${bin.text}: ${names.length === 0 ? 'none' : names.join(', ')}`
       })
       .join('; ')
   }
   const pairs = stored.map(
-    (entry, i) => `${entry.text ?? entry.icon ?? ''} → ${options[answer[i] ?? -1]?.text ?? ''}`,
+    (entry, i) => `${nameOf(entry)} → ${options[answer[i] ?? -1]?.text ?? ''}`,
   )
   const left = options.filter((_, i) => !answer.includes(i)).map((entry) => entry.text)
   return left.length === 0 ? pairs.join(', ') : `${pairs.join(', ')}; left over: ${left.join(', ')}`

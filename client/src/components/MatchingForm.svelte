@@ -5,8 +5,9 @@
    *
    * Each pair is a field and the answer that belongs on it, side by side, so `answer`
    * follows and the author never types an index. Decoys follow, answers that belong on no
-   * field, up to the gems there are in all. With `icons`, a field may be an `item:` or
-   * `npc:` picture as well as or instead of a name: only a pack question shows one. Sort
+   * field, up to the gems there are in all. With `icons`, a field may be a
+   * picture as well as or instead of a name: an `item:` or `npc:` id for a pack question, an
+   * item's name for a suggestion, whose preview reads the name for the picture. Sort
    * into bins writes the bins instead, then each entry with the bin it goes in.
    * `fields` adds a caller's own fields below the question's, and `onattempt` checks those
    * on every Save. A caller that also takes other types passes them in `picker`, and
@@ -33,9 +34,12 @@
     previewOf,
     problems,
     questionOf,
+    readByName,
+    type Icons,
     type MatchingQuestion,
   } from '../lib/matching'
   import { QuestionForm } from '../lib/questionForm.svelte'
+  import { ITEM_NAME_MAX } from '../lib/suggestions'
   import QuestionFormShell from './QuestionFormShell.svelte'
   import Segmented from './Segmented.svelte'
 
@@ -74,8 +78,8 @@
     asker?: 'optional' | 'required' | 'fixed' | 'none'
     /** Whether the intro shows, an NPC's line before the question. */
     intro?: boolean
-    /** Whether a field may be a picture: a pack question's only. */
-    icons?: boolean
+    /** How a field's picture is given, if it may have one. */
+    icons?: Icons
     /** Every type offered, in order, and what to do with one another form writes. */
     picker?: { options: { value: string; label: string }[]; onpick: (type: string) => void }
     saveLabel?: string
@@ -127,6 +131,10 @@
   const asked = $derived<MatchingQuestion>(
     asker === 'none' || npc === '' ? built : { ...built, random_event: npc },
   )
+  const seen = $derived(icons === 'names' ? readByName(asked) : asked)
+  const iconHint = $derived(
+    icons === 'names' ? 'Item to picture, optional' : 'item:4151 or npc:2042, optional',
+  )
   const total = $derived(draft.pairs.length + draft.decoys.length)
 
   const KINDS = [
@@ -167,6 +175,15 @@
   {#each errorsAt(paths) as message (message)}
     <p class="error">{message}</p>
   {/each}
+{/snippet}
+
+{#snippet pictureNote()}
+  {#if icons === 'names'}
+    <p class="note">
+      Name an item as the wiki spells it to show its picture, with or without a name of its own. The
+      preview shows the item’s name until the picture is added.
+    </p>
+  {/if}
 {/snippet}
 
 {#snippet chooser()}
@@ -239,7 +256,8 @@
               <input
                 type="text"
                 aria-label="Picture of entry {index + 1}"
-                placeholder="item:4151 or npc:2042, optional"
+                placeholder={iconHint}
+                maxlength={icons === 'names' ? ITEM_NAME_MAX : undefined}
                 bind:value={entry.icon}
               />
             {/if}
@@ -273,6 +291,7 @@
         {BINS_MIN} to {BINS_MAX} bins and {ENTRIES_MIN} to {ENTRIES_MAX} entries, up to {TEXT_MAX}
         characters each and {DETAIL_MAX} for a detail. A bin may stay empty.
       </p>
+      {@render pictureNote()}
       {@render errors(['payload.fields'])}
     </fieldset>
   {:else}
@@ -291,7 +310,8 @@
               <input
                 type="text"
                 aria-label="Picture of field {index + 1}"
-                placeholder="item:4151 or npc:2042, optional"
+                placeholder={iconHint}
+                maxlength={icons === 'names' ? ITEM_NAME_MAX : undefined}
                 bind:value={pair.icon}
               />
             {/if}
@@ -329,6 +349,7 @@
       >
         Add a pair
       </button>
+      {@render pictureNote()}
       {@render errors(['payload.fields'])}
     </fieldset>
 
@@ -406,7 +427,7 @@
   fields={more}
   {nearSave}
   previewNote="What players will see, with the answers shuffled"
-  shown={asker === 'none' ? previewOf(built, mode) : previewOf(asked, mode)}
+  shown={previewOf(seen, mode)}
   {preview}
   {oncancel}
 />

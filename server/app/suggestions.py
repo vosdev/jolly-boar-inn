@@ -6,7 +6,8 @@ A player who has finished a game may suggest one of two kinds of content:
   mode it is for and where it was checked: the wiki page, an https ``source_url`` for what
   the wiki cannot prove, or both, and its ``difficulty`` unless a random event asks it. A
   Drop Table or Minigame Madness question may name an item to picture, as ``picture_item``;
-  the import script turns the name into the payload's ``image``. A Who's That NPC? question
+  the import script turns the name into the payload's ``image``. A Drop Table matching
+  question may name one for each field too, as the field's ``icon``. A Who's That NPC? question
   is only its fixed prompt and the NPC's name, an NPC not asked about yet: the import script
   finds the rest. A Forgetful Bard question is a verse and the item's name, an item on the
   list or one for the import script to add, which it may repeat, since an item may have several
@@ -32,7 +33,7 @@ server stores goes back out only to the operator, and the client draws it as tex
 
 import asyncio
 import base64
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Literal
 from uuid import UUID
 
@@ -78,6 +79,7 @@ INTRO_MODES = _where(lambda r: r.intro)
 NO_EXPLANATION_MODES = _where(lambda r: not r.explanation)
 NO_DIFFICULTY_MODES = _where(lambda r: not r.difficulty)
 PICTURE_ITEM_MODES = _where(lambda r: r.picture_item)
+PICTURE_FIELDS_MODES = _where(lambda r: r.picture_fields)
 PICTURE_MODES = _where(lambda r: r.picture)
 MINIMAP_MODES = _where(lambda r: r.minimap)
 FIXED_PROMPTS = {m: r.fixed_prompt for m, r in SUGGESTIBLE.items() if r.fixed_prompt is not None}
@@ -195,7 +197,7 @@ def _question_errors(content: dict[str, Any], sourced: bool) -> list[str]:
         return [f"$.payload.intro: only {', '.join(sorted(INTRO_MODES))} show an intro"]
     if "explanation" in content["payload"] and not held.explanation:
         return [f"$.payload.explanation: {mode!r} shows no explanation"]
-    found = _icon_errors(content["type"], content["payload"]) + _place_errors(
+    found = _icon_errors(content["type"], content["payload"], held) + _place_errors(
         content["type"], content["payload"], held
     )
     if found:
@@ -204,6 +206,7 @@ def _question_errors(content: dict[str, Any], sourced: bool) -> list[str]:
         found = _picture_item_errors(mode, content["picture_item"])
         if found:
             return found
+    content = {**content, "payload": _with_icons(content, _stand_ins(content))}
     if mode is None:
         found = schema.payload_errors(content["type"], content["payload"])
         return found or [
@@ -230,16 +233,63 @@ def difficulty_errors(mode: str | None, difficulty: Any) -> list[str]:
     return []
 
 
-def _icon_errors(type_: str, payload: dict[str, Any]) -> list[str]:
-    # A player knows a field by name, not by asset id; the operator adds pictures in /admin.
+def _icon_errors(type_: str, payload: dict[str, Any], held: Suggest) -> list[str]:
+    # A player knows an item by name, not by asset id; the import script finds the id.
     fields = payload.get("fields")
     if type_ != "matching" or not isinstance(fields, list):
         return []
+    named = {i: f["icon"] for i, f in enumerate(fields) if isinstance(f, dict) and "icon" in f}
+    if not held.picture_fields:
+        only = ", ".join(sorted(PICTURE_FIELDS_MODES))
+        return [f"$.payload.fields[{i}].icon: only {only} pictures its fields" for i in named]
     return [
-        f"$.payload.fields[{index}].icon: a suggestion names its fields; pictures come later"
-        for index, field in enumerate(fields)
-        if isinstance(field, dict) and "icon" in field
+        f"$.payload.fields[{index}].icon: an item name of 1 to {ITEM_NAME_MAX} characters"
+        for index, name in named.items()
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= ITEM_NAME_MAX
     ]
+
+
+def field_icons(content: dict[str, Any]) -> list[str]:
+    """The items a matching question's fields picture, by name as typed; empty for any other."""
+    if content["type"] != "matching" or not rules(content.get("mode")).picture_fields:
+        return []
+    fields = content["payload"].get("fields")
+    if not isinstance(fields, list):
+        return []
+    return [field["icon"] for field in fields if isinstance(field, dict) and "icon" in field]
+
+
+def _with_icons(content: dict[str, Any], assets: Mapping[str, str]) -> dict[str, Any]:
+    if not assets:
+        return content["payload"]
+    fields = [
+        {**field, "icon": assets[field["icon"]]}
+        if isinstance(field, dict) and "icon" in field
+        else field
+        for field in content["payload"]["fields"]
+    ]
+    return {**content["payload"], "fields": fields}
+
+
+def _stand_ins(content: dict[str, Any]) -> dict[str, str]:
+    # The ids are the import's to find, so any will do to hold the fields to the schema, as
+    # long as one item named twice has one id.
+    names = field_icons(content)
+    folded = sorted({vocab.fold(name.strip()) for name in names})
+    return {name: f"item:{folded.index(vocab.fold(name.strip()))}" for name in names}
+
+
+def with_pictured_fields(content: dict[str, Any], assets: Mapping[str, str]) -> dict[str, Any]:
+    """``content`` with each item its fields name swapped for its asset in ``assets``."""
+    return {**content, "payload": _with_icons(content, assets)}
+
+
+def _read_by_name(content: dict[str, Any]) -> dict[str, Any]:
+    # A trial has no picture to show, so a field without a name of its own reads as its item's.
+    if not field_icons(content):
+        return content["payload"]
+    fields = [{"text": f.get("text", f.get("icon"))} for f in content["payload"]["fields"]]
+    return {**content["payload"], "fields": fields}
 
 
 def _place_errors(type_: str, payload: dict[str, Any], held: Suggest) -> list[str]:
@@ -352,6 +402,7 @@ def tidy(kind: str, content: dict[str, Any]) -> dict[str, Any]:
     """``content`` as it is stored: strings a player typed, trimmed."""
     if kind == "item":
         return {"name": content["name"].strip()}
+    content = with_pictured_fields(content, {n: n.strip() for n in field_icons(content)})
     if "picture_item" in content:
         return {**content, "picture_item": content["picture_item"].strip()}
     name = named(content)
@@ -442,7 +493,7 @@ def trial(content: dict[str, Any], value: Any) -> dict[str, Any]:
     """
     type_ = content["type"]
     module = TYPES[type_]
-    payload = _listed_verse(content) or content["payload"]
+    payload = _listed_verse(content) or _read_by_name(content)
     view = module.client_view(payload)
     name = named(content)
     if name is not None and "answer_id" not in payload:
