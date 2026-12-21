@@ -82,6 +82,15 @@ describe('startFaro', () => {
     expect(config.trackGeolocation).toBe(false)
   })
 
+  it('ignores the harmless ResizeObserver loop errors', async () => {
+    await startFaro('/faro/collect')
+    const { ignoreErrors } = sdk.initializeFaro.mock.calls[0]![0]
+    const ignored = (message: string) => ignoreErrors.some((re: RegExp) => re.test(message))
+    expect(ignored('ResizeObserver loop completed with undelivered notifications.')).toBe(true)
+    expect(ignored('ResizeObserver loop limit exceeded')).toBe(true)
+    expect(ignored('TypeError: x is undefined')).toBe(false)
+  })
+
   it('scrubs every report before it is sent', async () => {
     setSession('ABYSSAL', SESSION)
     await startFaro('/faro/collect')
