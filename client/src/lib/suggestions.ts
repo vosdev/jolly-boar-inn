@@ -140,6 +140,11 @@ export function questionPreview(content: QuestionContent, picture?: string | nul
   return previewOf(content as CustomQuestion, mode === 'random_event' ? undefined : mode)
 }
 
+/** A preview whose picture or spot its author has yet to give, so nothing is missing from it. */
+export function awaiting(open: OpenQuestion): OpenQuestion {
+  return { ...open, view: { ...open.view, awaited: true } }
+}
+
 export interface ItemContent {
   name: string
 }

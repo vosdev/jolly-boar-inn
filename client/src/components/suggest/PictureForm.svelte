@@ -22,7 +22,7 @@
     UPLOAD_NAME,
     type Cell,
   } from '../../lib/suggestPicture'
-  import { questionPreview, type QuestionContent } from '../../lib/suggestions'
+  import { awaiting, questionPreview, type QuestionContent } from '../../lib/suggestions'
   import Segmented from '../Segmented.svelte'
   import type { SuggestionFormProps } from './forms'
 
@@ -161,6 +161,8 @@
     },
   })
 
+  const shown = $derived(questionPreview(question, url))
+
   $effect(() => ondraft(done ? question : undefined))
   $effect(() => onprogress({ questionDone: done, extrasFilled: false, extrasValid: true }))
 
@@ -295,7 +297,7 @@
 </div>
 <section class="preview" aria-label="Preview">
   <p class="note">What players will see</p>
-  {@render preview(questionPreview(question, url), true)}
+  {@render preview(url === null && content === undefined ? awaiting(shown) : shown, true)}
 </section>
 
 <style>

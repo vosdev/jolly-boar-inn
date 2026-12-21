@@ -100,6 +100,8 @@ describe('PictureForm', () => {
     await fireEvent.input(screen.getByLabelText('Your name'), { target: { value: 'AFKFisher' } })
     await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
     expect(screen.getByText('Add your screenshot.')).toBeTruthy()
+    expect(screen.getByText('Your screenshot shows here.')).toBeTruthy()
+    expect(screen.queryByText(/missing on this server/)).toBeNull()
     await attach()
     await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
     expect(screen.getByText('Drag a box around the spot.')).toBeTruthy()

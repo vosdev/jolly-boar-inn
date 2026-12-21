@@ -16,6 +16,7 @@
     spot = null,
     label = 'A minimap',
     north = null,
+    awaited = false,
   }: {
     /** The baked picture's URL. */
     src?: string | null
@@ -24,6 +25,8 @@
     label?: string
     /** Degrees clockwise from the top that north points, for the compass; none without one. */
     north?: number | null
+    /** Whether its author has yet to pick the spot. */
+    awaited?: boolean
   } = $props()
 
   const pointing = $derived(north ?? spot?.angle ?? null)
@@ -81,7 +84,9 @@
         {@attach (canvas) => paint(canvas, x, y)}
       ></canvas>
     {:else}
-      <span class="missing">This minimap is missing on this server.</span>
+      <span class="missing">
+        {awaited ? 'Your spot’s minimap shows here.' : 'This minimap is missing on this server.'}
+      </span>
     {/if}
     <span class="dot" aria-hidden="true"></span>
   </span>

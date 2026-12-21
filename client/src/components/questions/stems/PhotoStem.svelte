@@ -42,7 +42,11 @@
     {#if src !== null}
       <img class="shot" {src} alt="" />
     {:else}
-      <span class="missing">This photo is missing on this server.</span>
+      <span class="missing">
+        {data.awaited === true
+          ? 'Your screenshot shows here.'
+          : 'This photo is missing on this server.'}
+      </span>
     {/if}
     <span class="camera" aria-hidden="true">
       <span class="corner top left"></span>

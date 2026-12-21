@@ -94,6 +94,13 @@ describe('PhotoForm', () => {
     expect(await screen.findByLabelText('Show places already in the game')).toBeTruthy()
   })
 
+  it('says where the screenshot will show until one is added, never that it is missing', async () => {
+    renderSuggest()
+    await fireEvent.click(await screen.findByRole('button', { name: /KGP Recon/ }))
+    expect((await screen.findAllByText('Your screenshot shows here.')).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/missing on this server/)).toBeNull()
+  })
+
   it('asks for both ticks before the upload', async () => {
     renderSuggest()
     await fireEvent.click(await screen.findByRole('button', { name: /KGP Recon/ }))

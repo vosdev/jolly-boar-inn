@@ -97,6 +97,15 @@ async function send(): Promise<QuestionContent> {
 }
 
 describe('MinimapForm', () => {
+  it('says where the minimap will show until a spot is picked, never that it is missing', async () => {
+    await open()
+    expect(await screen.findByText('Your spot’s minimap shows here.')).toBeTruthy()
+    await tapMap()
+    await waitFor(() => expect(turns()).not.toHaveLength(0))
+    expect(screen.queryByText('Your spot’s minimap shows here.')).toBeNull()
+    expect(screen.queryByText(/missing on this server/)).toBeNull()
+  })
+
   it('needs a spot, and asks the round’s one question', async () => {
     await open()
     await type(/^Place/, 'Varrock Square')
