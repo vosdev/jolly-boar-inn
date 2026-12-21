@@ -472,7 +472,7 @@ export function modeName(mode: string): string {
 
 // --- what the game already asks -------------------------------------------------------
 
-/** The mode whose pack questions show beside the editor, or null for a card that has none. */
+/** The mode whose pack questions show beside a question's editor, or null for every round's. */
 export function existingMode(choice: Choice): string | null {
   return choice.kind === 'question' && choice.id !== NO_ROUND ? choice.id : null
 }

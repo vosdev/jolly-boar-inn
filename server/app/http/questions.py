@@ -34,6 +34,14 @@ def modes(request: Request) -> list[str]:
     return reports.report_modes(state.settings, state.packs, state.rooms.pictures)
 
 
+@router.get("/all")
+def every_choice(request: Request) -> list[dict[str, Any]]:
+    """Every round's questions in one list, for one that has no round yet."""
+    state = request.app.state
+    modes = reports.report_modes(state.settings, state.packs, state.rooms.pictures)
+    return reports.every_choice(state.packs, modes, state.rooms.pictures)
+
+
 @router.get("")
 def choices(mode: str, request: Request) -> dict[str, Any]:
     state = request.app.state

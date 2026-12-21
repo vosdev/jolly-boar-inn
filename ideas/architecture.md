@@ -987,7 +987,9 @@ key into them, so cleanup leaves it.
   plus a shadow's `npc`, `random_event`, a screenshot's `picture`, a verse's or riddle's `about`, its
   subject, or a map round's `places`, its targets, which /suggest draws). /suggest names both on the
   row and, while its search is empty, shows the rows like what is typed (`lib/alike.ts`: the share of
-  its trigrams a row holds, rare ones weighing more, at least half), or all when none is; 3 an hour per address. `/api/admin/reports` lists and closes them; `/api/admin/questions?mode=…`
+  its trigrams a row holds, rare ones weighing more, at least half), or all when none is. A question
+  with no round looks through `GET /api/questions/all`, every round's in words, each with its `mode`.
+  Reports are 3 an hour per address. `/api/admin/reports` lists and closes them; `/api/admin/questions?mode=…`
   returns a mode's pack questions whole, and `/pictures` each screenshot's file, drawn with its answer.
 - `question_edits` holds the operator's pending edits and deletes of hand-written pack questions
   (`app/question_edits.py`), one per question, keyed by its id in the packs as they are; a second

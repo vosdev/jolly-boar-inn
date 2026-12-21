@@ -21,6 +21,7 @@ vi.mock('../lib/api', async (importOriginal) => {
     sendSuggestion: vi.fn(),
     getVocab: vi.fn(),
     getReportChoices: vi.fn(),
+    getEveryChoice: vi.fn(),
     findSimilar: vi.fn(),
   }
 })
@@ -57,6 +58,7 @@ beforeEach(() => {
   vi.mocked(api.getSuggestionAllowance).mockResolvedValue({ left: 10, retry_at: null })
   vi.mocked(api.sendSuggestion).mockResolvedValue({ id: 'x' })
   vi.mocked(api.findSimilar).mockResolvedValue([])
+  vi.mocked(api.getEveryChoice).mockResolvedValue([])
   vi.mocked(api.getReportChoices).mockImplementation(async (mode) => {
     if (mode === 'prop_hunt') throw new ApiFailure(422, 'bad_mode', 'not here')
     if (mode === 'random_event') {
@@ -1148,6 +1150,10 @@ describe('Suggest', () => {
 
   it('offers a question with no round last, its seven types and no more, and sends it with no mode', async () => {
     played()
+    vi.mocked(api.getEveryChoice).mockResolvedValue([
+      { id: 'a', label: 'Which boss drops the Abyssal whip?', mode: 'drop_table' },
+      { id: 'b', label: 'Which tome?', mode: 'gielinor_trivia' },
+    ])
     renderSuggest(null, navigate)
     const cards = (await screen.findAllByRole('button')).filter((b) => b.closest('.choices'))
     expect(cards.at(-1)?.textContent).toMatch(
@@ -1171,7 +1177,9 @@ describe('Suggest', () => {
     expect(screen.queryByLabelText(/^Quote/)).toBeNull()
     expect(screen.queryByLabelText(/^Intro/)).toBeNull()
     expect(screen.queryByLabelText(/Item to show/)).toBeNull()
-    expect(screen.queryByRole('group', { name: 'Already in the game' })).toBeNull()
+    const list = within(screen.getByRole('group', { name: 'Already in the game' }))
+    expect(await list.findByText(/show here as you type/)).toBeTruthy()
+    expect(list.queryAllByRole('listitem')).toEqual([])
     expect(
       screen.getByLabelText<HTMLTextAreaElement>('Question', { selector: 'textarea' }).readOnly,
     ).toBe(false)
@@ -1179,6 +1187,10 @@ describe('Suggest', () => {
 
     await fireEvent.click(screen.getByLabelText('Type the answer'))
     await type('Question', 'Which monster drops the Abyssal whip?')
+    const alike = list.getAllByRole('listitem').map((row) => row.textContent?.trim())
+    expect(alike).toEqual([
+      expect.stringMatching(/^Drop Table\s+Which boss drops the Abyssal whip\?$/),
+    ])
     await type('Accepted answer 1', 'Abyssal demon')
     await type('Another source, if the wiki can’t show it', 'https://example.com/clip')
     await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))

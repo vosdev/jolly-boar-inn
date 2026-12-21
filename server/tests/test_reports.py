@@ -245,6 +245,17 @@ def test_a_verse_and_a_riddle_are_listed_with_what_they_are_about(
     assert {choice["id"]: choice["about"] for choice in body["choices"]} == named
 
 
+def test_every_round_is_listed_at_once_but_for_the_ones_with_no_words(offline: TestClient) -> None:
+    listed = offline.get("/api/questions/all").json()
+    modes = offline.get("/api/questions/modes").json()
+    wordless = {"more_less", "price_is_right", "pixel_hunt", "whos_that_npc"}
+    assert {choice["mode"] for choice in listed} == set(modes) - wordless
+    assert not [choice for choice in listed if choice.get("random_event") == "certer"]
+    asked = [q["id"] for q in mode_questions(PACKS, "bestiary")]
+    assert [choice["id"] for choice in listed if choice["mode"] == "bestiary"] == asked
+    assert len({choice["id"] for choice in listed}) == len(listed)
+
+
 def test_a_random_event_is_listed_with_its_npc(offline: TestClient) -> None:
     body = offline.get("/api/questions?mode=random_event").json()
     asked = {q["id"]: q["random_event"] for q in mode_questions(PACKS, "random_event")}

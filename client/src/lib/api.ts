@@ -22,7 +22,7 @@ import type {
   RoomSettings,
   RoomView,
 } from './protocol'
-import type { ReportBody, ReportChoices } from './reports'
+import type { ReportBody, ReportChoice, ReportChoices } from './reports'
 import type { Arrival } from './stats'
 import type { QuestionContent, SimilarMatch, SuggestionBody, Trial } from './suggestions'
 import { noteServerVersion } from './version'
@@ -454,6 +454,11 @@ export function getReportModes(): Promise<string[]> {
 /** What the report form searches for `mode`: never an answer. */
 export function getReportChoices(mode: string): Promise<ReportChoices> {
   return request<ReportChoices>(`/api/questions?mode=${encodeURIComponent(mode)}`)
+}
+
+/** The same for every round at once, each choice naming its mode. */
+export function getEveryChoice(): Promise<ReportChoice[]> {
+  return request<ReportChoice[]>('/api/questions/all')
 }
 
 /** `bad_report` for what the server refuses; `rate_limited` past the limit. */

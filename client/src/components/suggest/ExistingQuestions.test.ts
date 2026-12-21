@@ -9,7 +9,7 @@ import ExistingQuestions from './ExistingQuestions.svelte'
 
 vi.mock('../../lib/api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../lib/api')>()
-  return { ...real, getReportChoices: vi.fn() }
+  return { ...real, getReportChoices: vi.fn(), getEveryChoice: vi.fn() }
 })
 
 function panel(): HTMLElement {
@@ -178,6 +178,29 @@ describe('ExistingQuestions', () => {
     await waitFor(() => expect(rows()).toEqual(['Falador', 'Yanille']))
     await view.rerender({ written: ['yanile'] })
     expect(rows()).toEqual(['Yanille'])
+  })
+
+  it('looks through every round for a question with none, and lists nothing until then', async () => {
+    vi.mocked(api.getEveryChoice).mockResolvedValue([
+      { id: 'a', label: 'Which boss drops the Abyssal whip?', mode: 'drop_table' },
+      { id: 'b', label: 'Which tome?', mode: 'random_event', random_event: 'reldo' },
+      { id: 'c', label: 'I crack like thunder.', mode: 'forgetful_bard', about: 'Abyssal whip' },
+    ])
+    const view = render(ExistingQuestions, { mode: null, open: true })
+    expect(await screen.findByText(/show here as you type/)).toBeTruthy()
+    expect(rows()).toEqual([])
+    await view.rerender({ written: ['abyssal whip'] })
+    expect(rows().sort()).toEqual([
+      'Drop Table Which boss drops the Abyssal whip?',
+      'The Forgetful Bard · Abyssal whip I crack like thunder.',
+    ])
+    await view.rerender({ written: ['Zzyzx'] })
+    expect(rows()).toEqual([])
+    expect(screen.getByText('None like yours yet, in any round.')).toBeTruthy()
+    await fireEvent.input(screen.getByLabelText('Search the questions already in the game'), {
+      target: { value: 'tome' },
+    })
+    expect(rows()).toEqual(['Random events · Reldo Which tome?'])
   })
 
   it('says in one line that a mode not built here has none, rather than an error', async () => {
