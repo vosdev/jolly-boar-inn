@@ -2,7 +2,7 @@
 
 # ---- Stage 1: build the client with pnpm -----------------------------------
 FROM node:24-alpine AS client
-RUN npm install -g pnpm@12.4.2
+RUN npm install -g pnpm@12.30.1
 WORKDIR /build/client
 COPY client/package.json client/pnpm-lock.yaml ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
