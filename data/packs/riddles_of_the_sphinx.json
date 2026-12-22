@@ -122,7 +122,7 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_169a7fea51c9f196",
+      "id": "q_f54ea4f63c6c6c13",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -133,10 +133,10 @@
         "answer_id": 36,
         "clues": [
           "In the old days, wearing me meant you had truly made it.",
-          "Free-to-play warriors still chase the quest required to put me on.",
+          "Young warriors still chase a famous dragon quest just to put me on.",
           "Oziach in Edgeville refuses to sell me until you prove your worth.",
           "You must slay Elvarg on Crandor before my straps will fit you.",
-          "The brightest cyan chestpiece a free-to-play adventurer can wear."
+          "The bright cyan chestpiece earned by heroes of Dragon Slayer."
         ],
         "image": "item:1127",
         "subject": {
@@ -146,7 +146,7 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_3e4d6ead92cb2664",
+      "id": "q_7397944119173138",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -159,7 +159,7 @@
           "I cost almost nothing, yet treasure hunters never leave home without me.",
           "I turn earth for farmers and uncover graves for the brave.",
           "Six crypts in Morytania only open their doors to my iron edge.",
-          "Wilderness player-killers have long been mocked for claiming me as loot.",
+          "Wilderness bandits have long been mocked for claiming me as loot.",
           "Dig here."
         ],
         "image": "item:952",
@@ -170,7 +170,7 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_ed685309af2a8c85",
+      "id": "q_7a670ca3803c8f8b",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -181,9 +181,9 @@
         "answer_id": 11,
         "clues": [
           "I change hands millions of times a day without ever tiring.",
-          "No matter how many of me you gather, I take up only one slot.",
+          "No matter how many of me you carry, I weigh nothing at all.",
           "My pile changes shape ten times as I grow from one to ten thousand.",
-          "A single stack of me stops growing at 2,147,483,647.",
+          "Almost every shop, boat ride and tavern across Gielinor asks for me.",
           "Gold pieces — the lifeblood of the Grand Exchange."
         ],
         "image": "item:995",
@@ -314,7 +314,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_9ba0e809404b4122",
+      "id": "q_2e2cff76a2b47d51",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -327,7 +327,7 @@
           "I am wielded in two hands, yet I deal no damage at all.",
           "I first arrived as a springtime gift rather than a drop from any monster.",
           "Diango in Draynor Village will happily hand you another if you misplace me.",
-          "My only combat option lets you whack another player harmlessly on the head.",
+          "My only combat option lets you whack another adventurer harmlessly on the head.",
           "Bwak! Dance with me and flap your arms."
         ],
         "image": "item:4566",
@@ -386,7 +386,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_59eba8d9f833cca2",
+      "id": "q_33c096760c4b9bd0",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -398,7 +398,7 @@
         "clues": [
           "Without me, certain conversations sound like little more than eerie wails.",
           "A hermit in Lumbridge Swamp gives me away to those trying to lay a spirit to rest.",
-          "I am one of the earliest quest items new players keep in their bank for years.",
+          "I am one of the earliest quest items new adventurers keep in their bank for years.",
           "Father Urhney crafted me, and the people of Port Phasmatys expect you to wear me.",
           "Woo wooo woooo — now in plain English."
         ],
@@ -434,7 +434,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_5f564b6b7a2243e4",
+      "id": "q_e139a5ee732ab40a",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -447,7 +447,7 @@
           "The stronger my foe's arcane power, the deadlier I become.",
           "I wait at the bottom of Mount Quidamortem for a lucky raiding party.",
           "My power scales with the target's Magic level or Magic accuracy.",
-          "Once, a forgotten spawn outside the Farming Guild let players pick me straight off the ground.",
+          "Once, a strange mistake left me lying on the ground outside the Farming Guild for anyone to pick up.",
           "The pale, crooked mega-rare of the Chambers of Xeric."
         ],
         "image": "item:20997",
@@ -482,7 +482,7 @@
       "difficulty": "hard"
     },
     {
-      "id": "q_070bfedd6a702c43",
+      "id": "q_2c12bc094a7f994f",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -494,7 +494,7 @@
         "clues": [
           "I slumber inside golden chests and stone sarcophagi beneath the desert sands.",
           "Thieves searching an eight-room tomb hope to pull me out before the timer runs dry.",
-          "I can be built into an occult altar in a player's house, or recharged with ancient artefacts.",
+          "I can be built into an occult altar in an adventurer's house, or recharged with ancient artefacts.",
           "I teleport my bearer straight to Jalsavrah, Jaleustrophos and Jaldraocht.",
           "The golden desert rod looted from Pyramid Plunder."
         ],
@@ -650,7 +650,7 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_9b9ae22afd3d21d2",
+      "id": "q_b00601be21a49910",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -663,7 +663,7 @@
           "I have walked the same quiet loop for longer than almost anyone alive.",
           "I rarely leave the courtyard I know so well.",
           "Ask me nicely and I will tell you how long you have spent in this world.",
-          "I am the oldest NPC in RuneScape, greeting newcomers outside a famous castle.",
+          "I am one of the oldest folk in Gielinor, greeting newcomers outside a famous castle.",
           "I pace endlessly around Lumbridge Castle."
         ],
         "image": "npc:3105",
@@ -674,7 +674,7 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_712a832f6832b48c",
+      "id": "q_9f9ed15ba7c1707b",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -685,7 +685,7 @@
         "answer_id": 17,
         "clues": [
           "I am the terror that ruined an island of sailors and mages.",
-          "A guild master sends brave free-to-play heroes across the sea to end my reign.",
+          "A guild master sends brave heroes across the sea to end my reign.",
           "You must patch up the Lady Lumbridge just to reach my volcanic lair.",
           "Bring my severed head to Oziach to prove you have earned your platebody.",
           "The green dragon of Crandor."
@@ -722,7 +722,7 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_9ef9df11ed4b0805",
+      "id": "q_10ae40def194713e",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -733,7 +733,7 @@
         "answer_id": 67,
         "clues": [
           "I am one of the oldest bosses adventurers ever dared to challenge.",
-          "To reach my lair you must brave the deep Wilderness, though my cavern itself is safe from other players.",
+          "To reach my lair you must brave the deep Wilderness, though my cavern itself is safe from other adventurers.",
           "I breathe four different kinds of fire: fiery, poisonous, icy and shocking.",
           "Pull a lever beside the Lava Maze and step into my soot-black chamber.",
           "Three dark heads, one royal title."
@@ -818,7 +818,7 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_f30d80657b990095",
+      "id": "q_e7f59104a37baf17",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -832,7 +832,7 @@
           "Poke me awake after Dragon Slayer II and I will greet you with frost and venom.",
           "Every seventh attack I unleash either a hail of acid or a crawling undead spawn.",
           "I guard Ungael and drop the head needed to upgrade Ava's finest backpack.",
-          "The undead blue dragon known as the money printer."
+          "The undead blue dragon awakened with a poke."
         ],
         "image": "npc:8058",
         "subject": {
@@ -842,7 +842,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_877f7c191f3b6855",
+      "id": "q_5e78e7c97e1b09c1",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -856,7 +856,7 @@
           "I never stay still for long, diving beneath toxic water only to rise in a new form.",
           "Green, red and blue — each hue demands a different combat style and prayer.",
           "My fangs and scales forge a toxic blowpipe, a serpentine helm and a venom-laced trident.",
-          "The profit snek of Zul-Andra."
+          "Known by many adventurers as the profit snek of Zul-Andra."
         ],
         "image": "npc:2042",
         "subject": {
@@ -866,7 +866,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_9d887d392c6928e4",
+      "id": "q_615f6bbf227085c5",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -877,7 +877,7 @@
         "answer_id": 30,
         "clues": [
           "I keep to a small hut on the edge of dangerous ground.",
-          "Players have whispered my name for years, convinced I secretly control their drop luck.",
+          "Adventurers have whispered my name for years, convinced I secretly control their drop luck.",
           "I will forge a dragonfire shield from a visage for a hefty fee.",
           "I send boastful adventurers to slay a dragon on Crandor before I will sell them my finest chestplate.",
           "Did you remember to talk to me in Edgeville before hunting for your drop?"
@@ -1034,7 +1034,7 @@
       "difficulty": "hard"
     },
     {
-      "id": "q_89284b7ba89ea6da",
+      "id": "q_26d7aa9bf53884a0",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -1046,7 +1046,7 @@
         "clues": [
           "I live in a modest cottage along the northern road out of Falador.",
           "I ask travellers for a handful of clay, copper and iron before letting them use my tools.",
-          "My task is famous for taking under ten seconds if you bring the ores with you.",
+          "If you walk through my door already carrying the ores, we will be done in a few seconds.",
           "Finish my little errand and my pair of anvils are yours to hammer forever.",
           "The dwarf whose quest is the shortest in all of Gielinor."
         ],
@@ -1082,7 +1082,7 @@
       "difficulty": "hard"
     },
     {
-      "id": "q_fb9cb0958c13e24d",
+      "id": "q_97737fc971eab012",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -1095,7 +1095,7 @@
           "I am a vast, pale creature that slumbers in the deepest cavern of Mount Quidamortem.",
           "My left claw and right claw must be crippled together before my head can be felled.",
           "I breathe crystal spikes, falling rocks, acid trails and swirling teleport portals.",
-          "Solo raiders learn to run left and right across my room in a four-tick rhythm.",
+          "Brave raiders learn to run back and forth across my chamber in a steady rhythm.",
           "The final boss of the Chambers of Xeric."
         ],
         "image": "npc:7551",
@@ -1106,7 +1106,7 @@
       "difficulty": "hard"
     },
     {
-      "id": "q_ec7a0ed22a85fc23",
+      "id": "q_ae925ad8d2e61d33",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -1116,7 +1116,7 @@
         "vocab": "subjects",
         "answer_id": 76,
         "clues": [
-          "I haunt a barren cavern in the Wilderness, though no player-killer can reach you inside my chamber.",
+          "I haunt a barren cavern in the Wilderness, though no rival adventurer can reach you inside my chamber.",
           "Most weapons deal only half their damage to me — bring a spear or halberd instead.",
           "A leaping Dark Energy Core drains your life to heal me unless you stun or trap it.",
           "My rarest drops are the arcane, spectral and elysian sigils.",
@@ -1226,7 +1226,7 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_26ea64e3223a88c8",
+      "id": "q_32d85b988b06b1eb",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -1238,7 +1238,7 @@
         "clues": [
           "My bright white walls and manicured park make me the tidiest city in Asgarnia.",
           "An order of pun-named knights governs my castle while dwarves tunnel beneath my eastern quarter.",
-          "On 6 June 2006, a famous glitch turned my peaceful streets into a massacre.",
+          "On 6 June 2006, a dark day turned my peaceful streets into a massacre.",
           "Party Pete hosts drop parties in my south-east corner, and Wyson tends the park.",
           "The white-walled city of the White Knights."
         ],
@@ -1274,7 +1274,7 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_e6bcd7f773182eb8",
+      "id": "q_7f7def581922c831",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -1288,7 +1288,7 @@
           "You will bake your first bread, smith your first bronze dagger and slay your first giant rat here.",
           "Vannaka, Brother Brace and the Survival Expert each teach you a piece of the trade.",
           "A final spell cast upon a chicken sends you on your way to the mainland.",
-          "Where Gielinor Guide greets brand-new accounts."
+          "Where Gielinor Guide greets brand-new adventurers."
         ],
         "image": "place:tutorial-island",
         "subject": {
@@ -1485,6 +1485,726 @@
         "image": "place:sophanem",
         "subject": {
           "name": "Sophanem"
+        }
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_641c9c7ab2516901",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 27,
+        "clues": [
+          "Many young adventurers catch me by the hundred to pack for battle.",
+          "You cannot catch me with a net or rod — you need 40 Fishing and a pot.",
+          "Anglers still line up on the wooden dock on Karamja to pull me from the sea.",
+          "Cook me over a fire and my brown shell turns bright red, ready to heal you.",
+          "A clawed shellfish cooked straight from the pot."
+        ],
+        "image": "item:379",
+        "subject": {
+          "name": "Lobster"
+        }
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_e1215fbb889f708f",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 94,
+        "clues": [
+          "For many young warriors, I am the best sword they can hope to carry.",
+          "I need 40 Attack and swing faster than almost any sword of my metal.",
+          "Adventurers hunt fire giants and Zamorak warriors hoping to win me in battle.",
+          "You need 90 Smithing to make me yourself, yet shops and traders sell me cheaply.",
+          "The famous curved cyan blade."
+        ],
+        "image": "item:1333",
+        "subject": {
+          "name": "Rune scimitar"
+        }
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_b462689b155516b9",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 120,
+        "clues": [
+          "I grow by the dozen in fields all across Gielinor, and most people walk right past me.",
+          "Pick me for free or buy me for one coin — though Lunderwin in Zanaris pays a hundred.",
+          "Fill an empty sack with ten of me and farmers will gladly take me as payment.",
+          "Followers of Brassica Prime love me, even though eating me barely heals a scratch.",
+          "You eat me and say: Yuck!"
+        ],
+        "image": "item:1965",
+        "subject": {
+          "name": "Cabbage"
+        }
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_8449ef543431d5b0",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 3,
+        "clues": [
+          "I hang around your neck, glowing purple and ready to carry you out of danger.",
+          "Enchant a dragonstone to make me, and wear me while mining to find more gems.",
+          "I can teleport you away even from deep inside the Wilderness.",
+          "Dip me in the Fountain of Rune for six charges — and a tiny chance to stay charged forever.",
+          "Rub me to travel to Edgeville, Karamja, Draynor Village or Al Kharid."
+        ],
+        "image": "item:1704",
+        "subject": {
+          "name": "Amulet of glory"
+        }
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_5757dccd66b81466",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 90,
+        "clues": [
+          "No amount of gold can buy me; only teamwork can earn me.",
+          "I need 40 Defence and hit just as hard as a Bandos chestplate.",
+          "You must prove yourself as attacker, defender, collector and healer to claim me.",
+          "Defeat the Penance Queen at Barbarian Assault and I am yours to wear.",
+          "Grey chest armour shaped like six-pack abs."
+        ],
+        "image": "item:10551",
+        "subject": {
+          "name": "Fighter torso"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_2a7f6c06dc2a8432",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 86,
+        "clues": [
+          "I sit in your shield hand, yet warriors carry me for extra attack power.",
+          "Before you can hunt for me, you must earn seven weaker versions from bronze to rune.",
+          "Fight Kamfreena's cyclopes first, then go down into Lorelai's basement for me.",
+          "At 60 Attack and 60 Defence, I am the Warriors' Guild's proudest crimson prize.",
+          "Join me with an avernic hilt to make an even stronger off-hand blade."
+        ],
+        "image": "item:12954",
+        "subject": {
+          "name": "Dragon defender"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_fdc02395ae862b53",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 84,
+        "clues": [
+          "I am slow and heavy, yet terrifying when my wielder is close to death.",
+          "You need both hands, 70 Attack and 70 Strength just to swing me.",
+          "Win me from a Barrows chest in Morytania, and repair my steel when I wear down.",
+          "With my matching armour set, the lower your health, the harder I hit.",
+          "The Wretched brother's giant grey axe."
+        ],
+        "image": "item:4718",
+        "subject": {
+          "name": "Dharok's greataxe"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_da10156d918cc447",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 80,
+        "clues": [
+          "Many a Wilderness fight has ended the moment I was pulled out.",
+          "Join a three-piece blade with a hilt from a winged general to make me.",
+          "I need 75 Attack and pack one of the strongest special attacks in Gielinor.",
+          "My special attack, The Judgement, makes you jump and spin before smashing down.",
+          "Kree'arra's famous two-handed blade."
+        ],
+        "image": "item:11802",
+        "subject": {
+          "name": "Armadyl godsword"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_52ec86d32c1c28ae",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 121,
+        "clues": [
+          "I am full of glowing green slime, and you are meant to pour me on the ground.",
+          "Help the ghosts of Port Phasmatys stop Necrovarus and you will earn me.",
+          "Empty me at your feet and I teleport you straight to a tall green altar in Morytania.",
+          "Once you arrive at the Ectofuntus, I refill myself on my own.",
+          "The green teleport bottle from Ghosts Ahoy."
+        ],
+        "image": "item:4251",
+        "subject": {
+          "name": "Ectophial"
+        }
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_cba68ca6714e40aa",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 23,
+        "clues": [
+          "I look clumsy and slow, yet Wilderness fighters fear me more than most swords.",
+          "Gargoyles carry me behind 75 Slayer, and I need 50 Attack and 50 Strength.",
+          "In the old days, tricksters would swap me for a look-alike rock hammer.",
+          "Add an ornate handle and my Quick Smash special hits twice in the blink of an eye.",
+          "A heavy block of grey stone on a wooden stick."
+        ],
+        "image": "item:4153",
+        "subject": {
+          "name": "Granite maul"
+        }
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_3ff8ee70bcb758ff",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 89,
+        "clues": [
+          "For years I have been one of the rarest and most expensive shields in Gielinor.",
+          "I need 75 Defence and 75 Prayer, and I focus purely on keeping you safe.",
+          "Bless a shield with holy elixir, then add a rare sigil from the Corporeal Beast.",
+          "Most of the time, my magic blocks a quarter of the damage aimed at you.",
+          "A glowing, see-through blue kite shield."
+        ],
+        "image": "item:12817",
+        "subject": {
+          "name": "Elysian spirit shield"
+        }
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_1abcc6ea7d95c037",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 91,
+        "clues": [
+          "I am worn on your back, and many adventurers dream of earning me.",
+          "To even try to win me, you must first give up a Fire cape in Mor Ul Rek.",
+          "I am stronger than any other melee cape in Gielinor, and no coin can buy me.",
+          "Only those who defeat TzKal-Zuk at the end of the Inferno may wear me.",
+          "Dark volcanic stone with glowing lava flowing down my back."
+        ],
+        "image": "item:21295",
+        "subject": {
+          "name": "Infernal cape"
+        }
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_f6715e7c9a0f9fc7",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 107,
+        "clues": [
+          "I have watched over the southern desert since long before your journey began.",
+          "I am the guardian of cats, and I prefer speaking to travellers who bring one along.",
+          "You meet me in Sophanem during Icthlarin's Little Helper and A Tail of Two Cats.",
+          "I have the wings of an eagle, the body of a lion, and a love of clever riddles.",
+          "Look up, traveller — you have been answering me all round."
+        ],
+        "image": "npc:2637",
+        "subject": {
+          "name": "Sphinx"
+        }
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_13eb19ebbcfeb794",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 101,
+        "clues": [
+          "I live in a cosy house just west of Varrock, busy looking after my noisy boys.",
+          "Two of my four sons are always hanging around Varrock Square instead of helping at home.",
+          "When my pet Fluffs ran off to the Lumber Yard, I asked a kind traveller to find her.",
+          "If you treat cats well, I will gladly sell you a new kitten for 100 coins.",
+          "The cat-loving mother just west of Varrock."
+        ],
+        "image": "npc:7723",
+        "subject": {
+          "name": "Gertrude"
+        }
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_8d93af3e36205843",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 98,
+        "clues": [
+          "I sleep in the dark, until some foolish visitor dares to open my coffin.",
+          "That worried villager Morgan keeps asking strangers to stop my night-time raids.",
+          "Even that drunken hunter Dr Harlow hides in the Blue Moon Inn, muttering about me over his beer.",
+          "I hate the smell of garlic, and no intruder with a stake and hammer is safe in my basement.",
+          "The vampyre lord sleeping beneath Draynor Manor."
+        ],
+        "image": "npc:3481",
+        "subject": {
+          "name": "Count Draynor"
+        }
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_ac10f63d8d82de07",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 106,
+        "clues": [
+          "I walk around a busy city square, sighing loudly and stopping every stranger I see.",
+          "Unlike most folk, I start pouring my heart out to you before you even say a word.",
+          "I ask you to carry love notes to a balcony west of Varrock while Father Lawrence makes a plan.",
+          "A Cadava berry potion leads to a sad mistake — though I get over it very quickly.",
+          "Madly in love with Juliet — right up until I meet Phillipa."
+        ],
+        "image": "npc:5037",
+        "subject": {
+          "name": "Romeo"
+        }
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_a35cce42993a17a8",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 100,
+        "clues": [
+          "I stand upstairs above a jungle fishing shop, waiting for tough monster hunters.",
+          "Do not ask me for work unless you have reached 100 Combat and 50 Slayer.",
+          "Reach 99 Slayer and I will sell you the black-and-red skillcape for 99,000 coins.",
+          "The finest Karamja gloves bring you right to my door in Shilo Village — where my daughter Kuradal also serves.",
+          "The veteran Slayer Master of Shilo Village."
+        ],
+        "image": "npc:13622",
+        "subject": {
+          "name": "Duradel"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_7dc7e4594d3941a0",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 96,
+        "clues": [
+          "I teleport in a flash during a fight, pulling my enemies a few steps away.",
+          "Unless you have 85 Slayer, your weapons cannot even scratch my dark red hide.",
+          "My kind hunts on the top floor of the Slayer Tower and in the Catacombs of Kourend.",
+          "Hunters love hanging my horned head on a wall — or colouring their Slayer helmet red with it.",
+          "Beat me in battle and you might win my spine as a famous whip."
+        ],
+        "image": "npc:7241",
+        "subject": {
+          "name": "Abyssal demon"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_38c062b7385184e1",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 97,
+        "clues": [
+          "I am one of the last living Icyene, still guarding my icy hall in the far north.",
+          "You need 70 Agility just to climb down the frozen cliffs into my camp.",
+          "Starlight, Growler and Bree fight beside me as I chase down every intruder.",
+          "Cowardly archers run laps around my room, trying to stay out of my sword's reach.",
+          "Saradomin's winged general in the God Wars Dungeon."
+        ],
+        "image": "npc:2205",
+        "subject": {
+          "name": "Commander Zilyana"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_8c62e0e062bb89dc",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 22,
+        "clues": [
+          "I am very small, even for one of my own tiny woodland people.",
+          "Stop to talk to me and I might hand you a king worm or ask you a riddle.",
+          "I love telling big folk strange wisdom and silly jokes — like making wine out of raisins.",
+          "You will find me wandering the Tree Gnome Stronghold and inside the Grand Tree.",
+          "A wide-eyed youngster in a tall pointed green hat."
+        ],
+        "image": "npc:6077",
+        "subject": {
+          "name": "Gnome child"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_ce854860ab9b7d59",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 109,
+        "clues": [
+          "I am an ancient, chained giant who stays behind the fiery wall at the back of my arena.",
+          "Sixty-eight waves of volcanic monsters stand between you and my wrath.",
+          "Step out from behind the moving stone shield and one fireball can burn you to ash.",
+          "During our battle, I call rangers, magers, a JalTok-Jad and four healers to help me.",
+          "Wave 69 — the final boss of the Inferno."
+        ],
+        "image": "npc:7706",
+        "subject": {
+          "name": "TzKal-Zuk"
+        }
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_8e0a53d6a11227aa",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 99,
+        "clues": [
+          "I roam a flooded northern cave with two brothers who fight in different ways.",
+          "I fight with melee alone, so magic spells cut right through my thick scales.",
+          "Clever mages hide along the eastern wall, luring me away from Prime and Supreme.",
+          "To reach our cave beneath Waterbirth Island, intruders must use a pet rock and a rune thrownaxe.",
+          "The melee king who guards the Berserker ring and Dragon axe."
+        ],
+        "image": "npc:2267",
+        "subject": {
+          "name": "Dagannoth Rex"
+        }
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_ba40cf4771178d9a",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 25,
+        "clues": [
+          "I have guarded a glowing underground cave since the end of the Third Age.",
+          "I am an ancient, giant serpent loyal to the god of balance.",
+          "Climb down into Lumbridge Swamp Caves and tell me a good story before I let you pass.",
+          "Once a week, your great deeds decide how long you may collect glowing blue streams behind me.",
+          "The blue-green guardian of the Tears of Guthix."
+        ],
+        "image": "npc:5785",
+        "subject": {
+          "name": "Juna"
+        }
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_93c2c9448c50e57f",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 105,
+        "clues": [
+          "I was locked behind frozen stone for ages, too dangerous for the other gods to leave free.",
+          "Intruders must build a Frozen Key to enter my Ancient Prison in the God Wars Dungeon.",
+          "Fumus, Umbra, Cruor and Glacies protect me as I use Smoke, Shadow, Blood and Ice.",
+          "Brave fighters still enter my prison hoping to take Torva armour and Zarosian treasures from me.",
+          "Fill my soul with smoke! Zaros's imprisoned general."
+        ],
+        "image": "npc:11278",
+        "subject": {
+          "name": "Nex"
+        }
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_49a987320a18088e",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 115,
+        "clues": [
+          "I am the loudest, busiest meeting place in Gielinor, where fortunes change hands every second.",
+          "Clerks stand around my central marble booth, matching buyers and sellers from across the world.",
+          "A spirit tree grows in my north-east corner, and a narrow wall tunnel leads straight to Edgeville.",
+          "Traders buy and sell herbs, armour, decanted potions and item sets under my open sky.",
+          "The giant marketplace in north-west Varrock."
+        ],
+        "image": "place:grand-exchange",
+        "subject": {
+          "name": "Grand Exchange"
+        }
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_dfb0468d6f8f7a91",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 116,
+        "clues": [
+          "Palm trees, jungle vines and volcanic smoke greet everyone who steps onto my shore.",
+          "Sailors at Port Sarim will take you by boat to my eastern dock for thirty coins.",
+          "Bananas grow at Musa Point, while Shilo Village and Brimhaven lie further west.",
+          "Climb down into my smoking volcano to find lesser demons, Crandor and the TzHaar city.",
+          "The tropical island south of Asgarnia."
+        ],
+        "image": "place:karamja",
+        "subject": {
+          "name": "Karamja"
+        }
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_2ff10439a3eb5ef1",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 113,
+        "clues": [
+          "Broken stone ruins line my quiet streets, just a few steps from dangerous ground.",
+          "A dungeon full of coffins opens beneath my southern hills, and a monastery stands to my west.",
+          "Smiths and crafters love my furnace beside the bank, and a fairy ring sits across the River Lum.",
+          "Krystilia assigns Wilderness tasks from my jail, and Oziach grumbles in his western hut.",
+          "The border town right beside the Wilderness ditch."
+        ],
+        "image": "place:edgeville",
+        "subject": {
+          "name": "Edgeville"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_20f64e874523f33c",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 34,
+        "clues": [
+          "Cold sea spray and proud northern warriors greet outsiders with deep suspicion.",
+          "You must pass a set of trials in my longhall before my people treat you as one of their own.",
+          "From my icy docks, boats sail to Waterbirth, Lunar Isle, Jatizso and Neitiznot.",
+          "Rock crabs hide along my eastern shore, and Chieftain Brundt leads from the great hall.",
+          "The coastal capital of the Fremennik Province."
+        ],
+        "image": "place:rellekka",
+        "subject": {
+          "name": "Rellekka"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_885b9894a2f880fa",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 122,
+        "clues": [
+          "Walk onto my beaches in human skin and you will quickly end up in jail.",
+          "A magic talisman lets you look like the locals, and a special amulet lets you talk to them.",
+          "Crash Island is your first stop across the sea on the way to my jungle shore.",
+          "King Awowogei rules Marim at my heart, where Daga sells dragon scimitars.",
+          "The jungle island ruled by monkeys and gorillas."
+        ],
+        "image": "place:ape-atoll",
+        "subject": {
+          "name": "Ape Atoll"
+        }
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_e3f18882dcb99433",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 123,
+        "clues": [
+          "I stand alone on a small southern island, linked to the mainland by one long stone bridge.",
+          "A hundred years ago I burned down, and Zamorakian mages took the blame.",
+          "Fairy ring DIS drops you right outside my door, south of Draynor Village.",
+          "Archmage Sedridor teleports you to the Rune Essence mine from my basement, while a caged lesser demon waits upstairs.",
+          "The tall stone tower of Misthalin's mages."
+        ],
+        "image": "place:wizards-tower",
+        "subject": {
+          "name": "Wizards' Tower"
         }
       },
       "difficulty": "hard"
