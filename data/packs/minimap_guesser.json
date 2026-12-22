@@ -828,6 +828,1070 @@
           }
         ]
       }
+    },
+    {
+      "id": "q_dec9fb01b2e16eab",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Chaos_Druid_Tower",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2574,
+          "y": 3354,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Chaos Druid Tower",
+            "max_x": 2593,
+            "max_y": 3373,
+            "min_x": 2555,
+            "min_y": 3335,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_86e9ad164a4c3097",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Waterbirth_Island_Dungeon",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2526,
+          "y": 3739,
+          "angle": 270
+        },
+        "targets": [
+          {
+            "name": "Waterbirth Island Dungeon",
+            "max_x": 2545,
+            "max_y": 3758,
+            "min_x": 2507,
+            "min_y": 3720,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_6b227319bd1b76e0",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Fishing_Guild",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2589,
+          "y": 3419,
+          "angle": 180
+        },
+        "targets": [
+          {
+            "name": "Fishing Guild",
+            "max_x": 2608,
+            "max_y": 3438,
+            "min_x": 2570,
+            "min_y": 3400,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_bd51e9b14267892b",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Saltpetre",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1702,
+          "y": 3526,
+          "angle": 45
+        },
+        "targets": [
+          {
+            "name": "Saltpetre",
+            "max_x": 1721,
+            "max_y": 3545,
+            "min_x": 1683,
+            "min_y": 3507,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_f2693fe1e58dbb86",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Colossal_Wyrm_Remains",
+      "difficulty": "easy",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1649,
+          "y": 2926,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Colossal Wyrm Remains",
+            "max_x": 1668,
+            "max_y": 2945,
+            "min_x": 1630,
+            "min_y": 2907,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_1ecf8a69a098cfce",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Weiss",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2849,
+          "y": 3932,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Weiss",
+            "max_x": 2868,
+            "max_y": 3951,
+            "min_x": 2830,
+            "min_y": 3913,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_672a1af0c2ba32c9",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/The_Forgotten_Cemetery",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2963,
+          "y": 3761,
+          "angle": 270
+        },
+        "targets": [
+          {
+            "name": "The Forgotten Cemetery",
+            "max_x": 2982,
+            "max_y": 3780,
+            "min_x": 2944,
+            "min_y": 3742,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_23bb628116b7bcfe",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Farming_Guild",
+      "difficulty": "easy",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1253,
+          "y": 3741,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Farming Guild",
+            "max_x": 1272,
+            "max_y": 3760,
+            "min_x": 1234,
+            "min_y": 3722,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_fa9e9385f1b53624",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Quetzacalli_Gorge",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1518,
+          "y": 3227,
+          "angle": 184
+        },
+        "targets": [
+          {
+            "name": "Quetzacalli Gorge",
+            "max_x": 1537,
+            "max_y": 3246,
+            "min_x": 1499,
+            "min_y": 3208,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_99ba52a60f9d7f72",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Lake_Molch",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1368,
+          "y": 3632,
+          "angle": 259
+        },
+        "targets": [
+          {
+            "name": "Lake Molch",
+            "max_x": 1387,
+            "max_y": 3651,
+            "min_x": 1349,
+            "min_y": 3613,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_cf4513004f7419e4",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Sophanem",
+      "difficulty": "easy",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3311,
+          "y": 2799,
+          "angle": 30
+        },
+        "targets": [
+          {
+            "name": "Sophanem",
+            "max_x": 3330,
+            "max_y": 2818,
+            "min_x": 3292,
+            "min_y": 2780,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_1fbb3e4a293f0331",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Darkmeyer",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3600,
+          "y": 3360,
+          "angle": 313
+        },
+        "targets": [
+          {
+            "name": "Darkmeyer",
+            "max_x": 3619,
+            "max_y": 3379,
+            "min_x": 3581,
+            "min_y": 3341,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_34ff9b82634af479",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Nightmare_Zone",
+      "difficulty": "easy",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2605,
+          "y": 3116,
+          "angle": 74
+        },
+        "targets": [
+          {
+            "name": "Nightmare Zone",
+            "max_x": 2624,
+            "max_y": 3135,
+            "min_x": 2586,
+            "min_y": 3097,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_1fe5ba68fbc5dfa0",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Gnomeball_Field",
+      "difficulty": "easy",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2385,
+          "y": 3487,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Gnomeball Field",
+            "max_x": 2404,
+            "max_y": 3506,
+            "min_x": 2366,
+            "min_y": 3468,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_0591395bdd18e07e",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Desert_Mining_Camp",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3291,
+          "y": 3025,
+          "angle": 62
+        },
+        "targets": [
+          {
+            "name": "Desert Mining Camp",
+            "max_x": 3310,
+            "max_y": 3044,
+            "min_x": 3272,
+            "min_y": 3006,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_7e408e4b77935f18",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Piscatoris_falconry_area",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2377,
+          "y": 3590,
+          "angle": 255
+        },
+        "targets": [
+          {
+            "name": "Piscatoris falconry area",
+            "max_x": 2396,
+            "max_y": 3609,
+            "min_x": 2358,
+            "min_y": 3571,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_cb27398e0e211070",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Pirates'_Cove",
+      "difficulty": "easy",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2214,
+          "y": 3806,
+          "angle": 93
+        },
+        "targets": [
+          {
+            "name": "Pirates' Cove",
+            "max_x": 2233,
+            "max_y": 3825,
+            "min_x": 2195,
+            "min_y": 3787,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_d7be7498f8c3ca7c",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Alice's_farm",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3627,
+          "y": 3528,
+          "angle": 90
+        },
+        "targets": [
+          {
+            "name": "Alice's farm",
+            "max_x": 3646,
+            "max_y": 3547,
+            "min_x": 3608,
+            "min_y": 3509,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_5dedae97e6841513",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Nature_Altar",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2867,
+          "y": 3025,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Nature Altar",
+            "max_x": 2886,
+            "max_y": 3044,
+            "min_x": 2848,
+            "min_y": 3006,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_0463be3c6e1c0254",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Mind_Altar",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2983,
+          "y": 3510,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Mind Altar",
+            "max_x": 3002,
+            "max_y": 3529,
+            "min_x": 2964,
+            "min_y": 3491,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_ee8ccac8ee5f3d11",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Water_Altar",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3184,
+          "y": 3163,
+          "angle": 288
+        },
+        "targets": [
+          {
+            "name": "Water Altar",
+            "max_x": 3203,
+            "max_y": 3182,
+            "min_x": 3165,
+            "min_y": 3144,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_7fafb50a737157e5",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Fire_Altar",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3314,
+          "y": 3256,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Fire Altar",
+            "max_x": 3333,
+            "max_y": 3275,
+            "min_x": 3295,
+            "min_y": 3237,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_dcc3e170971dd2bc",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Air_Altar",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2991,
+          "y": 3298,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Air Altar",
+            "max_x": 3010,
+            "max_y": 3317,
+            "min_x": 2972,
+            "min_y": 3279,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_f6cebda779107608",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Banana_plantation",
+      "difficulty": "easy",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2920,
+          "y": 3171,
+          "angle": 74
+        },
+        "targets": [
+          {
+            "name": "Banana plantation",
+            "max_x": 2939,
+            "max_y": 3190,
+            "min_x": 2901,
+            "min_y": 3152,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_37bff8886b0e3c42",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Kharazi_Jungle",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2804,
+          "y": 2915,
+          "angle": 261
+        },
+        "targets": [
+          {
+            "name": "Kharazi Jungle",
+            "max_x": 2823,
+            "max_y": 2934,
+            "min_x": 2785,
+            "min_y": 2896,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_f764eab16c76af19",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Tyras_Camp",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2188,
+          "y": 3152,
+          "angle": 339
+        },
+        "targets": [
+          {
+            "name": "Tyras Camp",
+            "max_x": 2207,
+            "max_y": 3171,
+            "min_x": 2169,
+            "min_y": 3133,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_32575cc6c5933bbe",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Combat_Training_Camp",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2527,
+          "y": 3370,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Combat Training Camp",
+            "max_x": 2546,
+            "max_y": 3389,
+            "min_x": 2508,
+            "min_y": 3351,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_c7c5177b6f682190",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Mos_Le'Harmless_Cave",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3751,
+          "y": 2972,
+          "angle": 40
+        },
+        "targets": [
+          {
+            "name": "Mos Le'Harmless Cave",
+            "max_x": 3770,
+            "max_y": 2991,
+            "min_x": 3732,
+            "min_y": 2953,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_1a3cc25f6e636883",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Ruins_of_Unkah",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3186,
+          "y": 2842,
+          "angle": 90
+        },
+        "targets": [
+          {
+            "name": "Ruins of Unkah",
+            "max_x": 3205,
+            "max_y": 2861,
+            "min_x": 3167,
+            "min_y": 2823,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_797d3db90517d6e5",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Mushroom_Forest",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3689,
+          "y": 3861,
+          "angle": 312
+        },
+        "targets": [
+          {
+            "name": "Mushroom Forest",
+            "max_x": 3708,
+            "max_y": 3880,
+            "min_x": 3670,
+            "min_y": 3842,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_ee6c117e46cda159",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/House_on_the_Hill",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3765,
+          "y": 3879,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "House on the Hill",
+            "max_x": 3784,
+            "max_y": 3898,
+            "min_x": 3746,
+            "min_y": 3860,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_ab7f74bda1f56b57",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Verdant_Valley",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3764,
+          "y": 3757,
+          "angle": 289
+        },
+        "targets": [
+          {
+            "name": "Verdant Valley",
+            "max_x": 3783,
+            "max_y": 3776,
+            "min_x": 3745,
+            "min_y": 3738,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_b952b8aff7e2f167",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Slayer_Tower",
+      "difficulty": "easy",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3434,
+          "y": 3537,
+          "angle": 162
+        },
+        "targets": [
+          {
+            "name": "Slayer Tower",
+            "max_x": 3453,
+            "max_y": 3556,
+            "min_x": 3415,
+            "min_y": 3518,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_95935f51cc6725af",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Earth_Altar",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3306,
+          "y": 3474,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Earth Altar",
+            "max_x": 3325,
+            "max_y": 3493,
+            "min_x": 3287,
+            "min_y": 3455,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_891c7d9ed17b4de2",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Hunters_Guild",
+      "difficulty": "easy",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1574,
+          "y": 3047,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Hunters Guild",
+            "max_x": 1593,
+            "max_y": 3066,
+            "min_x": 1555,
+            "min_y": 3028,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_1215304d750c85a1",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Kastori",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1357,
+          "y": 3028,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Kastori",
+            "max_x": 1376,
+            "max_y": 3047,
+            "min_x": 1338,
+            "min_y": 3009,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_dd6d10252a49adfb",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Ruins_of_Morra",
+      "difficulty": "hard",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1455,
+          "y": 3508,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Ruins of Morra",
+            "max_x": 1474,
+            "max_y": 3527,
+            "min_x": 1436,
+            "min_y": 3489,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_5613ba9c86a95b95",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Arceuus_Library",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1618,
+          "y": 3823,
+          "angle": 270
+        },
+        "targets": [
+          {
+            "name": "Arceuus Library",
+            "max_x": 1637,
+            "max_y": 3842,
+            "min_x": 1599,
+            "min_y": 3804,
+            "round": true
+          }
+        ]
+      }
     }
   ]
 }
