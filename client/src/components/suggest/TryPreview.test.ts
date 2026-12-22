@@ -126,6 +126,36 @@ describe('TryPreview', () => {
     expect(revealSide().checked).toBe(false)
   })
 
+  it('keeps a map and its minimap standing when the server’s view arrives', async () => {
+    const pinned: QuestionContent = {
+      type: 'map_pin',
+      mode: 'minimap_guesser',
+      payload: {
+        prompt: 'Where is this?',
+        targets: [
+          { name: 'Draynor', min_x: 3074, max_x: 3112, min_y: 3231, max_y: 3269, round: true },
+        ],
+        minimap: { x: 3093, y: 3250, angle: 30 },
+      },
+    }
+    const view = { prompt: 'Where is this?', north: 30, pins: 1 }
+    vi.mocked(api.tryQuestion).mockResolvedValue({
+      view,
+      reveal: { ...view, targets: pinned.payload.targets, reach: 100 },
+      result: null,
+    })
+    const { container } = show(pinned)
+    const map = container.querySelector('.pin-map')
+    const minimap = container.querySelector('canvas.drawn')
+    expect(map).not.toBeNull()
+    expect(minimap).not.toBeNull()
+
+    await settle()
+    expect(revealSide().matches(':disabled')).toBe(false)
+    expect(container.querySelector('.pin-map')).toBe(map)
+    expect(container.querySelector('canvas.drawn')).toBe(minimap)
+  })
+
   it('previews a Who’s That NPC? shadow with a placeholder and disabled combobox, and reveals the name', async () => {
     const npc: QuestionContent = {
       type: 'pick_from_list',
