@@ -54,7 +54,13 @@
   {@attach (card) => toStage(card, () => (onStage = true))}
 >
   <span class="frame">
-    <Minimap {src} {spot} {north} label="The minimap to find on the map" />
+    <Minimap
+      {src}
+      {spot}
+      {north}
+      awaited={data.awaited === true}
+      label="The minimap to find on the map"
+    />
   </span>
   {#if onStage}
     <figcaption>

@@ -185,7 +185,11 @@
     {#if src !== null}
       <img class="shot" {src} alt="" draggable="false" />
     {:else}
-      <p class="missing">This picture is missing on this server.</p>
+      <p class="missing">
+        {data.awaited === true
+          ? 'Your screenshot shows here.'
+          : 'This picture is missing on this server.'}
+      </p>
     {/if}
     <svg viewBox="0 0 {width} {height}" preserveAspectRatio="none" aria-hidden="true">
       {#each lines.cols as x (x)}

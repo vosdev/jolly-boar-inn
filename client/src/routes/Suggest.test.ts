@@ -1165,13 +1165,16 @@ describe('Suggest', () => {
       vi.mocked(api.sendSuggestion).mockResolvedValue({ id: 'x' })
     })
 
-    it('is no card on a server without the map', async () => {
-      vi.mocked(map.tilesLoad).mockResolvedValueOnce(false)
-      played()
-      renderSuggest(null, navigate)
-      await screen.findByRole('button', { name: /A popular item/ })
-      expect(screen.queryByRole('button', { name: /Mark the Map/ })).toBeNull()
-    })
+    it.each([/Mark the Map/, /KGP Recon/, /Minimap Guesser/, /Lost in Gielinor/])(
+      'is no card on a server without the map: %s',
+      async (name) => {
+        vi.mocked(map.tilesLoad).mockResolvedValueOnce(false)
+        played()
+        renderSuggest(null, navigate)
+        await screen.findByRole('button', { name: /A popular item/ })
+        expect(screen.queryByRole('button', { name })).toBeNull()
+      },
+    )
 
     it('needs a box, and fills in the place’s wiki page from its name', async () => {
       played()

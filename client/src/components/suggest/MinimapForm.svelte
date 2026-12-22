@@ -15,7 +15,12 @@
   } from '../../lib/minimap'
   import { placedAreas } from '../../lib/mapBox'
   import { boundsOf, type PinTarget } from '../../lib/pins'
-  import { placeProblem, questionPreview, type QuestionContent } from '../../lib/suggestions'
+  import {
+    awaiting,
+    placeProblem,
+    questionPreview,
+    type QuestionContent,
+  } from '../../lib/suggestions'
   import Minimap from '../map/Minimap.svelte'
   import type { MapArea, MapGrip } from '../map/MapView.svelte'
   import type { SuggestionFormProps } from './forms'
@@ -98,6 +103,8 @@
   const grips = $derived<MapGrip[]>(
     spot === null ? [] : [{ id: SPOT, at: spot, middle: true, title: 'Drag to move' }],
   )
+
+  const shown = $derived(questionPreview(question))
 
   $effect(() => ondraft(done && explanationError === null ? question : undefined))
   $effect(() =>
@@ -274,7 +281,7 @@
 </div>
 <section class="preview" aria-label="Preview">
   <p class="note">What players will see</p>
-  {@render preview(questionPreview(question), true)}
+  {@render preview(spot === null ? awaiting(shown) : shown, true)}
 </section>
 
 <style>

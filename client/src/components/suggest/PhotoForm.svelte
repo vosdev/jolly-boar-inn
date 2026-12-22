@@ -27,7 +27,12 @@
   import { DEFAULT_REACH } from '../../lib/mapBox'
   import { boundsOf, type PinTarget } from '../../lib/pins'
   import { PICTURE_TYPES, readPicture, UPLOAD_NAME } from '../../lib/suggestPicture'
-  import { placeProblem, questionPreview, type QuestionContent } from '../../lib/suggestions'
+  import {
+    awaiting,
+    placeProblem,
+    questionPreview,
+    type QuestionContent,
+  } from '../../lib/suggestions'
   import type { SuggestionFormProps } from './forms'
   import PlaceField from './PlaceField.svelte'
 
@@ -196,6 +201,8 @@
     },
   })
 
+  const shown = $derived(questionPreview(question, url))
+
   $effect(() => ondraft(done && explanationError === null ? question : undefined))
   $effect(() =>
     onprogress({
@@ -334,7 +341,7 @@
 </div>
 <section class="preview" aria-label="Preview">
   <p class="note">What players will see</p>
-  {@render preview(questionPreview(question, url), true)}
+  {@render preview(url === null && content === undefined ? awaiting(shown) : shown, true)}
 </section>
 
 <style>

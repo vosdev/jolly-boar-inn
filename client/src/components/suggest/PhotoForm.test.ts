@@ -21,6 +21,11 @@ vi.mock('../../lib/api', async (importOriginal) => {
   }
 })
 
+vi.mock('../../lib/map', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../lib/map')>()
+  return { ...real, tilesLoad: vi.fn(() => Promise.resolve(true)) }
+})
+
 // jsdom draws no picture and has no canvas, so reading and cutting one give fixed results.
 vi.mock('../../lib/suggestPicture', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../lib/suggestPicture')>()
@@ -87,6 +92,13 @@ describe('PhotoForm', () => {
     renderSuggest()
     await fireEvent.click(await screen.findByRole('button', { name: /KGP Recon/ }))
     expect(await screen.findByLabelText('Show places already in the game')).toBeTruthy()
+  })
+
+  it('says where the screenshot will show until one is added, never that it is missing', async () => {
+    renderSuggest()
+    await fireEvent.click(await screen.findByRole('button', { name: /KGP Recon/ }))
+    expect((await screen.findAllByText('Your screenshot shows here.')).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/missing on this server/)).toBeNull()
   })
 
   it('asks for both ticks before the upload', async () => {

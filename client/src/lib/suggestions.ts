@@ -140,6 +140,11 @@ export function questionPreview(content: QuestionContent, picture?: string | nul
   return previewOf(content as CustomQuestion, mode === 'random_event' ? undefined : mode)
 }
 
+/** A preview whose picture or spot its author has yet to give, so nothing is missing from it. */
+export function awaiting(open: OpenQuestion): OpenQuestion {
+  return { ...open, view: { ...open.view, awaited: true } }
+}
+
 export interface ItemContent {
   name: string
 }
@@ -675,6 +680,11 @@ export function needsSource(choice: Choice): boolean {
 export function hasExtras(choice: Choice): boolean {
   if (choice.kind !== 'question') return false
   return (choice.explanation ?? true) || Boolean(choice.pictureItem) || takesIntro(choice.id)
+}
+
+/** Whether a choice's form is a tap on the world map, so a server without the map can't offer it. */
+export function needsMap(choice: Choice): boolean {
+  return choice.types.includes('map_pin')
 }
 
 /** The steps a suggestion editor walks through, with their completion and missing state. */
