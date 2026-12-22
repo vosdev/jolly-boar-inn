@@ -8,7 +8,7 @@ import { ApiFailure } from '../lib/api'
 import { savePastGame } from '../lib/history'
 import * as map from '../lib/map'
 import { FALLBACK_NPC, npcArt } from '../lib/npcs'
-import { CHOICES, choicePath, choiceSlug } from '../lib/suggestions'
+import { CHOICES, choicePath, choiceSlug, type QuestionContent } from '../lib/suggestions'
 import { clearVocabCache } from '../lib/vocab'
 import { stubAnimations } from '../test-animate'
 import { renderSuggest } from '../test-suggest'
@@ -1024,12 +1024,11 @@ describe('Suggest', () => {
     })
   })
 
-  it('writes a Drop Table matching with names, no pictures, and sends it', async () => {
+  it('writes a Drop Table matching with names alone, and sends it', async () => {
     played()
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /Drop Table/ }))
     await fireEvent.click(screen.getByLabelText('Match them up'))
-    expect(screen.queryByLabelText('Picture of field 1')).toBeNull()
     await type('Question', 'Match each drop to the monster that drops it.')
     const pairs = [
       ['Abyssal whip', 'Abyssal demon'],
@@ -1055,6 +1054,37 @@ describe('Suggest', () => {
         answer: [0, 1, 2],
       },
     })
+  })
+
+  it('names the item each Drop Table field pictures, and offers that to no other round', async () => {
+    played()
+    renderSuggest(null, navigate)
+    await fireEvent.click(await screen.findByRole('button', { name: /Bestiary/ }))
+    await fireEvent.click(screen.getByLabelText('Match them up'))
+    expect(screen.queryByLabelText('Picture of field 1')).toBeNull()
+    await fireEvent.click(screen.getByRole('button', { name: /All suggestion types/ }))
+    await fireEvent.click(await screen.findByRole('button', { name: /Drop Table/ }))
+    await fireEvent.click(screen.getByLabelText('Match them up'))
+    await type('Question', 'Match each drop to its monster.')
+    await type('Picture of field 1', 'Abyssal whip')
+    await type('Field 2', 'A maul')
+    await type('Picture of field 2', 'Granite maul')
+    await type('Field 3', 'Trident')
+    for (const [i, monster] of ['Abyssal demon', 'Gargoyle', 'Kraken'].entries()) {
+      await type(`Answer for field ${i + 1}`, monster)
+    }
+    const preview = within(screen.getByRole('region', { name: 'Preview' }))
+    expect(preview.getByText('Abyssal whip')).toBeTruthy()
+    await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Abyssal_whip')
+    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await type('Your name', 'AFKFisher')
+    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    const sent = vi.mocked(api.sendSuggestion).mock.calls[0]![0].content as QuestionContent
+    expect(sent.payload.fields).toEqual([
+      { icon: 'Abyssal whip' },
+      { text: 'A maul', icon: 'Granite maul' },
+      { text: 'Trident' },
+    ])
   })
 
   it('writes a Bestiary sort into bins, previewed as bins, and sends it', async () => {

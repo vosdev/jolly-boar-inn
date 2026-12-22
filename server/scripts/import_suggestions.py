@@ -30,7 +30,8 @@ an ``items`` entry below does, and the question gets the item's id, its ``image`
 
 A Drop Table or Minigame Madness question's ``picture_item`` is found the same way and becomes
 its payload's ``image``, ``item:<id>``. ``data/assets.json`` gains the item's detail image and
-inventory icon when it lacks either, for ``make fetch-assets``.
+inventory icon when it lacks either, for ``make fetch-assets``. So is each item a Drop Table
+matching question names on a field, which becomes the field's ``icon``.
 
 A question on a picture carries the suggester's screenshot as ``picture``, base64 of the WebP
 the server stored, which is staged as ``.pictures/screenshot/<name>.webp`` for
@@ -287,25 +288,43 @@ def pictured(
     lookup: Callable[[str], list[dict[str, Any]]],
     plan: Plan,
 ) -> dict[str, Any] | None:
-    """``content`` with its ``picture_item`` made its ``image``, or ``None`` with it refused.
+    """``content`` with its ``picture_item`` made its ``image`` and the items its fields name
+    their ``icon``, or ``None`` with it refused."""
+    assets = {
+        name: item_picture(name.strip(), f"{where}: a field's picture", lookup, plan)
+        for name in suggestions.field_icons(content)
+    }
+    found = {name: asset for name, asset in assets.items() if asset is not None}
+    if len(found) < len(assets):
+        return None
+    content = suggestions.with_pictured_fields(content, found)
+    if "picture_item" not in content:
+        return content
+    image = item_picture(content["picture_item"].strip(), f"{where}: picture_item", lookup, plan)
+    if image is None:
+        return None
+    rest = {k: v for k, v in content.items() if k != "picture_item"}
+    return rest | {"payload": {**content["payload"], "image": image}}
+
+
+def item_picture(
+    name: str, where: str, lookup: Callable[[str], list[dict[str, Any]]], plan: Plan
+) -> str | None:
+    """The asset of the item called ``name``, or ``None`` with it refused.
 
     Adds the item's detail image and inventory icon to the manifest when it lacks either: a
     picture's bytes would match the icon, so the icon is never the picture's own file.
     """
-    if "picture_item" not in content:
-        return content
-    name = content["picture_item"].strip()
     known = find_item(name, lookup)
     if isinstance(known, str):
-        plan.refused.append(f"{where}: picture_item {name!r} {known}")
+        plan.refused.append(f"{where} {name!r} {known}")
         return None
     number, spelled, icon = known
     if not has_target(plan.assets, f"pictures/item/{number}"):
         plan.assets[f"pictures/item/{number}.png"] = f"{spelled} detail.png"
     if not has_target(plan.assets, f"items/{number}"):
         plan.assets[f"items/{number}.png"] = icon
-    rest = {k: v for k, v in content.items() if k != "picture_item"}
-    return rest | {"payload": {**content["payload"], "image": f"item:{number}"}}
+    return f"item:{number}"
 
 
 def wiki_page(url: str) -> str:

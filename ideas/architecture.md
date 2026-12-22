@@ -292,7 +292,8 @@ server's Pydantic models and the client's TS types are derived by hand and teste
   (NPC and intro) beside their other types: entries first to last and a "tied with the one
   above" box, so ranks follow, `picks` optional.
   `MatchingForm` writes field and answer pairs side by side, then decoys, for Bestiary, Drop Table,
-  the NPCs and a question with no round; a suggestion's fields are names only, and `/admin` adds icons.
+  the NPCs and a question with no round; a Drop Table suggestion's field may name an item as its
+  `icon` (`picture_fields`), others only text; `/admin` adds any icon by asset id.
 - Every round on Create takes suggestions, the price rounds and Pixel Hunt as items and Random Events Only as the
   NPCs' questions; a test fails on a new round that does neither. Not-yet-built image modes are not on Create.
 - `/suggest` offers `map_pin` for Mark the Map, KGP Recon, Minimap Guesser and Lost in Gielinor, with their cards shown once a tile loads: a place's name, one box and a `reach` of 50 to 200 on `MapView`, whose `grips` keep their markers through a drag. The prompt is `Where is <name>?`, which the queue may reword, or for Lost in Gielinor the player's description and no explanation. Minimap Guesser takes a spot instead, nudged a tile at a time and turned (North resets), previewed by `lib/minimap.ts` from the tiles as `scripts/minimap.py` bakes it (`minimap.fixture.json` holds both).
@@ -946,7 +947,7 @@ key into them, so cleanup leaves it.
   or timer task, and no game but one rehydrated and awaiting a player; the next lookup reloads them.
 - `suggestions` holds what players send to `POST /api/suggestions` (`app/suggestions.py`): a
   `question` in Create's shape plus a `wiki` or `source_url`, or both, and a `mode`, held to its
-  `Suggest` (`quote`, `intro`, `picture_item`, `explanation`, `wiki_only`, `fixed_prompt`, `picture`), or
+  `Suggest` (`quote`, `intro`, `picture_item`, `picture_fields`, `explanation`, `wiki_only`, `fixed_prompt`, `picture`), or
   none, held to its type alone (`TRIVIA_TYPES`) until the operator picks its round;
   or an `item` (a name not on the roster).
   A Who's That NPC? shadow's payload is its fixed prompt and `subject.name`, an NPC not on its
@@ -1024,7 +1025,7 @@ Right until it does (More/Less keeps `sample.json`'s five, which `live_packs` dr
   they hold, keeping `credit` and `difficulty` (a round's question without one gets `medium`).
   A question's options are stored in their seeded order (the form puts the right one first), but an examine's right name goes first and its line is asked once; an item's id
   comes from the wiki's `infobox_item` bucket, untradeables included, as does a `picture_item`'s,
-  which becomes `image`. A named NPC takes the first infobox row's id on its page (one
+  which becomes `image`, and a field's `icon`. A named NPC takes the first infobox row's id on its page (one
   `infobox_monster` query for the file, one `infobox_npc` for the rest), joins `popular-npcs.json`
   and gets its question filled in; a render's becomes its `image` and joins no list. A verse's item takes its roster id, or joins the roster as a suggested item does, and becomes `image`. A riddle's subject takes its `riddle-subjects.json` id or the next free one; its `image` is its page's NPC, else its item, else `place:<slug>` with the page's `<page>.png`. Missing `assets.json` entries are added: the NPC's picture, the
   item's detail image and icon. A picture pin's `picture` must be WebP of its `width` × `height`,

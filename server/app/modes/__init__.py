@@ -99,7 +99,7 @@ MODES: dict[str, Mode] = {
     "drop_table": Mode(
         id="drop_table",
         types=TRIVIA_TYPES - {"ordering"},
-        suggest=Suggest(picture_item=True),
+        suggest=Suggest(picture_item=True, picture_fields=True),
     ),
     # Every question asks the same, so its options are what tell two apart.
     "odd_one_out": Mode(

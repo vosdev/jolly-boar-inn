@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import { exportText, importText } from './customQuestions'
-import { answerLine, draftOf, problems, questionOf, type MatchingDraft } from './matching'
+import {
+  answerLine,
+  draftOf,
+  type Icons,
+  type MatchingDraft,
+  problems,
+  questionOf,
+  readByName,
+} from './matching'
 
 function written(pairs: number, decoys: number): MatchingDraft {
   const draft = draftOf()
@@ -33,7 +41,7 @@ function sorting(bins: number, entries: number): MatchingDraft {
   return draft
 }
 
-const paths = (draft: MatchingDraft, icons = false) =>
+const paths = (draft: MatchingDraft, icons: Icons = false) =>
   problems(questionOf(draft), icons).map((problem) => problem.path)
 
 describe('matching drafts', () => {
@@ -110,12 +118,30 @@ describe('matching drafts', () => {
     const draft = written(3, 0)
     draft.pairs[0] = { field: '', icon: 'item:4151', option: 'Abyssal demon', detail: '' }
     expect(paths(draft)).toEqual(['payload.fields[0].icon'])
-    expect(paths(draft, true)).toEqual([])
+    expect(paths(draft, 'ids')).toEqual([])
     expect(questionOf(draft).payload.fields).toEqual([
       { icon: 'item:4151' },
       { text: 'Boss 2' },
       { text: 'Boss 3' },
     ])
+  })
+
+  it('take an item’s name for an icon in a suggestion, and one item once', () => {
+    const draft = written(3, 0)
+    draft.pairs[0] = { field: '', icon: 'Abyssal whip', option: 'Abyssal demon', detail: '' }
+    expect(paths(draft, 'names')).toEqual([])
+    expect(paths(draft, 'ids')).toEqual(['payload.fields[0].icon'])
+    expect(readByName(questionOf(draft)).payload.fields).toEqual([
+      { text: 'Abyssal whip' },
+      { text: 'Boss 2' },
+      { text: 'Boss 3' },
+    ])
+    draft.pairs[1]!.icon = 'Granite maul'
+    expect(answerLine(questionOf(draft).payload)).toMatch(
+      /^Abyssal whip → Abyssal demon, Boss 2 \(Granite maul\) → /,
+    )
+    draft.pairs[1] = { field: '', icon: 'abyssal  WHIP', option: 'Kraken', detail: '' }
+    expect(paths(draft, 'names')).toEqual(['payload.fields[1].text'])
   })
 
   it('export from Create and import back the same question', () => {

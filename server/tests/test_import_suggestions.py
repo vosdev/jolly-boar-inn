@@ -663,6 +663,49 @@ def test_an_unknown_picture_item_writes_nothing(
     )
 
 
+MATCHED_DROPS = {
+    **DROP_RATE,
+    "type": "matching",
+    "payload": {
+        "prompt": "Match each drop to where it comes from.",
+        "fields": [
+            {"icon": "amulet of glory"},
+            {"text": "A whip", "icon": "Abyssal whip"},
+            {"text": "A key"},
+        ],
+        "options": [{"text": "Crafting"}, {"text": "Abyssal demon"}, {"text": "Jailer"}],
+        "answer": [0, 1, 2],
+    },
+}
+
+
+def test_each_item_a_field_names_becomes_its_icon_and_manifest_entries(
+    repo: dict[str, Path],
+) -> None:
+    assert run(repo, {"questions": [MATCHED_DROPS]}) == 0
+    added = drop_table(repo)[-1]
+    assert added["payload"]["fields"] == [
+        {"icon": "item:1704"},
+        {"text": "A whip", "icon": "item:4151"},
+        {"text": "A key"},
+    ]
+    assets = json.loads(repo["assets"].read_text())
+    assert assets["pictures/item/1704.png"] == "Amulet of glory detail.png"
+    assert assets["items/1704.png"] == "Amulet of glory.png"
+    assert loads(repo)
+
+
+def test_a_field_s_item_the_wiki_lacks_writes_nothing(
+    repo: dict[str, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    before = snapshot(repo)
+    fields = [{"icon": "Dragon claws of doom"}, *MATCHED_DROPS["payload"]["fields"][1:]]
+    unknown = {**MATCHED_DROPS, "payload": {**MATCHED_DROPS["payload"], "fields": fields}}
+    assert run(repo, {"questions": [unknown]}) == 1
+    assert snapshot(repo) == before
+    assert "a field's picture 'Dragon claws of doom' is not an item" in capsys.readouterr().err
+
+
 def test_an_icon_falls_back_to_the_items_name() -> None:
     rows = [{"page_name": "Dusty key", "item_name": "Dusty key", "item_id": ["1590"]}]
     assert import_suggestions.find_item("Dusty key", lambda name: rows) == (

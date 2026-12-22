@@ -27,6 +27,7 @@ from app.suggestions import (
     INTRO_MODES,
     NO_DIFFICULTY_MODES,
     NO_EXPLANATION_MODES,
+    PICTURE_FIELDS_MODES,
     PICTURE_ITEM_MODES,
     QUESTION_MODES,
     QUOTE_MODES,
@@ -809,6 +810,68 @@ def test_minigame_madness_takes_each_of_its_types_and_plays_them(
     assert question["payload"] == body["content"]["payload"]
 
 
+LOOT = _with(
+    MATCHING,
+    mode="drop_table",
+    payload={
+        "prompt": "Match each drop to the monster that drops it.",
+        "fields": [
+            {"icon": " Abyssal whip "},
+            {"text": "A maul", "icon": "Granite maul"},
+            {"text": "Trident"},
+        ],
+        "options": [{"text": "Abyssal demon"}, {"text": "Gargoyle"}, {"text": "Kraken"}],
+        "answer": [0, 1, 2],
+    },
+)
+
+
+def _fields(*fields: dict[str, Any]) -> dict[str, Any]:
+    return _with(LOOT, payload={**LOOT["content"]["payload"], "fields": list(fields)})
+
+
+def test_a_drop_table_field_names_the_item_it_pictures(client: TestClient) -> None:
+    tried = client.post("/api/suggestions/try", json={"content": LOOT["content"]}).json()
+    assert [field["text"] for field in tried["view"]["fields"]] == [
+        "Abyssal whip",
+        "A maul",
+        "Trident",
+    ]
+    approve(client, suggest(client, LOOT))
+    (question,) = export(client)["questions"]
+    assert question["payload"]["fields"] == [
+        {"icon": "Abyssal whip"},
+        {"text": "A maul", "icon": "Granite maul"},
+        {"text": "Trident"},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("body", "said"),
+    [
+        (_fields({"icon": "  "}, {"text": "B"}, {"text": "C"}), "fields[0].icon: an item name"),
+        (_fields({"icon": "x" * 81}, {"text": "B"}, {"text": "C"}), "an item name of 1 to 80"),
+        (_fields({"icon": 4151}, {"text": "B"}, {"text": "C"}), "an item name of 1 to 80"),
+        (_fields({"icon": "Whip"}, {"icon": "whip"}, {"text": "C"}), "repeats fields[0]"),
+        (_fields({}, {"text": "B"}, {"text": "C"}), "$.payload"),
+        (_with(LOOT, payload={"prompt": "Match them.", "fields": [{"icon": "Whip"}]}), "$.payload"),
+        (_with(LOOT, payload={**LOOT["content"]["payload"], "fields": 4}), "$.payload"),
+        (_with(LOOT, payload={**LOOT["content"]["payload"], "fields": [1, 2, 3]}), "$.payload"),
+        (_with(LOOT, mode=MINIGAME), "only drop_table pictures its fields"),
+    ],
+)
+def test_a_pictured_field_is_one_item_s_name(
+    client: TestClient, body: dict[str, Any], said: str
+) -> None:
+    response = client.post("/api/suggestions", json=body)
+    assert response.status_code == 422, response.text
+    assert said in response.text
+
+
+def test_the_form_offers_pictured_fields_only_to_the_rounds_that_take_them() -> None:
+    assert _read_by_the_form("picture_fields") == set(PICTURE_FIELDS_MODES)
+
+
 def test_minigame_madness_refuses_a_type_it_does_not_play(client: TestClient) -> None:
     response = client.post("/api/suggestions", json=_with(NPC, mode=MINIGAME))
     assert response.status_code == 422, response.text
@@ -895,7 +958,7 @@ def _as_suggested(question: dict[str, Any]) -> dict[str, Any]:
         payload["subject"] = {"name": payload["subject"]["name"]}
     if question["type"] == "matching":
         payload["fields"] = [
-            {"text": field.get("text", f"Item {index}")}
+            {**field, "icon": f"Item {index}"} if "icon" in field else field
             for index, field in enumerate(payload["fields"])
         ]
     return {**content, "wiki": question.get("wiki", WIKI), "payload": payload}

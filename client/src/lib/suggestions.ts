@@ -24,6 +24,7 @@ import { nameProblem } from './names'
 import {
   answerLine as matchingLine,
   previewOf as matchingPreview,
+  readByName,
   type MatchingQuestion,
 } from './matching'
 import { answerLine, previewOf as orderingPreview, type OrderingQuestion } from './ordering'
@@ -112,7 +113,8 @@ export function difficultyName(difficulty: QuestionDifficulty): string {
 export function questionPreview(content: QuestionContent, picture?: string | null): OpenQuestion {
   const mode = stageMode(content.mode ?? NO_ROUND)
   if (content.type === 'ordering') return orderingPreview(content as OrderingQuestion, mode)
-  if (content.type === 'matching') return matchingPreview(content as MatchingQuestion, mode)
+  if (content.type === 'matching')
+    return matchingPreview(readByName(content as MatchingQuestion), mode)
   if (content.type === 'pick_from_list') {
     // No picture or list: neither exists until the import finds the answer's id.
     const open = previewOf({ type: 'multiple_choice', payload: {} }, mode)
@@ -233,6 +235,8 @@ export interface Choice {
   described?: boolean
   /** Whether it may name an item to picture: `picture_item` on the server. */
   pictureItem?: boolean
+  /** Whether a matching field may name an item to picture: `picture_fields` on the server. */
+  pictureFields?: boolean
   /** The form of its own that writes it, where the shared question forms do not. */
   editor?: EditorKind
   /** A line under the question in the shared forms, where the round asks more of it. */
@@ -321,6 +325,7 @@ function roundChoice(id: string, rules: SuggestRules): Choice | undefined {
         wording: ROUND_WORDING[id],
         wikiOnly: rules.wiki_only,
         pictureItem: rules.picture_item,
+        pictureFields: rules.picture_fields,
       }
     case 'shadow':
       return {

@@ -31,7 +31,8 @@ class Suggest:
     answer is named on, by name, for the import script to find; ``verse`` makes the prompt
     the player's own, about an item that may be listed already. ``render`` names an NPC as a
     ``multiple_choice`` right option, for the import script to picture. ``picture_item``
-    takes an item's name to picture, ``lined`` a prompt of several lines, ``clued`` the
+    takes an item's name to picture and ``picture_fields`` one on each field of a
+    ``matching`` question, ``lined`` a prompt of several lines, ``clued`` the
     mode's clues, vaguest first. ``picture`` takes the suggester's own screenshot, which is
     then the proof in place of a link, and every question of the round carries one. ``minimap``
     takes a spot on the map, turned, for a minimap baked from the tiles. ``tags`` are the
@@ -50,6 +51,7 @@ class Suggest:
     verse: bool = False
     render: bool = False
     picture_item: bool = False
+    picture_fields: bool = False
     lined: bool = False
     clued: bool = False
     picture: bool = False

@@ -177,7 +177,7 @@
     mode={start.mode}
     asker={start.random_event === undefined ? 'none' : 'fixed'}
     intro={start.random_event !== undefined}
-    icons
+    icons="ids"
     saveLabel={SAVE}
     fields={envelope}
     onattempt={envelopePasses}
