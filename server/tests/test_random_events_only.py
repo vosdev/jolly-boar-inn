@@ -120,6 +120,8 @@ def test_a_round_of_it_plays_through_every_question_type(table, app) -> None:
     """The pool mixes three answer shapes, so the one-question round every mode gets in
     ``test_game.py`` would test whichever the draw landed on."""
     # An unseeded draw of 20 from the pack sometimes misses a type; this seed's hits all three.
+    # Every pool is shuffled with the one ``rng``, so another mode's pack would shift the draw.
+    app.state.rooms.packs = [pack for pack in PACKS if pack.random_event is not None]
     app.state.rooms.rng = random.Random(SEED)
     game = table("Zezima", "Woox", modes=[MODE], questions=20, seconds=10)
     zezima, woox = game.players
