@@ -701,7 +701,7 @@
       "difficulty": "hard"
     },
     {
-      "id": "q_137059dca28277a8",
+      "id": "q_0b57b731f5c36f56",
       "type": "multiple_choice",
       "mode": "odd_one_out",
       "source": "pack",
@@ -718,7 +718,7 @@
           "Dharok",
           "Verac"
         ],
-        "explanation": "explanation",
+        "explanation": "The others are Barrows brothers. Hazelmere is a gnome mage who lives on an island east of Yanille.",
         "answer_index": 2
       },
       "difficulty": "easy"
@@ -789,6 +789,375 @@
         "explanation": "All but Enchanted are colour variants of the Mystic robes.",
         "answer_index": 0
       }
+    },
+    {
+      "id": "q_8e2e641d2f2af181",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "quests",
+        "sailing"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Pandemonium",
+          "Pirate's Treasure",
+          "Prying Times",
+          "Current Affairs"
+        ],
+        "answer_index": 1,
+        "explanation": "The others are Sailing quests. Pirate's Treasure is a classic free-to-play quest where you smuggle rum in a banana crate instead."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Sailing",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_0beb56fafa5f2b44",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "quests",
+        "varlamore"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Perilous Moons",
+          "The Heart of Darkness",
+          "Sins of the Father",
+          "Shadows of Custodia"
+        ],
+        "answer_index": 2,
+        "explanation": "The others are quests in Varlamore. Sins of the Father takes place in Morytania."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Varlamore",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_1a2c38332fc05aa7",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "geography",
+        "varlamore"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Arceuus",
+          "Hosidius",
+          "Lovakengj",
+          "Auburnvale",
+          "Shayzien"
+        ],
+        "answer_index": 3,
+        "explanation": "The others are houses of Great Kourend. Auburnvale is in Varlamore."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Auburnvale",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_0edb802ae789ecea",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "bosses",
+        "varlamore"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Phantom Muspah",
+          "Sol Heredit",
+          "Amoxliatl",
+          "Doom of Mokhaiotl"
+        ],
+        "answer_index": 0,
+        "explanation": "The others are bosses in Varlamore. The Phantom Muspah lives under Weiss."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Varlamore",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_0ae08022c40289ed",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "lore"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Saradomin",
+          "Zamorak",
+          "Brassica Prime",
+          "Armadyl",
+          "Bandos"
+        ],
+        "answer_index": 2,
+        "explanation": "The others each have a general and encampment in the God Wars Dungeon. Brassica Prime is the god of cabbages."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Brassica_Prime",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_ff72abace33e6520",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "weapons"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Armadyl godsword",
+          "Bandos godsword",
+          "Saradomin godsword",
+          "Zamorak godsword",
+          "Ancient godsword"
+        ],
+        "answer_index": 4,
+        "explanation": "The others drop from the four original God Wars Dungeon generals and are named after a god. The Ancient godsword comes from Nex."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Godsword",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_b8aa72d590099e06",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "woodcutting"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Willow",
+          "Redwood",
+          "Maple",
+          "Yew",
+          "Magic"
+        ],
+        "answer_index": 1,
+        "explanation": "The others can be fletched into shortbows and longbows and grow in normal tree patches. Redwood cannot."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Redwood_logs",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_b10169406cd0a379",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "smithing"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Steel bar",
+          "Mithril bar",
+          "Iron bar",
+          "Adamantite bar",
+          "Runite bar"
+        ],
+        "answer_index": 2,
+        "explanation": "The others need coal to smelt at a furnace. An iron bar is smelted from iron ore alone."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Metal_bar",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_821d09df3c2f2b0f",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Cook's Assistant",
+          "The Restless Ghost",
+          "Rune Mysteries",
+          "Imp Catcher",
+          "Sheep Shearer"
+        ],
+        "answer_index": 3,
+        "explanation": "The others all start in Lumbridge. Imp Catcher starts at the Wizards' Tower."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Imp_Catcher",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_4766980f80f171a8",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "teleports"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Ectophial",
+          "Gnome glider",
+          "Spirit tree",
+          "Fairy ring"
+        ],
+        "answer_index": 0,
+        "explanation": "The others are multi-destination transport networks. The Ectophial only teleports you to the Ectofuntus."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Ectophial",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_7dbec0e84c064cd3",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "jewellery"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Berserker ring",
+          "Archers ring",
+          "Ring of suffering",
+          "Seers ring",
+          "Warrior ring"
+        ],
+        "answer_index": 2,
+        "explanation": "The others are dropped by the Dagannoth Kings. The ring of suffering is crafted from a zenyte."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Ring_of_suffering",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_81adb60480bac936",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "skills"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Cooking",
+          "Smithing",
+          "Crafting",
+          "Firemaking",
+          "Mining"
+        ],
+        "answer_index": 4,
+        "explanation": "The others are production skills that process materials. Mining is a gathering skill, and the only one here with a skilling pet."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Skills",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_08f2bdc6f69689b0",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "crafting"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Sapphire",
+          "Dragonstone",
+          "Emerald",
+          "Ruby",
+          "Diamond"
+        ],
+        "answer_index": 1,
+        "explanation": "The others are free-to-play gems. Dragonstone is members-only."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Gems",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_273cdf8db40fef92",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "slayer"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Gargoyle",
+          "Rockslug",
+          "Desert lizard",
+          "Abyssal demon",
+          "Mutated zygomite"
+        ],
+        "answer_index": 3,
+        "explanation": "The others each need a Slayer finishing item to kill: a rock hammer, bag of salt, ice cooler or fungicide spray. Abyssal demons need none."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Slayer_equipment",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_6f36bb850b358ec4",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "geography"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Zanaris",
+          "Misthalin",
+          "Asgarnia",
+          "Kandarin",
+          "Morytania"
+        ],
+        "answer_index": 0,
+        "explanation": "The others are regions on Gielinor's mainland. Zanaris is Gielinor's moon."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Zanaris",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_5a453b47b00469e3",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [
+        "runes"
+      ],
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Mist rune",
+          "Dust rune",
+          "Mud rune",
+          "Wrath rune",
+          "Smoke rune",
+          "Steam rune"
+        ],
+        "answer_index": 3,
+        "explanation": "The others are elemental combination runes. The wrath rune is a catalytic rune."
+      },
+      "wiki": "https://oldschool.runescape.wiki/w/Combination_runes",
+      "difficulty": "medium"
     }
   ]
 }
