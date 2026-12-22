@@ -33,6 +33,7 @@
     onsubject,
     ondraft,
     onprogress,
+    onwriting,
     onsave,
     oncancel,
   }: SuggestionFormProps = $props()
@@ -86,6 +87,7 @@
     },
   })
 
+  $effect(() => onwriting?.(choice.described ? [name, described] : [name]))
   $effect(() => ondraft(done ? question : undefined))
   $effect(() => onprogress({ questionDone: done, extrasFilled: false, extrasValid: true }))
 

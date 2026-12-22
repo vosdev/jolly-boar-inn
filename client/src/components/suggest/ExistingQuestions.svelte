@@ -4,31 +4,39 @@
    * finds an example or sees that theirs is already asked.
    *
    * Each row is what players read while the question is open (`reports.label` on the
-   * server), never its answer. A random event's row shows who asks it, the NPC the player
+   * server), after what it is about where that alone tells a repeat: a verse's item, a
+   * riddle's subject, a place. A random event's row shows who asks it, the NPC the player
    * picked first. A round on screenshots asks the same of every photo, so it shows the photos.
+   *
+   * While the search is empty the list looks for what the player is writing (`lib/alike.ts`),
+   * best first, and is whole again once nothing in it is like that.
    * Pending and approved suggestions are not in the packs, so never here.
    * A mode with nothing to list, whether it is not built, not offered here or the fetch
    * failed, gets one line: the list is help, never worth an error.
    */
   import { onMount } from 'svelte'
 
+  import { alike, indexOf } from '../../lib/alike'
   import { getReportChoices } from '../../lib/api'
   import { pictureUrl } from '../../lib/pictures'
   import { randomEventFor } from '../../lib/randomEvents'
   import { allPictured, type ReportChoice } from '../../lib/reports'
-  import { inGameOrder } from '../../lib/suggestions'
+  import { inGameOrder, subjectOf } from '../../lib/suggestions'
   import { matches, SHOWN_MAX, words } from '../../lib/vocab'
   import NpcFace from '../NpcFace.svelte'
 
   let {
     mode,
     npc = '',
+    written = [],
     open = false,
     onloaded = undefined,
   }: {
     mode: string
     /** The NPC picked to ask a random event's question, `''` for none yet. */
     npc?: string
+    /** What the question being written says so far, each text to look for on its own. */
+    written?: readonly string[]
     /** Whether it starts open. */
     open?: boolean
     /** Told the questions once they arrive, so the editor can refuse one already asked. */
@@ -58,17 +66,34 @@
       : rows.map((row) => ({
           row,
           label: words(row.label),
+          about: words(subjectOf(row) ?? ''),
           asker: row.random_event === undefined ? [] : words(randomEventFor(row.random_event).name),
         })),
   )
+  const comparable = $derived(
+    indexOf(
+      indexed.map((entry) => entry.row),
+      (row) => `${subjectOf(row) ?? ''} ${row.label}`,
+    ),
+  )
+  const like = $derived(words(query).length > 0 ? [] : alike(comparable, written))
   const found = $derived.by(() => {
+    if (like.length > 0) return like
     const wanted = words(query)
     const hits = indexed
-      .filter((entry) => matches(entry.label, wanted) || matches(entry.asker, wanted))
+      .filter((entry) =>
+        [entry.label, entry.about, entry.asker].some((text) => matches(text, wanted)),
+      )
       .map((entry) => entry.row)
     return inGameOrder(hits, npc)
   })
 </script>
+
+{#snippet closest()}
+  {#if like.length > 0}
+    <p class="note">Like yours, closest first.</p>
+  {/if}
+{/snippet}
 
 <details class="panel existing" aria-labelledby="{uid}-title" {open}>
   <summary><h2 id="{uid}-title">Already in the game</h2></summary>
@@ -77,14 +102,23 @@
   {:else if rows === 'none'}
     <p class="note">The game has no questions here yet.</p>
   {:else if allPictured(rows)}
+    {@render closest()}
     <ul class="photos" aria-labelledby="{uid}-title">
-      {#each rows.slice(0, photos) as row, index (row.id)}
-        <li><img src={pictureUrl(row.picture)} alt="Photo {index + 1}" loading="lazy" /></li>
+      {#each found.slice(0, photos) as row, index (row.id)}
+        {@const subject = subjectOf(row)}
+        <li>
+          <img
+            src={pictureUrl(row.picture)}
+            alt={subject === null ? `Photo ${index + 1}` : ''}
+            loading="lazy"
+          />
+          {#if subject !== null}<span>{subject}</span>{/if}
+        </li>
       {/each}
     </ul>
-    {#if rows.length > photos}
+    {#if found.length > photos}
       <button type="button" class="more" onclick={() => (photos += PAGE)}>
-        Show more ({rows.length - photos} left)
+        Show more ({found.length - photos} left)
       </button>
     {/if}
   {:else}
@@ -94,16 +128,23 @@
       placeholder="Search"
       bind:value={query}
     />
+    {@render closest()}
     {#if found.length === 0}
       <p class="note">None of them match.</p>
     {:else}
       <ul aria-labelledby="{uid}-title">
         {#each found.slice(0, SHOWN_MAX) as row (row.id)}
+          {@const subject = subjectOf(row)}
           <li>
             {#if row.random_event !== undefined}
               <span class="face"><NpcFace npc={row.random_event} /></span>
               <span>
                 <strong>{randomEventFor(row.random_event).name}</strong>
+                {row.label}
+              </span>
+            {:else if subject !== null}
+              <span>
+                <strong>{subject}</strong>
                 {row.label}
               </span>
             {:else}
@@ -191,8 +232,15 @@
   }
 
   ul.photos li {
+    display: block;
     padding: 0;
     border: none;
+  }
+
+  ul.photos span {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
   }
 
   ul.photos img {

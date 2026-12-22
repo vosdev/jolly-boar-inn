@@ -48,6 +48,7 @@
     onsubject,
     ondraft,
     onprogress,
+    onwriting,
     onsave,
     oncancel,
   }: SuggestionFormProps = $props()
@@ -106,6 +107,7 @@
     return listed ? { ...open, view: { ...open.view, vocab: list } } : open
   })
 
+  $effect(() => onwriting?.(riddles ? [name, ...clues] : verses ? [name, verse] : [name]))
   $effect(() => ondraft(error === null ? question : undefined))
   $effect(() =>
     onprogress({ questionDone: error === null, extrasFilled: false, extrasValid: true }),

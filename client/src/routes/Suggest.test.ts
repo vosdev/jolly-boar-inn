@@ -301,6 +301,40 @@ describe('Suggest', () => {
     )
   })
 
+  it('narrows the pack questions to the ones like the quote being typed', async () => {
+    const uncle = "Who said this? “Seriously, you'll be a monkey's uncle before that.”"
+    vi.mocked(api.getReportChoices).mockResolvedValue({
+      by: 'question',
+      choices: [
+        { id: 'a', label: 'Who said this? “What am I to do?”' },
+        { id: 'b', label: uncle },
+      ],
+    })
+    played()
+    renderSuggest(null, navigate)
+    await fireEvent.click(await screen.findByRole('button', { name: /Who Said That\?/ }))
+    // The prompt the form fills in is on every row, so it narrows nothing.
+    await waitFor(() => expect(existingRows()).toHaveLength(2))
+    await type(/The quotation/, "You'll")
+    expect(existingRows()).toEqual([uncle])
+    await type(/The quotation/, '')
+    expect(existingRows()).toHaveLength(2)
+  })
+
+  it('narrows the items to the names like the one being typed', async () => {
+    played()
+    renderSuggest(null, navigate)
+    await fireEvent.click(await screen.findByRole('button', { name: /A popular item/ }))
+    const list = screen.getByRole('region', { name: 'Already in the game' })
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(3))
+    await type(/Item name/, 'Abysal wip')
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Abyssal whip'])
+  })
+
   it('says Prop Hunt has no questions yet, in one line and no error', async () => {
     played()
     renderSuggest(null, navigate)

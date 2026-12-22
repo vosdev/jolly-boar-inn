@@ -31,8 +31,11 @@ import {
   similarKey,
   sourceProblems,
   stepsFor,
+  subjectOf,
   summary,
   wikiProblem,
+  writtenIn,
+  type Choice,
   type QuestionContent,
   itemPage,
   plainItems,
@@ -501,6 +504,52 @@ describe('what the game already asks', () => {
       { id: 'a', label: 'A' },
     ]
     expect(inGameOrder(plain, 'reldo')).toEqual(plain)
+  })
+})
+
+describe('what the author has typed', () => {
+  const card = (id: string): Choice => CHOICES.find((choice) => choice.id === id)!
+  const options = ['Dharok', 'Torag', 'Hazelmere', 'Karil']
+
+  it('is the prompt and any quote, unfinished as they are', () => {
+    const payload = { prompt: 'Which boss', options: ['', ''], answer_index: 0 }
+    expect(writtenIn({ type: 'multiple_choice', payload }, card('bestiary'))).toEqual([
+      'Which boss',
+    ])
+    const quoted = { prompt: 'Whose words?', quote: 'You', options: ['', ''], answer_index: 0 }
+    expect(writtenIn({ type: 'multiple_choice', payload: quoted }, card('who_said_that'))).toEqual([
+      'Whose words? You',
+    ])
+  })
+
+  it('is never the prompt the form filled in', () => {
+    const payload = { prompt: 'Who said that?', options: ['', ''], answer_index: 0 }
+    expect(writtenIn({ type: 'multiple_choice', payload }, card('who_said_that'))).toEqual([''])
+  })
+
+  it('is the options of an Odd One Out, and the NPC of a render', () => {
+    const payload = { prompt: 'Any', options, answer_index: 2 }
+    expect(writtenIn({ type: 'multiple_choice', payload }, card('odd_one_out'))).toEqual([
+      'Dharok Torag Hazelmere Karil',
+    ])
+    expect(writtenIn({ type: 'multiple_choice', payload }, card('whos_that_npc'))).toEqual([
+      'Hazelmere',
+    ])
+  })
+})
+
+describe('what a listed question is about', () => {
+  const box = { min_x: 1, max_x: 2, min_y: 1, max_y: 2 }
+
+  it('is named only where the label leaves it out', () => {
+    expect(subjectOf({ id: 'a', label: 'A cloak of flame.', about: 'Fire cape' })).toBe('Fire cape')
+    expect(
+      subjectOf({ id: 'a', label: 'Where is this?', places: [{ name: 'Yanille', ...box }] }),
+    ).toBe('Yanille')
+    expect(
+      subjectOf({ id: 'a', label: 'Where is Yanille?', places: [{ name: 'Yanille', ...box }] }),
+    ).toBeNull()
+    expect(subjectOf({ id: 'a', label: 'Which skill?' })).toBeNull()
   })
 })
 

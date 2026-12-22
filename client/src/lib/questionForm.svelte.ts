@@ -34,6 +34,8 @@ export interface QuestionFormSetup<Q> {
   onsave: (question: Q) => void
   ondraft: () => ((question: Q | undefined) => void) | undefined
   onprogress: () => ((progress: Progress) => void) | undefined
+  /** Told the question as it stands on every change, problems and all. */
+  onwriting: () => ((question: Q) => void) | undefined
 }
 
 const UNNAMED: Problem = { path: 'random_event', message: 'Pick who asks it.', kind: 'missing' }
@@ -58,6 +60,7 @@ export class QuestionForm<Q> {
   /** Call while a component initialises: it reports to the caller from effects. */
   constructor(setup: QuestionFormSetup<Q>) {
     this.#setup = setup
+    $effect(() => setup.onwriting()?.(setup.asked()))
     $effect(() => setup.ondraft()?.(this.found.length === 0 ? setup.asked() : undefined))
     $effect(() => {
       const { questionDone, extrasFilled, extrasValid } = this

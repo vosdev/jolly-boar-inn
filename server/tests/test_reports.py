@@ -142,6 +142,8 @@ def test_the_question_list_never_carries_an_answer(offline: TestClient, mode: st
     extra = {
         "whos_that_npc": {"npc"},
         "random_event": {"random_event"},
+        "forgetful_bard": {"about"},
+        "riddles_of_the_sphinx": {"about"},
         "minimap_guesser": {"picture", "places"},
         "mark_the_map": {"places"},
         "lost_in_gielinor": {"places"},
@@ -232,6 +234,15 @@ def test_whos_that_npc_is_listed_by_the_npc_and_its_id(offline: TestClient) -> N
         "npc": question["payload"]["answer_id"],
     }
     assert len({choice["label"] for choice in body["choices"]}) == len(body["choices"])
+
+
+@pytest.mark.parametrize("mode", ["forgetful_bard", "riddles_of_the_sphinx"])
+def test_a_verse_and_a_riddle_are_listed_with_what_they_are_about(
+    offline: TestClient, mode: str
+) -> None:
+    body = offline.get(f"/api/questions?mode={mode}").json()
+    named = {q["id"]: q["payload"]["subject"]["name"] for q in mode_questions(PACKS, mode)}
+    assert {choice["id"]: choice["about"] for choice in body["choices"]} == named
 
 
 def test_a_random_event_is_listed_with_its_npc(offline: TestClient) -> None:

@@ -35,6 +35,7 @@
     QUESTION_DIFFICULTIES,
     takesDifficulty,
     takesIntro,
+    writtenIn,
     NO_ROUND,
     pictureItemProblem,
     sourceProblems,
@@ -68,6 +69,7 @@
     hero = null,
     picture = null,
     onnpc = undefined,
+    onwriting = undefined,
     onsave,
     oncancel,
   }: {
@@ -88,6 +90,8 @@
     picture?: string | null
     /** Told which NPC asks a random event's question whenever that changes, `''` for none. */
     onnpc?: (npc: string) => void
+    /** Told what is typed on every change, each text the listed questions can be found by. */
+    onwriting?: (texts: string[]) => void
     onsave: (body: SuggestionBody) => void
     oncancel: () => void
   } = $props()
@@ -464,6 +468,7 @@
         onsubject={follow}
         ondraft={(question) => (drafted = question)}
         onprogress={(state) => (formProgress = state)}
+        {onwriting}
         onsave={saveOwn}
         {oncancel}
       />
@@ -489,6 +494,7 @@
     {onnpc}
     ondraft={(question) => (drafted = question)}
     onprogress={(state) => (formProgress = state)}
+    onwriting={(question) => onwriting?.(writtenIn(question, choice))}
     nearSave={similar}
     preview={tryPreview}
     onsave={saveQuestion}
@@ -514,6 +520,7 @@
     {onnpc}
     ondraft={(question) => (drafted = question)}
     onprogress={(state) => (formProgress = state)}
+    onwriting={(question) => onwriting?.(writtenIn(question, choice))}
     nearSave={similar}
     preview={tryPreview}
     onsave={saveQuestion}
@@ -545,6 +552,7 @@
     {onnpc}
     ondraft={(question) => (drafted = question)}
     onprogress={(state) => (formProgress = state)}
+    onwriting={(question) => onwriting?.(writtenIn(question, choice))}
     nearSave={similar}
     preview={tryPreview}
     onsave={saveQuestion}
