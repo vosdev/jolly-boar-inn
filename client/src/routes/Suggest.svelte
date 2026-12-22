@@ -66,7 +66,7 @@
   let mapped = $state(false)
   const offered = $derived(CHOICES.filter((option) => mapped || !needsMap(option)))
   const choice = $derived(choiceAt(card, offered))
-  const existing = $derived(choice === null ? null : existingMode(choice))
+  const listed = $derived(choice !== null && choice.kind === 'question')
   /** Whether the list starts open: beside the editor, at the width `.writing` sets it there. */
   let beside = $state(false)
 
@@ -215,7 +215,7 @@
         </ul>
       </section>
     {:else}
-      <div class="writing" class:aside={existing !== null} in:routeIn out:routeOut>
+      <div class="writing" class:aside={listed} in:routeIn out:routeOut>
         <section class="panel">
           <p class="back">
             <button type="button" class="link" onclick={toCards}> ← All suggestion types </button>
@@ -234,9 +234,9 @@
             />
           {/key}
         </section>
-        {#if existing !== null}
+        {#if listed}
           <ExistingQuestions
-            mode={existing}
+            mode={existingMode(choice)}
             npc={asker}
             {written}
             open={beside}

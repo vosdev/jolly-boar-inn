@@ -11,16 +11,18 @@
    * While the search is empty the list looks for what the player is writing (`lib/alike.ts`),
    * best first, and is whole again once nothing in it is like that.
    * Pending and approved suggestions are not in the packs, so never here.
+   * A question with no round may repeat any round's, so without a `mode` the list is all of
+   * them, each row under its round, and stays empty until there is something to look for.
    * A mode with nothing to list, whether it is not built, not offered here or the fetch
    * failed, gets one line: the list is help, never worth an error.
    */
   import { onMount } from 'svelte'
 
   import { alike, indexOf } from '../../lib/alike'
-  import { getReportChoices } from '../../lib/api'
+  import { getEveryChoice, getReportChoices } from '../../lib/api'
   import { pictureUrl } from '../../lib/pictures'
   import { randomEventFor } from '../../lib/randomEvents'
-  import { allPictured, type ReportChoice } from '../../lib/reports'
+  import { allPictured, reportModeName, type ReportChoice } from '../../lib/reports'
   import { inGameOrder, subjectOf } from '../../lib/suggestions'
   import { matches, SHOWN_MAX, words } from '../../lib/vocab'
   import NpcFace from '../NpcFace.svelte'
@@ -32,7 +34,8 @@
     open = false,
     onloaded = undefined,
   }: {
-    mode: string
+    /** The round to list, or null for every one of them. */
+    mode: string | null
     /** The NPC picked to ask a random event's question, `''` for none yet. */
     npc?: string
     /** What the question being written says so far, each text to look for on its own. */
@@ -43,6 +46,13 @@
     onloaded?: (rows: readonly ReportChoice[]) => void
   } = $props()
 
+  /** What a row is under: its round in the list of them all, its asker, what it is about. */
+  function headingOf(row: ReportChoice): string {
+    const round = row.mode === undefined ? null : reportModeName(row.mode)
+    const asker = row.random_event === undefined ? null : randomEventFor(row.random_event).name
+    return [round, asker, subjectOf(row)].filter((part) => part !== null).join(' · ')
+  }
+
   const PAGE = 24
   const uid = $props.id()
   let photos = $state(PAGE)
@@ -50,9 +60,13 @@
   let query = $state('')
 
   onMount(() => {
-    getReportChoices(mode).then(
+    const listing =
+      mode === null
+        ? getEveryChoice()
+        : getReportChoices(mode).then((found) => (found.by === 'question' ? found.choices : []))
+    listing.then(
       (found) => {
-        rows = found.by === 'question' && found.choices.length > 0 ? found.choices : 'none'
+        rows = found.length > 0 ? found : 'none'
         if (typeof rows !== 'string') onloaded?.(rows)
       },
       () => (rows = 'none'),
@@ -80,6 +94,7 @@
   const found = $derived.by(() => {
     if (like.length > 0) return like
     const wanted = words(query)
+    if (mode === null && wanted.length === 0) return []
     const hits = indexed
       .filter((entry) =>
         [entry.label, entry.about, entry.asker].some((text) => matches(text, wanted)),
@@ -101,7 +116,7 @@
     <p class="note">Fetching the list…</p>
   {:else if rows === 'none'}
     <p class="note">The game has no questions here yet.</p>
-  {:else if allPictured(rows)}
+  {:else if mode !== null && allPictured(rows)}
     {@render closest()}
     <ul class="photos" aria-labelledby="{uid}-title">
       {#each found.slice(0, photos) as row, index (row.id)}
@@ -129,22 +144,25 @@
       bind:value={query}
     />
     {@render closest()}
-    {#if found.length === 0}
+    {#if found.length === 0 && mode === null && query.trim() === ''}
+      <p class="note">
+        {written.some((text) => text.trim() !== '')
+          ? 'None like yours yet, in any round.'
+          : 'Questions like yours show here as you type, from every round.'}
+      </p>
+    {:else if found.length === 0}
       <p class="note">None of them match.</p>
     {:else}
       <ul aria-labelledby="{uid}-title">
         {#each found.slice(0, SHOWN_MAX) as row (row.id)}
-          {@const subject = subjectOf(row)}
+          {@const heading = headingOf(row)}
           <li>
             {#if row.random_event !== undefined}
               <span class="face"><NpcFace npc={row.random_event} /></span>
+            {/if}
+            {#if heading !== ''}
               <span>
-                <strong>{randomEventFor(row.random_event).name}</strong>
-                {row.label}
-              </span>
-            {:else if subject !== null}
-              <span>
-                <strong>{subject}</strong>
+                <strong>{heading}</strong>
                 {row.label}
               </span>
             {:else}

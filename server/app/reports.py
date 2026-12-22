@@ -29,7 +29,7 @@ from uuid import UUID
 import asyncpg
 
 from app.errors import ApiError
-from app.modes import MODES, entry, offered
+from app.modes import MODES, entry, needs_picture, offered
 from app.questions import text, vocab
 from app.questions.packs import EVENT_MODE, Pack, mode_questions
 from app.questions.types import map_pin
@@ -106,6 +106,23 @@ def choices(packs: list[Pack], mode: str, pictures: Mapping[str, str]) -> dict[s
         return {"by": "item", "choices": [{"id": e.id, "label": e.name} for e in entries]}
     listed = [_choice(q, pictures) for q in mode_questions(packs, mode)]
     return {"by": "question", "choices": listed}
+
+
+def every_choice(
+    packs: list[Pack], modes: list[str], pictures: Mapping[str, str]
+) -> list[dict[str, Any]]:
+    """What ``choices`` lists for each of ``modes``, each naming its mode.
+
+    Not the price modes, whose questions are a roster's items, nor a question that is its
+    picture: neither has words another question could repeat.
+    """
+    return [
+        {**_choice(question, pictures), "mode": mode}
+        for mode in modes
+        if entry(mode).report != "item"
+        for question in mode_questions(packs, mode)
+        if not needs_picture(question)
+    ]
 
 
 def _choice(question: dict[str, Any], pictures: Mapping[str, str]) -> dict[str, Any]:

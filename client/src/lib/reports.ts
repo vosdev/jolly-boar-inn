@@ -31,6 +31,8 @@ export interface ReportChoice {
   label: string
   /** Who's That NPC?'s: the NPC it shows, an id in the `npcs` list. */
   npc?: number
+  /** The round it is in, where the list holds every round's. */
+  mode?: string
   /** A random event's: the NPC who asks it. */
   random_event?: string
   /** A question on a screenshot's: the photo players saw, under `/pictures/`. */

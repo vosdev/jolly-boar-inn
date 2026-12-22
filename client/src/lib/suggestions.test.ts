@@ -481,7 +481,7 @@ describe('a question’s round', () => {
 })
 
 describe('what the game already asks', () => {
-  it('lists the packs beside every round’s card, and nothing beside the item or no round', () => {
+  it('lists the packs beside every round’s card, and no one round beside the item or no round', () => {
     for (const choice of CHOICES) {
       const listed = choice.kind === 'question' && choice.id !== NO_ROUND
       expect(existingMode(choice)).toBe(listed ? choice.id : null)
