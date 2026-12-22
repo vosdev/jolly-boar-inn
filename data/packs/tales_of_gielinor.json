@@ -1131,6 +1131,327 @@
         ],
         "answer_index": 3
       }
+    },
+    {
+      "id": "q_80fd959ea19ccc48",
+      "type": "multiple_choice",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/The_Ribbiting_Tale_of_a_Lily_Pad_Labour_Dispute",
+      "payload": {
+        "prompt": "In The Ribbiting Tale of a Lily Pad Labour Dispute, what is \"Cuthbert, Lord of Dread\"?",
+        "options": [
+          "A giant turtle",
+          "A level 1 frog",
+          "An undead capybara",
+          "A swamp dragon"
+        ],
+        "answer_index": 1,
+        "explanation": "A level 1 frog with 1 Hitpoint, complete with a full boss health bar. You summon him by planting a plushy in capybara dung."
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_83019bbad5f9c1bf",
+      "type": "multiple_choice",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Ethically_Acquired_Antiquities",
+      "payload": {
+        "prompt": "In Ethically Acquired Antiquities, who stole Xerna's Diadem from the Fortis Grand Museum?",
+        "options": [
+          "The Wise Old Man",
+          "King Roald",
+          "Curator Haig Halen",
+          "Reldo"
+        ],
+        "answer_index": 2,
+        "explanation": "The Varrock Museum curator himself. You fill a Shame-o-Meter roasting his \"preservation\" habits, then pickpocket his storeroom key."
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_8b9ae3482f20ffef",
+      "type": "multiple_choice",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Meat_and_Greet",
+      "payload": {
+        "prompt": "In Meat and Greet, why does a minotaur attack you while you pitch Emelio's kebabs at the Colosseum?",
+        "options": [
+          "Thinks it's minotaur meat",
+          "Emelio forgot the sauce",
+          "Food is banned inside",
+          "It runs a rival stall"
+        ],
+        "answer_index": 0,
+        "explanation": "They're actually buffalo meat, though that doesn't stop it shouting \"Moo!\" mid-fight."
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_43587e5147146da5",
+      "type": "multiple_choice",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Death_on_the_Isle",
+      "payload": {
+        "prompt": "In Death on the Isle, what disguise do you wear around Villa Lucens to investigate Livius's murder?",
+        "options": [
+          "A chef's apron",
+          "A gladiator helm",
+          "A ghost bedsheet",
+          "A butler's uniform"
+        ],
+        "answer_index": 3,
+        "explanation": "You blend in with the staff, uncover a secret passage behind a bookshelf, and unmask the killer on stage."
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_fd7bda036e8fbe0d",
+      "type": "pick_all_that_apply",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Scrambled!",
+      "payload": {
+        "prompt": "In Scrambled!, which of these creatures' nests do you collect a substitute egg from?",
+        "options": [
+          "Large chicken",
+          "Capybara",
+          "Black jaguar",
+          "Giant frog",
+          "Red dragon",
+          "Minotaur"
+        ],
+        "answer_indices": [
+          0,
+          2,
+          4
+        ],
+        "explanation": "Yes, a jaguar egg. You even remark that you're not convinced a jaguar laid it, then take it anyway."
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_9fa65a870e45468f",
+      "type": "free_text",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Current_Affairs",
+      "payload": {
+        "prompt": "In the Sailing quest Current Affairs, what kind of animal do you follow across the sea to chart ocean currents?",
+        "accepted": [
+          "duck",
+          "a duck",
+          "current duck",
+          "a current duck"
+        ],
+        "explanation": "A \"current duck\", courtesy of Arhein at Catherby docks. It has a job, even if it swims at wildly unpredictable speeds."
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_06baacde552786f6",
+      "type": "multiple_choice",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/The_Ides_of_Milk",
+      "payload": {
+        "prompt": "Which repeatable free-to-play boss do you unlock in Lumbridge during The Ides of Milk?",
+        "options": [
+          "Obor",
+          "Brutus",
+          "Bryophyta",
+          "Elvarg"
+        ],
+        "answer_index": 1,
+        "explanation": "A furious bull in the Lumbridge cow pen, unlocked after a questionable dairy dispute. You also earn the Cowbell amulet."
+      },
+      "difficulty": "easy"
+    },
+    {
+      "id": "q_ee822c008558a50b",
+      "type": "multiple_choice",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/A_Shell_of_a_Friend",
+      "payload": {
+        "prompt": "In A Shell of a Friend, what happens to the little snail you nurse back to health and name?",
+        "options": [
+          "A vampyre eats it",
+          "A heron takes it",
+          "SnelmLover500 kills it",
+          "It becomes a giant boss"
+        ],
+        "answer_index": 2,
+        "explanation": "Morytania stays bleak. You at least get a cosmetic pink snelm out of the tragedy."
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_f7be3959cee11b60",
+      "type": "free_text",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/A_New_Leaf",
+      "payload": {
+        "prompt": "Which god are you trying to restore to glory in the quest A New Leaf?",
+        "accepted": [
+          "Brassica Prime",
+          "Brassica"
+        ],
+        "explanation": "The god of cabbages, reached by eating a communication cabbage south of Hosidius. Dishop Dennis is very committed."
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_67f72e7ca0457d01",
+      "type": "multiple_choice",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Rag_and_Bone_Man_III",
+      "payload": {
+        "prompt": "What happens after you hand in bones to the Odd Old Man in Rag and Bone Man III?",
+        "options": [
+          "He's secretly a Mahjarrat",
+          "The bones form a dragon",
+          "A list of 50 more bones",
+          "Trapped in a death loop"
+        ],
+        "answer_index": 3,
+        "explanation": "It takes a sharp turn into horror across Death's Office, Oblivion and Tutorial Island, ending with the Skeletal Horror."
+      },
+      "difficulty": "hard"
+    },
+    {
+      "id": "q_540bb7d8f7f94d47",
+      "type": "matching",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Quests",
+      "payload": {
+        "prompt": "Match each quest to the reward it is known for.",
+        "fields": [
+          {
+            "text": "The Ides of Milk"
+          },
+          {
+            "text": "Death on the Isle"
+          },
+          {
+            "text": "Prying Times"
+          },
+          {
+            "text": "A Shell of a Friend"
+          }
+        ],
+        "options": [
+          {
+            "text": "Cowbell amulet"
+          },
+          {
+            "text": "Costume needle"
+          },
+          {
+            "text": "Crowbar"
+          },
+          {
+            "text": "Pink snelm"
+          },
+          {
+            "text": "Dramen staff"
+          }
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "Four modest tools and trophies from four very different corners of Gielinor."
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_1d7aac765a1bbeee",
+      "type": "ordering",
+      "mode": "tales_of_gielinor",
+      "source": "pack",
+      "tags": [
+        "quests"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Quests/Series",
+      "payload": {
+        "prompt": "Put the Varlamore Twilight Emissaries quests in story order, first to last.",
+        "ends": [
+          "First",
+          "Last"
+        ],
+        "entries": [
+          {
+            "text": "Children of the Sun",
+            "rank": 1,
+            "detail": "Part 1"
+          },
+          {
+            "text": "Twilight's Promise",
+            "rank": 2,
+            "detail": "Part 2"
+          },
+          {
+            "text": "The Heart of Darkness",
+            "rank": 3,
+            "detail": "Part 3"
+          },
+          {
+            "text": "The Final Dawn",
+            "rank": 4,
+            "detail": "Part 4"
+          }
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "From the Varlamorian emissaries arriving in Varrock to the Master finale and the Doom of Mokhaiotl."
+      },
+      "difficulty": "medium"
     }
   ]
 }
