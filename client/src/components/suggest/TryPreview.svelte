@@ -8,7 +8,7 @@
    * for a moment, because an answer is a position in the server's shuffle, not the order
    * it was written in. Until then the local view shows and answering it does nothing, and
    * the reveal cannot be chosen. Any change to the question drops the answer and goes back
-   * to the question.
+   * to the question. A map stays up through all of it, since building it again flashes.
    */
   import { untrack } from 'svelte'
 
@@ -66,6 +66,8 @@
 
   // What the server said about an older version of the question is not shown for this one.
   const current = $derived(trial !== null && trial.key === key ? trial.trial : null)
+  // Answers start afresh in the server's order; a map has none, and its pins mean the same in both.
+  const standing = $derived(question.type === 'map_pin' ? 'map' : current === null ? 'local' : key)
   const given = $derived(answer !== null && answer.key === key ? answer : null)
   // A trial names no picture, so a picture pin keeps the one the page draws, and a minimap
   // the spot it draws from the tiles.
@@ -117,7 +119,7 @@
       />
     {/key}
   {:else}
-    {#key `question ${current === null ? 'local' : key}`}
+    {#key `question ${standing}`}
       <QuestionStage question={shown} yourValue={null} {onAnswer} {hero} />
     {/key}
   {/if}
