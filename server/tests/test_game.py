@@ -741,11 +741,14 @@ def test_welcome_mid_question_carries_the_question_and_your_answer(game, client)
 
 
 def test_welcome_after_the_game_still_serves_the_final_standings(table, client) -> None:
-    game = table("Zezima", seconds=1, reveal_seconds=1)
+    # Full points take an answer within a tenth of the time: 3 s here, so a slow run still
+    # makes it.
+    game = table("Zezima", questions=1, seconds=30, reveal_seconds=1)
     game.start()
     game.opened(0)
     game.answer(game.players[0], 0, game.right(0))
     game.players[0].take("answer_ack")
+    game.skip()
     final = game.admin.take("game_finished", limit=40)
     with client.websocket_connect(f"/ws/{game.code}") as again:
         again.send_json({"t": "hello", "session": game.players[0].session})
