@@ -60,6 +60,9 @@ timeout = 60
 # The tests wait on timers and Postgres more than they compute, so they run in parallel; at
 # most 8 workers, as each app pool may hold 10 of Postgres's default 100 connections.
 addopts = "-n auto --maxprocesses 8 --dist worksteal"
+# Pytest would keep the files of every test for three runs, over 200 MB each, and a CI runner's
+# /tmp is in memory.
+tmp_path_retention_policy = "failed"
 markers = [
     "empty_database: the test database starts with no migrations applied",
 ]
