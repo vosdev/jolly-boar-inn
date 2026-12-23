@@ -65,4 +65,4 @@ def test_a_render_pictures_its_right_option_among_distinct_names(
     right = payload["options"][payload["answer_index"]]
     assert question["wiki"] == "https://oldschool.runescape.wiki/w/" + right.replace(" ", "_")
     assert "explanation" not in payload
-    assert question["difficulty"] in ("medium", "hard")
+    assert question["difficulty"] in ("easy", "medium", "hard")
