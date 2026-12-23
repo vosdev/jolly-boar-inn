@@ -1880,7 +1880,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Ninja_impling",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "credit": "TwintigApril",
       "payload": {
         "prompt": "Who's that NPC?",
@@ -2023,7 +2023,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Verac_the_Defiled",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "payload": {
         "prompt": "Who's that NPC?",
         "options": [
@@ -2119,7 +2119,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Martin_the_Master_Gardener",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "payload": {
         "prompt": "Who's that NPC?",
         "options": [
@@ -2263,7 +2263,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Aubury",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "payload": {
         "prompt": "Who's that NPC?",
         "options": [
@@ -2287,7 +2287,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Gnome_child",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "payload": {
         "prompt": "Who's that NPC?",
         "options": [
@@ -2335,7 +2335,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Sir_Tiffy_Cashien",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "payload": {
         "prompt": "Who's that NPC?",
         "options": [
@@ -2359,7 +2359,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Redbeard_Frank",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "payload": {
         "prompt": "Who's that NPC?",
         "options": [
@@ -2383,7 +2383,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Konar_quo_Maten",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "payload": {
         "prompt": "Who's that NPC?",
         "options": [
@@ -2527,7 +2527,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Hatius_Cosaintus",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "payload": {
         "prompt": "Who's that NPC?",
         "options": [
@@ -2551,7 +2551,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Evil_Dave",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "payload": {
         "prompt": "Who's that NPC?",
         "options": [
@@ -2575,7 +2575,7 @@
         "render"
       ],
       "wiki": "https://oldschool.runescape.wiki/w/Evil_Bob",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "payload": {
         "prompt": "Who's that NPC?",
         "options": [
