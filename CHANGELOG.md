@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 - 23 Dec 2026
+
+129 additional questions have been added to the game, along with some polishing for map game modes, sorting questions and the question suggestion form.
+
+### New questions
+
+- **Minimap Guesser:** 38 new locations.
+- **Who is That NPC?:** 33, of which 32 are full NPC render questions for extra variety.
+- **Riddles of the Sphinx:** 30 new riddles.
+- **Odd One Out:** 16 new questions.
+- **Tales of Gielinor:** 12 new questions.
+
 ## 1.0.0 - 18 Dec 2026
 
 After months of building and fine-tuning, Jolly Boar Inn 1.0 is here! It's an Old School RuneScape party trivia game for friends, clans, and solo dailies, playable right in your browser on phone or desktop with no account needed.
