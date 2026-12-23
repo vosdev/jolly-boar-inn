@@ -9,6 +9,7 @@ multi-ecosystem-groups:
       interval: cron
       cronjob: "0 6 * * 1,4"
   stable-weekly:
+    target-branch: stable
     schedule:
       interval: cron
       cronjob: "0 6 * * 1"
@@ -75,7 +76,6 @@ updates:
   # security updates arrive this way too: Dependabot opens security PRs for main only.
   - package-ecosystem: uv
     directory: /server
-    target-branch: stable
     multi-ecosystem-group: stable-weekly
     patterns: ["*"]
     cooldown:
@@ -86,7 +86,6 @@ updates:
 
   - package-ecosystem: npm
     directory: /client
-    target-branch: stable
     multi-ecosystem-group: stable-weekly
     patterns: ["*"]
     cooldown:
@@ -97,7 +96,6 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
-    target-branch: stable
     multi-ecosystem-group: stable-weekly
     patterns: ["*"]
     cooldown:
@@ -108,7 +106,6 @@ updates:
 
   - package-ecosystem: docker
     directories: ["/", "/.github/tools"]
-    target-branch: stable
     multi-ecosystem-group: stable-weekly
     patterns: ["*"]
     cooldown:
@@ -121,7 +118,6 @@ updates:
 
   - package-ecosystem: docker-compose
     directory: /
-    target-branch: stable
     multi-ecosystem-group: stable-weekly
     patterns: ["*"]
     cooldown:

@@ -18,14 +18,17 @@ def _load(path: str) -> Any:
 
 def test_dependabot_updates_stable_as_it_does_main() -> None:
     config = _load("dependabot.yml")
-    main = [e for e in config["updates"] if "target-branch" not in e]
-    stable = [e for e in config["updates"] if e.get("target-branch") == "stable"]
-    assert len(main) + len(stable) == len(config["updates"])
-    assert {e["multi-ecosystem-group"] for e in stable} == {"stable-weekly"}
-    own = ("target-branch", "multi-ecosystem-group")
-    assert [{k: v for k, v in e.items() if k not in own} for e in stable] == [
-        {k: v for k, v in e.items() if k not in own} for e in main
-    ]
+    # Dependabot rejects the whole file when an entry of a group names the branch itself.
+    assert not [e for e in config["updates"] if "target-branch" in e]
+    groups = config["multi-ecosystem-groups"]
+    assert {name: g.get("target-branch") for name, g in groups.items()} == {
+        "twice-weekly": None,
+        "stable-weekly": "stable",
+    }
+    entries: dict[str, list[Any]] = {name: [] for name in groups}
+    for entry in config["updates"]:
+        entries[entry.pop("multi-ecosystem-group")].append(entry)
+    assert entries["stable-weekly"] == entries["twice-weekly"]
 
 
 def _git(cwd: Path, *args: str) -> None:
