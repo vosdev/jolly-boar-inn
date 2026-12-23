@@ -1870,6 +1870,31 @@
           "name": "Sphinx"
         }
       }
+    },
+    {
+      "id": "q_7ffd3aa633688c9f",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Ninja_impling",
+      "difficulty": "medium",
+      "credit": "TwintigApril",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Ninja impling",
+          "Magpie impling",
+          "Gourmet impling",
+          "Dragon impling",
+          "Eclectic impling",
+          "Nature impling"
+        ],
+        "answer_index": 0,
+        "image": "npc:1643"
+      }
     }
   ]
 }
