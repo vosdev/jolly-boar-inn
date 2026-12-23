@@ -1895,6 +1895,772 @@
         "answer_index": 0,
         "image": "npc:1643"
       }
+    },
+    {
+      "id": "q_bdab7c41ff832946",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Magpie_impling",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Lucky impling",
+          "Essence impling",
+          "Magpie impling",
+          "Nature impling",
+          "Young impling",
+          "Eclectic impling"
+        ],
+        "answer_index": 2,
+        "image": "npc:1642"
+      }
+    },
+    {
+      "id": "q_403269059a66b69b",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Crystal_impling",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Eclectic impling",
+          "Essence impling",
+          "Crystal impling",
+          "Lucky impling",
+          "Gourmet impling",
+          "Young impling"
+        ],
+        "answer_index": 2,
+        "image": "npc:8743"
+      }
+    },
+    {
+      "id": "q_44764617c34bfd1a",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Tecu_salamander",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Red salamander",
+          "Tecu salamander",
+          "Black salamander",
+          "Orange salamander",
+          "Swamp lizard"
+        ],
+        "answer_index": 1,
+        "image": "npc:12769"
+      }
+    },
+    {
+      "id": "q_85e327cc85b533c4",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Cerulean_twitch",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Cerulean twitch",
+          "Tropical wagtail",
+          "Copper longtail",
+          "Crimson swift",
+          "Golden warbler"
+        ],
+        "answer_index": 0,
+        "image": "npc:5550"
+      }
+    },
+    {
+      "id": "q_b875098f775faba3",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Sapphire_glacialis",
+      "difficulty": "hard",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Black warlock",
+          "Snowy knight",
+          "Moonlight moth",
+          "Ruby harvest",
+          "Sapphire glacialis",
+          "Sunlight moth"
+        ],
+        "answer_index": 4,
+        "image": "npc:5555"
+      }
+    },
+    {
+      "id": "q_76eb7a00788af4cd",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Verac_the_Defiled",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Torag the Corrupted",
+          "Verac the Defiled",
+          "Karil the Tainted",
+          "Dharok the Wretched",
+          "Guthan the Infested",
+          "Ahrim the Blighted"
+        ],
+        "answer_index": 1,
+        "image": "npc:1677"
+      }
+    },
+    {
+      "id": "q_d68e7d6e773b791e",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Torag_the_Corrupted",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Karil the Tainted",
+          "Verac the Defiled",
+          "Guthan the Infested",
+          "Ahrim the Blighted",
+          "Dharok the Wretched",
+          "Torag the Corrupted"
+        ],
+        "answer_index": 5,
+        "image": "npc:1676"
+      }
+    },
+    {
+      "id": "q_a1ead3e9d5ae0586",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/TzHaar-Ket",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Tok-Xil",
+          "Yt-MejKot",
+          "TzHaar-Ket",
+          "TzHaar-Hur",
+          "TzHaar-Mej",
+          "TzHaar-Xil"
+        ],
+        "answer_index": 2,
+        "image": "npc:2173"
+      }
+    },
+    {
+      "id": "q_3cfe19f6d8bd26a0",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Growler",
+      "difficulty": "hard",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Starlight",
+          "Balfrug Kreeyath",
+          "Bree",
+          "Growler",
+          "Sergeant Strongstack",
+          "Wingman Skree"
+        ],
+        "answer_index": 3,
+        "image": "npc:2207"
+      }
+    },
+    {
+      "id": "q_42b3ffe75266e77a",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Martin_the_Master_Gardener",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Kaqemeex",
+          "Martin the Master Gardener",
+          "Hickton",
+          "Ignatius Vulcan",
+          "Wilfred",
+          "Martin Thwait"
+        ],
+        "answer_index": 1,
+        "image": "npc:5832"
+      }
+    },
+    {
+      "id": "q_98634f2917a2ab64",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Kaqemeex",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Sanfew",
+          "Ignatius Vulcan",
+          "Abbot Langley",
+          "Brother Jered",
+          "Martin Thwait",
+          "Kaqemeex"
+        ],
+        "answer_index": 5,
+        "image": "npc:5045"
+      }
+    },
+    {
+      "id": "q_47d659524e60c3c7",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Ignatius_Vulcan",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Martin Thwait",
+          "Hickton",
+          "Ignatius Vulcan",
+          "Wilfred",
+          "Ajjat",
+          "Sloane"
+        ],
+        "answer_index": 2,
+        "image": "npc:118"
+      }
+    },
+    {
+      "id": "q_e383ce2bb4f8e1ca",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Hickton",
+      "difficulty": "hard",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Ajjat",
+          "Hickton",
+          "Martin Thwait",
+          "Mac",
+          "Wilfred",
+          "Ignatius Vulcan"
+        ],
+        "answer_index": 1,
+        "image": "npc:3212"
+      }
+    },
+    {
+      "id": "q_cc04e6fef9bd0b08",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Mac",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Martin Thwait",
+          "Ajjat",
+          "Hickton",
+          "Mac",
+          "Wilfred",
+          "Sloane"
+        ],
+        "answer_index": 3,
+        "image": "npc:1053"
+      }
+    },
+    {
+      "id": "q_a168a4817629134b",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Archmage_Sedridor",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Archmage Sedridor",
+          "Zaff",
+          "Wizard Mizgog",
+          "Aubury",
+          "Wizard Traiborn",
+          "Wizard Cromperty"
+        ],
+        "answer_index": 0,
+        "image": "npc:11432"
+      }
+    },
+    {
+      "id": "q_933d8526d7983dd1",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Aubury",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Wizard Traiborn",
+          "Wizard Cromperty",
+          "Archmage Sedridor",
+          "Zaff",
+          "Aubury",
+          "Wizard Mizgog"
+        ],
+        "answer_index": 4,
+        "image": "npc:2886"
+      }
+    },
+    {
+      "id": "q_78c52384976dc85f",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Gnome_child",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Hazelmere",
+          "Brimstail",
+          "Glough",
+          "King Bolren",
+          "Gnome child",
+          "Captain Errdo"
+        ],
+        "answer_index": 4,
+        "image": "npc:6077"
+      }
+    },
+    {
+      "id": "q_00abd01b793a4976",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Glough",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "King Bolren",
+          "Glough",
+          "Brimstail",
+          "Captain Errdo",
+          "Hazelmere",
+          "Gnome child"
+        ],
+        "answer_index": 1,
+        "image": "npc:1425"
+      }
+    },
+    {
+      "id": "q_f2697c98a9ae32f4",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Sir_Tiffy_Cashien",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Sir Kay",
+          "Sir Prysin",
+          "Sir Tiffy Cashien",
+          "Sir Galahad",
+          "Sir Ren Itchood",
+          "Sir Vyvin"
+        ],
+        "answer_index": 2,
+        "image": "npc:8045"
+      }
+    },
+    {
+      "id": "q_39d86b4ab9522ea5",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Redbeard_Frank",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Redbeard Frank",
+          "Longbow Ben",
+          "Bill Teach",
+          "Captain Tobias",
+          "Cabin Boy Jenkins",
+          "Capt' Arnav"
+        ],
+        "answer_index": 0,
+        "image": "npc:3643"
+      }
+    },
+    {
+      "id": "q_c610771c2e298973",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Konar_quo_Maten",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Chaeldar",
+          "Aya",
+          "Spria",
+          "Konar quo Maten",
+          "Steve",
+          "Mazchna"
+        ],
+        "answer_index": 3,
+        "image": "npc:8623"
+      }
+    },
+    {
+      "id": "q_354d418d3827d4e9",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Steve",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Steve",
+          "Aya",
+          "Spria",
+          "Mazchna",
+          "Nieve",
+          "Konar quo Maten"
+        ],
+        "answer_index": 0,
+        "image": "npc:6798"
+      }
+    },
+    {
+      "id": "q_07d8d0866c539a2b",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Aggie",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Hetty",
+          "Betty",
+          "Oneiromancer",
+          "Aggie",
+          "Baba Yaga",
+          "Pauline Polaris"
+        ],
+        "answer_index": 3,
+        "image": "npc:121"
+      }
+    },
+    {
+      "id": "q_bbd02d095d8dbf64",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/My_Arm",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Burntmeat",
+          "Pretty Flowers",
+          "Pee Hat",
+          "Snowflake",
+          "Dad",
+          "My Arm"
+        ],
+        "answer_index": 5,
+        "image": "npc:741"
+      }
+    },
+    {
+      "id": "q_7e3a01ad69bdaa13",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Snowflake",
+      "difficulty": "hard",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Pretty Flowers",
+          "Snowflake",
+          "Dad",
+          "My Arm",
+          "Pee Hat",
+          "Burntmeat"
+        ],
+        "answer_index": 1,
+        "image": "npc:8431"
+      }
+    },
+    {
+      "id": "q_f86982b1f6708e0a",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Mawnis_Burowgar",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Koschei the deathless",
+          "Gjuki Sorvott IV",
+          "Thorvald the Warrior",
+          "Brundt the Chieftain",
+          "Mawnis Burowgar",
+          "Peer the Seer"
+        ],
+        "answer_index": 4,
+        "image": "npc:1878"
+      }
+    },
+    {
+      "id": "q_8126a5be49f33636",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Hatius_Cosaintus",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Toby",
+          "Twiggy O'Korn",
+          "Hatius Cosaintus",
+          "Diango",
+          "Make-over mage",
+          "Perdu"
+        ],
+        "answer_index": 2,
+        "image": "npc:16815"
+      }
+    },
+    {
+      "id": "q_1930e29dc42ff342",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Evil_Dave",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Evil Dave",
+          "Zamorak mage",
+          "Chaos druid",
+          "Dark wizard",
+          "Dr Harlow",
+          "Charlie the Tramp"
+        ],
+        "answer_index": 0,
+        "image": "npc:901"
+      }
+    },
+    {
+      "id": "q_793e670149de78ff",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Evil_Bob",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Wily cat",
+          "Clockwork cat",
+          "Neite",
+          "Hellcat",
+          "Fluffs",
+          "Evil Bob"
+        ],
+        "answer_index": 5,
+        "image": "npc:390"
+      }
+    },
+    {
+      "id": "q_8e26c6602963c387",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Watson",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Falo the Bard",
+          "Cecilia",
+          "Watson",
+          "Sherlock",
+          "Uri",
+          "Jorral"
+        ],
+        "answer_index": 2,
+        "image": "npc:7303"
+      }
+    },
+    {
+      "id": "q_98298deb177c8e3b",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Sliske",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Zemouregal",
+          "Hazeel",
+          "Enakhra",
+          "Sliske",
+          "Azzanadra",
+          "Jhallan"
+        ],
+        "answer_index": 3,
+        "image": "npc:12314"
+      }
+    },
+    {
+      "id": "q_344858c3d65eb0c9",
+      "type": "multiple_choice",
+      "mode": "whos_that_npc",
+      "source": "pack",
+      "tags": [
+        "render"
+      ],
+      "wiki": "https://oldschool.runescape.wiki/w/Vanescula_Drakan",
+      "difficulty": "medium",
+      "payload": {
+        "prompt": "Who's that NPC?",
+        "options": [
+          "Vanstrom Klause",
+          "Ranis Drakan",
+          "Safalaan Hallow",
+          "Lord Lowerniel Drakan",
+          "Vanescula Drakan",
+          "Veliaf Hurtz"
+        ],
+        "answer_index": 4,
+        "image": "npc:3740"
+      }
     }
   ]
 }
