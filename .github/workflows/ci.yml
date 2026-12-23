@@ -319,7 +319,7 @@ jobs:
         if: always()
         run: kill "$SERVER_PID" 2>/dev/null || true
 
-  # Every T or D task bumps VERSION (ideas/architecture.md, Versioning). A main commit that
+  # A release is a bump of VERSION (ideas/architecture.md, Versioning). A main commit that
   # passed everything above and carries a version with no tag yet becomes a release: tag
   # v<VERSION> and a GitHub Release, notes built from the merged PRs. A commit that did not
   # bump is a no-op; one that moved the version backwards fails. The audit is left out: a CVE

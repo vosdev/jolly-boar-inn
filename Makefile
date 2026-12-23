@@ -1,4 +1,4 @@
-.PHONY: all setup dev dev-server dev-client db-up db-down db-reset db-logs db-shell test lint validate-packs check-contrast gen-protocol gen-modes gen-price-questions gen-pixel-hunt import-suggestions edit-packs edit-roster rehash-questions fetch-assets logo loadtest loadtest-smoke image rooms deploy
+.PHONY: all setup dev dev-server dev-client db-up db-down db-reset db-logs db-shell test lint validate-packs check-contrast gen-protocol gen-modes gen-price-questions gen-pixel-hunt import-suggestions edit-packs edit-roster rehash-questions fetch-assets logo loadtest loadtest-smoke image rooms upgrade deploy
 
 # The app's version: /VERSION is the one place it lives (ideas/architecture.md, Versioning).
 VERSION := $(shell cat VERSION)
@@ -18,8 +18,8 @@ MAP := HOST_UID=$$(id -u) HOST_GID=$$(id -g) docker compose -f docker-compose.da
 # database above; override with `make test DATABASE_URL_TEST=...`.
 DATABASE_URL_TEST ?= postgresql://jbi:jbi@localhost:5432/jbi
 
-# Everything a production checkout needs after `git pull`, ending in the compose image; then
-# `docker compose up -d` swaps it in. One step at a time, since the data steps share an image,
+# Everything a production checkout needs after `make upgrade`, ending in the compose image; then
+# `make deploy` swaps it in. One step at a time, since the data steps share an image,
 # and the map first, since fetch-assets bakes the minimaps from it.
 # The owner's logo is redrawn only when .env uses it.
 all:
@@ -198,6 +198,17 @@ image:
 # ADMIN_TOKEN, so the server needs no uv and the token stays out of the shell.
 rooms:
 	docker compose exec -T app python scripts/rooms.py
+
+# Check out the newest release, since main holds unreleased work. CI tags a release only once its
+# checks pass. `make all` is a separate step, so that it runs from the Makefile this checks out.
+upgrade:
+	@git diff --quiet HEAD || { echo "Commit or undo your changes to tracked files first:"; git --no-pager diff --stat HEAD; exit 1; }
+	@git fetch --quiet --tags origin
+	@tag=$$(git tag --list 'v*' --sort=-version:refname | head -n 1); \
+		test -n "$$tag" || { echo "No release tag found"; exit 1; }; \
+		from=$$(git describe --tags --always); \
+		git checkout --quiet "$$tag" && \
+		echo "$$from -> $$tag. Now run make all, then make deploy."
 
 # Swap in the image `make all` built once no room is active, checking every minute for up to
 # DEPLOY_WAIT minutes. FORCE=1 deploys at once, e.g. when only lobbies are left. With no app
