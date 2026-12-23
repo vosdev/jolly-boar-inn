@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, stable]
   # A draft runs nothing until it is marked ready, which runs everything. Its skipped jobs
   # take other names, since a skipped required check counts as passed and would let the PR
   # merge in the seconds before the ready run's checks appear.
@@ -134,7 +134,7 @@ jobs:
 
   # Credentials in commits. A pull request answers for its own commits only, from its base,
   # which in a stack is not main: a leak in old history wants the credential rotated, not
-  # unrelated work blocked. Pushes to main and the weekly run scan the whole history.
+  # unrelated work blocked. Pushes and the weekly run scan the whole history.
   # gitleaks-action needs a licence for organisations, so this runs the image pinned
   # in .github/tools/Dockerfile, as the runner's user so git accepts the checkout's owner.
   secrets:
@@ -319,14 +319,16 @@ jobs:
         if: always()
         run: kill "$SERVER_PID" 2>/dev/null || true
 
-  # A release is a bump of VERSION (ideas/architecture.md, Versioning). A main commit that
-  # passed everything above and carries a version with no tag yet becomes a release: tag
-  # v<VERSION> and a GitHub Release, notes built from the merged PRs. A commit that did not
-  # bump is a no-op; one that moved the version backwards fails. The audit is left out: a CVE
-  # with no fix yet is in the running image too, and holding the release back fixes nothing.
+  # A release is a bump of VERSION (ideas/architecture.md, Versioning). A commit on main, or on
+  # stable for a patch, that passed everything above and carries a version with no tag yet
+  # becomes a release: tag v<VERSION> and a GitHub Release, notes built from the merged PRs. A
+  # commit that did not bump is a no-op; one that moved the version backwards fails. The audit
+  # is left out: a CVE with no fix yet is in the running image too, and holding the release back
+  # fixes nothing. A release from main must contain stable, or it would drop a fix the last patch
+  # shipped and stable could not fast-forward to it.
   release:
     name: Release (tag when VERSION changes)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/stable')
     needs: [server, client, secrets, containers, loadtest]
     runs-on: ${{ (vars.RUNNER && !github.event.pull_request.head.repo.fork) && vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
@@ -349,6 +351,12 @@ jobs:
           latest=$(git tag --list 'v*' | sort -V | tail -n 1)
           if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "$tag" | sort -V | tail -n 1)" != "$tag" ]; then
             echo "::error::VERSION $version is below the latest release $latest"
+            exit 1
+          fi
+          if [ "$GITHUB_REF" = refs/heads/main ] \
+            && git rev-parse -q --verify refs/remotes/origin/stable >/dev/null \
+            && ! git merge-base --is-ancestor origin/stable HEAD; then
+            echo "::error::stable has commits main lacks: merge stable into main with a merge commit first"
             exit 1
           fi
           gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
