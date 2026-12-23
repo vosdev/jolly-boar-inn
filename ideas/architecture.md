@@ -23,7 +23,7 @@ final. The licence is AGPL-3.0.
 ```
 Dockerfile, docker-compose.yml     three-stage image + data, logo, map; app + postgres:18 (+ .dev.yml, .data.yml)
 Makefile, .github/workflows/ci.yml all, setup, dev, lint, test, gen-*, import-suggestions, edit-packs,
-                                   edit-roster, rehash-questions, fetch-assets, logo, image, rooms, upgrade, deploy, loadtest(-smoke); CI: audit, loadtest, release; map.yml renders the map when its inputs change
+                                   edit-roster, rehash-questions, fetch-assets, logo, image, rooms, upgrade, deploy, loadtest(-smoke); CI: audit, loadtest, release; map.yml renders the map when its inputs change; stable.yml scans the stable branch weekly
 schema/                            question.schema.json (4), protocol.schema.json (6), modes.json (3)
 data/packs/                        prices (generated, ignored), examine, sample (stale), random_events/
 data/                              assets, pets, popular-items/-npcs, player-names, room-words
@@ -1086,8 +1086,14 @@ Right until it does (More/Less keeps `sample.json`'s five, which `live_packs` dr
   on drift. The client builds it in as `__APP_VERSION__` and shows `0.6` for `0.6.0`; the server
   sends it in `welcome`. The footer's version opens What's new from `/CHANGELOG.md`, which
   needs an entry for every version from 1.0.0 onward.
-- CI's `release` job tags `v<VERSION>` with a GitHub Release once the other jobs but `audit` pass,
-  and fails if `VERSION` went backwards. `/api/health` returns the version for the README badge. `make image` builds locally; no registry.
+- `stable` holds the newest release and its patches: security and serious bug fixes, never a
+  migration, whose number would clash with main's. Dependabot updates it as it does main, once a
+  week; a major bump on main goes there by hand if the old major gets no more fixes or no code
+  changes with it. `stable.yml` scans it weekly, since schedules run on main only.
+- A patch bumps `VERSION` on `stable`. Then, and before any release from main, `stable` is merged into main
+  with a merge commit, never a squash. After a main release, `git push origin v1.2.0:stable` moves it up.
+- CI's `release` job tags `v<VERSION>` on main or `stable` with a GitHub Release once the other jobs but `audit` pass,
+  and fails if `VERSION` went backwards or main lacks a commit of `stable`. `/api/health` returns the version for the README badge. `make image` builds locally; no registry.
 - A restart costs every room a reconnect, a reload and an open question (section 9). `make upgrade` checks out the newest tag, `make all` builds it, and `make deploy` runs
   `scripts/rooms.py` in the old container until no lobby or game has anyone connected (`DEPLOY_WAIT`, `FORCE=1`), then `docker compose up -d`.
 - Dependabot gathers every ecosystem's minor and patch updates into one PR, Mondays and Thursdays, which keeps

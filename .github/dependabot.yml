@@ -8,6 +8,10 @@ multi-ecosystem-groups:
     schedule:
       interval: cron
       cronjob: "0 6 * * 1,4"
+  stable-weekly:
+    schedule:
+      interval: cron
+      cronjob: "0 6 * * 1"
 
 # A compromised release is usually yanked within days; waiting three days keeps it off the
 # self-hosted runners, which run whatever an update PR installs.
@@ -60,6 +64,65 @@ updates:
   - package-ecosystem: docker-compose
     directory: /
     multi-ecosystem-group: twice-weekly
+    patterns: ["*"]
+    cooldown:
+      default-days: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # The same entries again for stable, the newest release and its patches (SECURITY.md). Its
+  # security updates arrive this way too: Dependabot opens security PRs for main only.
+  - package-ecosystem: uv
+    directory: /server
+    target-branch: stable
+    multi-ecosystem-group: stable-weekly
+    patterns: ["*"]
+    cooldown:
+      default-days: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /client
+    target-branch: stable
+    multi-ecosystem-group: stable-weekly
+    patterns: ["*"]
+    cooldown:
+      default-days: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: stable
+    multi-ecosystem-group: stable-weekly
+    patterns: ["*"]
+    cooldown:
+      default-days: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directories: ["/", "/.github/tools"]
+    target-branch: stable
+    multi-ecosystem-group: stable-weekly
+    patterns: ["*"]
+    cooldown:
+      default-days: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: python
+        update-types: ["version-update:semver-minor"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: stable
+    multi-ecosystem-group: stable-weekly
     patterns: ["*"]
     cooldown:
       default-days: 3
