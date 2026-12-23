@@ -28,7 +28,7 @@ Besides assets, some questions are dynamically generated based on Grand Exchange
 
 1. Make sure you have all the requirements present.
 
-2. Clone the git repository && cd
+2. Clone the git repository && cd, then `git checkout` the tag of the [latest release](https://github.com/vosdev/jolly-boar-inn/releases/latest)
 
 3. `cp .env.example .env`
 
@@ -48,7 +48,7 @@ Besides assets, some questions are dynamically generated based on Grand Exchange
 
 ## Update instructions
 
-1. `git pull`
+1. `make upgrade` to check out the latest release.
 2. `make all` to make sure all assets are up to date.
 3. `make deploy`
 
