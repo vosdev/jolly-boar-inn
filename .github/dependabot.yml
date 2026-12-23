@@ -46,7 +46,7 @@ updates:
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
-    directory: /
+    directories: ["/", "/.github/tools"]
     multi-ecosystem-group: twice-weekly
     patterns: ["*"]
     cooldown:

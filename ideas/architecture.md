@@ -1093,5 +1093,5 @@ CLAUDE.md has the bump rule.
 - A restart costs every room a reconnect, a reload and an open question (section 9). `make deploy` runs
   `scripts/rooms.py` in the old container until no lobby or game has anyone connected (`DEPLOY_WAIT`, `FORCE=1`), then `docker compose up -d`.
 - Dependabot gathers every ecosystem's minor and patch updates into one PR, Mondays and Thursdays, which keeps
-  the version: no bump, no changelog entry. CI fails on a high or critical known vulnerability in a lockfile or the image, or a secret in the image. Trivy's and gitleaks' versions are pinned in `ci.yml`; `trivy-bump.yml` opens the PR for a release three days old.
+  the version: no bump, no changelog entry. CI fails on a high or critical known vulnerability in a lockfile or the image, or a secret in the image. Trivy and gitleaks are pinned in `.github/tools/Dockerfile`, where Dependabot sees them.
 - CI's `secrets` job runs gitleaks with `.gitleaks.toml`, the defaults plus the test fixtures by path and value: a PR over its own commits, from its base, main and the weekly run over the whole history. A leak in history is fixed by rotating it, never by rewriting main.
