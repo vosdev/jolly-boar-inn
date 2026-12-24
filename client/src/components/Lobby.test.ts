@@ -800,6 +800,62 @@ describe('Lobby', () => {
       expect(sent).toEqual([])
     })
 
+    describe('while an edit is on its way', () => {
+      const box = () => screen.getByRole('checkbox', { name: 'More or Less' }) as HTMLInputElement
+      const pace = (label: string) =>
+        screen.getByRole('radio', { name: label, hidden: true }) as HTMLInputElement
+      const paced = (value: 'walk' | 'run' | 'teleport'): RoomView => ({
+        ...ROOM,
+        settings: { ...ROOM.settings, pace: value },
+      })
+      const told = async (room: RoomView, players = [HOST, WOOX]): Promise<void> => {
+        applyServerMessage({ t: 'room_updated', room: structuredClone(room), players })
+        await tick()
+      }
+
+      it('keeps it when somebody joins', async () => {
+        lobby([HOST, WOOX], NONE)
+        await screen.findByRole('checkbox', { name: 'More or Less' })
+        await fireEvent.click(box())
+        await told(NONE, [HOST, WOOX, { ...WOOX, id: 'c', display_name: 'Late' }])
+        expect(box().checked).toBe(true)
+
+        await vi.advanceTimersByTimeAsync(300)
+        expect(sent).toHaveLength(1)
+        await told(ROOM)
+        expect(box().checked).toBe(true)
+      })
+
+      it('puts the room’s game back when the edit is refused', async () => {
+        lobby([HOST, WOOX], NONE)
+        await screen.findByRole('checkbox', { name: 'More or Less' })
+        await fireEvent.click(box())
+        await vi.advanceTimersByTimeAsync(300)
+        applyServerMessage({ t: 'error', code: 'bad_value', message: 'no such round' })
+        await tick()
+        expect(box().checked).toBe(false)
+      })
+
+      it('takes over from another admin a game it only passed through', async () => {
+        lobby()
+        await fireEvent.click(pace('Walk'))
+        await fireEvent.click(pace('Teleport'))
+        await vi.advanceTimersByTimeAsync(300)
+        await told(paced('teleport'))
+        await told(paced('walk'))
+        expect(pace('Walk').checked).toBe(true)
+      })
+
+      it('ends on the game the room holds when another admin edits too', async () => {
+        lobby()
+        await fireEvent.click(pace('Teleport'))
+        await told(paced('walk'))
+        await vi.advanceTimersByTimeAsync(300)
+        await told(paced('teleport'))
+        expect(pace('Teleport').checked).toBe(true)
+      })
+    })
+
     it('holds Start until a round is picked', () => {
       lobby([HOST, WOOX], NONE)
       expect(document.querySelector('.start')).toHaveProperty('disabled', true)
