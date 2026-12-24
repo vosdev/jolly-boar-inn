@@ -2208,3 +2208,10 @@ describe('a theme with another sheet, picked in the room', () => {
     expect(words()).toContain('ABYSSAL')
   })
 })
+
+it('takes an invite’s key out of the address bar once the room answers', async () => {
+  history.replaceState(null, '', '/r/ABYSSAL#k=abc')
+  await arrive(welcome(roomView({})))
+  await waitFor(() => expect(location.hash).toBe(''))
+  expect(location.pathname).toBe('/r/ABYSSAL')
+})

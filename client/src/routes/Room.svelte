@@ -108,7 +108,16 @@
   import { listFor, prefetchVocab } from '../lib/vocab'
   import { RoomSocket, type ClosureReason } from '../lib/ws'
 
-  let { code, navigate }: { code: string; navigate: (to: string) => void } = $props()
+  let {
+    code,
+    navigate,
+    onstale,
+  }: {
+    code: string
+    navigate: (to: string) => void
+    /** The room never took the stored session, which is gone: it was for an earlier room by this word. */
+    onstale?: () => void
+  } = $props()
 
   let socket = $state<RoomSocket | null>(null)
   let departure = $state<{ reason: ClosureReason; detail: string } | null>(null)
@@ -123,9 +132,13 @@
       navigate(`/r/${code}`) // No session: the router sends us to Join instead.
       return
     }
+    let welcomed = false
     const live = new RoomSocket(code, session, {
       onMessage: (message) => {
-        if (message.t === 'welcome' && reloadIfStale(message.server_version)) return
+        if (message.t === 'welcome') {
+          if (reloadIfStale(message.server_version)) return
+          welcomed = true
+        }
         applyServerMessage(message)
       },
       onState: (state) => connection.set(state),
@@ -139,6 +152,10 @@
         // A session the room will not accept is worth nothing; drop it so the next
         // visit offers a fresh join rather than failing the same way forever.
         if (reason === 'bad_session' || reason === 'kicked') clearSession(code)
+        if (reason === 'bad_session' && !welcomed && onstale !== undefined) {
+          onstale()
+          return
+        }
         departure = { reason, detail }
       },
     })
@@ -210,12 +227,13 @@
           1000,
   )
   // A typed or shared link may be in any case; the address bar takes the server's
-  // spelling once the room answers, so a copied link reads as the word.
+  // spelling once the room answers, so a copied link reads as the word. An invite's key goes
+  // then too: App leaves it there in case the session is no good and Join needs it.
   $effect(() => {
     const spelled = $room?.code
     if (spelled === undefined || daily !== null || normalizeCode(spelled) !== code) return
     const path = `/r/${spelled}`
-    if (location.pathname !== path) history.replaceState(history.state, '', path + location.hash)
+    if (location.pathname + location.hash !== path) history.replaceState(history.state, '', path)
   })
   // Fetched as the question arrives rather than when its view mounts, so a question
   // spends its hold fetching the list instead of the first seconds of answering.

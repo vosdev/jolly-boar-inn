@@ -486,7 +486,7 @@ What the server withholds. The admin is a player with a flag; there is no admin 
 | Close | Meaning | Client |
 |---|---|---|
 | 4000 | a newer socket for the same player took over | stops |
-| 4001 | bad `hello`, after an `error` frame | stops |
+| 4001 | bad `hello`, after an `error` frame | stops; before any `welcome`, on to Join |
 | 4003 | kicked | stops |
 | 4004 | unknown, expired or deleted room; no `error` frame | stops |
 | 4008 | protocol error, after an `error` frame | stops |

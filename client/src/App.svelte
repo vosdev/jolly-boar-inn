@@ -247,8 +247,10 @@
   onMount(() => {
     // `/r/:code/admin` and its `#t=` fragment are both dead, so tidy the address bar
     // once rather than leave a spent link looking like it still means something.
-    // `/admin` reads its own fragment, and Join an invite link's `#k=`.
-    const invite = route.name === 'join' && keyFromHash(location.hash) !== null
+    // `/admin` reads its own fragment, and Join an invite link's `#k=`, which a room keeps
+    // until it takes the stored session, since Join is next when it does not.
+    const invite =
+      (route.name === 'join' || route.name === 'room') && keyFromHash(location.hash) !== null
     if (
       route.name !== 'create' &&
       route.name !== 'history' &&
@@ -360,7 +362,7 @@
         {/key}
       {:else}
         {#key route.code}
-          <Room code={route.code} {navigate} />
+          <Room code={route.code} {navigate} onstale={() => (route = resolve(currentPath()))} />
         {/key}
       {/if}
     </div>
