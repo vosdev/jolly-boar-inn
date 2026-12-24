@@ -130,6 +130,12 @@
     return avatarArt(petAt(id, room.current, me.current, saved.current)).url
   }
 
+  /**
+   * Yours as a value of its own: whoever else connects or drops changes `players`, and a pin
+   * drawn again for that would leave the finger dragging it, or the press on Lock in.
+   */
+  const myArt = $derived(art(myId))
+
   const nameOf = (id: string): string =>
     room.current.find((player) => player.id === id)?.display_name ?? '?'
 
@@ -241,7 +247,7 @@
       : mine.map((at, index) => ({
           id: pinId(index),
           at,
-          art: art(myId),
+          art: myArt,
           tone: 'you' as const,
           movable,
           action: movable && full && index === last ? 'Lock in' : undefined,
