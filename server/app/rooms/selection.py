@@ -190,8 +190,9 @@ def place_random_events(
 
     **Who.** A host's question that names its NPC gets that NPC, even one another question
     already named. Every other face is drawn from the NPCs the room has not seen yet, then
-    from the least seen, and never the face of the event just before or just after it: a
-    face the host named counts as seen from the start, so the draw does not spend it early.
+    from the least seen, and never the face of the event just before or just after it, nor of
+    a question beside it: a face the host named, or one asking in a round of the NPCs' own
+    questions, counts as seen from the start, so the draw does not spend it early.
     A host's question may be asked by anyone on the roster; an NPC's own question comes
     with its NPC, so for a pack slot the face and the question are drawn together, from the
     NPCs with questions left, among those not in ``played`` while there are any.
@@ -212,11 +213,14 @@ def place_random_events(
     left = list(events)
 
     seen = Counter(q["random_event"] for q in custom if q.get("random_event") is not None)
+    seen.update(q["random_event"] for r in rounds for q in r.questions if q.get("random_event"))
     placed: dict[_Slot, dict[str, Any]] = {}
     previous: str | None = None
     for index, slot in enumerate(slots):
         following = asked.get(slots[index + 1]) if index + 1 < len(slots) else None
         avoid = {previous, following.get("random_event") if following is not None else None}
+        beside = rounds[slot.round].questions[slot.after : slot.after + 2]
+        avoid |= {q.get("random_event") for q in beside}
         question = asked[slot]
         if question is not None and question.get("random_event") is not None:
             face = question["random_event"]
@@ -282,23 +286,23 @@ def _npc_question(
     """Draw an NPC's own question for a slot, and take it out of ``left``.
 
     The face comes first: of the NPCs with questions left, the least seen outside
-    ``avoid``. The type preference only chooses among those, so it can never bring a face
-    back while a fresher one is waiting. ``left`` is already shuffled, so the first
-    question that fits is a random one.
+    ``avoid``. The type preference chooses among that NPC's questions, never the NPC: in a
+    round of every trivia type, only one NPC asks another, and would ask in every game. An NPC
+    with one type alone, and the round's at that, waits until nobody else is left. ``left``
+    is already shuffled, so the first question that fits is a random one.
     """
     fresh = [q for q in left if q["id"] not in played and q["random_event"] not in avoid]
     pool = fresh or left
     npcs = sorted({q["random_event"] for q in pool} - avoid)
     if not npcs:
         return None
+    asks: dict[str, set[str]] = {npc: set() for npc in npcs}
+    for q in pool:
+        if q["random_event"] in asks:
+            asks[q["random_event"]].add(q["type"])
+    npcs = [n for n in npcs if len(asks[n]) > 1 or not asks[n] <= interrupted_types] or npcs
     fewest = min(seen[npc] for npc in npcs)
-    freshest = [npc for npc in npcs if seen[npc] == fewest]
-    different = [
-        npc
-        for npc in freshest
-        if any(q["random_event"] == npc and q["type"] not in interrupted_types for q in pool)
-    ]
-    npc = rng.choice(different or freshest)
+    npc = rng.choice([npc for npc in npcs if seen[npc] == fewest])
     theirs = [q for q in pool if q["random_event"] == npc]
     question = next((q for q in theirs if q["type"] not in interrupted_types), theirs[0])
     left.remove(question)

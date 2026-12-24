@@ -13,6 +13,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from app.modes import drawable
 from app.questions import schema
 from app.questions.submission import Submission
 from app.questions.types import (
@@ -271,6 +272,14 @@ def test_an_icon_field_shows_its_picture_and_never_its_asset() -> None:
     ]
 
 
+def test_a_question_is_drawn_only_with_the_pictures_of_its_wordless_fields() -> None:
+    payload = {**EXAMPLE, "fields": [{"icon": "item:1"}, {"icon": "item:2", "text": "Bow"}]}
+    question = {"mode": "drop_table", "type": "matching", "payload": payload}
+    assert not drawable(question, ())
+    assert not drawable(question, {"item:2"})
+    assert drawable(question, {"item:1"})
+
+
 def test_the_reveal_adds_details_and_each_field_s_option_as_a_shown_position() -> None:
     p = EXAMPLE["payload"]
     revealed = matching.reveal(p)
@@ -357,10 +366,10 @@ def test_answer_and_reveal_seconds_follow_the_fields_and_the_pace(
 
 @pytest.fixture
 def matching_round(app: FastAPI, client: TestClient) -> Iterator[str]:
-    """A round of the icon question, as a pack's, with two of its three pictures built."""
+    """A round of the icon question, as a pack's, with only the named drop's picture missing."""
     question = {"id": "q_matching_icons", "type": "matching", "source": "pack", "tags": []}
     question["payload"] = ICONS
-    app.state.rooms.pictures = {"item:4151": WHIP, "item:12004": HAMMER}
+    app.state.rooms.pictures = {"item:4151": WHIP, "item:13576": HAMMER}
     yield from stub_mode(app, "matching_round", "matching", [question])
 
 
@@ -373,8 +382,8 @@ def test_a_question_plays_end_to_end(table, matching_round: str, db) -> None:
     assert all(view == views[0] for view in views)
     assert views[0]["fields"] == [
         {"picture": WHIP},
-        {},
-        {"text": "Kraken tentacle", "picture": HAMMER},
+        {"picture": HAMMER},
+        {"text": "Kraken tentacle"},
         {"text": "Basilisk jaw"},
     ]
     assert not any(

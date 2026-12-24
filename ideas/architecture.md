@@ -225,7 +225,7 @@ server's Pydantic models and the client's TS types are derived by hand and teste
 | `number_slider` | an integer on the slider's track, in `[min, max]` | by distance (section 8) |
 | `pick_from_list` | an entry id of the question's vocabulary | 1 or 0 |
 | `pick_all_that_apply` | distinct shown positions, sorted, at least one; exactly `picks` if set | right share − wrong share, at least 0; with `picks`, right picks ÷ options right or picked |
-| `ordering` | shown positions, first end first: all, or `picks` of them | per place: 1 for its rank; with `picks`, ½ for another picked one |
+| `ordering` | shown positions, first end first: all, or `picks` of them | by swaps (§8); with `picks`, per place: 1 for its rank, ½ for another picked one |
 | `matching` | a shown option position per field, in field order, distinct unless `bins` | right fields ÷ fields |
 | `map_pin` | a list of `{x, y}` in game tiles, one per target, inside `bounds` or the surface | mean of each pin's credit, at the pairing that scores best (section 8) |
 | `picture_pin` | one `{x, y}`, fractions 0..1 of the picture's width and height; on a grid its cell's middle | by distance from the box (section 8), or 1 or 0 on a grid |
@@ -323,10 +323,10 @@ Random events:
   question that is not its round's last, so an event never opens the game or a round.
 - The host's questions take slots in order. More than the slot count refuses the start, naming the
   count, the limit and the frequency, because a silent drop would surface mid-game.
-- Other slots take an NPC's own question, drawn with its face, preferring a type the interrupted
-  round does not play. A slot stays empty only when nothing qualifies.
+- Other slots draw a face, then one of its own questions, preferring a type the interrupted round
+  does not play; an NPC with only the round's type waits. A slot stays empty only when nothing qualifies.
 - Faces: a named NPC asks its question. Others come from the unseen NPCs, then the least seen, never
-  next to the same face. An NPC with no file yet only asks host questions; Certer never does.
+  next to the same face, a round's own NPC questions included. An NPC with no file yet only asks host questions; Certer never does.
 - `MAX_QUESTIONS_PER_ROOM` (100) counts events.
 
 Writing an NPC's questions:

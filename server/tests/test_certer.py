@@ -9,9 +9,11 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+import pytest
+
 from app.config import REPO_ROOT
 from app.daily import draw
-from app.modes import MODES, drawable, steps_of
+from app.modes import MODES, TILES, drawable, round_modes, steps_of
 from app.questions.packs import EVENT_MODE, Pack, load_packs
 from app.questions.schema import event_errors
 from app.questions.types.scoring import Scoring
@@ -30,11 +32,18 @@ from fetch_assets import MANIFEST, load_manifest  # noqa: E402
 
 FILE = REPO_ROOT / "data" / "packs" / "random_events" / "certer.json"
 DAY = date(2026, 12, 1)
+_PICTURES = ("image", "screenshot")
 
 
 def roster() -> list[dict[str, Any]]:
     path = REPO_ROOT / "data" / "popular-items.json"
     return json.loads(path.read_text(encoding="utf-8"))["items"]
+
+
+def pictured(packs: list[Pack]) -> set[str]:
+    """Every picture a pack question names, and the map: a complete install's."""
+    named = {q["payload"].get(key) for p in packs for q in p.questions for key in _PICTURES}
+    return {TILES, *(asset for asset in named if asset is not None)}
 
 
 def certer(n: int) -> dict[str, Any]:
@@ -134,6 +143,34 @@ def test_random_events_only_draws_an_npc_before_a_question() -> None:
         (round_,) = select([pack], [], settings, random.Random(seed), pictures)
         asked.update(q["random_event"] for q in round_.questions)
     assert asked["certer"] / asked.total() < 0.35
+
+
+@pytest.mark.parametrize(
+    "mode", [m.id for m in round_modes() if len(m.types) >= 7 and m.pool is None]
+)
+def test_no_npc_asks_most_events_of_a_round_that_plays_every_trivia_type(mode: str) -> None:
+    """Certer's is the only type such a round does not play, which must not make him its host."""
+    packs = load_packs(PACKS_DIR)
+    settings = RoomSettings.model_validate({"modes": [{"mode": mode, "questions": 10}]})
+    pictures = pictured(packs)
+    asked = Counter(
+        q["random_event"]
+        for seed in range(150)
+        for round_ in select(packs, [], settings, random.Random(seed), pictures)
+        for q in round_.questions
+        if q["mode"] == EVENT_MODE
+    )
+    assert asked.total() == 150
+    assert max(asked.values()) / asked.total() < 0.15
+
+
+@pytest.mark.parametrize("mode", ["pixel_hunt", "riddles_of_the_sphinx"])
+def test_certer_stays_out_of_rounds_that_play_his_one_type(mode: str) -> None:
+    packs = load_packs(PACKS_DIR)
+    settings = RoomSettings.model_validate({"modes": [{"mode": mode, "questions": 10}]})
+    for seed in range(60):
+        for round_ in select(packs, [], settings, random.Random(seed), pictured(packs)):
+            assert "certer" not in [q.get("random_event") for q in round_.questions]
 
 
 def test_the_daily_draws_an_npc_before_a_question() -> None:
