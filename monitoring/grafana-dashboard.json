@@ -8,12 +8,224 @@
   "links": [],
   "panels": [
     {
+      "id": 27,
+      "type": "row",
+      "title": "Server",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "panels": []
+    },
+    {
+      "id": 28,
+      "type": "stat",
+      "title": "Players Online",
+      "description": "Connected players across all rooms, now.",
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
       "fieldConfig": {
-        "defaults": { "unit": "short" },
+        "defaults": {
+          "noValue": "0",
+          "color": { "mode": "fixed", "fixedColor": "blue" }
+        },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "jbi_players_connected",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "type": "stat",
+      "title": "Rooms",
+      "description": "Rooms in memory, now.",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0",
+          "color": { "mode": "fixed", "fixedColor": "purple" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(jbi_rooms)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "stat",
+      "title": "Games Ended",
+      "description": "Games ended in the selected time range, whatever the outcome.",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "0",
+          "color": { "mode": "fixed", "fixedColor": "text" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(jbi_games_total[$__range]))",
+          "instant": true,
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "stat",
+      "title": "Server Errors",
+      "description": "Share of HTTP requests answered with a 5xx in the selected time range. Red from 2%, like the alert.",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "noValue": "0",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 0.02 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "(sum(increase(jbi_http_requests_total{status=~\"5..\"}[$__range])) or vector(0)) / clamp_min(sum(increase(jbi_http_requests_total[$__range])), 1)",
+          "instant": true,
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "stat",
+      "title": "HTTP p95",
+      "description": "95% of HTTP requests in the selected time range were at least this fast.",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "0",
+          "color": { "mode": "fixed", "fixedColor": "text" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(jbi_http_request_duration_seconds_bucket[$__range])))",
+          "instant": true,
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "stat",
+      "title": "Event Loop Lag p99",
+      "description": "How late the server wakes up, for all rooms at once, in the selected time range. Red from 100 ms, like the alert.",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "0",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 0.1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(jbi_event_loop_lag_seconds_bucket[$__range])))",
+          "instant": true,
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 5 },
       "id": 1,
       "title": "Rooms in Memory",
       "type": "timeseries",
@@ -33,10 +245,36 @@
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
       "fieldConfig": {
-        "defaults": { "unit": "short" },
-        "overrides": []
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "players connected" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "blue" }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "websockets" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "purple" }
+              }
+            ]
+          }
+        ]
       },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 5 },
       "id": 2,
       "title": "Connections & Players",
       "type": "timeseries",
@@ -56,10 +294,47 @@
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
       "fieldConfig": {
-        "defaults": { "unit": "short" },
-        "overrides": []
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "fullest room" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "blue" }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "cap" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "red" }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": { "fill": "dash", "dash": [
+  8,
+  6
+] }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
       },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 5 },
       "id": 3,
       "title": "Fullest Room vs Cap",
       "type": "timeseries",
@@ -79,10 +354,27 @@
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
       "fieldConfig": {
-        "defaults": { "unit": "reqps" },
-        "overrides": []
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "/\\(5..\\)$/" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "red" }
+              }
+            ]
+          }
+        ]
       },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 13 },
       "id": 4,
       "title": "HTTP Requests by Route & Status",
       "type": "timeseries",
@@ -97,10 +389,17 @@
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
       "fieldConfig": {
-        "defaults": { "unit": "s" },
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 13 },
       "id": 5,
       "title": "HTTP p95 Latency by Route",
       "type": "timeseries",
@@ -115,10 +414,34 @@
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
       "fieldConfig": {
-        "defaults": { "unit": "ops" },
-        "overrides": []
+        "defaults": {
+          "unit": "ops",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "/^disconnect/" },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": { "fill": "dash", "dash": [
+  8,
+  6
+] }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
       },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 16 },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 21 },
       "id": 6,
       "title": "Websocket Messages & Disconnects",
       "type": "timeseries",
@@ -138,10 +461,17 @@
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
       "fieldConfig": {
-        "defaults": { "unit": "ops" },
+        "defaults": {
+          "unit": "ops",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 16 },
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 21 },
       "id": 7,
       "title": "Rate Limited Requests",
       "type": "timeseries",
@@ -156,12 +486,38 @@
     {
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
       "fieldConfig": {
-        "defaults": { "unit": "short" },
-        "overrides": []
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "pool size" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "blue" }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "pool idle" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "green" }
+              }
+            ]
+          }
+        ]
       },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 16 },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 21 },
       "id": 8,
-      "title": "Database Pool & Games (1h increase)",
+      "title": "Database Pool",
       "type": "timeseries",
       "targets": [
         {
@@ -173,11 +529,34 @@
           "expr": "jbi_db_pool_idle",
           "legendFormat": "pool idle",
           "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "timeseries",
+      "title": "Games Ended per Hour",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 21 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "stacking": { "mode": "normal" }
+          }
         },
+        "overrides": []
+      },
+      "targets": [
         {
-          "expr": "increase(jbi_games_total[1h])",
-          "legendFormat": "games {{outcome}} (1h)",
-          "refId": "C"
+          "expr": "sum by (outcome) (increase(jbi_games_total[1h]))",
+          "legendFormat": "{{outcome}}",
+          "refId": "A",
+          "interval": "1h"
         }
       ]
     },
@@ -186,7 +565,12 @@
       "fieldConfig": {
         "defaults": {
           "unit": "s",
-          "custom": { "thresholdsStyle": { "mode": "line" } },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "thresholdsStyle": { "mode": "line" }
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -195,16 +579,56 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "p50" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "green" }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "p95" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "orange" }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "p99" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "red" }
+              }
+            ]
+          }
+        ]
       },
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 24 },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 29 },
       "id": 9,
       "title": "Event Loop Lag (alert at p99 100 ms)",
       "type": "timeseries",
       "targets": [
-        { "expr": "histogram_quantile(0.5, sum by (le) (rate(jbi_event_loop_lag_seconds_bucket[5m])))", "legendFormat": "p50", "refId": "A" },
-        { "expr": "histogram_quantile(0.95, sum by (le) (rate(jbi_event_loop_lag_seconds_bucket[5m])))", "legendFormat": "p95", "refId": "B" },
-        { "expr": "histogram_quantile(0.99, sum by (le) (rate(jbi_event_loop_lag_seconds_bucket[5m])))", "legendFormat": "p99", "refId": "C" }
+        {
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(jbi_event_loop_lag_seconds_bucket[5m])))",
+          "legendFormat": "p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(jbi_event_loop_lag_seconds_bucket[5m])))",
+          "legendFormat": "p95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(jbi_event_loop_lag_seconds_bucket[5m])))",
+          "legendFormat": "p99",
+          "refId": "C"
+        }
       ]
     },
     {
@@ -212,15 +636,344 @@
       "type": "row",
       "title": "Players' Browsers (Faro)",
       "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 32 },
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 37 },
       "panels": []
+    },
+    {
+      "id": 19,
+      "type": "stat",
+      "title": "Page Loads",
+      "description": "Pages opened in the selected time range. Joining a room and playing don't count.",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "gridPos": { "h": 3, "w": 4, "x": 0, "y": 38 },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0",
+          "color": { "mode": "fixed", "fixedColor": "blue" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and ttfb!=\"\" [$__range]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "Errors",
+      "description": "Browser errors in the selected time range.",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "gridPos": { "h": 3, "w": 4, "x": 0, "y": 41 },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({service_name=\"jolly-boar-inn\"} | logfmt | kind=\"exception\" [$__range]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "gauge",
+      "title": "TTFB: First Byte",
+      "description": "75% of page loads in the selected time range were at or below this. Good < 800 ms, poor > 1.8 s.",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "gridPos": { "h": 6, "w": 4, "x": 4, "y": 38 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ms",
+          "decimals": 0,
+          "min": 0,
+          "max": 2700,
+          "noValue": "No data",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 800 },
+              { "color": "red", "value": 1800 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.75, {service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and ttfb!=\"\" | unwrap ttfb | __error__=\"\" [$__range]) by ()",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "gauge",
+      "title": "FCP: First Paint",
+      "description": "75% of page loads in the selected time range were at or below this. Good < 1.8 s, poor > 3 s.",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "gridPos": { "h": 6, "w": 4, "x": 8, "y": 38 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "max": 4500,
+          "noValue": "No data",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1800 },
+              { "color": "red", "value": 3000 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.75, {service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and fcp!=\"\" | unwrap fcp | __error__=\"\" [$__range]) by ()",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "gauge",
+      "title": "LCP: Looks Loaded",
+      "description": "75% of page loads in the selected time range were at or below this. Good < 2.5 s, poor > 4 s.",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "gridPos": { "h": 6, "w": 4, "x": 12, "y": 38 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "max": 6000,
+          "noValue": "No data",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 2500 },
+              { "color": "red", "value": 4000 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.75, {service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and lcp!=\"\" | unwrap lcp | __error__=\"\" [$__range]) by ()",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "gauge",
+      "title": "INP: Tap Response",
+      "description": "75% of visits in the selected time range were at or below this. Good < 200 ms, poor > 500 ms.",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "gridPos": { "h": 6, "w": 4, "x": 16, "y": 38 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "max": 750,
+          "noValue": "No data",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 200 },
+              { "color": "red", "value": 500 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.75, {service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and inp!=\"\" | unwrap inp | __error__=\"\" [$__range]) by ()",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "type": "gauge",
+      "title": "CLS: Layout Shift",
+      "description": "75% of visits in the selected time range were at or below this. Good < 0.1, poor > 0.25.",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "gridPos": { "h": 6, "w": 4, "x": 20, "y": 38 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "min": 0,
+          "max": 0.4,
+          "noValue": "No data",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0.1 },
+              { "color": "red", "value": 0.25 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.75, {service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and cls!=\"\" | unwrap cls | __error__=\"\" [$__range]) by ()",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "Page Loads & Errors",
+      "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+      "interval": "10m",
+      "gridPos": { "h": 8, "w": 20, "x": 4, "y": 44 },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "stacking": { "mode": "normal" }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Errors" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "red" }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Page Loads" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "blue" }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({service_name=\"jolly-boar-inn\"} | logfmt | kind=\"exception\" [$__interval]))",
+          "legendFormat": "Errors",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(count_over_time({service_name=\"jolly-boar-inn\"} | logfmt | kind=\"measurement\" and type=\"web-vitals\" and ttfb!=\"\" [$__interval]))",
+          "legendFormat": "Page Loads",
+          "refId": "B"
+        }
+      ]
     },
     {
       "id": 11,
       "type": "stat",
       "title": "Browser Sessions",
       "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
-      "gridPos": { "h": 8, "w": 4, "x": 0, "y": 33 },
+      "gridPos": { "h": 8, "w": 4, "x": 0, "y": 44 },
       "options": {
         "reduceOptions": {
           "calcs": ["lastNotNull"],
@@ -242,7 +995,7 @@
       "title": "Browser Errors by Version",
       "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
       "interval": "10m",
-      "gridPos": { "h": 8, "w": 12, "x": 4, "y": 33 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 52 },
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -267,7 +1020,7 @@
       "title": "Browser Errors by Browser",
       "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
       "interval": "10m",
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 33 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 52 },
       "options": {
         "legend": {
           "displayMode": "table",
@@ -294,7 +1047,7 @@
       "type": "table",
       "title": "Most Frequent Browser Errors",
       "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
-      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 41 },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 60 },
       "targets": [
         {
           "expr": "topk(10, sum by (type, value) (count_over_time({service_name=\"jolly-boar-inn\"} | logfmt | kind=\"exception\" [$__range])))",
@@ -327,7 +1080,7 @@
       "type": "logs",
       "title": "Recent Browser Errors",
       "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
-      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 41 },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 60 },
       "options": {
         "showTime": true,
         "wrapLogMessage": true,
@@ -348,7 +1101,7 @@
       "description": "Measured once per tab, when a page opens: joining a room and playing don't count. 75% of page loads were at or below each line.\n\n- **TTFB**: until the first byte arrives (network, Cloudflare, server). Good < 800 ms, poor > 1.8 s.\n- **FCP**: until the first text or image shows. Good < 1.8 s, poor > 3 s.\n- **LCP**: until the largest element is drawn, when the page looks loaded. Good < 2.5 s, poor > 4 s.",
       "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
       "interval": "10m",
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 51 },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 70 },
       "fieldConfig": {
         "defaults": {
           "unit": "ms",
@@ -381,7 +1134,7 @@
       "description": "**INP**: from a tap or click until the screen visibly responds, the slowest in a visit, so it covers answering, Ready and the lobby. Sent when the tab is hidden or closed, so it arrives late. 75% of visits were at or below the line. Good < 200 ms, poor > 500 ms.",
       "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
       "interval": "10m",
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 51 },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 70 },
       "fieldConfig": {
         "defaults": {
           "unit": "ms",
@@ -415,7 +1168,7 @@
       "description": "**CLS**: how far things jump while a player looks, such as a picture pushing the answers down. A score, not a time. 75% of visits were at or below the line. Good < 0.1, poor > 0.25.",
       "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
       "interval": "10m",
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 51 },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 70 },
       "fieldConfig": {
         "defaults": {
           "unit": "none",
