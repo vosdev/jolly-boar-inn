@@ -4,13 +4,13 @@ A close adds to its question's row inside the transaction that writes ``answers.
 so a close that rolls back adds nothing. It sums credit, not points: speed buckets and team
 games would skew points. Only hand-written pack questions count, the NPCs' included: no
 host or voided question, and no price mode, whose pack is regenerated from the roster.
-Admins' answers and the Book of Knowledge's are left out, and so is a close with fewer than
-two other players, since a solo player learns the questions by repeating them. A daily
-room's one player counts while connected: a daily is played once, so each answer is a first
-sight.
+Admins' answers are left out, and so are those an item made easier: the Book of Knowledge's
+and a Ring of wealth wearer's with options gone. So is a close with fewer than two others,
+since a solo player learns the questions by repeating them. A daily room's one player counts
+while connected: a daily is played once, so each answer is a first sight.
 """
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Set
 from typing import Any
 from uuid import UUID
 
@@ -35,24 +35,31 @@ def counts(question: RoomQuestion) -> bool:
     )
 
 
-def players(room: Room, question: RoomQuestion, credit: Mapping[UUID, float]) -> set[UUID]:
-    """Who a close of ``question`` counts, answered or not; nobody if it counts not at all."""
+def players(
+    room: Room, question: RoomQuestion, credit: Mapping[UUID, float], helped: Set[UUID]
+) -> set[UUID]:
+    """Who a close of ``question`` counts, answered or not; nobody if it counts not at all.
+
+    ``helped`` had an item answer it or make it easier: neither an answer of theirs nor a miss.
+    """
     if not counts(question):
         return set()
     present = {pid for pid in room.sockets if room.can_answer(question, pid)} | set(credit)
-    # The Book of Knowledge answered for them: neither an answer of theirs nor a miss.
-    booked = {pid for pid, answer in question.answers.items() if answer.by_book}
-    counted = {pid for pid in present - booked if not room.is_admin(pid)}
+    counted = {pid for pid in present - helped if not room.is_admin(pid)}
     if len(counted) < (1 if room.daily is not None else MIN_PLAYERS):
         return set()
     return counted
 
 
 async def record(
-    conn: asyncpg.Connection, room: Room, question: RoomQuestion, credit: Mapping[UUID, float]
+    conn: asyncpg.Connection,
+    room: Room,
+    question: RoomQuestion,
+    credit: Mapping[UUID, float],
+    helped: Set[UUID],
 ) -> None:
     """Add a graded close's answers, with ``credit`` per player who answered, to its row."""
-    counted = players(room, question, credit)
+    counted = players(room, question, credit, helped)
     if not counted:
         return
     got = [credit[pid] for pid in counted if pid in credit]

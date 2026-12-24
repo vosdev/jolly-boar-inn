@@ -909,7 +909,7 @@ key into them, so cleanup leaves it.
 - `question_stats` (`app/question_stats.py`), also outside the cascade, sums per content id how
   players do on hand-written pack questions, the NPCs' included (not host, price modes or
   voided), in the close's transaction: `answers`, `credit_sum` (credit, not points), `correct`,
-  `unanswered` and `games`. Admins' and the Book's answers are left out; a close with fewer than two other
+  `unanswered` and `games`. Admins', the Book's and shortened (Ring of wealth) answers are left out; a close with fewer than two other
   players adds nothing, but a daily room's one player counts while connected. A payload edit changes the id, so its numbers restart.
   `/api/admin/questions/stats?mode=…` (every editable mode without one) returns each pack
   question whole with its totals, zeros if never counted; a row for an id the packs lost is
