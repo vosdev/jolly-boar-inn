@@ -1201,10 +1201,11 @@ def test_an_answer_that_waited_out_a_kick_is_excluded_not_a_database_error(game,
     admin = room.players[UUID(game.admin.id)]
     kicked = room.players[UUID(game.players[0].id)]
     question_id = str(game.question(0).id)
+    value, outbox = game.right(0), room.sockets[kicked.id]
 
     call(game.client, manager.kick, game.code, admin, kicked.id)
     with pytest.raises(Excluded, match="no longer in this room"):
-        call(game.client, manager.submit_answer, game.code, kicked, question_id, game.right(0))
+        call(game.client, manager.submit_answer, game.code, kicked, outbox, question_id, value)
     assert db("select * from answers") == []
 
 

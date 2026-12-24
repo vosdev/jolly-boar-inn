@@ -1,8 +1,8 @@
 """``RoomHost``: what ``RoomManager``'s mixins may use of ``self``.
 
-``Joins``, ``Lobby``, ``Loop`` and ``DailyRooms`` call one another and ``state.py`` through
-``self``, and only the assembled ``RoomManager`` has all of it. Declaring that surface once
-lets the type checker hold each mixin to it, so a renamed helper or a changed signature
+``Joins``, ``Lobby``, ``Loop``, ``DailyRooms`` and ``Emotes`` call one another and ``state.py``
+through ``self``, and only the assembled ``RoomManager`` has all of it. Declaring that surface
+once lets the type checker hold each mixin to it, so a renamed helper or a changed signature
 fails ``make lint`` rather than whichever test happens to reach the call.
 """
 

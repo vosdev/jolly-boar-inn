@@ -35,6 +35,7 @@ from datetime import UTC, datetime
 from typing import Any, get_args
 from urllib.parse import urlsplit
 
+import asyncpg
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
@@ -381,15 +382,22 @@ async def _serve(
             return
         metrics.WS_MESSAGES.labels(type=message.t).inc()
         try:
-            reply = await _dispatch(manager, code, player, message)
+            reply = await _dispatch(manager, outbox, code, player, message)
         except ApiError as exc:
+            if exc.status >= 500:  # the database is away
+                log.warning("room %s: %s failed: %s", code, message.t, exc.message)
+                if outbox.close(CLOSE_INTERNAL, "server error, reconnect"):
+                    metrics.WS_DISCONNECTS.labels(reason="internal_error").inc()
+                return
             reply = protocol.Error(code=_error_code(exc), message=exc.message)
-        except Exception:
+        except Exception as exc:
             # The room's memory is as it was, since every write comes first; a fresh welcome
             # is what the client needs, so it is closed to reconnect for one.
             log.exception("room %s: %s from %s failed", code, message.t, player.id)
             if outbox.close(CLOSE_INTERNAL, "server error, reconnect"):
                 metrics.WS_DISCONNECTS.labels(reason="internal_error").inc()
+            if isinstance(exc, (asyncpg.PostgresError, asyncpg.InterfaceError, OSError)):
+                await manager.reload_unless_playing(code)
             return
         replies = reply if isinstance(reply, tuple) else () if reply is None else (reply,)
         if not all(outbox.put(each.model_dump(mode="json")) for each in replies):
@@ -397,7 +405,11 @@ async def _serve(
 
 
 async def _dispatch(
-    manager: RoomManager, code: str, player: Player, message: protocol.ClientMessage
+    manager: RoomManager,
+    outbox: Outbox,
+    code: str,
+    player: Player,
+    message: protocol.ClientMessage,
 ) -> protocol.ServerMessage | tuple[protocol.ServerMessage, ...] | None:
     """Run one client message. ``None`` when the broadcasts say everything there is."""
     match message:
@@ -405,13 +417,13 @@ async def _dispatch(
             return protocol.Pong(server_time=datetime.now(UTC))
         case protocol.Answer():
             how, band, (answered, of) = await manager.submit_answer(
-                code, player, message.question_id, message.value
+                code, player, outbox, message.question_id, message.value
             )
             return protocol.AnswerAck(
                 question_id=message.question_id, scoring=how, band=band, answered=answered, of=of
             )
         case protocol.UseItem():
-            item, ack = await manager.use_item(code, player, message.question_id)
+            item, ack = await manager.use_item(code, player, outbox, message.question_id)
             used = protocol.ItemUsed(question_id=message.question_id, item=item)
             if ack is None:
                 return used

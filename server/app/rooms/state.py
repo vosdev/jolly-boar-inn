@@ -44,6 +44,7 @@ from starlette.websockets import WebSocket
 from app import metrics
 from app.config import APP_VERSION, Settings
 from app.daily import number_of
+from app.errors import ApiError
 from app.modes import MODES
 from app.questions.packs import Pack
 from app.questions.types import TYPES, grace_of
@@ -231,12 +232,12 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
         higher = {metric: value for metric, value in now.items() if value > known.get(metric, 0)}
         if not higher:
             return
-        pool = await self._pool()
         try:
+            pool = await self._pool()
             async with pool.acquire() as conn, conn.transaction():
                 for metric, value in higher.items():
                     await peak(conn, metric, value)
-        except asyncpg.PostgresError, OSError:
+        except asyncpg.PostgresError, OSError, ApiError:
             # A counter must never cost a player the connection they just made.
             log.exception("could not count today's peaks")
             return
@@ -493,6 +494,16 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
         for outbox in sockets:
             if outbox.close(CLOSE_RESTART, "room restarted, reconnect"):
                 metrics.WS_DISCONNECTS.labels(reason="room_restarted").inc()
+
+    async def reload_unless_playing(self, code: str) -> None:
+        """Drop a room whose command failed in the database, unless a game is on.
+
+        A COMMIT whose reply was lost leaves Postgres ahead of memory, and a lobby Postgres
+        says has started could never be started. The reconnects load what Postgres has.
+        """
+        room = self.rooms.get(code.upper())
+        if room is not None and room.status != "playing":
+            await self._restart(room)
 
     # --- Removal --------------------------------------------------------------------
 
@@ -1036,7 +1047,7 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
         return settings, questions
 
     async def submit_answer(
-        self, code: str, player: Player, question_id: str, value: Any
+        self, code: str, player: Player, outbox: Outbox, question_id: str, value: Any
     ) -> tuple[Scoring, int | None, tuple[int, int]]:
         """Store one answer and return how the question is scored, its band there, and
         the room's answer count with it in.
@@ -1061,10 +1072,7 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
         pool = await self._pool()
         async with self._locked(code):
             room = await self._room(code)
-            # A kick that held the lock while this waited has deleted the player's row,
-            # and the insert below would fail on its foreign key.
-            if player.id not in room.players:
-                raise Excluded("you are no longer in this room")
+            _check_current(room, player, outbox)
             question = _taking(room, question_id, arrived)
             if player.id in question.answers:
                 raise AlreadyAnswered("you have already answered this question")
@@ -1099,7 +1107,7 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
         return how, band, count
 
     async def use_item(
-        self, code: str, player: Player, question_id: str
+        self, code: str, player: Player, outbox: Outbox, question_id: str
     ) -> tuple[str, tuple[Scoring, int | None, tuple[int, int]] | None]:
         """Use the player's item on the open question; returns the item, and for the Book of
         Knowledge how its answer is scored, its band and the room's count, as an answer's.
@@ -1117,8 +1125,7 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
         pool = await self._pool()
         async with self._locked(code):
             room = await self._room(code)
-            if player.id not in room.players:
-                raise Excluded("you are no longer in this room")
+            _check_current(room, player, outbox)
             question = _taking(room, question_id, arrived)
             worn = room.players[player.id].item
             segment = room.current_segment
@@ -1301,6 +1308,16 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
             for outbox in room.sockets.values():
                 outbox.cancel()
         await asyncio.gather(*timers, return_exceptions=True)
+
+
+def _check_current(room: Room, player: Player, outbox: Outbox) -> None:
+    """Refuse a frame whose sender was kicked or replaced while it waited for the lock.
+
+    A kick has deleted the player's row, so an insert would fail on its foreign key. A newer
+    socket was welcomed without this answer, and would never hear that it counts.
+    """
+    if room.sockets.get(player.id) is not outbox:
+        raise Excluded("you are no longer in this room on this connection")
 
 
 def _taking(room: Room, question_id: str, arrived: float) -> RoomQuestion:

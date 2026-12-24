@@ -119,6 +119,31 @@ def test_ending_mid_round_ends_the_game_and_that_round_early(table, db, second_m
     assert not {key for _, key in stats} & {second_mode}
 
 
+def test_a_finished_game_whose_first_round_was_cut_on_its_splash_has_a_length(
+    table, db, second_mode
+) -> None:
+    game = table(
+        "Zezima",
+        reveal_seconds=30,
+        standings_seconds=0,
+        splash=True,
+        modes=[{"mode": MORE_LESS, "questions": 1}, {"mode": second_mode, "questions": 1}],
+        mode_order="listed",
+    )
+    game.start()
+    game.splash()
+    game.admin.send(t="end_round", index=0)
+    game.splash()
+    game.skip()
+    game.opened(1)
+    game.skip()
+    game.admin.take("question_closed")
+    game.skip()
+    game.admin.take("game_finished")
+    stats = counts(db)
+    assert (stats[(Metric.GAMES_FINISHED, "")], stats[(Metric.GAME_DURATIONS, "0-10")]) == (1, 1)
+
+
 def test_ending_in_the_standings_cuts_no_round_short(table, db, second_mode) -> None:
     game = table(
         "Zezima",
