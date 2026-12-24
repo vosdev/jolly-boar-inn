@@ -73,7 +73,17 @@
   </div>
   {#if big}
     <div class="big">
-      <MapView {areas} {grips} {frame} {opening} {icons} {labels} {onpick} {ongrip} />
+      <!-- `frame` is where the small map first went; the pick may have moved since. -->
+      <MapView
+        {areas}
+        {grips}
+        frame={opening === undefined ? frame : null}
+        {opening}
+        {icons}
+        {labels}
+        {onpick}
+        {ongrip}
+      />
     </div>
     {@render controls?.()}
   {/if}

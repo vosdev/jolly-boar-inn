@@ -136,6 +136,16 @@ describe('PhotoForm', () => {
     expect(smaller.width).toBeLessThan(992)
   })
 
+  it('says why a second file is refused, and keeps the first', async () => {
+    await attach()
+    vi.mocked(picture.readPicture).mockResolvedValue('That file is over 5 MB.')
+    const file = new File(['x'], 'better.png', { type: 'image/png' })
+    await fireEvent.change(screen.getByLabelText('Your screenshot', { selector: FIELD }), {
+      target: { files: [file] },
+    })
+    expect(await screen.findByText('That file is over 5 MB.')).toBeTruthy()
+  })
+
   it('refuses a screenshot too narrow for a 16:9 photo', async () => {
     vi.mocked(picture.readPicture).mockResolvedValue({
       url: 'blob:tall',

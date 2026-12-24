@@ -1308,6 +1308,9 @@ describe('Suggest', () => {
     vi.mocked(api.getSuggestionAllowance).mockResolvedValue({ left: 0, retry_at: null })
     await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
     await waitFor(() => expect(screen.getByText(/Try again later/)).toBeTruthy())
+    // Somebody else behind the address may have used the hour up: what was typed stays.
+    expect(screen.getByDisplayValue('Ancient mace')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Send to Reldo' })).toBeTruthy()
   })
 
   describe('questions the game already has', () => {

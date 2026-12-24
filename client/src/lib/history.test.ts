@@ -57,15 +57,31 @@ beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
 describe('historyStamp', () => {
-  it('is YYMMDDHHMM in UTC, whatever the offset the time was written with', () => {
-    expect(historyStamp('2026-10-01T21:05:59+01:00')).toBe('2610012005')
+  it('is YYMMDDHHMMSS in UTC, whatever the offset the time was written with', () => {
+    expect(historyStamp('2026-10-01T21:05:59+01:00')).toBe('261001200559')
     expect(historyPath({ code: 'DRAGON', finishedAt: '2026-10-01T20:05:00Z' })).toBe(
-      '/history/DRAGON/2610012005',
+      '/history/DRAGON/261001200500',
     )
   })
 })
 
 describe('savePastGame', () => {
+  it('keeps two games of one code that ended in the same minute, each with its own link', () => {
+    const first = game(1, { finishedAt: '2026-10-01T20:01:05Z' })
+    const rematch = game(1, { finishedAt: '2026-10-01T20:01:50Z', standings: [] })
+    savePastGame(first)
+    savePastGame(rematch)
+    savePastGame(rematch)
+    expect(pastGames()).toHaveLength(2)
+    expect(findPastGame('DRAGON', historyStamp(first.finishedAt))?.standings).toEqual(STANDINGS)
+    expect(findPastGame('DRAGON', historyStamp(rematch.finishedAt))?.standings).toEqual([])
+  })
+
+  it('still opens a link from before stamps had seconds', () => {
+    savePastGame(game(1, { finishedAt: '2026-10-01T20:01:05Z' }))
+    expect(findPastGame('DRAGON', '2610012001')).not.toBeNull()
+  })
+
   it('keeps the newest first and finds a game by its link', () => {
     savePastGame(game(1, { code: 'Rune' }))
     savePastGame(game(2))
@@ -78,7 +94,7 @@ describe('savePastGame', () => {
     savePastGame(game(1, { code: 'FireCape' }))
     const [kept] = pastGames()
     expect(kept?.code).toBe('FireCape')
-    expect(historyPath(kept ?? game(1))).toBe('/history/FireCape/2610012001')
+    expect(historyPath(kept ?? game(1))).toBe('/history/FireCape/261001200100')
     expect(findPastGame('FIRECAPE', '2610012001')).not.toBeNull()
     expect(latestPastGame('firecape')?.code).toBe('FireCape')
   })
@@ -103,8 +119,8 @@ describe('savePastGame', () => {
     const kept = pastGames()
     expect(HISTORY_LIMIT).toBe(20)
     expect(kept).toHaveLength(20)
-    expect(kept.map((g) => historyStamp(g.finishedAt))).not.toContain('2610012000')
-    expect(historyStamp(kept[0]?.finishedAt ?? '')).toBe('2610012020')
+    expect(kept.map((g) => historyStamp(g.finishedAt))).not.toContain('261001200000')
+    expect(historyStamp(kept[0]?.finishedAt ?? '')).toBe('261001202000')
   })
 
   it('takes the room off "Rooms you created here" and keeps its session', () => {

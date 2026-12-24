@@ -128,7 +128,7 @@
     anchor = null
   }
 
-  const pictureMissing = $derived(url === null ? (pictureError ?? 'Add your screenshot.') : null)
+  const pictureMissing = $derived(url === null ? 'Add your screenshot.' : null)
   const promptText = $derived(prompt.trim())
   const promptError = $derived(
     promptText === ''
@@ -196,7 +196,7 @@
         A PNG, JPEG or WebP of up to 5 MB that you took in game. We strip what else the file says,
         such as when it was taken.
       </p>
-      {@render problem(pictureMissing, attempted || pictureError !== null)}
+      {@render problem(pictureError ?? pictureMissing, attempted || pictureError !== null)}
     </div>
   {/if}
   <div class="field">

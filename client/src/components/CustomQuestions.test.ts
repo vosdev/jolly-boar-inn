@@ -13,6 +13,7 @@ import { profile } from '../lib/profile'
 import { ASKERS } from '../lib/randomEvents'
 import { BANK_MAX, loadBank, saveBank, type Banked } from '../lib/savedQuestions'
 import Create from '../routes/Create.svelte'
+import CustomQuestions from './CustomQuestions.svelte'
 
 // Two rounds of ten: 20 round questions, so 1 event at Less, 2 at Default, 4 at More.
 const PACING: api.ModePacing[] = [
@@ -677,5 +678,50 @@ describe('CustomQuestions', () => {
     await click(dialog, 'Delete')
     expect(listed(panel)).toEqual(['Kept'])
     expect(loadBank().bank.map((entry) => entry.question.payload.prompt)).toEqual(['Kept'])
+  })
+})
+
+describe('the bank open in a second tab', () => {
+  const ask = (prompt: string): Banked => ({
+    question: {
+      type: 'multiple_choice',
+      payload: { prompt, options: ['Zezima', 'Woox'], answer_index: 0 },
+    },
+    used: false,
+  })
+  const prompts = (): string[] =>
+    loadBank().bank.map((entry) => String(entry.question.payload.prompt))
+
+  /** Another tab saves its bank: storage changes, and this tab hears of it. */
+  async function otherTab(...entries: Banked[]): Promise<void> {
+    saveBank(entries)
+    await fireEvent(window, new StorageEvent('storage', { key: 'jbi:own-questions' }))
+  }
+
+  beforeEach(() => {
+    saveBank([ask('Who hosts tonight?')])
+    render(CustomQuestions, {
+      questions: [],
+      editing: false,
+      slots: 3,
+      frequency: 'default',
+      atMore: 5,
+    })
+  })
+
+  it('takes in a question written there before changing its own', async () => {
+    await otherTab(ask('Who hosts tonight?'), ask('Who brought the beer?'))
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Use question 1 in this room' }))
+    expect(prompts()).toEqual(['Who hosts tonight?', 'Who brought the beer?'])
+    expect(loadBank().bank.map((entry) => entry.used)).toEqual([true, false])
+  })
+
+  it('takes it in after the form that was open here is saved', async () => {
+    await fireEvent.click(screen.getByRole('button', { name: 'Edit question 1' }))
+    await otherTab(ask('Who brought the beer?'), ask('Who hosts tonight?'))
+    const prompt = screen.getByDisplayValue('Who hosts tonight?')
+    await fireEvent.input(prompt, { target: { value: 'Who hosts tomorrow?' } })
+    await fireEvent.click(screen.getByRole('button', { name: 'Save question' }))
+    expect(prompts()).toEqual(['Who brought the beer?', 'Who hosts tomorrow?'])
   })
 })

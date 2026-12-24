@@ -331,6 +331,7 @@ def test_seo_manifest_drives_sitemap_per_route_head_and_json_ld(
             "/report",
             "/r/ABYSSAL",
             "/history/ABYSSAL/2610012005",
+            "/history/ABYSSAL/261001200500",
             "/admin",
             "/admin/questions",
         ):

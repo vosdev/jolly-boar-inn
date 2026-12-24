@@ -108,6 +108,18 @@ describe('PictureForm', () => {
     expect(api.sendSuggestion).not.toHaveBeenCalled()
   })
 
+  it('says why a second file is refused, and keeps the first', async () => {
+    await open()
+    await attach()
+    vi.mocked(picture.readPicture).mockResolvedValue('That file is over 5 MB.')
+    const file = new File(['x'], 'better.png', { type: 'image/png' })
+    await fireEvent.change(screen.getByLabelText('Your screenshot', { selector: FIELD }), {
+      target: { files: [file] },
+    })
+    expect(await screen.findByText('That file is over 5 MB.')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Your screenshot' })).toBeTruthy()
+  })
+
   it('says why a file is refused', async () => {
     vi.mocked(picture.readPicture).mockResolvedValue('That file is over 5 MB.')
     await open()

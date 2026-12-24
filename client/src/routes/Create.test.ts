@@ -1112,6 +1112,19 @@ describe('Create, picking for the host', () => {
     expect(status()).toBe('2 surprise rounds · at least 11 questions · ~3 min')
   })
 
+  it('refuses more surprise rounds than a room holds questions for', async () => {
+    vi.mocked(api.getModes).mockResolvedValue(
+      PACING.map((mode) =>
+        mode.questions === null ? mode : { ...mode, questions: { default: 50, min: 1, max: 50 } },
+      ),
+    )
+    await loaded()
+    await hideRounds()
+    await pickForMe(0, true)
+    expect(screen.getAllByText('110 questions is over the 100-question limit.')).not.toHaveLength(0)
+    expect(createButton().disabled).toBe(true)
+  })
+
   it('brings the cards back when the host would rather choose', async () => {
     await loaded()
     await hideRounds()

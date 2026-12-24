@@ -191,5 +191,6 @@ describe('Report', () => {
     vi.mocked(api.getReportAllowance).mockResolvedValue({ left: 0, retry_at: null })
     await send()
     await screen.findByText(/hourly limit for reports/)
+    expect(screen.getByDisplayValue('Something is off.')).toBeTruthy()
   })
 })

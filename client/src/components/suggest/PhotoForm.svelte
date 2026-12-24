@@ -165,7 +165,7 @@
     await recut()
   }
 
-  const pictureMissing = $derived(url === null ? (pictureError ?? 'Add your screenshot.') : null)
+  const pictureMissing = $derived(url === null ? 'Add your screenshot.' : null)
   const tickError = $derived(own && hidden ? null : 'Tick both, or the photo cannot be used.')
   const nameError = $derived(placeProblem(name))
   const boxError = $derived(box === null ? 'Tap the map where you took it.' : null)
@@ -255,7 +255,7 @@
         A PNG, JPEG or WebP of up to 5 MB. We strip what else the file says, such as when it was
         taken. Hide your chat and anything private first.
       </p>
-      {@render problem(pictureMissing, attempted || pictureError !== null)}
+      {@render problem(pictureError ?? pictureMissing, attempted || pictureError !== null)}
     </div>
   {/if}
   {#if source !== null && crop !== null}

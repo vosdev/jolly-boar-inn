@@ -82,7 +82,7 @@
 
   // Section 1 lists `/r/:code/create` as well; it resolves to the same Create screen.
   const ROOM_PATH = /^\/r\/([A-Za-z0-9]{1,32})(?:\/(admin|create))?$/
-  const HISTORY_PATH = /^\/history\/([A-Za-z0-9]{1,32})\/(\d{10})$/
+  const HISTORY_PATH = /^\/history\/([A-Za-z0-9]{1,32})\/(\d{10}(?:\d{2})?)$/
 
   function currentPath(): string {
     const path = location.pathname

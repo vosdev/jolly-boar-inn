@@ -49,7 +49,7 @@ client/src/components/stage/       StageView, ClueScroll (shared paper); sheets/
 
 Routes: `/`, `/create`, `/r/:code` (the room with a session, Join without), `/r/:code/create` and
 `/history/:code/:stamp` (a finished game from this browser, `stamp` its `finished_at` as UTC
-`YYMMDDHHMM`), `/admin` and its tabs `/admin/suggestions`, `/reports`, `/questions` and `/roster` (the
+`YYMMDDHHMMSS`), `/admin` and its tabs `/admin/suggestions`, `/reports`, `/questions` and `/roster` (the
 operator's view, section 10), linked from Reldo's box on Home once this
 browser holds the admin token, `/suggest` (its cards; `/suggest/:card` one card's editor, named as in How to play, `item` or `any`) and `/report` (section 11), linked once it has finished a game, and `/daily` (section 7). `/dev/map` plays `map_pin` on made-up players under `pnpm dev` only. The credits are a sheet from the footer.
 `/how-to-play` and `/how-to-play/:view` (a mode's name as a slug, or `random-events`) are drawn by Home.
