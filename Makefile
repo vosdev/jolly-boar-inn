@@ -219,11 +219,11 @@ upgrade:
 
 # Swap in the image `make all` built once no room is active, checking every minute for up to
 # DEPLOY_WAIT minutes. FORCE=1 deploys at once, e.g. when only lobbies are left. With no app
-# running there is nothing to interrupt. The check runs in the old container, so deploying
+# running, or one that keeps crashing, there is nothing to interrupt. The check runs in the old container, so deploying
 # over a version older than the check needs FORCE=1 once.
 DEPLOY_WAIT ?= 30
 deploy:
-	@if [ "$(FORCE)" != 1 ] && [ -n "$$(docker compose ps -q app)" ]; then \
+	@if [ "$(FORCE)" != 1 ] && [ -n "$$(docker compose ps -q --status running app)" ]; then \
 		docker compose exec -T app python scripts/rooms.py --wait $$(( $(DEPLOY_WAIT) * 60 )) || exit $$?; \
 	fi
 	docker compose up -d
