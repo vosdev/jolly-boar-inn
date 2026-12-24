@@ -28,7 +28,7 @@ Besides assets, some questions are dynamically generated based on Grand Exchange
 
 1. Make sure you have all the requirements present.
 
-2. Clone the git repository && cd, then `git checkout` the tag of the [latest release](https://github.com/vosdev/jolly-boar-inn/releases/latest)
+2. Clone the git repository && cd, then `git checkout stable`: the latest release and its updates
 
 3. `cp .env.example .env`
 
@@ -48,7 +48,8 @@ Besides assets, some questions are dynamically generated based on Grand Exchange
 
 ## Update instructions
 
-1. `make upgrade` to check out the latest release.
+1. `make upgrade` to check out the latest release and its updates. Most updates keep the version:
+   What's new shows the build's date, and `monitoring/alerts.yml` can alert when it is over 14 days old.
 2. `make all` to make sure all assets are up to date.
 3. `make deploy`
 
@@ -56,7 +57,7 @@ Besides assets, some questions are dynamically generated based on Grand Exchange
 
 Four variables in `.env` give your instance its own name, logo, host and default theme:
 `PUBLIC_SITE_NAME`, `PUBLIC_SITE_LOGO`, `PUBLIC_HERO_NAME` and `PUBLIC_DEFAULT_THEME`, described in
-[`.env.example`](.env.example). They are baked into the client, so run `docker compose build`
+[`.env.example`](.env.example). They are baked into the client, so run `make build`
 after changing them.
 
 

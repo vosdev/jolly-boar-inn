@@ -81,4 +81,10 @@ describe('reloadForMissingChunk', () => {
     expect(reloadIfStale('99.0.0', reload)).toBe(false)
     expect(reload).toHaveBeenCalledTimes(2)
   })
+  it('reloads again for another build of the same version', () => {
+    const reload = vi.fn()
+    expect(reloadForMissingChunk(reload, 'v1.1.0 · build 1 Dec 2026 (aaaaaaa)')).toBe(true)
+    expect(reloadForMissingChunk(reload, 'v1.1.0 · build 8 Dec 2026 (bbbbbbb)')).toBe(true)
+    expect(reload).toHaveBeenCalledTimes(2)
+  })
 })

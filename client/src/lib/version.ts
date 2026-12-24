@@ -11,6 +11,8 @@
  * so a cache still serving the old bundle cannot loop the page.
  */
 
+import { BUILD_LABEL } from './links'
+
 const RELOADED_KEY = 'jbi:reloaded-for'
 // Its own note, so a chunk reload and a version reload never undo each other's guard.
 const CHUNK_RELOADED_KEY = 'jbi:reloaded-for-chunk'
@@ -52,10 +54,14 @@ export function reloadIfNewer(reload: () => void = () => location.reload()): boo
  * Reload when this build's lazily loaded files are gone, once per build.
  *
  * A deploy replaces the old build's chunks, so an old tab opening the map finds nothing.
- * Waiting would leave the screen broken, so this reloads at once.
+ * Waiting would leave the screen broken, so this reloads at once. Builds of one version
+ * differ, so the version alone would leave the second such deploy unnoticed.
  */
-export function reloadForMissingChunk(reload: () => void = () => location.reload()): boolean {
-  return reloadOnce(CHUNK_RELOADED_KEY, __APP_VERSION__, reload)
+export function reloadForMissingChunk(
+  reload: () => void = () => location.reload(),
+  build: string = BUILD_LABEL,
+): boolean {
+  return reloadOnce(CHUNK_RELOADED_KEY, build, reload)
 }
 
 /** Reload onto a newer version when the tab comes back, and when a chunk is missing. */

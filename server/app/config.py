@@ -3,7 +3,8 @@
 Every variable is documented in `.env.example` at the repo root.
 """
 
-from datetime import date
+import os
+from datetime import UTC, date, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -20,6 +21,13 @@ _TOKEN_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01
 REPO_ROOT = Path(__file__).resolve().parents[2]
 # The app's one version (ideas/architecture.md, Versioning), sent in every ``welcome``.
 APP_VERSION = (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+# The commit the image was built from and when it was made, since most updates on ``stable``
+# keep the version. Unset outside an image built by the Makefile.
+BUILD_COMMIT = os.environ.get("BUILD_COMMIT") or None
+BUILD_TIMESTAMP = int(os.environ.get("BUILD_TIMESTAMP") or 0)
+BUILD_DATE = (
+    datetime.fromtimestamp(BUILD_TIMESTAMP, UTC).date().isoformat() if BUILD_TIMESTAMP else None
+)
 
 
 class Settings(BaseSettings):

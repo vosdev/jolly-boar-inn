@@ -73,3 +73,13 @@ groups:
           severity: warning
         annotations:
           summary: "Event loop p99 lag above 100 ms for 2 minutes; every room feels it, check the CPU profiles"
+
+      # Dependabot updates stable weekly, so two missed rounds: nobody deployed, or nobody
+      # merged its PR. An image built without the Makefile has no date and never fires.
+      - alert: JollyBoarOutdated
+        expr: time() - (jbi_build_timestamp_seconds > 0) > 14 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Jolly Boar Inn runs code over 14 days old: merge the open updates on stable, then make upgrade, make all and make deploy"

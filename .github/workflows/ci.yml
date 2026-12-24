@@ -186,6 +186,10 @@ jobs:
           tags: |
             jolly-boar-inn:ci
             jolly-boar-inn:latest
+          # Fixed values, so that the client layer stays cached between commits.
+          build-args: |
+            BUILD_COMMIT=c1c1c1c
+            BUILD_TIMESTAMP=1767225600
           cache-from: type=gha
           cache-to: type=gha,mode=max
       # The data stage reads the builder layers above but writes its own scope, since a second
@@ -211,7 +215,8 @@ jobs:
           docker compose up -d --wait --wait-timeout 120
           body=$(curl -fsS http://localhost:8000/api/health)
           echo "health: $body"
-          test "$body" = "{\"ok\":true,\"db\":true,\"version\":\"$(cat VERSION)\"}"
+          test "$body" = "{\"ok\":true,\"db\":true,\"version\":\"$(cat VERSION)\",\"build_date\":\"2026-01-01\",\"build_commit\":\"c1c1c1c\"}"
+          docker compose exec -T app grep -rq c1c1c1c /app/client/dist/assets
           curl -fsS http://localhost:8000/ | grep -q '<title>The Jolly Boar Inn — OSRS Party Trivia Game</title>'
 
       # A player opening the host's link lands on /r/CODE, which exists only in the
