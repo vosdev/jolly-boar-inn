@@ -196,7 +196,8 @@ def _voidable(room: Room) -> RoomQuestion | None:
 def _round_under_way(room: Room) -> Segment | None:
     """The round whose first question has opened and whose last has not closed, if any."""
     segment = room.segment_at(room.current_index or 0)
-    if segment is None:
+    # In the standings ``current_index`` still names the round they follow, which is over.
+    if segment is None or room.phase == "standings":
         return None
     first = room.questions[segment.start]
     last = room.questions[segment.start + segment.count - 1]
@@ -318,6 +319,10 @@ class Loop(RoomHost):
         pool = await self._pool()
         voiding = _voidable(room)
         cut_short = _round_under_way(room)
+        # In the standings the items are already the next round's, and the totals this one's.
+        ending = room.current_segment if room.phase != "standings" else None
+        settled: Settled = {}
+        totals = room.totals
         closed_at = datetime.now(UTC)
         async with pool.acquire() as conn, conn.transaction():
             if voiding is not None:
@@ -331,11 +336,18 @@ class Loop(RoomHost):
             await bump(conn, Metric.ENDED_EARLY_AT_ROUND, _round_key(room))
             if cut_short is not None:
                 await bump(conn, Metric.ROUNDS_ENDED_EARLY, cut_short.mode)
+                settled = await self._settle_items(conn, room, cut_short)
+            if ending is not None:
+                # As in ``end_round``: a round cut before its first close gained nothing.
+                totals = await _fetch_totals(conn, room.id, ending.start)
             await _break_items(conn, room)
         metrics.GAMES.labels(outcome="ended_early").inc()
         _stop_timer(room)
         if voiding is not None:
             voiding.closed_at, voiding.voided = closed_at, True
+        if ending is not None:
+            _keep_settled(room, settled)
+            room.totals, room.totals_round = totals, ending.start
         return self._finish(room, closed_at)
 
     async def end_round(self, code: str, by: Player, index: int) -> None:

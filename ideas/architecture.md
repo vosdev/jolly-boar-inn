@@ -704,8 +704,8 @@ its lower side. The draw is uniform over the tier's items that fit the next roun
 questions, events included), seeded by sha256 of room code, round, player uuid and
 `rooms.rematches`; nothing fits, no item. One slot (`players.item`, `item_round`,
 `item_charges`), broken at the end of its round. An item's `on_answer` runs after `points_for`
-and its `settle` at the close of its round's last question (in `question_closed.settled`) or
-`end_round` (in `points_gained` alone); what they give is `answers.item_points` (and
+and its `settle` as its round ends: at its last question's close (in `question_closed.settled`), or
+at `end_round`, `end_game` or that question's void (in `points_gained` alone); what they give is `answers.item_points` (and
 `answers.item`), never credit, so `question_stats` and `answer_timings` keep base credit. A
 question only the host answers fits no item. An item with a `Use` is spent with `use_item` on
 the open question, answered or not, and pays at its close; the use is memory only, so a restart
@@ -755,8 +755,8 @@ Rehydrate (`get` on a room not in memory):
 1. Load the room, players with their item slots, questions and each player's summed points (item
    points included) and correct count. Answer rows are not read back; step 2 voids the only ones
    that could matter.
-2. A question shown and not closed was open at the crash. Void it and score nobody. A crash costs at
-   most that question.
+2. A question shown and not closed was open at the crash. Void it, score nobody and, if it was its
+   round's last, settle the items. A crash costs at most that question.
 3. Resume in `reveal` for that question's reveal, then advance. A question that never opened is still
    owed, so that reveal opens it. A round's last question breaks and deals its items there, unseen;
    a drop already written deals the same again.

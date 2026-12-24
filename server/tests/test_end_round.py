@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from tests.conftest import stub_mode
 from tests.game_api import Game, Seat, assert_memory_matches_db, closed_after, reseat, updated
+from tests.rooms_api import call
 
 
 @pytest.fixture
@@ -221,6 +222,96 @@ def test_a_round_ended_on_its_splash_gained_nothing(table, second_mode, third_mo
     assert [s["previous_rank"] for s in second] == [s["rank"] for s in second]
     game.skip()
     assert game.splash()["room"]["segment"]["mode"] == third_mode
+
+
+def second_round_after_one_right_answer(table: Any, second_mode: str, **options: Any) -> Game:
+    """Zezima took 1000 in the first round of one question; the last round is about to begin."""
+    modes = [{"mode": "more_less", "questions": 1}, {"mode": second_mode, "questions": 2}]
+    game = table(
+        "Zezima",
+        reveal_seconds=30,
+        standings_seconds=30,
+        mode_order="listed",
+        modes=modes,
+        **options,
+    )
+    zezima = game.players[0]
+    game.start()
+    if options.get("splash"):
+        game.splash()
+        game.skip()
+    game.opened(0)
+    game.answer(zezima, 0, game.right(0))
+    zezima.take("answer_ack")
+    game.skip()
+    game.admin.take("question_closed")
+    game.skip()
+    to_standings(game)
+    game.skip()
+    return game
+
+
+def zezima_in(finished: dict[str, Any]) -> tuple[int, int, int, int | None]:
+    (row,) = [s for s in finished["standings"] if s["display_name"] == "Zezima"]
+    return row["points"], row["points_gained"], row["rank"], row["previous_rank"]
+
+
+@pytest.mark.parametrize("phase", ["splash", "open"])
+@pytest.mark.parametrize("how", ["end_round", "end_game"])
+def test_the_last_round_ended_before_its_first_close_gained_nothing(
+    table, second_mode, how: str, phase: str
+) -> None:
+    """The final hiscores do not repeat the round before's gains and moves."""
+    game = second_round_after_one_right_answer(table, second_mode, splash=True)
+    game.splash()
+    if phase == "open":
+        game.skip()
+        game.opened(1)
+    game.admin.send(t=how, **({"index": 1} if how == "end_round" else {}))
+    assert zezima_in(game.admin.take("game_finished")) == (1000, 0, 1, 1)
+
+
+def test_a_round_whose_first_question_a_restart_voided_gained_nothing(
+    table, second_mode, client, evict
+) -> None:
+    game = second_round_after_one_right_answer(table, second_mode)
+    game.opened(1)
+    assert evict(game.code) is True
+    assert closed_after(game.admin) == 1012
+    with client.websocket_connect(f"/ws/{game.code}") as ws:
+        admin = reseat(game.admin, ws)
+        admin.take("welcome")
+        admin.send(t="end_round", index=1)
+        assert zezima_in(admin.take("game_finished")) == (1000, 0, 1, 1)
+
+
+@pytest.mark.parametrize("then", ["end_game", "delete"])
+def test_a_cut_round_is_counted_once_when_the_game_ends_in_its_standings(
+    app, table, client, second_mode, third_mode, db, then: str
+) -> None:
+    game = table(
+        "Zezima",
+        reveal_seconds=30,
+        standings_seconds=30,
+        **rounds("more_less", second_mode, third_mode),
+    )
+    game.start()
+    game.opened(0)
+    end_round(game)
+    to_standings(game)
+    if then == "end_game":
+        game.admin.send(t="end_game")
+        game.admin.take("game_finished")
+    else:
+        call(client, app.state.rooms.delete, game.code, game.admin.session)
+    counted = db(
+        "select metric, sum(count)::int as n from daily_stats"
+        " where metric in ('rounds_started', 'rounds_ended_early', 'rounds_abandoned') group by 1"
+    )
+    assert {row["metric"]: row["n"] for row in counted} == {
+        "rounds_started": 1,
+        "rounds_ended_early": 1,
+    }
 
 
 def test_a_restart_during_a_cut_rounds_standings_resumes_at_the_next_round(
