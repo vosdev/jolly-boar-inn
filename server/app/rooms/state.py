@@ -67,8 +67,11 @@ from app.rooms.lobby import EDITING_SECONDS, Lobby, _check_teams_ready
 from app.rooms.loop import (
     ALL_ANSWERED_PAUSE_SECONDS,
     Loop,
+    Settled,
     _answer_count,
     _close_if_everyone_answered,
+    _keep_settled,
+    _last_of_round,
     _recount_splash,
     _removed,
     _round_under_way,
@@ -387,13 +390,22 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
             pool = await self._pool()
             async with pool.acquire() as conn, conn.transaction():
                 await _void_question(conn, question, closed_at)
+                settled: Settled = {}
                 if room.daily is not None:
                     await record_close(conn, room, None, 0)
                 else:
                     # The game plays on after a restart, so a round whose last question it
                     # voided was played through, not cut short.
                     await _count_round_finished(conn, room, question.position, closed_at)
+                    ending = _last_of_round(room, question.position)
+                    if ending is not None:
+                        settled = await self._settle_items(conn, room, ending)
+                # ``_load`` read them from the round of the last closed question.
+                round_start = _round_start(room, question.position)
+                totals = await _fetch_totals(conn, room.id, round_start)
             question.closed_at, question.voided = closed_at, True
+            _keep_settled(room, settled)
+            room.totals, room.totals_round = totals, round_start
             log.warning(
                 "room %s: question %d was open at the restart, voided", room.code, question.position
             )

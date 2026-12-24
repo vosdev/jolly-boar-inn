@@ -16,7 +16,15 @@ from app.rooms.items import PHOENIX_NECKLACE, RING_OF_LIFE, SUPER_RESTORE, Answe
 from app.rooms.models import RoomQuestion
 from app.stats import Metric
 from tests.conftest import stub_mode
-from tests.game_api import AFTER, Game, answer_after, assert_memory_matches_db
+from tests.game_api import (
+    AFTER,
+    Game,
+    answer_after,
+    assert_memory_matches_db,
+    closed_after,
+    reseat,
+    updated,
+)
 from tests.rooms_api import call
 from tests.test_items import BUCKETS, NAMES, play, seated, stored, to_standings
 
@@ -340,6 +348,94 @@ def test_a_round_ended_in_its_last_reveal_pays_phoenix_once(
     rows = db("select item_points from answers where item = 'phoenix_necklace'")
     assert [r["item_points"] for r in rows] == [750]
     assert_memory_matches_db(game, db)
+
+
+def raise_owed(table: Any, modes: list[dict[str, Any]]) -> Game:
+    """The second round's third and last question open, Ann on 0 and 900 with a necklace on."""
+    game = seated(table, *NAMES, table_items=(PHOENIX_NECKLACE,), modes=modes, reveal_seconds=30)
+    game.start()
+    play(game, 0, BUCKETS)
+    game.skip()
+    to_standings(game)
+    game.skip()
+    play(game, 1, {}, wrong=["Ann"])
+    game.skip()
+    play(game, 2, {"Ann": 2})
+    return game
+
+
+def raised(db: Any) -> list[tuple[str, int, int]]:
+    """Each raise the necklaces gave: its wearer, the question's position and the points."""
+    rows = db(
+        "select p.display_name, q.position, a.item_points from answers a"
+        " join questions q on q.id = a.question_id join players p on p.id = a.player_id"
+        " where a.item = 'phoenix_necklace'"
+    )
+    return [tuple(row) for row in rows]
+
+
+@pytest.mark.parametrize("how", ["end_round", "end_game"])
+@pytest.mark.parametrize("phase", ["reveal", "open"])
+def test_ending_the_game_in_its_last_round_pays_phoenix(
+    table, second_mode, db, how: str, phase: str
+) -> None:
+    game = raise_owed(table, two_rounds(second_mode, 3))
+    if phase == "open":
+        game.skip()
+        game.opened(3)
+    index = {"index": game.room.current_index} if how == "end_round" else {}
+    game.admin.send(t=how, **index)
+    finished = game.admin.take("game_finished")
+    (ann,) = [s for s in finished["standings"] if s["player_id"] == game.players[4].id]
+    assert (ann["points"], ann["points_gained"]) == (600 + 0 + 900 + 900, 0 + 900 + 900)
+    assert raised(db) == [("Ann", 1, 900)]
+    assert_memory_matches_db(game, db)
+
+
+@pytest.mark.parametrize("then", ["skip", "end_round", "finish"])
+def test_a_restart_on_a_rounds_last_question_still_pays_phoenix(
+    table, second_mode, last_round, client: TestClient, evict, db, then: str
+) -> None:
+    """The voided question was the round's close, whatever the host does in the recovered reveal."""
+    following = [] if then == "finish" else [{"mode": last_round, "questions": 1}]
+    game = raise_owed(table, [*two_rounds(second_mode, 3), *following])
+    game.skip()
+    game.opened(3)
+    assert evict(game.code) is True
+    assert closed_after(game.admin) == 1012
+    with client.websocket_connect(f"/ws/{game.code}") as ws:
+        admin = reseat(game.admin, ws)
+        assert admin.take("welcome")["room"]["phase"] == "reveal"
+        if then == "end_round":
+            admin.send(t="end_round", index=3)
+            frame = updated(admin, lambda m: m["room"]["phase"] == "standings")
+        else:
+            game.skip(admin)
+            # A restart skips the standings screen, so only the finish has rows to read.
+            frame = admin.take("game_finished" if then == "finish" else "question_open")
+        for row in frame.get("standings", []):
+            if row["player_id"] == game.players[4].id:
+                assert (row["points"], row["points_gained"]) == (600 + 900 + 900, 900 + 900)
+        assert raised(db) == [("Ann", 1, 900)]
+
+
+def test_a_necklace_dealt_after_a_cut_round_pays_nothing_for_that_round(
+    table, second_mode, db
+) -> None:
+    """End game in a cut round's standings, where the necklaces are the next round's."""
+    modes = [{"mode": "more_less", "questions": 3}, {"mode": second_mode, "questions": 3}]
+    game = seated(table, *NAMES, table_items=(PHOENIX_NECKLACE,), modes=modes, reveal_seconds=30)
+    game.start()
+    play(game, 0, BUCKETS)
+    game.skip()
+    play(game, 1, {}, wrong=["Ann"])
+    game.admin.send(t="end_round", index=1)
+    to_standings(game)
+    worn = wearing(game, "Ann")
+    assert worn is not None and worn.item == "phoenix_necklace"
+    game.admin.send(t="end_game")
+    game.admin.take("game_finished")
+    assert raised(db) == []
 
 
 def test_a_double_tapped_end_round_settles_and_counts_once(
