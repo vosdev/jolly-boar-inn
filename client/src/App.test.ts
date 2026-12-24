@@ -402,6 +402,10 @@ describe('App', () => {
     expect(screen.queryByText(/The room has closed/)).toBeNull()
     cleanup()
 
+    at('/history/ABYSSAL/261001200500')
+    await screen.findByRole('heading', { level: 1, name: 'Final standings' })
+    cleanup()
+
     at('/history/ABYSSAL/2610012006')
     await screen.findByText(
       "I have no record of that game — its hiscores aren't saved in this browser.",

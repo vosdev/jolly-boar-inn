@@ -23,7 +23,14 @@
     type HostQuestion,
   } from '../lib/customQuestions'
   import type { EventFrequency } from '../lib/protocol'
-  import { BANK_MAX, loadBank, sameQuestion, saveBank, type Banked } from '../lib/savedQuestions'
+  import {
+    BANK_MAX,
+    isBankKey,
+    loadBank,
+    sameQuestion,
+    saveBank,
+    type Banked,
+  } from '../lib/savedQuestions'
   import ConfirmDialog from './ConfirmDialog.svelte'
   import CustomQuestionForm from './CustomQuestionForm.svelte'
   import MatchingForm from './MatchingForm.svelte'
@@ -69,6 +76,23 @@
     questions = bank.filter((entry) => entry.used).map((entry) => entry.question)
   })
 
+  /** Another tab saved the bank while a form was open here, so `bank` is behind. */
+  let behind = false
+
+  /** Take in what another tab saved, or this one's next save would undo it. */
+  function catchUp(): void {
+    if (behind) bank = loadBank().bank
+    behind = false
+  }
+
+  function onStorage(event: StorageEvent): void {
+    if (!isBankKey(event.key)) return
+    behind = true
+    if (open !== null) return
+    deleting = null // It names a place in the list, which may have moved.
+    catchUp()
+  }
+
   /** The most of a bad file's problems listed; the rest are counted. */
   const SHOWN_ERRORS = 8
 
@@ -95,10 +119,14 @@
 
   /** A new question is ticked while the room has a slot for it, and banked unticked if not. */
   function save(question: HostQuestion): void {
-    if (open === 'new') bank = [...bank, { question, used: !full }]
-    else if (open !== null) {
-      bank = bank.map((entry, i) => (i === open ? { ...entry, question } : entry))
+    const edited = typeof open === 'number' ? bank[open] : undefined
+    let at = typeof open === 'number' ? open : -1
+    if (behind) {
+      catchUp()
+      at = edited ? bank.findIndex((entry) => sameQuestion(entry.question, edited.question)) : -1
     }
+    if (at >= 0) bank = bank.map((entry, i) => (i === at ? { ...entry, question } : entry))
+    else bank = [...bank, { question, used: edited?.used ?? !full }]
     show(null)
   }
 
@@ -106,6 +134,7 @@
   function show(form: number | 'new' | null): void {
     open = form
     editing = form !== null
+    if (form === null) catchUp()
   }
 
   function toggle(index: number): void {
@@ -176,6 +205,8 @@
         : `Added ${added} (unchecked)${skipped > 0 ? `; ${skipped} already in your list` : ''}.`
   }
 </script>
+
+<svelte:window onstorage={onStorage} />
 
 {#snippet editor(question: HostQuestion | undefined)}
   {#if matching}

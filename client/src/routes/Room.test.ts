@@ -1063,7 +1063,7 @@ describe('a room that is gone', () => {
     const navigate = vi.fn()
     render(Room, { code: 'ABYSSAL', navigate })
     closeSocket('no_room', '')
-    expect(navigate).toHaveBeenCalledWith('/history/ABYSSAL/2610012005')
+    expect(navigate).toHaveBeenCalledWith('/history/ABYSSAL/261001200500')
   })
 
   it('says the room is gone, when it kept none', async () => {

@@ -802,7 +802,7 @@ describe('Past party games', () => {
     expect(row.textContent).toContain('2nd of 2')
     expect(row.textContent).toContain('2026')
     await fireEvent.click(within(row).getByRole('button', { name: 'Hi-scores for ABYSSAL' }))
-    expect(navigate).toHaveBeenCalledWith('/history/ABYSSAL/2610012005')
+    expect(navigate).toHaveBeenCalledWith('/history/ABYSSAL/261001200500')
   })
 
   it('names the winning team of a team game', () => {

@@ -29,12 +29,9 @@ export interface PastGame {
   teams?: Record<string, TeamId>
 }
 
-/** `finishedAt` as `YYMMDDHHMM` in UTC: every browser's clock agrees on it, not on a zone. */
+/** `finishedAt` as `YYMMDDHHMMSS` in UTC: every browser's clock agrees on it, not on a zone. */
 export function historyStamp(finishedAt: string): string {
-  const iso = new Date(finishedAt).toISOString()
-  return (
-    iso.slice(2, 4) + iso.slice(5, 7) + iso.slice(8, 10) + iso.slice(11, 13) + iso.slice(14, 16)
-  )
+  return new Date(finishedAt).toISOString().slice(2, 19).replace(/\D/g, '')
 }
 
 /** Where a past game opens. */
@@ -42,14 +39,14 @@ export function historyPath(game: Pick<PastGame, 'code' | 'finishedAt'>): string
   return `/history/${game.code}/${historyStamp(game.finishedAt)}`
 }
 
-/** Which game an entry is, whatever case its code was filed in. */
+/** Which game an entry is, whatever case its code was filed in. A rematch keeps the code. */
 function sameGame(
   a: Pick<PastGame, 'code' | 'finishedAt'>,
   b: Pick<PastGame, 'code' | 'finishedAt'>,
 ): boolean {
   return (
     normalizeCode(a.code) === normalizeCode(b.code) &&
-    historyStamp(a.finishedAt) === historyStamp(b.finishedAt)
+    Date.parse(a.finishedAt) === Date.parse(b.finishedAt)
   )
 }
 
@@ -100,12 +97,17 @@ export function removePastGame(game: Pick<PastGame, 'code' | 'finishedAt'>): voi
   writeStored(HISTORY_KEY, JSON.stringify(pastGames().filter((other) => !sameGame(other, game))))
 }
 
-/** The game a history link names, or null if this browser never filed it. */
+/**
+ * The game a history link names, or null if this browser never filed it. Links from before
+ * stamps had seconds still open.
+ */
 export function findPastGame(code: string, stamp: string): PastGame | null {
   const normalized = normalizeCode(code)
   return (
     pastGames().find(
-      (game) => normalizeCode(game.code) === normalized && historyStamp(game.finishedAt) === stamp,
+      (game) =>
+        normalizeCode(game.code) === normalized &&
+        historyStamp(game.finishedAt).slice(0, stamp.length === 10 ? 10 : undefined) === stamp,
     ) ?? null
   )
 }

@@ -70,17 +70,25 @@
   /** Whether the list starts open: beside the editor, at the width `.writing` sets it there. */
   let beside = $state(false)
 
-  async function checkAllowance(): Promise<boolean> {
+  async function allowanceLeft(): Promise<boolean> {
     try {
       const allowance = await getSuggestionAllowance()
-      if (allowance.left > 0) return true
       retryAt = allowance.retry_at
-      view = 'limited'
-      return false
+      return allowance.left > 0
     } catch {
       // The send will say so if it really is over; a failed check is no reason to stop.
       return true
     }
+  }
+
+  async function checkAllowance(): Promise<boolean> {
+    const left = await allowanceLeft()
+    if (!left) view = 'limited'
+    return left
+  }
+
+  function limitText(): string {
+    return `Reldo can only read so many suggestions per hour! Try again ${retryIn(retryAt, Date.now())}.`
   }
 
   onMount(() => {
@@ -126,14 +134,15 @@
       view = 'sent'
     } catch (error) {
       if (error instanceof ApiFailure && error.status === 429) {
-        await checkAllowance()
-        view = 'limited'
-        return
+        // The form stays, with what they wrote, to send once the hour is over.
+        await allowanceLeft()
+        failure = limitText()
+      } else {
+        failure =
+          error instanceof ApiFailure
+            ? error.message
+            : "Couldn't send your suggestion. Please try again."
       }
-      failure =
-        error instanceof ApiFailure
-          ? error.message
-          : "Couldn't send your suggestion. Please try again."
       view = 'write'
     }
   }
@@ -164,10 +173,7 @@
 {:else if view === 'limited'}
   <section class="panel">
     <h1>Suggest a question</h1>
-    <p>
-      Reldo can only read so many suggestions per hour! Try again
-      {retryIn(retryAt, Date.now())}.
-    </p>
+    <p>{limitText()}</p>
     <button type="button" onclick={() => navigate('/')}>Home</button>
   </section>
 {:else if view === 'sent'}

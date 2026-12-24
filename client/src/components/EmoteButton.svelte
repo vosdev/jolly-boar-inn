@@ -30,7 +30,10 @@
 
   $effect(() => {
     const at = $yourEmoteAt
-    if (at === null) return
+    if (at === null) {
+      cooling = null // A reconnect forgot the emote, and the timer that ends its rest with it.
+      return
+    }
     pending = false
     clearTimeout(pendingTimer)
     const left = at + EMOTE_MS - Date.now()

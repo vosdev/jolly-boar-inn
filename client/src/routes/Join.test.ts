@@ -422,7 +422,7 @@ describe('Join for a room that is gone', () => {
     kept()
     vi.mocked(api.getRoom).mockRejectedValue(new ApiFailure(status, code, 'gone'))
     render(Join, { code: 'ABYSSAL', navigate })
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/history/ABYSSAL/2610012005'))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/history/ABYSSAL/261001200500'))
     expect(api.joinRoom).not.toHaveBeenCalled()
   })
 

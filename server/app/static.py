@@ -44,7 +44,7 @@ SECURITY_POLICY = "https://github.com/vosdev/jolly-boar-inn/blob/main/SECURITY.m
 SECURITY_TXT_LIFETIME = timedelta(days=180)
 
 _ROOM_PATH = re.compile(r"^/r/([A-Za-z0-9]{1,32})(?:/(admin|create))?$")
-_HISTORY_PATH = re.compile(r"^/history/([A-Za-z0-9]{1,32})/(\d{10})$")
+_HISTORY_PATH = re.compile(r"^/history/([A-Za-z0-9]{1,32})/(\d{10}(?:\d{2})?)$")
 _ADMIN_TABS = frozenset(("suggestions", "reports", "questions", "roster"))
 _SUGGEST_CARD = re.compile(r"^/suggest/[a-z0-9-]{1,64}$")
 

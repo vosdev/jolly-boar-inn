@@ -189,7 +189,7 @@
   const tooManyOwn = $derived(overCap(customQuestions.length, eventCount, frequency, eventsAtMore))
   /** What must be settled before this game leaves the browser, in words. */
   const problem = $derived(
-    !surprise && totalCount > MAX_QUESTIONS
+    totalCount > MAX_QUESTIONS
       ? `${totalCount} questions is over the ${MAX_QUESTIONS}-question limit.`
       : editingQuestion
         ? "Finish or cancel the question you're writing first."

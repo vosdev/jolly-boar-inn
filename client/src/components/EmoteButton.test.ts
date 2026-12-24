@@ -65,6 +65,15 @@ describe('EmoteButton', () => {
     expect(button().disabled).toBe(false)
   })
 
+  it('comes back when a reconnect falls inside its 3 s', async () => {
+    await pick('Wave')
+    noteEmote({ t: 'emote', player_id: 'you', emote: 'wave', line: 0 }, 'you')
+    await vi.advanceTimersByTimeAsync(1000)
+    clearEmotes() // what every `welcome` does
+    await vi.advanceTimersByTimeAsync(EMOTE_MS)
+    expect(button().disabled).toBe(false)
+  })
+
   it('is held for 3 s from the frame, with the shade draining', async () => {
     await pick('Wave')
     await vi.advanceTimersByTimeAsync(1000)

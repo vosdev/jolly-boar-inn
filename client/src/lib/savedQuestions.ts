@@ -27,6 +27,11 @@ function savedCount(): number {
   return Number.isInteger(count) && count > 0 ? count : 0
 }
 
+/** Whether a `storage` event is about the bank; a null key is all of storage cleared. */
+export function isBankKey(key: string | null): boolean {
+  return key === null || key === COUNT_KEY || key.startsWith(QUESTION_PREFIX)
+}
+
 export interface Loaded {
   bank: Banked[]
   /** Saved questions left out because the server would refuse them now. */
