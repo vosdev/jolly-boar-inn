@@ -49,6 +49,8 @@ def well_formed(code: str) -> bool:
 
 def drawable(code: str, words: Sequence[str]) -> bool:
     """Whether uppercase ``code`` is one ``candidates`` could draw from ``words``."""
+    if not well_formed(code):  # ``isdigit`` takes digits no code has
+        return False
     listed = {word.upper() for word in words}
     word, digits = code[:-2], code[-2:]
     return code in listed or (digits.isdigit() and word in listed)

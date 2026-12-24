@@ -80,6 +80,16 @@ describe('with storage full', () => {
   })
 })
 
+describe('clearSession', () => {
+  it('leaves a newer session for the same room alone', () => {
+    setSession('dragon', 'rejoined')
+    clearSession('DRAGON', 'kicked')
+    expect(getSession('DRAGON')).toBe('rejoined')
+    clearSession('DRAGON', 'rejoined')
+    expect(getSession('DRAGON')).toBeNull()
+  })
+})
+
 describe('with storage throwing', () => {
   beforeEach(() => {
     const denied = (): never => {

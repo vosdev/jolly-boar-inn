@@ -151,7 +151,7 @@
         }
         // A session the room will not accept is worth nothing; drop it so the next
         // visit offers a fresh join rather than failing the same way forever.
-        if (reason === 'bad_session' || reason === 'kicked') clearSession(code)
+        if (reason === 'bad_session' || reason === 'kicked') clearSession(code, session)
         if (reason === 'bad_session' && !welcomed && onstale !== undefined) {
           onstale()
           return

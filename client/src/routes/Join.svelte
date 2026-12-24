@@ -92,6 +92,8 @@
   } | null>(null)
   let requestProblem = $state<string | null>(null)
   let pollTimer: ReturnType<typeof setTimeout> | undefined
+  /** The player went to another page, which a late answer must not take them away from. */
+  let left = false
 
   const status = $derived(snapshot?.status ?? null)
   const joinable = $derived(status === 'lobby')
@@ -148,7 +150,7 @@
       try {
         return await attempt(tried)
       } catch (error) {
-        if (!(error instanceof ApiFailure && error.code === 'name_taken') || n >= REROLLS) {
+        if (!(error instanceof ApiFailure && error.code === 'name_taken') || n >= REROLLS || left) {
           throw error
         }
         tried = resuffix(tried)
@@ -160,6 +162,7 @@
   function land(credentials: Credentials, remembered: string | null): void {
     setSession(code, credentials.session)
     if (remembered !== null) saveProfile(remembered)
+    if (left) return
     history.replaceState(null, '', `/r/${code}`)
     navigate(`/r/${code}`)
   }
@@ -210,6 +213,10 @@
         asked = tried
         return askToJoin(code, tried, $profile?.pet, returningVisitor, reporting)
       })
+      if (left) {
+        withdraw(ticket)
+        return
+      }
       waiting = { ticket, asked, name, remember, reporting }
       pollTimer = setTimeout(() => void poll(), POLL_MS)
     } catch (error) {
@@ -237,8 +244,8 @@
       land(answer, current.remember ? current.name : null)
     } catch (error) {
       if (waiting !== current) return
-      // A blip in the connection is no answer; the request outlives a few missed polls.
-      if (error instanceof ApiFailure && error.status === 0) {
+      // A blip in the connection or the server is no answer; the request outlives a few polls.
+      if (error instanceof ApiFailure && (error.status === 0 || error.status >= 500)) {
         pollTimer = setTimeout(() => void poll(), POLL_MS)
         return
       }
@@ -248,15 +255,22 @@
     }
   }
 
+  function withdraw(ticket: string): void {
+    void cancelRequest(code, ticket).catch(() => undefined)
+  }
+
   function stopWaiting(): void {
     clearTimeout(pollTimer)
     pollTimer = undefined
     if (waiting === null) return
-    void cancelRequest(code, waiting.ticket).catch(() => undefined)
+    withdraw(waiting.ticket)
     waiting = null
   }
 
-  onDestroy(stopWaiting)
+  onDestroy(() => {
+    left = true
+    stopWaiting()
+  })
 
   /**
    * A phone stops the timer while it shows another app, so ask on the way back in. Not beside

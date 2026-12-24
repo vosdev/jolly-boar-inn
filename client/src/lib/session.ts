@@ -65,7 +65,9 @@ export function setSession(code: string, session: string): void {
   writeStored(SESSION_PREFIX + normalizeCode(code), session)
 }
 
-export function clearSession(code: string): void {
+/** Forget the room's session, or only `session`: another tab may have joined it anew since. */
+export function clearSession(code: string, session?: string): void {
+  if (session !== undefined && getSession(code) !== session) return
   dropStored(SESSION_PREFIX + normalizeCode(code))
 }
 

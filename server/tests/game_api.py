@@ -366,5 +366,9 @@ class _FaultyConnection:
         await self.faults.check(sql)
         await self.conn.executemany(sql, args)
 
+    async def fetchrow(self, sql: str, *args: Any) -> Any:
+        await self.faults.check(sql)
+        return await self.conn.fetchrow(sql, *args)
+
     def __getattr__(self, name: str) -> Any:
         return getattr(self.conn, name)
