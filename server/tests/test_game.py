@@ -2725,7 +2725,8 @@ def test_answering_the_instant_the_buttons_appear_is_bucket_1(
     zezima = game.players[0]
     game.answer(zezima, event.position, TANZANITE["payload"]["answer_index"])
     assert zezima.take("answer_ack")["band"] == 1
-    closed = game.admin.take("question_closed")  # the host wrote it; Zezima is everyone
+    game.skip()  # the host never answers, so the question would run its whole time
+    closed = game.admin.take("question_closed")
     assert closed["results"][zezima.id]["points"] == 1000
 
 

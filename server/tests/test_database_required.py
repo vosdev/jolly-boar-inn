@@ -21,8 +21,10 @@ def without_a_database(*args: str, ci: str | None = None) -> subprocess.Complete
     env = {k: v for k, v in os.environ.items() if k != "CI"} | {"DATABASE_URL_TEST": ""}
     if ci is not None:
         env["CI"] = ci
+    # ``-n 0``: the project's own options would start a worker per core for this one test.
+    command = [sys.executable, "-m", "pytest", "-q", "-n", "0", "-p", "no:cacheprovider"]
     return subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", A_DATABASE_TEST, *args],
+        [*command, A_DATABASE_TEST, *args],
         cwd=SERVER,
         env=env,
         capture_output=True,

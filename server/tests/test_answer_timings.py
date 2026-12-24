@@ -132,6 +132,7 @@ def test_a_team_games_rows_say_team(table, choice_round: str, db) -> None:
     for seat in game.players:
         game.answer(seat, 0, game.right(0))
         seat.take("answer_ack")
+    game.skip()  # the host never answers, so the question would run its whole time
     game.admin.take("question_closed")
     assert [row["team"] for row in timings(db)] == [True, True]
 
