@@ -3,16 +3,18 @@
  * restart" in ideas/architecture.md.
  *
  *   1. On close or error, wait `min(8000, 500 * 2^attempt)` ms plus 0–250 ms of jitter,
- *      reconnect, send `hello`. No `welcome` within 10 s drops the socket and backs off.
+ *      reconnect, send `hello`. No `welcome` within 10 s of connecting drops the socket
+ *      and backs off: a browser waits minutes for a handshake that got lost.
  *      The attempt counter resets to 0 once a welcomed socket has stayed up 10 s.
  *   2. On `welcome`, the caller replaces all local state with the snapshot.
  *   3. On `visibilitychange` to visible or the `online` event, reconnect immediately if
- *      the socket is not open — phones lock between questions and the backoff timer may
- *      be minutes out. If it claims to be open, send a `ping` at once and reconnect if
- *      nothing arrives within 4 s: a socket a sleeping network killed still says `OPEN`.
- *   4. Send `ping` every 30 s; if no `pong` within 10 s, reconnect. Any frame at all
- *      proves the socket alive, for this and for step 3.
- *   5. An `answer` that gets no `answer_ack` or `error` within 5 s reconnects too, so the
+ *      the socket is not open, nor 4 s into connecting — phones lock between questions and
+ *      the backoff timer may be minutes out. If it claims to be open, send a `ping` at once
+ *      and reconnect if it is not proven alive within 4 s: a socket a sleeping network
+ *      killed still says `OPEN`. A frame in the first second may have waited out the sleep
+ *      in a buffer, so only that ping's `pong` proves it then.
+ *   4. Send `ping` every 30 s; if no frame at all within 10 s, reconnect.
+ *   5. An `answer` or `use_item` that gets no reply within 5 s reconnects too, so the
  *      `welcome` says whether it landed rather than the screen showing it sent.
  *
  * Nothing but `hello` and those pings goes out before `welcome`: a frame sent then is
@@ -22,7 +24,7 @@
  * here appends it to `/ws/{code}`.
  *
  * This module is transport only: it knows `hello`, `ping` and `pong`, and hands every
- * other frame to its caller. `stores.ts` is what turns those into state.
+ * frame to its caller but a `pong` too slow to set a clock by. `stores.ts` is what turns those into state.
  */
 
 import type { ClientMessage, ServerMessage } from './protocol'
@@ -35,6 +37,10 @@ export const WELCOME_TIMEOUT_MS = 10_000
 export const STABLE_MS = 10_000
 export const PROBE_TIMEOUT_MS = 4_000
 export const ANSWER_TIMEOUT_MS = 5_000
+/** Within this of a probe, a frame may be one the phone slept through. */
+const BUFFERED_MS = 1_000
+/** A `pong` slower than this says a `server_time` too long past. */
+const SLOW_PONG_MS = 1_000
 const BACKOFF_BASE_MS = 500
 const BACKOFF_CEILING_MS = 8_000
 const BACKOFF_JITTER_MS = 250
@@ -69,7 +75,7 @@ const TERMINAL: ReadonlyMap<number, ClosureReason> = new Map([
 ])
 
 export interface RoomSocketHandlers {
-  /** Every frame except the `pong`s this module asked for. */
+  /** Every frame except a slow `pong`. */
   onMessage: (message: ServerMessage) => void
   onState: (state: ConnectionState) => void
   /** A close we will not retry. The socket is finished after this. */
@@ -92,6 +98,10 @@ export class RoomSocket {
   readonly #handlers: RoomSocketHandlers
 
   #socket: WebSocket | null = null
+  #connectedAt = 0
+  /** When each `ping` still without its `pong` went out, oldest first. */
+  #pings: number[] = []
+  #probedAt = 0
   #attempt = 0
   #state: ConnectionState = 'connecting'
   #stopped = false
@@ -140,7 +150,7 @@ export class RoomSocket {
    * `welcome` replaced the state it was about, so it is refused rather than buffered. */
   send(message: ClientMessage): boolean {
     if (this.#state !== 'open' || !this.#write(message)) return false
-    if (message.t === 'answer' && this.#answer === null) {
+    if ((message.t === 'answer' || message.t === 'use_item') && this.#answer === null) {
       this.#answer = setTimeout(() => {
         this.#answer = null
         this.#lost('answer timeout')
@@ -169,14 +179,15 @@ export class RoomSocket {
       return
     }
     this.#socket = socket
+    this.#connectedAt = Date.now()
+    this.#pings = []
+    this.#welcome = setTimeout(() => {
+      this.#welcome = null
+      this.#lost('welcome timeout')
+    }, WELCOME_TIMEOUT_MS)
 
     socket.onopen = () => {
-      if (socket !== this.#socket) return
-      this.#write({ t: 'hello', session: this.#session })
-      this.#welcome = setTimeout(() => {
-        this.#welcome = null
-        this.#lost('welcome timeout')
-      }, WELCOME_TIMEOUT_MS)
+      if (socket === this.#socket) this.#write({ t: 'hello', session: this.#session })
     }
     socket.onmessage = (event: MessageEvent<string>) => {
       if (socket === this.#socket) this.#receive(event.data)
@@ -202,14 +213,18 @@ export class RoomSocket {
 
   #receive(raw: string): void {
     this.#clearPongTimer()
-    this.#clearProbe()
     let message: ServerMessage
     try {
       message = JSON.parse(raw) as ServerMessage
     } catch {
       return // Not our frame. The server only sends JSON; ignoring beats crashing.
     }
-    if (message.t === 'answer_ack' || message.t === 'error') {
+    const now = Date.now()
+    const pinged = message.t === 'pong' ? this.#pings.shift() : undefined
+    if (now - this.#probedAt >= BUFFERED_MS || (pinged ?? 0) >= this.#probedAt) this.#clearProbe()
+    if (message.t === 'pong') {
+      if (pinged !== undefined && now - pinged > SLOW_PONG_MS) return
+    } else if (message.t === 'answer_ack' || message.t === 'item_used' || message.t === 'error') {
       this.#clearAnswerTimer()
     } else if (message.t === 'welcome') {
       this.#setState('open')
@@ -226,14 +241,17 @@ export class RoomSocket {
   #check(): void {
     if (this.#stopped) return
     const socket = this.#socket
-    if (socket === null || socket.readyState > WebSocket.OPEN) {
+    const stuck =
+      socket?.readyState === WebSocket.CONNECTING &&
+      Date.now() - this.#connectedAt >= PROBE_TIMEOUT_MS
+    if (socket === null || socket.readyState > WebSocket.OPEN || stuck) {
       this.#clearReconnect()
       this.#connect()
       return
     }
-    // CONNECTING counts as "not lost": a second socket would not arrive any sooner.
     if (socket.readyState !== WebSocket.OPEN || this.#probe !== null) return
-    if (!this.#write({ t: 'ping' })) return
+    if (!this.#sendPing()) return
+    this.#probedAt = Date.now()
     this.#probe = setTimeout(() => {
       this.#probe = null
       this.#lost('probe timeout')
@@ -251,6 +269,12 @@ export class RoomSocket {
   #write(message: ClientMessage): boolean {
     if (this.#socket === null || this.#socket.readyState !== WebSocket.OPEN) return false
     this.#socket.send(JSON.stringify(message))
+    return true
+  }
+
+  #sendPing(): boolean {
+    if (!this.#write({ t: 'ping' })) return false
+    this.#pings.push(Date.now())
     return true
   }
 
@@ -273,7 +297,7 @@ export class RoomSocket {
   #startHeartbeat(): void {
     this.#stopHeartbeat()
     this.#ping = setInterval(() => {
-      if (!this.#write({ t: 'ping' })) return
+      if (!this.#sendPing()) return
       if (this.#pong !== null) return // A pong is already overdue; one timer is enough.
       this.#pong = setTimeout(() => {
         this.#pong = null

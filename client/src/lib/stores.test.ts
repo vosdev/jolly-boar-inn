@@ -21,6 +21,7 @@ import {
   itemUsed,
   lastClosed,
   lastError,
+  noteAnswerSent,
   players,
   question,
   requestsSettled,
@@ -29,6 +30,7 @@ import {
   standings,
   teamStandings,
   you,
+  yourAnswer,
 } from './stores'
 
 const me: PlayerView = {
@@ -121,6 +123,41 @@ describe('applyServerMessage', () => {
     expect(get(standings)).toEqual(ranked)
     applyServerMessage({ t: 'room_updated', room: lobby, players: [host, me] })
     expect(get(standings)).toEqual(ranked)
+  })
+
+  it("drops the last game's teams when standings arrive without any", () => {
+    const teams: TeamStanding[] = [
+      { team: 'guthix', points: 0, rank: 1, points_gained: 0, previous_rank: null },
+    ]
+    applyServerMessage(welcome({ team_standings: teams }))
+    applyServerMessage({ t: 'room_updated', room: lobby, players: [host, me] })
+    expect(get(teamStandings)).toEqual(teams)
+    applyServerMessage({ t: 'room_updated', room: lobby, players: [host, me], standings: [] })
+    expect(get(teamStandings)).toBeNull()
+  })
+
+  it('keeps an answer the server took when an item used too late is refused', () => {
+    const refused = { t: 'error', code: 'not_open', message: 'no question is open' } as const
+    applyServerMessage(welcome({ question: open('q1') }))
+    noteAnswerSent(1)
+    applyServerMessage(refused)
+    expect(get(yourAnswer)).toBeNull()
+
+    noteAnswerSent(1)
+    applyServerMessage({
+      t: 'answer_ack',
+      question_id: 'q1',
+      scoring: 'speed',
+      band: 1,
+      answered: 1,
+      of: 2,
+    })
+    applyServerMessage(refused)
+    expect(get(yourAnswer)).toBe(1)
+
+    applyServerMessage(welcome({ question: open('q1'), your_answer: 1 }))
+    applyServerMessage(refused)
+    expect(get(yourAnswer)).toBe(1)
   })
 
   it('takes the players, and us among them, from players_updated and leaves the room be', () => {

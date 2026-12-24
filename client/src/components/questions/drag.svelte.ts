@@ -11,10 +11,11 @@
  */
 
 import { tick, untrack } from 'svelte'
-import { get } from 'svelte/store'
+import { fromStore, get } from 'svelte/store'
 
 import { msUntil } from '../../lib/clock'
 import { toTray, type Slots } from '../../lib/slots'
+import { serverOffsetMs } from '../../lib/stores'
 import type { TypeViewProps } from './props'
 
 /** A place by index, or the tray. */
@@ -243,8 +244,11 @@ export function sendBeforeEnd(
   answer: () => unknown,
   send: (value: unknown) => void,
 ): void {
+  const offset = fromStore(serverOffsetMs)
   $effect(() => {
     const schedule = timing()
+    // Set again when the clock is put right: a timer from a wrong one misses the end.
+    void offset.current
     if (!waiting() || schedule === undefined) return
     const left = msUntil(schedule.endsAt, get(schedule.now))
     // A preview's question never closes, and no room question stays open for weeks.
