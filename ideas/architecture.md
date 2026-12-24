@@ -578,7 +578,7 @@ splash / open / reveal ─end_round─▶ standings ─▶ next round's splash (
 - The TV only watches: `Room.can_answer` is false for it, so it is never in `of`, `waiting`, `unanswered`,
   all-answered or a splash's count, and standings, `game_finished` and question stats leave it out.
 - `close_when_all_answered` closes 1 s after every connected eligible player has answered (never
-  past the question's end), also when a disconnect or kick makes that true. A skip doesn't wait.
+  past its end), also when a kick or a drop of 3 s makes that true. A skip doesn't wait.
 - `skip` and all-answered set `Room.advance`; they never cancel the task.
 - Deadlines live on the monotonic clock, so a late wakeup closes at once and a clock jump moves
   nothing.
@@ -589,11 +589,11 @@ The ready check (`rooms/ready.py`):
 - `ready` is an in-memory flag, never stored; a restart costs one tap.
 - In the lobby it is advice. Start below the threshold asks first, and the server allows it. In a
   team game only a player with a team can ready up, and must un-ready to change team.
-- On a splash, eligible players are the connected ones who can answer. The threshold is
+- On a splash, eligible players are those who can answer, dropped ones for 3 s. The threshold is
   `min(ceil(0.8 × eligible), eligible - 1)`, and 1 for a room of one.
 - The splash has no clock until the threshold. Then it counts 10 s, or 3 s once everyone is ready.
 - A countdown is never pushed back. An un-ready below the threshold stops it, once per player per
-  splash. A disconnect lowers the threshold instead of stalling the round.
+  splash. A drop lowers the threshold after those 3 s, unless nobody is left.
 
 Settings (`rooms.settings`, changed in the lobby by `set_settings` and `set_teams`, but for
 `hide_rounds`, since rounds already shown cannot be hidden again):

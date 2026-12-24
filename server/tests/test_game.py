@@ -28,6 +28,7 @@ so what they assert is the state machine and not the wall clock. The ones that a
 time say so, and play one-second questions.
 """
 
+import asyncio
 import math
 import time
 from collections.abc import Callable, Iterator
@@ -55,7 +56,7 @@ from app.rooms import loop, state
 from app.rooms.duration import NAMES_SECONDS
 from app.rooms.errors import BadState, Excluded
 from app.rooms.lobby import CHANGE_COOLDOWN
-from app.rooms.loop import ALL_ANSWERED_PAUSE_SECONDS, question_hold
+from app.rooms.loop import ALL_ANSWERED_PAUSE_SECONDS, AWAY_SECONDS, question_hold
 from app.rooms.models import RoomQuestion
 from app.rooms.ready import EVERYONE_READY_SECONDS, THRESHOLD_SECONDS
 from app.ws.outbox import SEND_TIMEOUT
@@ -490,6 +491,86 @@ def test_everyone_answering_early_holds_the_question_a_second_before_the_reveal(
     answered = time.monotonic()
     game.admin.take("question_closed")
     assert pause <= time.monotonic() - answered < pause + 2
+
+
+def drop_together(game: Game, *order: Seat) -> None:
+    """Every socket goes at once, handled in ``order``: a shutdown, or a proxy reload."""
+    rooms, room = game.app.state.rooms, game.room
+    leaving = [(UUID(seat.id), room.sockets[UUID(seat.id)].ws) for seat in order]
+
+    async def drop() -> None:
+        await asyncio.gather(*(rooms.disconnect(game.code, pid, ws) for pid, ws in leaving))
+
+    call(game.client, drop)
+
+
+@pytest.mark.parametrize("last", ["answered", "owing"])
+@pytest.mark.parametrize("away", [30, 0.1])
+def test_everyone_dropping_at_once_leaves_the_question_open(
+    table, db, last: str, away: float
+) -> None:
+    """Whoever is detached last, and however long the outage: a restart then voids it."""
+    game = table("Zezima", "Woox", seconds=30, reveal_seconds=30, away_seconds=away)
+    game.start()
+    game.opened(0)
+    zezima, woox = game.players
+    game.answer(zezima, 0, game.right(0))
+    zezima.take("answer_ack")
+    order = [game.admin, woox, zezima] if last == "answered" else [zezima, game.admin, woox]
+    drop_together(game, *order)
+    time.sleep(0.5)
+    (question,) = db("select closed_at from questions where position = 0")
+    (answer,) = db("select points from answers")
+    assert (question["closed_at"], answer["points"]) == (None, None)
+
+
+@pytest.mark.parametrize("last_answer", ["before the drop", "while away"])
+def test_a_player_soon_back_is_still_waited_for(table, client, last_answer: str) -> None:
+    game = table("Zezima", "Woox", seconds=30, reveal_seconds=30, all_answered_pause=0.2)
+    game.start()
+    game.opened(0)
+    zezima, woox = game.players
+    game.answer(zezima, 0, game.right(0))
+    zezima.take("answer_ack")
+    if last_answer == "while away":
+        drop_together(game, woox)
+    game.answer(game.admin, 0, game.right(0))
+    game.admin.take("answer_ack")
+    if last_answer == "before the drop":
+        drop_together(game, woox)
+    with client.websocket_connect(f"/ws/{game.code}") as ws:
+        back = reseat(woox, ws)
+        assert back.take("welcome")["room"]["phase"] == "open"
+        time.sleep(0.6)
+        assert game.room.phase == "open"
+        game.answer(back, 0, game.right(0))
+        assert back.take("question_closed")["results"][woox.id]["credit"] == 1
+
+
+def test_a_player_away_for_good_is_waited_for_three_seconds(table) -> None:
+    assert AWAY_SECONDS == 3.0
+    game = table("Zezima", seconds=30)
+    game.start()
+    game.opened(0)
+    game.answer(game.admin, 0, game.right(0))
+    game.admin.take("answer_ack")
+    dropped = time.monotonic()
+    game.players[0].ws.close()
+    game.admin.take("question_closed")
+    assert AWAY_SECONDS <= time.monotonic() - dropped < AWAY_SECONDS + 2
+
+
+def test_a_kick_of_a_player_who_just_dropped_closes_the_question_at_once(table) -> None:
+    game = table("Zezima", seconds=30)
+    game.start()
+    game.opened(0)
+    game.answer(game.admin, 0, game.right(0))
+    game.admin.take("answer_ack")
+    drop_together(game, game.players[0])
+    started = time.monotonic()
+    game.admin.send(t="kick", player_id=game.players[0].id)
+    game.admin.take("question_closed")
+    assert time.monotonic() - started < 2
 
 
 def test_a_skipped_question_closes_without_the_pause(table) -> None:
@@ -1893,18 +1974,29 @@ def test_an_un_ready_that_keeps_the_threshold_keeps_the_countdown(table) -> None
 
 def test_a_disconnect_lowers_the_threshold_rather_than_stalling(table) -> None:
     """One of three is short; the third leaving makes it one of two, which is enough."""
-    game = table("Zezima", "Woox", seconds=10, splash=True)
+    game = table("Zezima", "Woox", seconds=10, splash=True, away_seconds=0.3)
     game.start()
     game.splash()
     assert tap(game, game.admin)["t"] == "players_updated"
     assert game.room.next_at is None
     game.players[1].ws.close()
 
-    def woox_gone(message: dict[str, Any]) -> bool:
-        return not {p["display_name"]: p["connected"] for p in message["players"]}["Woox"]
-
-    left = seconds_left(updated(game.admin, woox_gone))
+    gone = game.admin.take("players_updated")  # the room, countdown and all, did not move yet
+    assert not {p["display_name"]: p["connected"] for p in gone["players"]}["Woox"]
+    left = seconds_left(updated(game.admin, lambda m: m["t"] == "room_updated"))
     assert EVERYONE_READY_SECONDS < left <= THRESHOLD_SECONDS
+
+
+def test_everyone_dropping_at_once_does_not_start_the_round(table, client) -> None:
+    """One of four is ready and detached last, which makes them everyone still connected."""
+    game = table("Zezima", "Woox", "Lynx", seconds=10, splash=True)
+    game.start()
+    game.splash()
+    zezima, woox, lynx = game.players
+    tap(game, zezima)
+    drop_together(game, game.admin, woox, lynx, zezima)
+    with client.websocket_connect(f"/ws/{game.code}") as ws:
+        assert reseat(game.admin, ws).take("welcome")["room"]["next_at"] is None
 
 
 def test_a_kick_mid_splash_lowers_the_threshold_like_a_disconnect(table) -> None:

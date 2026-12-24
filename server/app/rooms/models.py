@@ -117,6 +117,8 @@ class Player:
     editing_changed_at: float = field(default=-math.inf, repr=False)
     # Clears ``editing`` once it has gone ``EDITING_SECONDS`` without being sent again.
     editing_expiry: asyncio.Task[None] | None = field(default=None, repr=False)
+    # Runs from a drop until the room stops waiting for this player (``AWAY_SECONDS``).
+    away: asyncio.Task[None] | None = field(default=None, repr=False)
     # The one item slot, as ``players`` stores it, so a restart finds it.
     item: Worn | None = None
     # When this player's last emote went out, on the manager's monotonic clock.
@@ -136,6 +138,12 @@ class Player:
             if self.item is None
             else HeldItem(id=self.item.item, charges=self.item.charges),
         )
+
+    def stop_away(self) -> None:
+        """Forget a drop: the player is back or out, or the room is gone."""
+        if self.away is not None:
+            self.away.cancel()
+            self.away = None
 
     def stop_editing(self) -> bool:
         """Clear ``editing`` and its expiry. ``True`` if it was on."""

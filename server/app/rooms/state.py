@@ -66,6 +66,7 @@ from app.rooms.joins import REQUEST_STALE_SECONDS, Joins
 from app.rooms.lobby import EDITING_SECONDS, Lobby, _check_teams_ready
 from app.rooms.loop import (
     ALL_ANSWERED_PAUSE_SECONDS,
+    AWAY_SECONDS,
     Loop,
     Settled,
     _answer_count,
@@ -191,6 +192,7 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
         self.editing_seconds = EDITING_SECONDS
         # Zero in most of the test suite, which plays a game in a second or two.
         self.all_answered_pause = ALL_ANSWERED_PAUSE_SECONDS
+        self.away_seconds = AWAY_SECONDS
         # Set only in the test suite, to play a game in seconds: every question open for
         # this long, every reveal this long, whatever their type and the room's pace.
         self.answer_seconds: int | None = None
@@ -454,6 +456,7 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
         room.sockets.clear()
         for player in room.players.values():
             player.connected = False
+            player.stop_away()
         return sockets
 
     async def evict(self, code: str) -> bool:
@@ -780,6 +783,7 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
             outbox = Outbox(ws, lambda: self.disconnect(code, player.id, ws))
             room.sockets[player.id] = outbox
             player.connected = True
+            player.stop_away()
             # A ready player coming back can be the last one a splash was waiting on.
             _recount_splash(room, self.clock())
             question = room.open_question()
@@ -858,12 +862,31 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
             if player is not None:
                 player.connected = False
                 player.stop_editing()
+                player.away = asyncio.create_task(self._count_out(room, player))
+            update = self._players_updated(room, before)
+            update.targets += _count_moved(room, count_before).targets
+        self._broadcast(update)
+
+    async def _count_out(self, room: Room, player: Player) -> None:
+        """Stop waiting for a player who has been gone ``away_seconds``.
+
+        Not judged at the drop: sockets that all go at once detach one by one, and the last
+        ones would pass for everybody still playing. For the same reason an empty room is
+        not judged at all, or an outage longer than the wait would end the question.
+        """
+        await asyncio.sleep(self.away_seconds)
+        async with room.lock:
+            player.away = None
+            if self.rooms.get(room.code) is not room or not room.sockets:
+                return
+            before = room.view()
             # Somebody leaving lowers the threshold rather than stalling the splash, and can
             # be the last player the open question was waiting on.
             _recount_splash(room, self.clock())
             _close_if_everyone_answered(room)
+            if room.view() == before:
+                return
             update = self._players_updated(room, before)
-            update.targets += _count_moved(room, count_before).targets
         self._broadcast(update)
 
     # --- Game loop ------------------------------------------------------------------
@@ -1245,6 +1268,7 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
             async with pool.acquire() as conn:
                 await conn.execute("delete from players where id = $1", player_id)
             count_before = _counted(room)
+            target.stop_away()
             del room.players[player_id]
             if room.custom_author == player_id:
                 # Postgres nulled ``rooms.custom_author`` with the row; the questions stay,
@@ -1272,6 +1296,8 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
         for room in self.rooms.values():
             _stop_timer(room)
             _stop_flush(room)
+            for player in room.players.values():
+                player.stop_away()
             for outbox in room.sockets.values():
                 outbox.cancel()
         await asyncio.gather(*timers, return_exceptions=True)

@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketTestSession
 from starlette.websockets import WebSocketDisconnect
 
+from app.rooms.loop import AWAY_SECONDS
 from app.rooms.models import Player, Room
 from app.rooms.settings import RoomSettings
 
@@ -143,7 +144,7 @@ def create_fast(
     ``seconds`` and ``reveal_seconds``, one each by default, hold every question and reveal
     in the room to that length, whatever its type and pace: a game a test can sit through.
     A reveal nobody asked a length for says one second and is over in a tenth of it.
-    ``all_answered_pause`` is none unless a test asks for it.
+    ``all_answered_pause`` is none unless a test asks for it. ``away_seconds`` is the real one.
     """
     rooms = app.state.rooms
     rooms.splashes = overrides.pop("splash", False)
@@ -153,6 +154,7 @@ def create_fast(
         rooms._reveal_hold = lambda room, question: (0.1, 1)
     rooms.reveal_seconds = overrides.pop("reveal_seconds", 1)
     rooms.all_answered_pause = overrides.pop("all_answered_pause", 0)
+    rooms.away_seconds = overrides.pop("away_seconds", AWAY_SECONDS)
     settings = fast_settings(**overrides)
     return call(client, rooms.create, name, settings, custom or [])
 
