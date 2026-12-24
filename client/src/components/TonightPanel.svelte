@@ -28,9 +28,11 @@
    * (`CustomQuestions`) each take one of those events.
    *
    * `onchange` hears each edit, and `settings` is what the room holds: a change there that
-   * this panel did not send is another admin's, and takes over.
+   * this panel did not send is another admin's, and takes over. The same game told again, as
+   * a join does, leaves an edit on its way alone; a `welcome` or a refusal does not.
    */
   import { onMount, untrack } from 'svelte'
+  import { get } from 'svelte/store'
 
   import { ApiFailure, type ModeBounds, type ModePacing } from '../lib/api'
   import { eventSlots, overCap, type HostQuestion } from '../lib/customQuestions'
@@ -45,6 +47,7 @@
     type Pace,
   } from '../lib/protocol'
   import { tonightKey, type TonightSettings } from '../lib/gameSetup'
+  import { requestsSettled } from '../lib/stores'
   import CustomQuestions from './CustomQuestions.svelte'
   import HouseRules from './HouseRules.svelte'
   import ModeRoster from './ModeRoster.svelte'
@@ -223,8 +226,12 @@
 
   /** The game as last heard from or told to the room, so neither echoes the other. */
   let known = ''
-  /** Sent, and not heard back yet: hearing one is no news, whatever was edited since. */
-  const sent = new Set<string>()
+  /** Edited to, in order, and not heard back yet: hearing one is no news, whatever was edited since. */
+  let sent: string[] = []
+  /** The game as the room last told it. Every join tells it again, which is no news either. */
+  let heard = ''
+  /** `$requestsSettled` then: once that moves, an edit was refused or lost, and the room is right. */
+  let heardAt = get(requestsSettled)
 
   function take(from: TonightSettings): void {
     const drawn = from.surprise_modes ?? 0
@@ -244,14 +251,26 @@
 
   // Seeded once, before the effects below can read it as an edit.
   // svelte-ignore state_referenced_locally
-  if (settings !== null) take(settings)
+  if (settings !== null) {
+    take(settings)
+    heard = tonightKey(settings)
+  }
   known = untrack(() => tonightKey(built))
 
   $effect(() => {
     const from = settings
     if (from === null) return
     const key = tonightKey(from)
-    if (sent.delete(key) || key === known) return
+    const again = key === heard && $requestsSettled === heardAt
+    if ($requestsSettled !== heardAt) sent = []
+    heard = key
+    heardAt = $requestsSettled
+    const echo = sent.indexOf(key)
+    // The edits before it never went out, or were heard already.
+    sent = sent.slice(echo + 1)
+    if (echo >= 0 || again || key === known) return
+    // An edit still on its way out lands on top of this, so its echo is news.
+    sent = []
     untrack(() => take(from))
   })
 
@@ -260,7 +279,7 @@
     const key = tonightKey(next)
     if (key === known) return
     known = key
-    sent.add(key)
+    sent.push(key)
     untrack(() => onchange(next))
   })
 
