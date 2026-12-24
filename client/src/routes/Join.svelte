@@ -26,8 +26,8 @@
    * away once they are in. Without it, or with an old one, the player is offered to ask
    * the host instead of being asked for a link: a non-admin shares the link without the
    * key, so whoever they sent it to already has the only link they were given. They wait
-   * here, polling, until a host answers. Leaving withdraws the request; closing the tab
-   * lets it lapse.
+   * here, polling, until a host answers, or in a chat app telling the host: the request
+   * outlives two minutes without a poll. Leaving or closing the page withdraws it.
    */
   import { onDestroy, onMount } from 'svelte'
   import { get } from 'svelte/store'
@@ -53,7 +53,7 @@
 
   /** Fresh numbers tried after the first `name_taken`, before giving up. */
   const REROLLS = 3
-  /** Between polls while a host decides; the server drops a request unpolled for ten seconds. */
+  /** Between polls while a host decides. */
   const POLL_MS = 2000
 
   /** Why a request to the host ended without letting the player in. */
@@ -223,6 +223,8 @@
   async function poll(): Promise<void> {
     const current = waiting
     if (current === null) return
+    clearTimeout(pollTimer)
+    pollTimer = undefined
     try {
       const answer = await pollRequest(code, current.ticket)
       if (waiting !== current) return
@@ -248,6 +250,7 @@
 
   function stopWaiting(): void {
     clearTimeout(pollTimer)
+    pollTimer = undefined
     if (waiting === null) return
     void cancelRequest(code, waiting.ticket).catch(() => undefined)
     waiting = null
@@ -255,12 +258,23 @@
 
   onDestroy(stopWaiting)
 
+  /**
+   * A phone stops the timer while it shows another app, so ask on the way back in. Not beside
+   * a poll still out: the first to hear "accepted" spends the ticket, and the other fails.
+   */
+  function onVisible(): void {
+    if (document.visibilityState === 'visible' && pollTimer !== undefined) void poll()
+  }
+
   function submit(event: SubmitEvent): void {
     event.preventDefault()
     if (busy || nameProblem(displayName) !== null) return
     void join(displayName.trim(), true)
   }
 </script>
+
+<svelte:document onvisibilitychange={onVisible} />
+<svelte:window onpagehide={stopWaiting} />
 
 <!-- The code is not in the top bar (section 4), and this is the one screen where
      nothing else says which room you are about to join. -->

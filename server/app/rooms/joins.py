@@ -55,9 +55,10 @@ from app.stats import UNREPORTED, Arrival, Metric, bump, joined
 MAX_JOIN_REQUESTS = 5
 # Of those, held by one address: a couple asking from one home, not a whole queue.
 MAX_JOIN_REQUESTS_PER_ADDRESS = 2
-# Seconds a request outlives its requester's last poll; the waiting page polls every two.
-REQUEST_STALE_SECONDS = 10.0
-# Seconds a request waits for an answer before it lapses and frees its place.
+# Seconds a request outlives its requester's last poll: long enough to tell the host in a chat
+# app, where a phone stops the waiting page's polls. A page that is closed withdraws it.
+REQUEST_STALE_SECONDS = 120.0
+# Seconds a request lives in all, accepted or not, before it lapses and frees its place.
 REQUEST_LIFETIME_SECONDS = 300.0
 
 
@@ -398,14 +399,19 @@ class Joins(RoomHost):
             if accept and len(room.players) >= room.max_players:
                 raise BadState(f"room {code} is full")
             request.accepted = accept
+            if accept:
+                self._expire_request_later(room, request)
             update = self._room_updated(room)
         self._broadcast(update)
 
     def _expire_request_later(self, room: Room, request: JoinRequest) -> None:
-        """(Re)start the countdown that drops ``request``. Lock held."""
+        """(Re)start the countdown that drops ``request``. Lock held.
+
+        An accepted one waits out its lifetime for the poll that makes its player.
+        """
         request.drop()
         left = REQUEST_LIFETIME_SECONDS - (self.clock() - request.asked_at)
-        seconds = max(0.0, min(self.request_stale_seconds, left))
+        seconds = max(0.0, left if request.accepted else min(self.request_stale_seconds, left))
         request.expiry = asyncio.create_task(self._expire_request(room, request, seconds))
 
     async def _expire_request(self, room: Room, request: JoinRequest, seconds: float) -> None:

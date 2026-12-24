@@ -13,6 +13,7 @@ from app.rooms.joins import (
     MAX_JOIN_REQUESTS,
     MAX_JOIN_REQUESTS_PER_ADDRESS,
     REQUEST_LIFETIME_SECONDS,
+    REQUEST_STALE_SECONDS,
 )
 from tests.rooms_api import hello, next_of
 from tests.test_invite_links import create_keyed, join, key_of
@@ -131,6 +132,37 @@ def test_a_request_nobody_answers_lapses(client: TestClient, clock: list[float])
         clock[0] += REQUEST_LIFETIME_SECONDS
         assert poll(client, code, mine).json()["code"] == "request_gone"
         assert requests_change(host) == []
+
+
+def test_a_request_outlives_two_minutes_in_another_app() -> None:
+    assert (REQUEST_STALE_SECONDS, REQUEST_LIFETIME_SECONDS) == (120, 300)
+
+
+def test_an_accepted_request_waits_for_a_requester_who_stopped_polling(client: TestClient) -> None:
+    client.app.state.rooms.request_stale_seconds = 0.3  # type: ignore[attr-defined]
+    code, admin = create_keyed(client)
+    with client.websocket_connect(f"/ws/{code}") as host:
+        hello(host, admin["session"])
+        mine = ticket(client, code, "Zezima")
+        decide(host, next_of(host, "room_updated")["room"]["requests"][0], accept=True)
+        assert requests_change(host) == []
+        time.sleep(0.6)
+        assert poll(client, code, mine).json()["status"] == "accepted"
+
+
+def test_an_accepted_request_still_lapses_at_the_end_of_its_lifetime(
+    client: TestClient, clock: list[float]
+) -> None:
+    code, admin = create_keyed(client)
+    with client.websocket_connect(f"/ws/{code}") as host:
+        hello(host, admin["session"])
+        mine = ticket(client, code, "Zezima")
+        waiting = next_of(host, "room_updated")["room"]["requests"][0]
+        clock[0] += REQUEST_LIFETIME_SECONDS - 0.1
+        decide(host, waiting, accept=True)
+        requests_change(host)
+        requests_change(host)  # the lapse, which frees the place and the name
+        assert poll(client, code, mine).json()["code"] == "request_gone"
 
 
 def test_requests_are_capped_per_room(client: TestClient) -> None:
