@@ -1,11 +1,9 @@
 """The type half: ``check()`` holds the price strictly inside a two-figure range,
-``parse_value`` takes only slider positions, ``grade`` pays by distance along the slider,
-and every shipped answer sits in a band away from the ends and the start. The generator
-half is in ``test_gen_price_questions.py``.
+``parse_value`` takes only slider positions, ``grade`` pays by distance along the slider.
+The generator half is in ``test_gen_price_questions.py``.
 """
 
 import copy
-import json
 from typing import Any
 from uuid import uuid4
 
@@ -13,7 +11,6 @@ import pytest
 
 from app.modes import MODES
 from app.questions import schema
-from app.questions.packs import load_packs
 from app.questions.submission import Submission
 from app.questions.types import (
     TYPES,
@@ -24,7 +21,6 @@ from app.questions.types import (
     slider,
 )
 from app.questions.types.scoring import Scoring
-from tests.packs import PACKS_DIR
 
 EXAMPLE: dict[str, Any] = {
     "type": "price_is_right",
@@ -47,11 +43,6 @@ def payload(**changes: Any) -> dict[str, Any]:
     p = copy.deepcopy(EXAMPLE["payload"])
     p.update(changes)
     return p
-
-
-def shipped() -> list[dict[str, Any]]:
-    prices = next(pack for pack in load_packs(PACKS_DIR) if pack.path.name == "prices.json")
-    return [q for q in prices.questions if q["mode"] == "price_is_right"]
 
 
 def grid(low: int, high: int) -> list[int]:
@@ -138,19 +129,6 @@ def test_schema_rejects(mutate: Any, path: str) -> None:
     mutate(q["payload"])
     q["id"] = schema.content_id(q)
     assert any(error.startswith(path) for error in schema.schema_errors(q)), path
-
-
-def test_schema_refuses_the_old_four_option_payload() -> None:
-    old = copy.deepcopy(EXAMPLE)
-    old["payload"] = {
-        "subject": {"name": "Abyssal whip", "asset": "item:4151"},
-        "value": 1600000,
-        "options": [1100000, 1600000, 2100000, 2900000],
-        "answer_index": 1,
-        "as_of": "2026-09-20",
-    }
-    old["id"] = schema.content_id(old)
-    assert schema.schema_errors(old)
 
 
 # --- views ------------------------------------------------------------------------------
@@ -249,31 +227,3 @@ def test_grade_gives_nothing_for_a_value_that_is_not_a_number() -> None:
     odd = uuid4()
     credits = price_is_right.grade(EXAMPLE["payload"], [Submission(odd, "1600000")])
     assert credits == {odd: 0.0}
-
-
-# --- the shipped pack -------------------------------------------------------------------
-
-
-def test_about_a_hundred_valid_questions_ship() -> None:
-    """~100 questions, every one valid (``load_packs`` ran the checks)."""
-    questions = shipped()
-    assert 90 <= len(questions) <= 110
-    for q in questions:
-        assert q["type"] == "price_is_right"
-        assert "ge-price" in q["tags"]
-    subjects = [q["payload"]["subject"]["name"] for q in questions]
-    assert len(subjects) == len(set(subjects)), "one question per item"
-
-
-def test_no_shipped_answer_sits_near_an_end_or_the_start() -> None:
-    """Outside the outer 10% at either end and the middle 10% the slider starts in."""
-    for q in shipped():
-        p = q["payload"]
-        where = slider.position(p["value"], p["min"], p["max"])
-        assert 0.10 <= where <= 0.45 or 0.55 <= where <= 0.90, (q["id"], where)
-
-
-def test_no_shipped_answer_leaks_into_the_open_view() -> None:
-    for q in shipped():
-        view = json.dumps(price_is_right.client_view(q["payload"]))
-        assert '"value"' not in view

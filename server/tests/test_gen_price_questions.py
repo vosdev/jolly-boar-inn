@@ -4,8 +4,7 @@ CI. The generator is exercised on saved-response fixtures; the network is never 
 
 The generator half: it emits ``price_is_right`` from the same fetch, rounded
 with its answer inside a range drawn for it, without moving a single ``more_less``
-question; it stays idempotent and offline-capable. The type and the shipped pack's
-properties are in ``test_price_is_right.py``.
+question; it stays idempotent and offline-capable. The type is in ``test_price_is_right.py``.
 """
 
 import json
@@ -21,7 +20,7 @@ import pytest
 from app.config import REPO_ROOT
 from app.questions import schema
 from app.questions.packs import load_packs, pack_errors
-from app.questions.types import slider
+from app.questions.types import price_is_right, slider
 from tests.packs import PACKS_DIR
 
 SERVER_DIR = REPO_ROOT / "server"
@@ -328,6 +327,21 @@ def test_price_is_right_comes_from_the_same_fetch() -> None:
         assert q["tags"] == gen.PIR_TAGS
         assert q["difficulty"] in ("easy", "medium", "hard")
     assert "Barrows gloves" not in {q["payload"]["subject"]["name"] for q in pir}
+
+
+def test_a_full_pack_asks_about_a_hundred_items_once_with_the_answer_off_the_ends() -> None:
+    """The answer is outside the outer 10% at either end and the middle 10% the slider starts in,
+    and the open view leaves it out."""
+    prices = next(pack for pack in load_packs(PACKS_DIR) if pack.path.name == "prices.json")
+    questions = [q for q in prices.questions if q["mode"] == "price_is_right"]
+    assert 90 <= len(questions) <= 110
+    assert len({q["payload"]["subject"]["name"] for q in questions}) == len(questions)
+    for q in questions:
+        p = q["payload"]
+        assert q["type"] == "price_is_right" and "ge-price" in q["tags"], q["id"]
+        where = slider.position(p["value"], p["min"], p["max"])
+        assert 0.10 <= where <= 0.45 or 0.55 <= where <= 0.90, (q["id"], where)
+        assert '"value"' not in json.dumps(price_is_right.client_view(p)), q["id"]
 
 
 def test_price_is_right_is_deterministic_and_seeded() -> None:

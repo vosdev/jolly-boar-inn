@@ -421,15 +421,25 @@ def test_the_game_tests_answers_are_right_and_wrong_as_they_say(type_id: str) ->
 SHIPPED = [q for pack in load_packs(PACKS_DIR) for q in pack.questions]
 
 
-@pytest.mark.parametrize("question", SHIPPED, ids=lambda q: q["id"])
-def test_the_game_tests_answers_hold_for_every_shipped_question(question: dict[str, Any]) -> None:
-    """A room may draw any of them, and an answer the server refuses is never acked."""
+def _credits(question: dict[str, Any]) -> tuple[float, float] | None:
+    """What the game tests' right and wrong answers earn; ``None`` if either is refused."""
     module, payload = TYPES[question["type"]], question["payload"]
     right = module.parse_value(payload, answers.right_value(question["type"], payload))
     wrong = module.parse_value(payload, answers.wrong_value(question["type"], payload))
-    assert right is not None and wrong is not None
-    credit = module.grade(payload, [Submission(uuid4(), right), Submission(uuid4(), wrong)])
-    assert sorted(credit.values())[-1] == 1.0 > sorted(credit.values())[0]
+    if right is None or wrong is None:
+        return None
+    one, other = uuid4(), uuid4()
+    credit = module.grade(payload, [Submission(one, right), Submission(other, wrong)])
+    return credit.get(one, 0.0), credit.get(other, 0.0)
+
+
+def test_the_game_tests_answers_hold_for_every_shipped_question() -> None:
+    """A room may draw any of them, and an answer the server refuses is never acked."""
+    assert SHIPPED
+    earned = {question["id"]: _credits(question) for question in SHIPPED}
+    assert {
+        id_: got for id_, got in earned.items() if got is None or not got[0] == 1.0 > got[1]
+    } == {}
 
 
 def _can_earn_nothing(question: dict[str, Any]) -> bool:
@@ -440,15 +450,20 @@ def _can_earn_nothing(question: dict[str, Any]) -> bool:
     return len(payload["options"]) - len(payload["answer_indices"]) >= payload["picks"]
 
 
-@pytest.mark.parametrize(
-    "question", [q for q in SHIPPED if _can_earn_nothing(q)], ids=lambda q: q["id"]
-)
-def test_the_game_tests_wrong_answer_earns_nothing(question: dict[str, Any]) -> None:
-    """``test_a_round_of_every_mode…`` expects no points for it, whichever question it draws."""
+def _alone(question: dict[str, Any]) -> float:
+    """What the game tests' wrong answer earns when nobody else answers."""
     module, payload = TYPES[question["type"]], question["payload"]
     wrong = module.parse_value(payload, answers.wrong_value(question["type"], payload))
     player = uuid4()
-    assert module.grade(payload, [Submission(player, wrong)]).get(player, 0.0) == 0.0
+    return module.grade(payload, [Submission(player, wrong)]).get(player, 0.0)
+
+
+def test_the_game_tests_wrong_answer_earns_nothing() -> None:
+    """A game test that answers wrong expects no points, whichever question it draws."""
+    earned = {
+        question["id"]: _alone(question) for question in SHIPPED if _can_earn_nothing(question)
+    }
+    assert {id_: got for id_, got in earned.items() if got != 0.0} == {}
 
 
 @per_type
@@ -514,10 +529,3 @@ def test_each_type_states_a_grace_from_zero_up_to_one(type_id: str) -> None:
     assert isinstance(grace, float)
     assert 0.0 <= grace < 1.0
     assert grace_of(type_id) == grace
-
-
-@per_type
-def test_no_type_says_how_a_picture_builds_up(type_id: str) -> None:
-    """The mode sets the steps (``Mode.steps``), so no payload carries any."""
-    assert not hasattr(TYPES[type_id], "steps")
-    assert "steps" not in example(type_id).payload

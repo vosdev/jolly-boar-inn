@@ -8,7 +8,8 @@ mid-task. ``rooms/selection.py`` places them and gives each a face from this tup
 Each NPC asks about one subject, and its questions are one file each:
 ``data/packs/random_events/<id>.json``, named after the id here. ``questions/packs.py``
 refuses a file named after anyone else, because a file nobody on the roster owns is a
-set of questions nobody can be drawn to ask, and the tests refuse an NPC without one.
+set of questions nobody can be drawn to ask, and ``validate_packs.py`` refuses an NPC without
+one.
 ``ideas/architecture.md`` §5 is how the themes and the questions are written.
 
 The ids are all the server knows. Who these NPCs are, what they open with and what they

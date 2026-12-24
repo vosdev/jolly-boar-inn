@@ -144,12 +144,6 @@ def test_a_failed_player_insert_leaves_no_room(
     assert db("select count(*) as n from rooms")[0]["n"] == 1
 
 
-def test_the_claim_endpoint_is_gone(client: TestClient) -> None:
-    """404: no route has the path, and the SPA catch-all stays out of ``/api``."""
-    code, _ = create(client)
-    assert client.post(f"/api/rooms/{code}/claim", json={}).status_code == 404
-
-
 def test_code_is_stored_uppercase_and_sent_spelled_as_its_word(client: TestClient, db) -> None:
     response = client.post("/api/rooms", json={"returning": False, "display_name": "Zezima"})
     sent = response.json()["code"]

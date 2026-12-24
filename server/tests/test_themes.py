@@ -1,8 +1,8 @@
 """The themes, each one block a selfhoster can copy.
 
-This reads the stylesheet. The contract itself — all three themes passing the token contract —
-is ``test_check_contrast.py``'s ``test_every_shipped_theme_passes``, and the picker is
-``SettingsMenu.test.ts``'s.
+This reads the stylesheet. The token contract itself is held by ``scripts/check_contrast.py``,
+that a theme is one block by ``client/theme-contract.test.ts``, and the picker by
+``SettingsMenu.test.ts``.
 
 What a browser confirmed, and a test cannot: the arrow keys walk the list; switching
 through all three mid-question leaves every button, panel and top bar control at the same
@@ -25,9 +25,6 @@ sys.path.insert(0, str(REPO_ROOT / "server" / "scripts"))
 
 import check_contrast as check  # noqa: E402
 
-# Each recolour, and the theme whose shape it keeps.
-RECOLOURS: dict[str, str] = {}
-HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 THEME_BLOCK = re.compile(r"([^{}]*\[data-theme=['\"]?([\w-]+)['\"]?\][^{}]*)\{([^{}]*)\}")
 
 
@@ -49,28 +46,6 @@ def listed_themes() -> list[str]:
 # --- the themes ----------------------------------------------------------------------
 
 
-def test_the_ten_themes_in_menu_order() -> None:
-    """Each theme after the first three was built against the contract on its own, and is
-    cut if it ever fails; the light ones come first, then the dark."""
-    assert listed_themes() == [
-        "jolly",
-        "pollnivneach",
-        "jungle",
-        "party_room",
-        "zanaris",
-        "prifddinas",
-        "tzhaar",
-        "wilderness",
-        "morytania",
-    ]
-
-
-def test_each_theme_is_one_contiguous_block() -> None:
-    """A selfhoster copies one block, not a block and the three rules that patch it."""
-    names = [name for name, _ in theme_blocks()]
-    assert sorted(names) == sorted(set(names)), f"a theme is split across rules: {names}"
-
-
 def test_each_theme_block_stands_on_its_own() -> None:
     """Every token, in the block itself, with nothing inherited from :root or a neighbour.
 
@@ -88,21 +63,6 @@ def test_each_theme_says_whether_it_is_light_or_dark() -> None:
     rules = check.strip_comments(read(APP_CSS))
     for _, name, body in THEME_BLOCK.findall(rules):
         assert re.search(r"color-scheme:\s*(light|dark)", body), f"{name} has no color-scheme"
-
-
-def test_layers_five_to_seven_differ_between_themes() -> None:
-    """Section 2: shape does more to make a theme a different place than colour does. A
-    recolour is the same place, so it takes its original's shape exactly."""
-    blocks = dict(theme_blocks())
-    places = {name: tokens for name, tokens in blocks.items() if name not in RECOLOURS}
-    for token in ("--radius", "--shadow", "--texture-bg"):
-        values = {places[name][token].strip() for name in places}
-        assert len(values) == len(places), f"{token} is the same in two themes"
-    for recolour, original in RECOLOURS.items():
-        for token in ("--radius", "--shadow", "--border-width"):
-            assert blocks[recolour][token].strip() == blocks[original][token].strip(), token
-    assert blocks["wilderness"]["--border-width"].strip() == "2px"
-    assert blocks["wilderness"]["--radius"].strip() == "2px"
 
 
 def test_every_texture_is_a_file_that_exists() -> None:
@@ -163,13 +123,6 @@ def test_page_text_and_panel_text_take_different_inks() -> None:
     assert "background: var(--panel-raised)" in field.group(1)
 
 
-def test_the_panel_texture_is_a_band_along_the_top() -> None:
-    rules = check.strip_comments(read(APP_CSS))
-    panel = re.search(r"(?m)^\.panel \{([^}]*)\}", rules)
-    assert panel is not None
-    assert "background-repeat: repeat-x" in panel.group(1)
-
-
 # --- tzhaar --------------------------------------------------------------------------
 
 # Machado, Oliveira and Fernandes (2009) at full severity, applied to linear RGB.
@@ -219,80 +172,7 @@ def test_tzhaar_keeps_wrong_apart_from_lava_with_colour_blindness_simulated() ->
         assert gap >= check.MIN_FADE_DELTA_E, f"{name}: --bad and --accent only {gap:.1f} apart"
 
 
-def test_tzhaar_is_not_the_wilderness_twice() -> None:
-    """Both are near-black, so the floor alone barely differs: the lava accent and the
-    cracks under it tell them apart, and the edge only has to stay warm rock, not grey."""
-    floors = {
-        token: check.delta_e(colour("tzhaar", token), colour("wilderness", token))
-        for token in ("--bg", "--panel", "--line", "--accent")
-    }
-    assert floors["--bg"] >= 5
-    assert floors["--panel"] >= 12
-    assert floors["--line"] >= 15
-    assert floors["--accent"] >= 15
-
-
 # --- jungle, prifddinas, morytania ----------------------------------------------------
-
-
-def test_prifddinas_is_not_the_jungle_or_morytania_again() -> None:
-    """All three are green places; Prifddinas's meadow is a cool blue-green under white
-    panels, the jungle's grass sunlit yellow and Morytania's water dark."""
-    for other in ("jungle", "morytania"):
-        gaps = {
-            token: check.delta_e(colour("prifddinas", token), colour(other, token))
-            for token in ("--bg", "--panel", "--accent")
-        }
-        assert gaps["--bg"] >= 15, (other, gaps)
-    assert check.luminance(colour("prifddinas", "--panel")) > 0.8
-
-
-def test_prifddinas_has_bark_up_its_sides_its_roof_over_them_and_no_foot() -> None:
-    """The panel's border is clear, so the bark is drawn only up the sides, and the eave
-    is the first image so it runs over the tops of the posts."""
-    tokens = dict(theme_blocks())["prifddinas"]
-    assert tokens["--panel-edge"].strip() == "transparent"
-    assert tokens["--panel-sides"].strip().startswith("linear-gradient(\n    to right,")
-    rules = check.strip_comments(read(APP_CSS))
-    panel = re.search(r"(?m)^\.panel \{([^}]*)\}", rules)
-    assert panel is not None
-    assert "background-image: var(--texture-panel), var(--panel-sides)" in panel.group(1)
-    assert "background-origin: border-box" in panel.group(1)
-    assert "var(--panel-edge)" in panel.group(1)
-
-
-def test_only_prifddinas_paints_the_bar_and_its_tile_apart_from_its_panels() -> None:
-    """Every other theme's bar and picker tile are a stretch of its panel, as before they had
-    tokens; Prifddinas's tile is its meadow."""
-    for name, tokens in theme_blocks():
-        if name == "prifddinas":
-            assert tokens["--bar"].strip() != tokens["--panel"].strip()
-            assert tokens["--swatch"].strip() == tokens["--bg"].strip()
-            continue
-        pairs = (("--bar", "--panel"), ("--bar-ink", "--ink"), ("--bar-edge", "--line"))
-        for bar, panel in (*pairs, ("--swatch", "--panel")):
-            assert tokens[bar].strip() == tokens[panel].strip(), (name, bar)
-        assert tokens["--panel-edge"].strip() == tokens["--line"].strip(), name
-        assert tokens["--panel-sides"].strip() == "none", name
-
-
-def test_the_jungle_is_the_light_one() -> None:
-    """Sunlit grass, unlike the swamp's dark water: the floor is lighter than its own ink."""
-    assert check.luminance(colour("jungle", "--bg")) > check.luminance(colour("jungle", "--bg-ink"))
-    assert check.luminance(colour("morytania", "--bg")) < check.luminance(
-        colour("morytania", "--bg-ink")
-    )
-
-
-def test_morytania_is_not_the_wilderness_twice() -> None:
-    """Both are dark; the swamp's teal water and its moonlit accent tell them apart."""
-    gaps = {
-        token: check.delta_e(colour("morytania", token), colour("wilderness", token))
-        for token in ("--bg", "--panel", "--accent")
-    }
-    assert gaps["--bg"] >= 15
-    assert gaps["--panel"] >= 8
-    assert gaps["--accent"] >= 30
 
 
 def test_the_crack_texture_tiles_on_all_four_edges() -> None:

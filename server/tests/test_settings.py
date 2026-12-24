@@ -43,12 +43,6 @@ def test_a_mode_takes_its_round_length_from_the_registry() -> None:
     assert ModeSettings(mode="more_less", questions=8).questions == 8
 
 
-def test_a_round_has_no_seconds_of_its_own() -> None:
-    """How long a question lasts is its type's, scaled by the room's pace."""
-    with pytest.raises(ValidationError, match="seconds"):
-        NewRoomSettings(modes=[{"mode": "more_less", "seconds": 10}])
-
-
 def test_the_default_room_is_one_round_of_the_first_type() -> None:
     settings = RoomSettings()
     assert settings.mode_ids == ["more_less"]
@@ -248,12 +242,14 @@ def test_one_question_rounds_make_no_room_for_the_hosts_questions(more_modes: li
         longer.check_custom_questions(2)
 
 
-def test_the_npc_hold_is_no_longer_a_setting() -> None:
-    """A new room cannot ask for one, and a room stored with one still loads."""
-    with pytest.raises(ValidationError, match="random_event_seconds"):
-        NewRoomSettings(random_event_seconds=2)
-    stored = RoomSettings.stored({"modes": [{"mode": "more_less"}], "random_event_seconds": 2})
-    assert "random_event_seconds" not in stored.model_dump()
+def test_an_unknown_setting_is_refused_new_and_dropped_when_stored() -> None:
+    """A new room cannot ask for one, and a room another build stored one for still loads."""
+    with pytest.raises(ValidationError, match="gravity"):
+        NewRoomSettings(gravity=2)
+    with pytest.raises(ValidationError, match="gravity"):
+        NewRoomSettings(modes=[{"mode": "more_less", "gravity": 2}])
+    stored = RoomSettings.stored({"modes": [{"mode": "more_less", "gravity": 2}], "gravity": 2})
+    assert "gravity" not in str(stored.model_dump())
 
 
 @pytest.mark.parametrize("seconds", [-1, 31])

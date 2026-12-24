@@ -1,9 +1,9 @@
 """The token contract holds, and the script that enforces it has teeth.
 
 The palette itself is not a matter of taste the tests can judge, so what is asserted here
-is the contract from section 2 of ideas/design.md: every shipped theme passes, a deliberately
-broken ``--bad`` fails, a gem that looks the same lit as faded fails, washed-out scroll ink
-fails, and the stylesheet stays the only place a colour is set.
+is the contract from section 2 of ideas/design.md: a deliberately broken ``--bad`` fails, a gem
+that looks the same lit as faded fails, washed-out scroll ink fails, and the stylesheet stays
+the only place a colour is set. That the shipped themes pass is the script's own CI step.
 """
 
 import re
@@ -38,10 +38,6 @@ def _swap(css: str, theme: str, token: str, value: str) -> str:
 
 
 # --- the palette we ship -------------------------------------------------------------
-
-
-def test_every_shipped_theme_passes(css: str) -> None:
-    assert check.check(css) == []
 
 
 def test_every_theme_defines_every_token(css: str) -> None:

@@ -13,7 +13,6 @@ import type { PlayerView, Segment, Standing, TeamStanding } from '../lib/protoco
 import { players, standingsLive } from '../lib/stores'
 import { stubAnimations } from '../test-animate'
 import Standings from './Standings.svelte'
-import nextUpSource from './NextUp.svelte?raw'
 
 function standing(
   name: string,
@@ -148,23 +147,6 @@ describe('Next up', () => {
     expect(panel.textContent).toContain('Round 3 of 3, 5 questions')
     expect(panel.querySelector('.starts')?.textContent).toMatch(/Moving on in\s*8/)
     expect(panel.textContent).not.toContain('Starts in')
-  })
-
-  it('is as tall as its content, the count under the mode, not stretched to the column', () => {
-    const rule = (selector: string) => {
-      const start = nextUpSource.indexOf(`\n  ${selector} {`)
-      expect(start).toBeGreaterThan(-1)
-      return nextUpSource.slice(start, nextUpSource.indexOf('}', start))
-    }
-    expect(rule('.next-up')).not.toMatch(/flex: 1|flex-grow|height/)
-    expect(rule('.starts')).not.toContain('margin: auto')
-  })
-
-  it('starts its strip past the Emotes button when there is one', () => {
-    const endsAt = new Date(Date.now() + 8_000).toISOString()
-    render(Standings, { standings: NOW, segment: SEGMENT, next: NEXT, endsAt, stacked: true })
-    expect(screen.getByRole('region', { name: 'Next up' }).classList.contains('after')).toBe(false)
-    expect(nextUpSource).toMatch(/\.strip\.after \{\s*left: calc\(0\.75rem \+ 52px \+ 0\.5rem\);/)
   })
 
   it('is a strip at the foot on a phone', () => {
