@@ -87,6 +87,13 @@ RENDER = choice(
     payload={"image": "npc:8058"},
 )
 VERSE = picked("forgetful_bard", "Seventy to hold, it cracks.", "items", 4151, "Abyssal whip")
+RIDDLE = changed(
+    picked("riddles_of_the_sphinx", "Who or what am I?", "subjects", 6, "Bob (cat)"),
+    payload={
+        "image": "npc:2635",
+        "clues": ["I roam.", "I was a man.", "I purr.", "Fish!", "Meow."],
+    },
+)
 ANAGRAM = choice(
     "uris_unravelling",
     "Who does this anagram spell?",
@@ -271,6 +278,12 @@ BROKEN = {
             }
         },
         "is about Blade of Saeldor (inactive), one variant of an item",
+    ),
+    "an answer from another list": (
+        "riddles_of_the_sphinx",
+        RIDDLE,
+        {"payload": {"vocab": "items", "answer_id": 4151, "subject": {"name": "Abyssal whip"}}},
+        "must be answered from the subjects list",
     ),
     "a map clue": (
         "uris_unravelling",

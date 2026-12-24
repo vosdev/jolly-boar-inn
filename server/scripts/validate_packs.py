@@ -151,6 +151,8 @@ def _round_errors(question: Question, file: str) -> Iterator[str]:
         yield f"must ask {suggest.fixed_prompt!r}"
     if not suggest.explanation and "explanation" in payload:
         yield f"has an explanation, which {mode.id} takes none of"
+    if question["type"] == "pick_from_list" and suggest.named not in (None, payload["vocab"]):
+        yield f"must be answered from the {suggest.named} list"
 
 
 def _tier_errors(pack: Pack) -> list[str]:
@@ -232,7 +234,7 @@ def _quote(question: Question) -> Iterator[str]:
 def _npc_picture(question: Question) -> Iterator[str]:
     payload = question["payload"]
     if question["type"] == "pick_from_list":
-        if payload["vocab"] != "npcs" or payload.get("image") != f"npc:{payload['answer_id']}":
+        if payload.get("image") != f"npc:{payload['answer_id']}":
             yield "must show the shadow of the NPC it is about"
         return
     if not payload.get("image", "").startswith("npc:"):
@@ -245,7 +247,7 @@ def _npc_picture(question: Question) -> Iterator[str]:
 def _verse(question: Question) -> Iterator[str]:
     payload = question["payload"]
     items = vocab.get("items")
-    if payload["vocab"] != "items" or payload.get("image") != f"item:{payload['answer_id']}":
+    if payload.get("image") != f"item:{payload['answer_id']}":
         yield "must hold the picture of the item it is about"
         return
     name = items.name_of(payload["answer_id"]) if items is not None else None
