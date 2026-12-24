@@ -118,7 +118,11 @@ class Game:
             time.sleep(0.005)
 
     def skip(self, seat: Seat | None = None) -> None:
-        """Skip the phase the room is in now, named as a client that is up to date would."""
+        """Skip the phase the room is in now, named as a client that is up to date would.
+
+        After a ``question_closed``, name the reveal with ``Seat.skip`` instead: it is over in
+        a moment, and this would then skip the question that follows it.
+        """
         room = self.room
         assert room.current_index is not None, f"nothing to skip in {room.status}"
         (seat or self.admin).skip(room.phase, room.current_index)

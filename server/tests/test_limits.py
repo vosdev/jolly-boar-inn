@@ -86,7 +86,11 @@ def test_a_socket_that_never_says_hello_is_closed_with_1008(
         assert closed_with(ws, drain=True) == 1008
 
 
-def test_a_flood_of_messages_is_closed_with_1008_after_the_burst(client: TestClient, lobby) -> None:
+def test_a_flood_of_messages_is_closed_with_1008_after_the_burst(
+    client: TestClient, lobby, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A slow machine takes long enough over the burst to earn a token more.
+    monkeypatch.setattr(ws_handler, "RATE_PER_SECOND", 0.0)
     with client.websocket_connect(f"/ws/{lobby['code']}") as ws:
         hello(ws, lobby["player"]["session"])
         for _ in range(100):

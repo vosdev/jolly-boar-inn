@@ -369,7 +369,8 @@ def test_the_lamp_doubles_partial_credit_and_the_kebab_pays_300() -> None:
 
 
 def test_using_an_item_outside_an_open_question_is_not_open(table, choice_round) -> None:
-    game = seated(table, *NAMES, table_items=(KEBAB,), modes=two_rounds(choice_round, 2))
+    rounds = two_rounds(choice_round, 2)
+    game = seated(table, *NAMES, table_items=(KEBAB,), modes=rounds, reveal_seconds=1)
     game.start()
     play(game, 0, BUCKETS)
     to_standings(game)
