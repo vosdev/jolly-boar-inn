@@ -357,4 +357,46 @@ describe('MapPin on /suggest’s preview', () => {
       avatarArt('baby_mole').url,
     )
   })
+
+  describe('while somebody else drops off the table', () => {
+    /** The table as `players_updated` sends it: every player new, one of them away. */
+    const drop = () =>
+      players.set(
+        Array.from({ length: 12 }, (_, index) => ({ ...player(index), connected: index !== 2 })),
+      )
+    const pause = () => new Promise((done) => setTimeout(done, 40))
+
+    beforeEach(async () => {
+      // The map the last test handed on goes at the end of its turn, so this builds its own.
+      await pause()
+    })
+
+    it('keeps the pin in the hand dragging it', async () => {
+      const { container } = setup({})
+      await fireEvent.click(await loaded(container), { clientX: 300, clientY: 300 })
+      const host = container.querySelector<HTMLElement>('.pin-host')!
+      const before = host.style.left
+
+      await fireEvent.mouseDown(host, { clientX: 300, clientY: 300, button: 1 })
+      await fireEvent.mouseMove(document.body, { clientX: 340, clientY: 300 })
+      await pause()
+      drop()
+      await pause()
+      await fireEvent.mouseMove(document.body, { clientX: 500, clientY: 300 })
+      await pause()
+      await fireEvent.mouseUp(document.body, { clientX: 500, clientY: 300 })
+      await pause()
+      expect(container.querySelector<HTMLElement>('.pin-host')!.style.left).not.toBe(before)
+    })
+
+    it('keeps the Lock in under a press', async () => {
+      const { container } = setup({})
+      await fireEvent.click(await loaded(container), { clientX: 300, clientY: 300 })
+      const button = lockIn()
+      expect(button).not.toBeNull()
+      drop()
+      await pause()
+      expect(lockIn()).toBe(button)
+    })
+  })
 })
