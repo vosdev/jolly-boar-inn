@@ -226,13 +226,26 @@ def test_each_pack_mode_is_labelled_by_what_players_read(mode: str) -> None:
 
 
 def test_whos_that_npc_is_listed_by_the_npc_and_its_id(offline: TestClient) -> None:
-    question = mode_questions(PACKS, "whos_that_npc")[0]
-    body = offline.get("/api/questions?mode=whos_that_npc").json()
-    assert body["choices"][0] == {
-        "id": question["id"],
-        "label": question["payload"]["subject"]["name"],
-        "npc": question["payload"]["answer_id"],
+    shadow = {
+        "id": "q_shadow",
+        "type": "pick_from_list",
+        "mode": "whos_that_npc",
+        "payload": {
+            "prompt": "Who's that NPC?",
+            "vocab": "npcs",
+            "answer_id": 8058,
+            "image": "npc:8058",
+            "subject": {"name": "Vorkath"},
+        },
     }
+    offline.app.state.packs[:] = [Pack("own", None, (shadow,), Path("own.json"))]
+    offline.app.state.rooms.pictures["npc:8058"] = "own.png"
+    body = offline.get("/api/questions?mode=whos_that_npc").json()
+    assert body["choices"] == [{"id": "q_shadow", "label": "Vorkath", "npc": 8058}]
+
+
+def test_whos_that_npc_lists_no_label_twice(offline: TestClient) -> None:
+    body = offline.get("/api/questions?mode=whos_that_npc").json()
     assert len({choice["label"] for choice in body["choices"]}) == len(body["choices"])
 
 

@@ -5,8 +5,6 @@ import random
 import uuid
 from typing import Any
 
-import pytest
-
 from app.config import REPO_ROOT
 from app.modes import MODES, questions_bounds
 from app.questions import schema
@@ -60,25 +58,19 @@ def test_clipped_is_now_know_your_content_creator() -> None:
     assert "clipped" not in MODES
 
 
-@pytest.mark.parametrize(
-    "question",
-    [q for mode in QUOTE_MODES for q in questions(mode)],
-    ids=lambda q: q["id"],
-)
-def test_every_question_is_its_modes_own_with_a_source(question: dict[str, Any]) -> None:
-    assert question["mode"] in QUOTE_MODES and question["source"] == "pack"
-    assert question["type"] in MODES[question["mode"]].types
-    assert "wiki" in question or "source_url" in question
-
-
-@pytest.mark.parametrize("question", questions("who_said_that"), ids=lambda q: q["id"])
-def test_who_said_that_always_shows_a_quote(question: dict[str, Any]) -> None:
-    assert question["payload"]["quote"].strip() != ""
-
-
 def test_a_source_url_may_be_any_https_link() -> None:
-    question = questions("know_your_content_creator")[0]
-    del question["wiki"]
+    question = {
+        "type": "multiple_choice",
+        "mode": "know_your_content_creator",
+        "source": "pack",
+        "tags": [],
+        "payload": {
+            "prompt": "Who reached 99 in every skill first?",
+            "options": ["Zezima", "Woox", "Lynx Titan"],
+            "answer_index": 0,
+        },
+    }
+    question["id"] = schema.content_id(question)
     clip = question | {"source_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}
     assert schema.schema_errors(clip) == []
     plain = question | {"source_url": "http://example.com/clip"}

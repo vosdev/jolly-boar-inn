@@ -12,6 +12,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 from app.config import REPO_ROOT
 from app.questions.packs import Pack, load_packs
@@ -71,6 +72,14 @@ def load_packs_once(directory: Path) -> list[Pack]:
 _FROM_A_LIST = {"pixel_hunt.json", "certer.json", "whos_that_npc.json"}
 
 
+def _few(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Four of ``questions`` in their own order, of each difficulty the pack has."""
+    tiers = {q.get("difficulty"): index for index, q in reversed(list(enumerate(questions)))}
+    kept = sorted(tiers.values())
+    kept += [index for index in range(len(questions)) if index not in kept][: 4 - len(kept)]
+    return [questions[index] for index in sorted(kept)]
+
+
 def small_packs(directory: Path) -> Path:
     """Copy ``PACKS_DIR`` to ``directory`` with four questions a pack, and return it.
 
@@ -81,7 +90,7 @@ def small_packs(directory: Path) -> Path:
     for path in directory.rglob("*.json"):
         if path.name not in _FROM_A_LIST:
             pack = json.loads(path.read_text(encoding="utf-8"))
-            pack["questions"] = pack["questions"][:4]
+            pack["questions"] = _few(pack["questions"])
             path.write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", "utf-8")
     return directory
 

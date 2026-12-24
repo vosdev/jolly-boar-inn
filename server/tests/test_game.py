@@ -40,7 +40,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.modes import MODES, round_modes
+from app.modes import MODES, TILES
 from app.questions.types import (
     TYPES,
     answer_seconds,
@@ -79,8 +79,8 @@ from tests.game_api import (
     tap,
     updated,
 )
-from tests.packs import SHIPPED_MODES
 from tests.rooms_api import StalledSocket, call, closed_with, create_fast, join
+from tests.test_type_contract import EXAMPLES
 
 
 @pytest.fixture
@@ -2302,21 +2302,27 @@ def play_right_and_wrong(game: Game, index: int) -> dict[str, Any]:
     return closed
 
 
-# A mode that borrows another's pool has its own test, in ``test_random_events_only.py``; one
-# whose questions come only from suggestions has none to play until the first import.
-@pytest.mark.parametrize(
-    "mode", [mode.id for mode in round_modes() if mode.pool is None and mode.id in SHIPPED_MODES]
-)
-def test_a_round_of_every_mode_takes_a_right_and_a_wrong_answer_and_closes(
-    table, db, pictures, mode: str
+@pytest.fixture
+def own_round(app: FastAPI, client: TestClient, type_id: str) -> Iterator[str]:
+    """A round of one question, the contract's example of ``type_id``, with its picture."""
+    payload = EXAMPLES[type_id].payload
+    app.state.rooms.pictures = {TILES: "clean"}
+    if "screenshot" in payload:
+        app.state.rooms.pictures[payload["screenshot"]] = "0123456789abcdef.webp"
+    question = {"type": type_id, "source": "pack", "tags": [], "payload": payload}
+    yield from stub_mode(app, "own_round", type_id, [question])
+
+
+@pytest.mark.parametrize("type_id", list(TYPES))
+def test_a_round_of_every_type_takes_a_right_and_a_wrong_answer_and_closes(
+    table, db, own_round, type_id: str
 ) -> None:
-    game = table("Zezima", "Woox", modes=[mode], questions=1, seconds=10)
+    game = table("Zezima", "Woox", modes=[own_round], questions=1, seconds=10)
     game.start()
     opened = game.opened(0)[0]["question"]
     question = game.question(0)
-    assert question.mode == opened["mode"] == mode
-    assert question.type == opened["type"]
-    assert question.type in MODES[mode].types
+    assert question.mode == opened["mode"] == own_round
+    assert question.type == opened["type"] == type_id
     play_right_and_wrong(game, 0)
     finished = game.admin.take("game_finished")
     assert finished["standings"][0]["display_name"] == "Zezima"

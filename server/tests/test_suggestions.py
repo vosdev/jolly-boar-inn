@@ -34,8 +34,9 @@ from app.suggestions import (
     check,
 )
 from tests import client_source
-from tests.conftest import BASE
+from tests.conftest import BASE, stub_mode
 from tests.packs import PACKS_DIR
+from tests.test_type_contract import EXAMPLES
 
 TOKEN = "0123456789abcdef0123456789abcdef"
 BEARER = {"Authorization": f"Bearer {TOKEN}"}
@@ -1514,25 +1515,32 @@ def test_a_question_moves_to_another_round_that_takes_it(client: TestClient) -> 
 # --- the credit in a game -------------------------------------------------------------
 
 
-def _credit_every(app: FastAPI, mode: str, **credit: Any) -> None:
-    for pack in app.state.packs:
-        for question in pack.questions:
-            if question["mode"] == mode:
-                question.update(credit)
+def _credited(app: FastAPI, **credit: Any) -> Iterator[str]:
+    payload = EXAMPLES["multiple_choice"].payload
+    question = {"type": "multiple_choice", "source": "pack", "tags": [], "payload": payload}
+    yield from stub_mode(app, "credited_round", "multiple_choice", [{**question, **credit}])
 
 
-def test_a_reveal_names_the_suggester_who_asked_to_be(app: FastAPI, table) -> None:
-    _credit_every(app, "more_less", credit="AFKFisher", credit_shown=True)
-    game = table("Zezima", seconds=10, reveal_seconds=30)
+@pytest.fixture
+def credit_shown(app: FastAPI, client: TestClient) -> Iterator[str]:
+    yield from _credited(app, credit="AFKFisher", credit_shown=True)
+
+
+@pytest.fixture
+def credit_hidden(app: FastAPI, client: TestClient) -> Iterator[str]:
+    yield from _credited(app, credit="AFKFisher")
+
+
+def test_a_reveal_names_the_suggester_who_asked_to_be(table, credit_shown: str) -> None:
+    game = table("Zezima", modes=[credit_shown], questions=1, seconds=10, reveal_seconds=30)
     game.start()
     game.opened(0)
     game.skip()
     assert {seat.take("question_closed")["suggested_by"] for seat in game.seats} == {"AFKFisher"}
 
 
-def test_a_reveal_leaves_out_a_suggester_who_did_not(app: FastAPI, table) -> None:
-    _credit_every(app, "more_less", credit="AFKFisher")
-    game = table("Zezima", seconds=10, reveal_seconds=30)
+def test_a_reveal_leaves_out_a_suggester_who_did_not(table, credit_hidden: str) -> None:
+    game = table("Zezima", modes=[credit_hidden], questions=1, seconds=10, reveal_seconds=30)
     game.start()
     game.opened(0)
     game.skip()

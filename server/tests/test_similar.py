@@ -320,7 +320,19 @@ def _question(content: dict[str, Any]) -> dict[str, Any]:
 def test_the_queue_matches_packs_and_other_suggestions_never_itself(
     app: FastAPI, client: TestClient
 ) -> None:
-    copied = _bestiary(app)
+    copied = {
+        "id": "q_own",
+        "type": "multiple_choice",
+        "mode": "bestiary",
+        "source": "pack",
+        "tags": [],
+        "payload": {
+            "prompt": "Who sells battlestaves in Varrock, a few steps from the square?",
+            "options": ["Horvik", "Zaff", "Lowe"],
+            "answer_index": 1,
+        },
+    }
+    app.state.packs.append(Pack("own", None, (copied,), Path("own.json")))
     from_pack = suggest(client, _question(_content(copied)))
     first = suggest(client, _question(CHOICE))
     second = suggest(

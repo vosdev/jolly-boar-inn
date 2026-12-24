@@ -12,15 +12,12 @@ import pytest
 from PIL import Image
 
 from app.config import REPO_ROOT
-from app.questions import vocab
-from app.questions.packs import Pack, load_packs
+from app.questions.packs import Pack
 
 sys.path.insert(0, str(REPO_ROOT / "server" / "scripts"))
 
 import build_pictures  # noqa: E402
 import fetch_assets  # noqa: E402
-
-from tests.packs import PACKS_DIR
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 16
 RED = (200, 30, 30, 255)
@@ -252,30 +249,23 @@ def test_a_file_nobody_mapped_is_removed_from_the_client(install: Install) -> No
 
 
 def test_the_assets_come_from_every_pack_questions_image_field_icons_and_minimaps() -> None:
-    vocab.load_all()
-    packs = load_packs(PACKS_DIR)
-    payloads = [q["payload"] for pack in packs for q in pack.questions]
-    images = {p["image"] for p in payloads if "image" in p}
-    icons = {f["icon"] for p in payloads for f in p.get("fields", []) if "icon" in f}
-    minimaps = {
-        f"minimap:{m['x']}_{m['y']}_{m['angle']}" for p in payloads if (m := p.get("minimap"))
-    }
-    assets = build_pictures.used_assets(packs)
-    assert assets == sorted(images | icons | minimaps)
-    assert images and icons and minimaps
-
-
-def test_every_pack_questions_image_has_a_picture_in_the_manifest() -> None:
-    vocab.load_all()
-    manifest = fetch_assets.load_manifest(fetch_assets.MANIFEST)
-    pictures = {
-        "{}:{}".format(*match["stem"].split("/"))
-        for target in manifest
-        if (match := fetch_assets.PICTURE.match(target))
-    }
-    assets = build_pictures.used_assets(load_packs(PACKS_DIR))
-    fetched = [asset for asset in assets if not asset.startswith(build_pictures.MINIMAP)]
-    assert [asset for asset in fetched if asset not in pictures] == []
+    questions = (
+        {"type": "pick_from_list", "payload": {"image": "item:4151"}},
+        {"type": "multiple_choice", "payload": {"image": "item:4151"}},
+        {"type": "matching", "payload": {"fields": [{"icon": "npc:2042"}, {"text": "Vorkath"}]}},
+        {"type": "map_pin", "payload": {"minimap": {"x": 3200, "y": 3210, "angle": 90}}},
+        {"type": "map_pin", "payload": {"screenshot": "screenshot:varrock-square"}},
+        {"type": "map_pin", "payload": {"targets": []}},
+        {"type": "picture_pin", "payload": {"screenshot": "screenshot:safespot"}},
+        {"type": "free_text", "payload": {"prompt": "Who?"}},
+    )
+    assert build_pictures.used_assets([Pack("own", None, questions, Path("own.json"))]) == [
+        "item:4151",
+        "minimap:3200_3210_90",
+        "npc:2042",
+        "screenshot:safespot",
+        "screenshot:varrock-square",
+    ]
 
 
 def test_what_it_writes_is_git_ignored() -> None:

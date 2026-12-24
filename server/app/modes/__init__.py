@@ -60,10 +60,20 @@ PICTURED_TYPES = frozenset({"map_pin", "picture_pin"})
 # In the order the create form lists them.
 MODES: dict[str, Mode] = {
     "more_less": Mode(
-        id="more_less", types=frozenset({"more_less"}), stem="more_less", report="item"
+        id="more_less",
+        types=frozenset({"more_less"}),
+        stem="more_less",
+        pack="prices",
+        checks=frozenset({"unlinked"}),
+        report="item",
     ),
     "price_is_right": Mode(
-        id="price_is_right", types=frozenset({"price_is_right"}), stem="price", report="item"
+        id="price_is_right",
+        types=frozenset({"price_is_right"}),
+        stem="price",
+        pack="prices",
+        checks=frozenset({"unlinked"}),
+        report="item",
     ),
     # With the right name, four to six buttons: fewer is a guess, and six is one per gem. An
     # examine line is its own joke, so a line after it only repeats it.
@@ -72,6 +82,8 @@ MODES: dict[str, Mode] = {
         types=frozenset({"multiple_choice"}),
         options=(4, 6),
         stem="examine",
+        pack="examine",
+        checks=frozenset({"asked_once", "one_page", "trimmed"}),
         suggest=Suggest(
             explanation=False,
             wiki_only=True,
@@ -79,11 +91,18 @@ MODES: dict[str, Mode] = {
             right_first=True,
         ),
     ),
-    "sort_it_out": Mode(id="sort_it_out", types=frozenset({"ordering"}), suggest=Suggest()),
+    # An order's explanation is its proof, so it needs no link.
+    "sort_it_out": Mode(
+        id="sort_it_out",
+        types=frozenset({"ordering"}),
+        checks=frozenset({"dated", "unlinked"}),
+        suggest=Suggest(),
+    ),
     "who_said_that": Mode(
         id="who_said_that",
         types=frozenset({"multiple_choice"}),
         stem="quote",
+        checks=frozenset({"quoted"}),
         suggest=Suggest(quote=True),
     ),
     "know_your_content_creator": Mode(
@@ -106,12 +125,16 @@ MODES: dict[str, Mode] = {
         id="odd_one_out",
         types=frozenset({"multiple_choice"}),
         options=(4, 6),
+        checks=frozenset({"explained"}),
         suggest=Suggest(fixed_prompt="Which one doesn't belong?"),
         report="options",
         compare="options",
     ),
     "minigame_madness": Mode(
-        id="minigame_madness", types=TRIVIA_TYPES, suggest=Suggest(picture_item=True)
+        id="minigame_madness",
+        types=TRIVIA_TYPES,
+        checks=frozenset({"explained", "names_picture"}),
+        suggest=Suggest(picture_item=True),
     ),
     # A shadow picked from the list, or a render among look-alikes on the buttons. The
     # question only asks "Who's that NPC?", so without its picture there is nothing to answer,
@@ -121,6 +144,7 @@ MODES: dict[str, Mode] = {
         types=frozenset({"pick_from_list", "multiple_choice"}),
         pictured=True,
         stem=None,
+        checks=frozenset({"shows_npc"}),
         suggest=Suggest(
             explanation=False,
             fixed_prompt="Who's that NPC?",
@@ -140,6 +164,8 @@ MODES: dict[str, Mode] = {
         pictured=True,
         stem=None,
         hold_counts_prompt=True,
+        # Generated at one difficulty for the owner to retag, and about nothing but an item.
+        checks=frozenset({"one_tier", "unlinked"}),
     ),
     # Falo sings a verse about an item; its picture would be the answer, so it waits. An item
     # may have several verses, yet one with a verse already is worth flagging.
@@ -147,6 +173,7 @@ MODES: dict[str, Mode] = {
         id="forgetful_bard",
         types=frozenset({"pick_from_list"}),
         picture_at_reveal=True,
+        checks=frozenset({"asked_once", "unlinked", "verse"}),
         suggest=Suggest(explanation=False, named="items", verse=True),
         compare="item",
     ),
@@ -162,6 +189,7 @@ MODES: dict[str, Mode] = {
         picture_at_reveal=True,
         extra_answer=35,
         stem="clues",
+        checks=frozenset({"unlinked"}),
         suggest=Suggest(
             explanation=False, fixed_prompt="Who or what am I?", named="subjects", clued=True
         ),
@@ -174,6 +202,7 @@ MODES: dict[str, Mode] = {
         options=(4, 4),
         extra_answer=12,
         stem="board",
+        checks=frozenset({"asked_once", "reversal"}),
         suggest=Suggest(lined=True),
     ),
     "tales_of_gielinor": Mode(id="tales_of_gielinor", types=TRIVIA_TYPES, suggest=Suggest()),
@@ -182,6 +211,7 @@ MODES: dict[str, Mode] = {
         types=TRIVIA_TYPES,
         extra_answer=5,
         stem="quote",
+        checks=frozenset({"clue"}),
         suggest=Suggest(quote=True),
     ),
     "slayer_master": Mode(id="slayer_master", types=TRIVIA_TYPES, suggest=Suggest()),
@@ -189,6 +219,7 @@ MODES: dict[str, Mode] = {
     "mark_the_map": Mode(
         id="mark_the_map",
         types=frozenset({"map_pin"}),
+        checks=frozenset({"names_place"}),
         suggest=Suggest(explanation=False, wiki_only=True),
     ),
     # A player's own photo of a place to pin, which takes longer to read than a name. Off
@@ -200,6 +231,7 @@ MODES: dict[str, Mode] = {
         map_icons=True,
         map_labels=True,
         stem="photo",
+        checks=frozenset({"unlinked"}),
         suggest=Suggest(fixed_prompt="Where was this photo taken?", picture=True),
         setting="kgp_recon_game_mode",
     ),
