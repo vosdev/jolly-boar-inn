@@ -6,6 +6,7 @@ direction, and the same on every machine whatever the checkout holds.
 """
 
 import atexit
+import json
 import pickle
 import shutil
 import sys
@@ -64,6 +65,25 @@ def load_packs_once(directory: Path) -> list[Pack]:
     if Path(directory) == PACKS_DIR:
         return pickle.loads(_LOADED)
     return load_packs(directory)
+
+
+# Written from the item and NPC lists, one question per entry, so the scripts want them whole.
+_FROM_A_LIST = {"pixel_hunt.json", "certer.json", "whos_that_npc.json"}
+
+
+def small_packs(directory: Path) -> Path:
+    """Copy ``PACKS_DIR`` to ``directory`` with four questions a pack, and return it.
+
+    For the scripts that rewrite packs: they check every question of a copy, and four a pack
+    show as much as all of them.
+    """
+    shutil.copytree(PACKS_DIR, directory)
+    for path in directory.rglob("*.json"):
+        if path.name not in _FROM_A_LIST:
+            pack = json.loads(path.read_text(encoding="utf-8"))
+            pack["questions"] = pack["questions"][:4]
+            path.write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    return directory
 
 
 # The modes the shipped packs hold questions of. A round fed only by player suggestions, such as

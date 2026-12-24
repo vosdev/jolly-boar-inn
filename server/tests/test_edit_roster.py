@@ -14,14 +14,13 @@ sys.path.insert(0, str(REPO_ROOT / "server" / "scripts"))
 
 import edit_roster  # noqa: E402
 
-from tests.packs import PACKS_DIR
+from tests.packs import small_packs
 
 
 @pytest.fixture
 def repo(tmp_path: Path) -> dict[str, Path]:
-    """A copy of the shipped packs and roster."""
-    packs = tmp_path / "packs"
-    shutil.copytree(PACKS_DIR, packs)
+    """A few questions of each shipped pack, and a copy of the roster."""
+    packs = small_packs(tmp_path / "packs")
     roster = tmp_path / "popular-items.json"
     shutil.copy(REPO_ROOT / "data" / "popular-items.json", roster)
     return {"packs": packs, "roster": roster, "dir": tmp_path}
