@@ -45,28 +45,6 @@ def test_at_least_thirty_questions() -> None:
     assert len(questions()) >= 30
 
 
-@pytest.mark.parametrize("question", questions(), ids=lambda q: q["id"])
-def test_a_question_links_the_wiki_and_explains_itself(
-    question: dict[str, Any],
-) -> None:
-    assert question["source"] == "pack" and question["mode"] == MODE
-    assert question["wiki"].startswith("https://oldschool.runescape.wiki/w/")
-    assert question["payload"]["explanation"].strip() != ""
-
-
-@pytest.mark.parametrize(
-    "question",
-    [q for q in questions() if "image" in q["payload"]],
-    ids=lambda q: q["id"],
-)
-def test_a_pictured_item_is_still_named_in_its_prompt(question: dict[str, Any]) -> None:
-    payload = question["payload"]
-    assert question["type"] == "multiple_choice"
-    assert payload["image"].startswith("item:")
-    assert payload["prompt"].startswith("Which minigame gives the ")
-    assert len(payload["options"]) == 4
-
-
 @pytest.mark.parametrize(
     "question",
     [q for q in questions() if q["type"] == "multiple_choice"],

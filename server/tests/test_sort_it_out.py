@@ -31,14 +31,3 @@ def test_every_question_is_a_sort_it_out_order(question: dict[str, Any]) -> None
 
 def test_the_pack_has_twenty_orders() -> None:
     assert len(questions()) >= 20
-
-
-@pytest.mark.parametrize(
-    "question",
-    [q for q in questions() if q["tags"] == ["release"]],
-    ids=lambda q: q["id"],
-)
-def test_a_release_order_explains_itself_with_every_date(question: dict[str, Any]) -> None:
-    payload = question["payload"]
-    dates = [entry["detail"] for entry in payload["entries"]]
-    assert [date for date in dates if date not in payload["explanation"]] == []

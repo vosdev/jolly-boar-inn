@@ -18,6 +18,23 @@ Report = Literal["question", "item", "options", "npc"]
 # What makes two of a mode's questions the same, before prompts and answers: ``item`` the
 # same item, ``options`` the same options in any order, ``npc`` the same NPC and nothing else.
 Compare = Literal["question", "item", "options", "npc"]
+# What ``scripts/validate_packs.py`` holds a mode's pack questions to, beyond every round's own.
+Check = Literal[
+    "asked_once",
+    "clue",
+    "dated",
+    "explained",
+    "names_picture",
+    "names_place",
+    "one_page",
+    "one_tier",
+    "quoted",
+    "reversal",
+    "shows_npc",
+    "trimmed",
+    "unlinked",
+    "verse",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +126,10 @@ class Mode:
     ``hold_counts_prompt`` has the hold count the prompt although ``stem`` is ``None``: the
     server's guess for Pixel Hunt, which the client does not type.
 
+    ``pack`` is the file its questions are in, when that is not named after the mode, and
+    ``checks`` the rules of its own the CI check holds them to: ``unlinked`` and ``one_tier``
+    lift one every other round keeps, a link to the question's proof and more than one difficulty.
+
     ``suggest`` is how a player may suggest a question for it, ``None`` for not at all.
     ``report`` is how the report form offers its questions, ``compare`` what makes two of
     them the same to ``app/similar.py``.
@@ -131,6 +152,8 @@ class Mode:
     extra_answer: int = 0
     stem: str | None = "text"
     hold_counts_prompt: bool = False
+    pack: str | None = None
+    checks: frozenset[Check] = frozenset()
     suggest: Suggest | None = None
     report: Report = "question"
     compare: Compare = "question"

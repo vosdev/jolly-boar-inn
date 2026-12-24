@@ -87,7 +87,7 @@ planned modes share `multiple_choice`; as five types they would be five copies o
 
 `Mode(id, types, is_round=True, questions=None, pool=None, setting=None, options=None,
 steps=None, clues=0, described=False, pictured=False, picture_at_reveal=False, map_icons=False, map_labels=False, extra_answer=0, stem="text",
-hold_counts_prompt=False, suggest=None, report="question", compare="question")` in `modes/`,
+hold_counts_prompt=False, pack=None, checks=(), suggest=None, report="question", compare="question")` in `modes/`,
 registered in `MODES` in the create form's order. A mode's rules are its entry's alone: no other
 module lists mode ids, which a test greps for.
 
@@ -277,10 +277,10 @@ server's Pydantic models and the client's TS types are derived by hand and teste
 - A pack file is `{pack, generated_at?, questions}`, the stamp only if generated, and may hold several modes. An event file,
   `data/packs/random_events/<npc>.json`, is `{pack, random_event, questions}`; the loader stamps
   the NPC on each question and refuses a file named after nobody on the roster.
-- `validate_packs.py` fails CI on a schema error, a duplicate or mismatched id, an unknown mode, a
-  type its mode does not allow, a stray `random_event`, a price type filed as an event, one
-  `pick_from_list` prompt under two answers unless each has a picture, or a Pixel Hunt question
-  without its own item's detail picture.
+- `validate_packs.py` fails CI on a schema error, a wrong or repeated id, a mode or type not played, a
+  stray `random_event`, a price type as an event, one `pick_from_list` prompt under two answers unless
+  each has a picture, art missing from the manifest, a round's question without a difficulty or a link
+  or in another round's file, and what each round adds (`Mode.checks`, such as an anagram that solves).
 - Custom questions are rows with `source = 'room'`, `mode = 'custom'` and `author_player_id`.
 - Create's editor writes `multiple_choice`, `free_text`, `closest_number`, `number_slider` and
   `pick_all_that_apply` (`picks` only as a "tell players how many" box), and `MatchingForm` a
@@ -335,7 +335,7 @@ Writing an NPC's questions:
   `questions.random_event`, never renamed). The copy (name, `theme`, `right`/`wrong` reveal lines of at
   most 60 characters, `asset` as `npc:<id>`) is in `client/src/lib/randomEvents.ts`. The questions are
   `data/packs/random_events/<id>.json`, one file per NPC, which names the NPC once as `random_event`.
-  Every NPC needs at least two questions (`test_random_events.py`); around five is the target.
+  Every NPC needs at least two questions (`validate_packs.py`); around five is the target.
 - `intro` is the NPC talking, at most 150 characters, typed in while the question waits. `prompt` is
   the plain question and must make sense without it. An `explanation` is welcome: a random event is
   the place for the one fact nobody knew.

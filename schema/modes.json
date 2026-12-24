@@ -20,6 +20,10 @@
       "extra_answer": 0,
       "stem": "more_less",
       "hold_counts_prompt": false,
+      "pack": "prices",
+      "checks": [
+        "unlinked"
+      ],
       "suggest": null,
       "report": "item",
       "compare": "question"
@@ -44,6 +48,10 @@
       "extra_answer": 0,
       "stem": "price",
       "hold_counts_prompt": false,
+      "pack": "prices",
+      "checks": [
+        "unlinked"
+      ],
       "suggest": null,
       "report": "item",
       "compare": "question"
@@ -71,6 +79,12 @@
       "extra_answer": 0,
       "stem": "examine",
       "hold_counts_prompt": false,
+      "pack": "examine",
+      "checks": [
+        "asked_once",
+        "one_page",
+        "trimmed"
+      ],
       "suggest": {
         "types": [
           "multiple_choice"
@@ -121,6 +135,11 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "dated",
+        "unlinked"
+      ],
       "suggest": {
         "types": [
           "ordering"
@@ -166,6 +185,10 @@
       "extra_answer": 0,
       "stem": "quote",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "quoted"
+      ],
       "suggest": {
         "types": [
           "multiple_choice"
@@ -214,6 +237,8 @@
       "extra_answer": 0,
       "stem": "quote",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [],
       "suggest": {
         "types": [
           "closest_number",
@@ -268,6 +293,8 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [],
       "suggest": {
         "types": [
           "closest_number",
@@ -324,6 +351,8 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [],
       "suggest": {
         "types": [
           "closest_number",
@@ -377,6 +406,10 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "explained"
+      ],
       "suggest": {
         "types": [
           "multiple_choice"
@@ -428,6 +461,11 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "explained",
+        "names_picture"
+      ],
       "suggest": {
         "types": [
           "closest_number",
@@ -480,6 +518,10 @@
       "extra_answer": 0,
       "stem": null,
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "shows_npc"
+      ],
       "suggest": {
         "types": [
           "multiple_choice",
@@ -538,6 +580,11 @@
       "extra_answer": 0,
       "stem": null,
       "hold_counts_prompt": true,
+      "pack": null,
+      "checks": [
+        "one_tier",
+        "unlinked"
+      ],
       "suggest": null,
       "report": "question",
       "compare": "question"
@@ -562,6 +609,12 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "asked_once",
+        "unlinked",
+        "verse"
+      ],
       "suggest": {
         "types": [
           "pick_from_list"
@@ -610,6 +663,10 @@
       "extra_answer": 35,
       "stem": "clues",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "unlinked"
+      ],
       "suggest": {
         "types": [
           "pick_from_list"
@@ -658,6 +715,11 @@
       "extra_answer": 12,
       "stem": "board",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "asked_once",
+        "reversal"
+      ],
       "suggest": {
         "types": [
           "multiple_choice"
@@ -709,6 +771,8 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [],
       "suggest": {
         "types": [
           "closest_number",
@@ -766,6 +830,10 @@
       "extra_answer": 5,
       "stem": "quote",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "clue"
+      ],
       "suggest": {
         "types": [
           "closest_number",
@@ -823,6 +891,8 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [],
       "suggest": {
         "types": [
           "closest_number",
@@ -874,6 +944,10 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "names_place"
+      ],
       "suggest": {
         "types": [
           "map_pin"
@@ -919,6 +993,10 @@
       "extra_answer": 10,
       "stem": "photo",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [
+        "unlinked"
+      ],
       "suggest": {
         "types": [
           "map_pin"
@@ -964,6 +1042,8 @@
       "extra_answer": 0,
       "stem": "minimap",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [],
       "suggest": {
         "types": [
           "map_pin"
@@ -1009,6 +1089,8 @@
       "extra_answer": 10,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [],
       "suggest": {
         "types": [
           "map_pin"
@@ -1065,6 +1147,8 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [],
       "suggest": null,
       "report": "question",
       "compare": "question"
@@ -1087,6 +1171,8 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [],
       "suggest": null,
       "report": "question",
       "compare": "question"
@@ -1109,6 +1195,8 @@
       "extra_answer": 0,
       "stem": "text",
       "hold_counts_prompt": false,
+      "pack": null,
+      "checks": [],
       "suggest": {
         "types": [
           "closest_number",

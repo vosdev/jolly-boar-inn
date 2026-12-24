@@ -4,7 +4,6 @@ Selection is tested with stub packs in ``test_selection.py``; here the flag, the
 guards, and a room created with the mode read back from the database.
 """
 
-import random
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -15,12 +14,12 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 from app.modes import MODES, offered
-from app.questions.packs import load_packs
+from app.questions.packs import Pack, load_packs
 from tests.packs import PACKS_DIR
 from tests.rooms_api import begin, create
+from tests.test_type_contract import EXAMPLES
 
 MODE = "random_events_only"
-SEED = 0
 PACKS = load_packs(PACKS_DIR)
 
 
@@ -117,19 +116,26 @@ def test_a_second_round_can_not_reuse_the_questions_the_events_took(on: TestClie
 
 
 def test_a_round_of_it_plays_through_every_question_type(table, app) -> None:
-    """The pool mixes three answer shapes, so the one-question round every mode gets in
-    ``test_game.py`` would test whichever the draw landed on."""
-    # An unseeded draw of 20 from the pack sometimes misses a type; this seed's hits all three.
-    # Every pool is shuffled with the one ``rng``, so another mode's pack would shift the draw.
-    app.state.rooms.packs = [pack for pack in PACKS if pack.random_event is not None]
-    app.state.rooms.rng = random.Random(SEED)
-    game = table("Zezima", "Woox", modes=[MODE], questions=20, seconds=10)
+    """The pool mixes answer shapes, so the round plays one question of each."""
+    types = ["multiple_choice", "free_text", "closest_number", "pick_all_that_apply"]
+    asked = tuple(
+        {
+            "id": f"q_{type_id}",
+            "type": type_id,
+            "mode": "random_event",
+            "random_event": "bob",
+            "source": "pack",
+            "tags": [],
+            "payload": EXAMPLES[type_id].payload,
+        }
+        for type_id in types
+    )
+    app.state.rooms.packs = [Pack("random_events", None, asked, Path("bob.json"), "bob")]
+    game = table("Zezima", "Woox", modes=[MODE], questions=len(types), seconds=10)
     zezima, woox = game.players
     game.start()
     questions = game.room.questions
-    # The pool's one ``pick_all_that_apply`` may or may not be drawn; its own end-to-end
-    # test is in ``test_pick_all_that_apply.py``.
-    assert {q.type for q in questions} >= {"multiple_choice", "free_text", "closest_number"}
+    assert sorted(q.type for q in questions) == sorted(types)
     for index in range(len(questions)):
         game.opened(index)
         game.answer(zezima, index, game.right(index))

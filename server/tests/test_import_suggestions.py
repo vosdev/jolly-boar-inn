@@ -732,7 +732,13 @@ NPC = {
 }
 
 
+def shadowed(repo: dict[str, Path]) -> set[int]:
+    pack = json.loads((repo["packs"] / "whos_that_npc.json").read_text())["questions"]
+    return {q["payload"]["answer_id"] for q in pack if q["type"] == "pick_from_list"}
+
+
 def test_a_named_npc_joins_the_list_and_the_pack_with_its_shadow(repo: dict[str, Path]) -> None:
+    before = shadowed(repo)
     assert run(repo, {"questions": [NPC]}) == 0
     listed = json.loads(repo["npcs"].read_text())["npcs"]
     assert {"id": 13668, "name": "Araxxor"} in listed
@@ -749,8 +755,7 @@ def test_a_named_npc_joins_the_list_and_the_pack_with_its_shadow(repo: dict[str,
         "subject": {"name": "Araxxor"},
     }
     assert (added["tags"], added["wiki"], added["credit"]) == (["shadow"], NPC["wiki"], "AFKFisher")
-    shadows = [q for q in pack if q["type"] == "pick_from_list"]
-    assert {q["payload"]["answer_id"] for q in shadows} == {npc["id"] for npc in listed}
+    assert shadowed(repo) == before | {13668}
     assert json.loads(repo["assets"].read_text())["pictures/npc/13668.png"] == "Araxxor.png"
     assert loads(repo)
 

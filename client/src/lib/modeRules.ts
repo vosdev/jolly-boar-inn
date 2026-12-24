@@ -55,6 +55,8 @@ export interface ModeRules {
   extra_answer: number
   stem: string | null
   hold_counts_prompt: boolean
+  pack: string | null
+  checks: string[]
   suggest: SuggestRules | null
   report: ReportBy
   compare: ReportBy
