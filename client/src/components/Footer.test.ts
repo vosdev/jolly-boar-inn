@@ -1,11 +1,11 @@
 /** The band under every screen: the notices a visitor is owed, and the way to the code. */
 
-import { fireEvent, render, screen } from '@testing-library/svelte'
+import { fireEvent, render, screen, within } from '@testing-library/svelte'
 import { tick } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { asOfDate } from '../lib/dates'
-import { DISCORD_URL, VERSION_LABEL } from '../lib/links'
+import { DISCORD_URL, LICENSE_URL, REPO_URL, VERSION_LABEL, WIKI_URL } from '../lib/links'
 import { pricesAsOf } from '../lib/pricesAsOf.svelte'
 import { questionCounts } from '../lib/questionCounts.svelte'
 import Footer from './Footer.svelte'
@@ -31,24 +31,60 @@ function firstControl(dialog: HTMLElement): Element | null {
 }
 
 describe('Footer', () => {
-  it('links the public pages with addresses a crawler can follow', () => {
+  it('groups its links under Play, About and Data, with addresses a crawler can follow', async () => {
+    questionCounts.counts = { modes: { bestiary: 1578 }, random_events: {} }
+    pricesAsOf.byMode = { more_less: '2026-10-08' }
     render(Footer)
-    const explore = screen.getByRole('navigation', { name: 'Explore' })
-    const links = [...explore.querySelectorAll('a')].map((a) => [
-      a.textContent,
-      a.getAttribute('href'),
+    await tick()
+    const nav = screen.getByRole('navigation', { name: 'Footer' })
+    const columns = within(nav)
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => [
+        heading.textContent,
+        [...heading.parentElement!.querySelectorAll('li')].map((li) =>
+          li.textContent!.replace(/\s+/g, ' ').trim(),
+        ),
+      ])
+    expect(columns).toEqual([
+      ['Play', ['Daily challenge', 'Create a room', 'How to play', 'All game modes']],
+      [
+        'About',
+        [`What's new in v${VERSION_LABEL}`, 'Credits', 'Discord', 'Source on GitHub (AGPL-3.0)'],
+      ],
+      [
+        'Data',
+        [
+          '1,578 questions and counting',
+          'OSRS Wiki (CC BY-NC-SA)',
+          `GE prices as of ${asOfDate('2026-10-08')}`,
+        ],
+      ],
     ])
-    expect(links).toEqual([
-      ['Daily OSRS quiz', '/daily'],
-      ['How to play', '/how-to-play'],
-      ['All game modes', '/how-to-play#how-modes'],
+    expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/daily',
+      '/create',
+      '/how-to-play',
+      '/how-to-play#how-modes',
+      DISCORD_URL,
+      REPO_URL,
+      LICENSE_URL,
+      WIKI_URL,
     ])
+  })
+
+  it("carries the notice Jagex's Fan Content Policy asks for, word for word", () => {
+    render(Footer)
+    expect(
+      screen.getByText(
+        "Created using intellectual property belonging to Jagex Limited under the terms of Jagex's Fan Content Policy. This content is not endorsed by or affiliated with Jagex.",
+      ),
+    ).toBeTruthy()
   })
 
   it('opens a page through the router, and leaves a modified click to the browser', async () => {
     const navigate = vi.fn()
     render(Footer, { props: { navigate } })
-    const daily = screen.getByRole('link', { name: 'Daily OSRS quiz' })
+    const daily = screen.getByRole('link', { name: 'Daily challenge' })
     await fireEvent.click(daily, { ctrlKey: true })
     expect(navigate).not.toHaveBeenCalled()
     await fireEvent.click(daily)

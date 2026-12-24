@@ -1,10 +1,9 @@
 <script lang="ts">
   /**
    * A quiet band under every screen, the top bar's twin: links into the public pages, which
-   * crawlers follow too, the trademark notice, what is and
-   * is not collected, the way to the source, the licence, where the data comes from and how
-   * old its prices are, how many questions there are, the credits and the version, which
-   * opens what's new.
+   * crawlers follow too, about the inn (what's new, the credits, Discord, the source and its
+   * licence), and where the data comes from and how much there is. Under them Jagex's Fan
+   * Content Policy notice, whose wording is Jagex's own, and what is and is not collected.
    *
    * It sits in the page's flow, never fixed, so on a long screen it is below the last
    * answer rather than over it, and on a short one the shell pushes it to the bottom.
@@ -37,8 +36,9 @@
   } = $props()
 
   const MODES_ANCHOR = 'how-modes'
-  const EXPLORE = [
-    { href: '/daily', label: 'Daily OSRS quiz' },
+  const PLAY = [
+    { href: '/daily', label: 'Daily challenge' },
+    { href: '/create', label: 'Create a room' },
     { href: HOW_TO_PATH, label: 'How to play' },
     { href: `${HOW_TO_PATH}#${MODES_ANCHOR}`, label: 'All game modes' },
   ]
@@ -84,54 +84,72 @@
 
 <footer class="footer">
   <div class="inner" class:wide>
-    <nav aria-label="Explore">
-      <ul>
-        {#each EXPLORE as link (link.href)}
+    <nav aria-label="Footer">
+      <div>
+        <h2>Play</h2>
+        <ul>
+          {#each PLAY as link (link.href)}
+            <li>
+              <a href={link.href} onclick={(event) => void go(event, link.href)}>{link.label}</a>
+            </li>
+          {/each}
+        </ul>
+      </div>
+      <div>
+        <h2>About</h2>
+        <ul>
           <li>
-            <a href={link.href} onclick={(event) => void go(event, link.href)}>{link.label}</a>
+            <button type="button" class="plain" onclick={() => void openChangelog()}>
+              What's new in v{VERSION_LABEL}
+            </button>
+            {#if changelogFailed}<span>Couldn't load the changelog.</span>{/if}
           </li>
-        {/each}
-      </ul>
+          <li>
+            <button type="button" class="plain" onclick={() => (showCredits = true)}>
+              Credits
+            </button>
+          </li>
+          <li><a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">Discord</a></li>
+          <li>
+            <a class="repo" href={REPO_URL} target="_blank" rel="noopener">
+              <Icon name="github" />
+              Source on GitHub
+            </a>
+            (<a href={LICENSE_URL} target="_blank" rel="noopener">AGPL-3.0</a>)
+          </li>
+        </ul>
+      </div>
+      <div class="data">
+        <h2>Data</h2>
+        <ul>
+          {#if questionCounts.counts !== null}
+            <li>
+              <button type="button" class="plain" onclick={() => (showCounts = true)}>
+                {formatCount(totalQuestions(questionCounts.counts))} questions and counting
+              </button>
+            </li>
+          {/if}
+          <li>
+            <a href={WIKI_URL} target="_blank" rel="noopener">OSRS Wiki</a> (CC BY-NC-SA)
+          </li>
+          {#if asOf !== null}<li>GE prices as of {asOfDate(asOf)}</li>{/if}
+        </ul>
+      </div>
     </nav>
-    <p>RuneScape and RuneScape Old School are the trademarks of Jagex Limited.</p>
-    <p>
-      {#if faroEnabled}
-        We measure performance and count games and rounds played per day. No cookies, no personal
-        data.
-      {:else}
-        We only count games and rounds played per day. No cookies, no personal data.
-      {/if}
-    </p>
-    <ul>
-      <li>
-        <a class="repo" href={REPO_URL} target="_blank" rel="noopener">
-          <Icon name="github" />
-          Source on GitHub
-        </a>
-      </li>
-      <li><a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">Discord</a></li>
-      <li><a href={LICENSE_URL} target="_blank" rel="noopener">AGPL-3.0</a></li>
-      <li>
-        <a href={WIKI_URL} target="_blank" rel="noopener">Data from the OSRS Wiki</a> (CC BY-NC-SA)
-      </li>
-      {#if asOf !== null}<li>GE prices as of {asOfDate(asOf)}</li>{/if}
-      {#if questionCounts.counts !== null}
-        <li>
-          <button type="button" class="plain" onclick={() => (showCounts = true)}>
-            {formatCount(totalQuestions(questionCounts.counts))} questions and counting
-          </button>
-        </li>
-      {/if}
-      <li>
-        <button type="button" class="plain" onclick={() => (showCredits = true)}>Credits</button>
-      </li>
-      <li>
-        <button type="button" class="plain" onclick={() => void openChangelog()}>
-          What's new in v{VERSION_LABEL}
-        </button>
-        {#if changelogFailed}<span>Couldn't load the changelog.</span>{/if}
-      </li>
-    </ul>
+    <div class="small-print">
+      <p>
+        Created using intellectual property belonging to Jagex Limited under the terms of Jagex's
+        Fan Content Policy. This content is not endorsed by or affiliated with Jagex.
+      </p>
+      <p>
+        {#if faroEnabled}
+          We measure performance and count games and rounds played per day. No cookies, no personal
+          data.
+        {:else}
+          We only count games and rounds played per day. No cookies, no personal data.
+        {/if}
+      </p>
+    </div>
   </div>
 </footer>
 
@@ -163,30 +181,54 @@
   .inner {
     width: min(var(--page-width), 100% - 2rem);
     margin-inline: auto;
-    padding: 1rem 0 1.5rem;
-  }
-
-  p {
-    margin: 0 0 0.25rem;
+    padding: 1.25rem 0 1.5rem;
   }
 
   nav {
-    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  h2 {
+    margin: 0 0 0.375rem;
+    color: var(--ink);
+    font: 700 0.8125rem/1.4 var(--font-body);
   }
 
   ul {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 1rem;
+    flex-direction: column;
+    gap: 0.3rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  .small-print {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 1.125rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--line);
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+  }
+
   a,
   .plain {
     color: inherit;
+    text-decoration: none;
+    text-underline-offset: 2px;
+  }
+
+  a:hover,
+  .plain:hover {
+    text-decoration: underline;
   }
 
   .plain {
@@ -194,7 +236,7 @@
     background: none;
     border: none;
     font: inherit;
-    text-decoration: underline;
+    text-align: left;
     cursor: pointer;
   }
 
@@ -202,5 +244,31 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    vertical-align: top;
+  }
+
+  /* A phone puts Data under the other two, and spaces the links for a thumb. */
+  @media (max-width: 37.4375rem) {
+    nav {
+      display: grid;
+      grid-template-columns: minmax(0, 0.66fr) minmax(0, 1fr);
+      gap: 1.375rem 0.875rem;
+    }
+
+    .data {
+      grid-column: 1 / -1;
+    }
+
+    h2 {
+      margin-bottom: 0.625rem;
+    }
+
+    ul {
+      gap: 0.75rem;
+    }
+
+    .small-print {
+      margin-top: 1.375rem;
+    }
   }
 </style>
