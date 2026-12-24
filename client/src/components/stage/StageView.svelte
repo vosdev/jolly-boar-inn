@@ -87,6 +87,7 @@
     map = null,
     hostElsewhere = false,
     root = $bindable(null),
+    content = $bindable(null),
   }: {
     /** A picture to stand in the host's place instead, larger: Home's, from the branding. */
     hero?: string | null
@@ -124,6 +125,8 @@
     /** No host's panel under the guest's: the host stands on a map before and after. */
     hostElsewhere?: boolean
     root?: HTMLElement | null
+    /** The element the sheet's words are written in: another one once the sheet changes. */
+    content?: HTMLElement | null
   } = $props()
 
   const art = $derived(npcArt(host))
@@ -140,7 +143,6 @@
 
   let hostNpc = $state<HTMLElement | null>(null)
   let guestNpc = $state<HTMLElement | null>(null)
-  let content = $state<HTMLElement | null>(null)
 
   // A tall sheet needs no wrapping: the host stands only beside its top line.
   $effect(() => {

@@ -21,11 +21,16 @@
 
   let root = $state<HTMLElement | null>(null)
   let box = $state<HTMLElement | null>(null)
+  let content = $state<HTMLElement | null>(null)
   const tv = $derived(stage.shown?.look.tv === true)
   let scale = $state(1)
   let minHeight = $state(0)
 
   $effect(() => stage.attach(root))
+
+  $effect(() => {
+    if (content !== null) stage.rewrite(content)
+  })
 
   $effect(() => {
     const at = root
@@ -74,7 +79,7 @@
     style:--leave-ms={stage.pace.out > 0 ? `${stage.pace.out}ms` : null}
     style:--arrive-ms={stage.pace.in > 0 ? `${stage.pace.in}ms` : null}
   >
-    <StageView {...stage.shown?.look} slots presence={stage.presence} bind:root />
+    <StageView {...stage.shown?.look} slots presence={stage.presence} bind:root bind:content />
   </div>
 </div>
 

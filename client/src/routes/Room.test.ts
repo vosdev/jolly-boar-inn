@@ -2150,3 +2150,61 @@ describe('a daily room', () => {
     expect(pastGames()).toEqual([])
   })
 })
+
+describe('a theme with another sheet, picked in the room', () => {
+  afterEach(() => {
+    cleanup()
+    resetRoom()
+    document.documentElement.dataset.theme = 'jolly'
+  })
+
+  const sheet = () => document.querySelector<HTMLElement>('.scroll')?.dataset.sheet
+  const words = () => document.querySelector('.scroll .content')?.textContent ?? ''
+
+  it('keeps the question on the sheet', async () => {
+    document.documentElement.dataset.theme = 'jolly'
+    await arrive(welcome(roomView({ phase: 'open', next_at: null })))
+    applyServerMessage({
+      t: 'question_open',
+      question: {
+        question_id: 'q1',
+        index: 0,
+        total: 2,
+        type: 'multiple_choice',
+        mode: 'guess_examine',
+        segment: { ...SEGMENT, count: 2 },
+        view: { prompt: 'It is a big whip.', options: ['Abyssal whip', 'Dragon bones'] },
+        opened_at: new Date().toISOString(),
+        ends_at: inSeconds(20),
+        you_can_answer: true,
+        picture: null,
+        random_event: null,
+        answerable_at: new Date().toISOString(),
+        answered: 0,
+        of: 2,
+        waiting: [],
+        item_used: false,
+        removed: [],
+      },
+    })
+    await waitFor(() => expect(words()).toContain('It is a big whip.'))
+    const before = sheet()
+
+    document.documentElement.dataset.theme = 'wilderness'
+    await waitFor(() => expect(sheet()).not.toBe(before))
+    expect(words()).toContain('It is a big whip.')
+  })
+
+  it('keeps the join code on the lobby’s sheet', async () => {
+    document.documentElement.dataset.theme = 'jolly'
+    await arrive(
+      welcome(roomView({ status: 'lobby', phase: 'idle', next_at: null, segment: null })),
+    )
+    await waitFor(() => expect(words()).toContain('ABYSSAL'))
+    const before = sheet()
+
+    document.documentElement.dataset.theme = 'zanaris'
+    await waitFor(() => expect(sheet()).not.toBe(before))
+    expect(words()).toContain('ABYSSAL')
+  })
+})

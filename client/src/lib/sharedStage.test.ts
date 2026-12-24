@@ -59,3 +59,57 @@ describe('a hand-over', () => {
     expect(faded).toContain(card)
   })
 })
+
+describe('a sheet drawn anew under the words', () => {
+  let root: HTMLElement
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    HTMLElement.prototype.animate = vi.fn(
+      () => ({ cancel: () => {} }) as unknown as Animation,
+    ) as unknown as typeof HTMLElement.prototype.animate
+    root = stageRoot()
+  })
+
+  afterEach(() => {
+    root.remove()
+    vi.useRealTimers()
+    delete (HTMLElement.prototype as Partial<HTMLElement>).animate
+  })
+
+  /** Another theme's sheet: the old `.content` goes, whatever is on it, and an empty one comes. */
+  function redraw(): HTMLElement {
+    const content = document.createElement('div')
+    content.className = 'content'
+    root.querySelector('.content')!.replaceWith(content)
+    return content
+  }
+
+  it('gets the words of the screen that has the stage', () => {
+    const stage = new SharedStage()
+    stage.attach(root)
+    const words = parts()
+    stage.enter(stage.begin({ host: 'sphinx', scene: 'q1' }), words)
+
+    const content = redraw()
+    stage.rewrite(content)
+    expect(content.contains(words.paper)).toBe(true)
+    expect(content.style.opacity).toBe('')
+  })
+
+  it('keeps arriving words unseen until the hand-over shows them', async () => {
+    const stage = new SharedStage()
+    stage.attach(root)
+    stage.enter(stage.begin({ host: 'sphinx', scene: 'q1' }), parts())
+    const words = parts()
+    stage.enter(stage.begin({ host: 'sphinx', scene: 'q2' }), words)
+
+    const content = redraw()
+    stage.rewrite(content)
+    expect(content.contains(words.paper)).toBe(true)
+    expect(content.style.opacity).toBe('0')
+
+    await vi.runAllTimersAsync()
+    expect(content.style.opacity).toBe('')
+  })
+})

@@ -157,6 +157,17 @@ export class SharedStage {
     void this.#handover(from, scene)
   }
 
+  /**
+   * Puts the words back on a sheet drawn anew. Each theme's sheet is a component of its own,
+   * so picking a theme with another one throws the old sheet away with the words on it.
+   */
+  rewrite(content: HTMLElement): void {
+    const paper = this.#latest?.parts?.paper ?? null
+    if (paper === null || content.contains(paper)) return
+    content.append(paper)
+    if (this.#root?.hasAttribute('data-arriving')) hide(content)
+  }
+
   /** A screen ending. Its parts stay drawn until the next screen takes the stage. */
   leave(scene: Scene): void {
     if (this.#latest !== scene) {
@@ -281,10 +292,7 @@ export class SharedStage {
     if (hidden) {
       // A card leaves its slot for the stage, maybe after this, so the stage hides it.
       root.setAttribute('data-arriving', '')
-      for (const slot of slotsOf(root, stays)) {
-        slot.style.opacity = '0'
-        slot.style.pointerEvents = 'none'
-      }
+      slotsOf(root, stays).forEach(hide)
     }
   }
 
@@ -347,6 +355,12 @@ function slotsOf(root: HTMLElement, but: Part[] = []): HTMLElement[] {
 /** What a screen has moved out of its slots onto the stage itself (`lib/stageCard.ts`). */
 function cardsOf(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(':scope > [data-stage-card]')]
+}
+
+/** Holds a slot invisible until `reveal`. */
+function hide(slot: HTMLElement): void {
+  slot.style.opacity = '0'
+  slot.style.pointerEvents = 'none'
 }
 
 function reveal(root: HTMLElement): void {

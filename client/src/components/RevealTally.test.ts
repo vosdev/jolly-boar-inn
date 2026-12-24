@@ -597,3 +597,24 @@ describe('RevealTally items', () => {
     expect(rows).toEqual(['Woox Book of Knowledge +800', 'Zezima Ring of Charos (a) \u2212540'])
   })
 })
+
+describe('a typed answer that spells a row of the tally', () => {
+  it.each(['Right!', 'missed', 'rest'])(
+    'gives a wrong typed “%s” its line beside the panel’s own rows',
+    (value) => {
+      const others = Object.fromEntries(
+        ['d', 'e', 'f', 'g', 'h', 'i', 'j', 'k'].map((id) => [id, wrong(`word ${id}`)]),
+      )
+      for (const panel of [true, false]) {
+        const { container, unmount } = draw(
+          { a: right('north'), b: wrong(value), c: wrong(value), ...others },
+          { type: 'free_text', reveal: { accepted: ['North'] }, unanswered: ['z'], panel },
+        )
+        expect(container.textContent).toContain(`“${value}”`)
+        expect(container.textContent).toContain('Something else')
+        expect(container.textContent).toContain('No answer')
+        unmount()
+      }
+    },
+  )
+})
