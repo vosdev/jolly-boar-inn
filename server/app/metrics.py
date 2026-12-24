@@ -24,7 +24,7 @@ from prometheus_client import (
 )
 from prometheus_client.openmetrics.exposition import CONTENT_TYPE_LATEST, generate_latest
 
-from app.config import APP_VERSION
+from app.config import APP_VERSION, BUILD_TIMESTAMP
 from app.stats import JoinFailure
 from app.ws.protocol import ClientMessage, RoomStatus
 
@@ -184,6 +184,11 @@ EVENT_LOOP_LAG = Histogram(
 )
 LAG_PROBE_INTERVAL = 0.1
 BUILD_INFO = Gauge("jbi_build_info", "Server version.", ["version"], registry=REGISTRY)
+BUILD_TIME = Gauge(
+    "jbi_build_timestamp_seconds",
+    "Unix timestamp of the commit the server was built from; 0 if unknown.",
+    registry=REGISTRY,
+)
 PROCESS_START_TIME = Gauge(
     "jbi_process_start_time_seconds",
     "Unix timestamp when the server process started.",
@@ -191,6 +196,7 @@ PROCESS_START_TIME = Gauge(
 )
 
 BUILD_INFO.labels(version=APP_VERSION).set(1)
+BUILD_TIME.set(BUILD_TIMESTAMP)
 PROCESS_START_TIME.set(time.time())
 for _status in ROOM_STATUSES:
     ROOMS.labels(status=_status)

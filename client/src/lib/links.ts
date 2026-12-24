@@ -25,3 +25,17 @@ export function versionLabel(version: string): string {
 }
 
 export const VERSION_LABEL = versionLabel(__APP_VERSION__)
+
+/** Exactly what is running, since most updates keep the version: `v1.1.0 · build 24 Dec 2026 (a1b2c3d)`. */
+export function buildLabel(version: string, build: typeof __APP_BUILD__): string {
+  if (build === null) return `v${version}`
+  const date = new Date(build.timestamp * 1000).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+  return `v${version} · build ${date} (${build.commit})`
+}
+
+export const BUILD_LABEL = buildLabel(__APP_VERSION__, __APP_BUILD__)

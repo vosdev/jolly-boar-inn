@@ -1,7 +1,10 @@
-.PHONY: all setup dev dev-server dev-client db-up db-down db-reset db-logs db-shell test lint validate-packs check-contrast gen-protocol gen-modes gen-price-questions gen-pixel-hunt import-suggestions edit-packs edit-roster rehash-questions fetch-assets logo loadtest loadtest-smoke image rooms upgrade deploy
+.PHONY: all build setup dev dev-server dev-client db-up db-down db-reset db-logs db-shell test lint validate-packs check-contrast gen-protocol gen-modes gen-price-questions gen-pixel-hunt import-suggestions edit-packs edit-roster rehash-questions fetch-assets logo loadtest loadtest-smoke image rooms upgrade deploy
 
 # The app's version: /VERSION is the one place it lives (ideas/architecture.md, Versioning).
 VERSION := $(shell cat VERSION)
+# What the images are built with. The commit's date, not today's, so that rebuilding old code
+# does not make it look current. Empty outside a git checkout.
+BUILD_ARGS = --build-arg VERSION=$(VERSION) $(shell git log -1 --abbrev=7 --format='--build-arg BUILD_COMMIT=%h --build-arg BUILD_TIMESTAMP=%ct' 2>/dev/null)
 
 # Dev Postgres: own compose project so it never collides with `docker compose up`.
 DEV_COMPOSE := docker compose -p jbi-dev -f docker-compose.dev.yml
@@ -27,7 +30,11 @@ all:
 	$(MAKE) fetch-assets
 	$(MAKE) gen-price-questions
 	@if grep -q '^PUBLIC_SITE_LOGO=branding/boar/' .env 2>/dev/null; then $(MAKE) logo; fi
-	docker compose build --build-arg VERSION=$(VERSION)
+	$(MAKE) build
+
+# Build the compose image alone, e.g. after changing the branding in .env.
+build:
+	docker compose build $(BUILD_ARGS)
 
 # Install all dependencies (server via uv, client via pnpm); `git blame` skips bulk reformats.
 setup:
@@ -191,7 +198,7 @@ logo:
 # Build the production image, tagged with the version and as latest. Releases themselves are
 # git tags, which CI creates on main when VERSION changes; this is the local image to match.
 image:
-	docker build --build-arg VERSION=$(VERSION) -t jolly-boar-inn:$(VERSION) -t jolly-boar-inn:latest .
+	docker build $(BUILD_ARGS) -t jolly-boar-inn:$(VERSION) -t jolly-boar-inn:latest .
 
 # The rooms a restart would interrupt: lobby or playing with someone connected. Exits 1 while
 # there are any, 2 when the check itself fails. Runs in the app container, which holds
@@ -199,16 +206,16 @@ image:
 rooms:
 	docker compose exec -T app python scripts/rooms.py
 
-# Check out the newest release, since main holds unreleased work. CI tags a release only once its
-# checks pass. `make all` is a separate step, so that it runs from the Makefile this checks out.
+# Check out `stable`, the newest release plus its updates, since main holds unreleased work. Most
+# updates there bump no version, so the newest tag would miss them. `make all` is a separate step,
+# so that it runs from the Makefile this checks out.
+SHOW_BUILD = echo "$$(cat VERSION) ($$(git log -1 --format='%cs, %h' --abbrev=7))"
 upgrade:
 	@git diff --quiet HEAD || { echo "Commit or undo your changes to tracked files first:"; git --no-pager diff --stat HEAD; exit 1; }
-	@git fetch --quiet --tags origin
-	@tag=$$(git tag --list 'v*' --sort=-version:refname | head -n 1); \
-		test -n "$$tag" || { echo "No release tag found"; exit 1; }; \
-		from=$$(git describe --tags --always); \
-		git checkout --quiet "$$tag" && \
-		echo "$$from -> $$tag. Now run make all, then make deploy."
+	@git fetch --quiet --tags origin +refs/heads/stable:refs/remotes/origin/stable
+	@from=$$($(SHOW_BUILD)); \
+		git checkout --quiet --detach refs/remotes/origin/stable && \
+		echo "$$from -> $$($(SHOW_BUILD)). Now run make all, then make deploy."
 
 # Swap in the image `make all` built once no room is active, checking every minute for up to
 # DEPLOY_WAIT minutes. FORCE=1 deploys at once, e.g. when only lobbies are left. With no app

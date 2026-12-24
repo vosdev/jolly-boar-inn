@@ -1,5 +1,6 @@
-"""``make upgrade``: a production checkout moves to the newest release, never to main."""
+"""``make upgrade``: a production checkout moves to the tip of stable, never to main."""
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -37,6 +38,7 @@ def origin(tmp_path: Path) -> Path:
     shutil.copy(REPO_ROOT / "Makefile", repo)
     commit(repo, "1.9.0")
     git(repo, "tag", "v1.9.0")
+    git(repo, "branch", "stable")
     return repo
 
 
@@ -46,21 +48,53 @@ def checkout(origin: Path, tmp_path: Path) -> Path:
     return tmp_path / "production"
 
 
-def test_upgrade_takes_the_newest_tag_when_main_is_ahead(origin: Path, checkout: Path) -> None:
-    commit(origin, "1.10.0")
-    git(origin, "tag", "v1.10.0")
+def release(origin: Path, version: str) -> None:
+    """Release ``version`` from main and move stable up to it."""
+    commit(origin, version)
+    git(origin, "tag", f"v{version}")
+    git(origin, "branch", "--force", "stable")
+
+
+def test_upgrade_takes_stable_when_main_is_ahead(origin: Path, checkout: Path) -> None:
+    release(origin, "1.10.0")
     commit(origin, "unreleased")
 
     result = upgrade(checkout)
 
     assert result.returncode == 0, result.stderr
-    assert "v1.9.0 -> v1.10.0" in result.stdout
-    assert git(checkout, "describe", "--tags") == "v1.10.0"
+    assert re.search(r"1\.9\.0 \(.+\) -> 1\.10\.0 \(\d{4}-\d\d-\d\d, \w{7}\)", result.stdout)
+    assert git(checkout, "rev-parse", "HEAD") == git(origin, "rev-parse", "stable")
+
+
+def test_upgrade_takes_updates_that_keep_the_version(origin: Path, checkout: Path) -> None:
+    git(origin, "switch", "stable")
+    git(origin, "commit", "--allow-empty", "-m", "Bump a dependency")
+
+    assert upgrade(checkout).returncode == 0
+    assert git(checkout, "rev-parse", "HEAD") == git(origin, "rev-parse", "stable")
+    assert (checkout / "VERSION").read_text(encoding="utf-8") == "1.9.0"
+
+
+def test_upgrade_works_in_a_clone_of_one_branch(origin: Path, tmp_path: Path) -> None:
+    git(tmp_path, "clone", "--single-branch", str(origin), "single")
+    release(origin, "1.10.0")
+
+    result = upgrade(tmp_path / "single")
+
+    assert result.returncode == 0, result.stderr
+    assert git(tmp_path / "single", "describe", "--tags") == "v1.10.0"
+
+
+def test_the_image_is_built_with_the_date_of_the_commit(checkout: Path) -> None:
+    built = subprocess.run(
+        ["make", "-C", str(checkout), "-n", "build"], check=True, capture_output=True, text=True
+    ).stdout
+    assert f"BUILD_COMMIT={git(checkout, 'rev-parse', '--short=7', 'HEAD')}" in built
+    assert f"BUILD_TIMESTAMP={git(checkout, 'log', '-1', '--format=%ct')}" in built
 
 
 def test_upgrade_stops_on_changes_to_tracked_files(origin: Path, checkout: Path) -> None:
-    commit(origin, "1.10.0")
-    git(origin, "tag", "v1.10.0")
+    release(origin, "1.10.0")
     (checkout / "VERSION").write_text("mine", encoding="utf-8")
 
     result = upgrade(checkout)
