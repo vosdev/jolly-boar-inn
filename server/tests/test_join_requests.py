@@ -6,6 +6,7 @@ import zlib
 from typing import Any
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketTestSession
 
@@ -15,6 +16,7 @@ from app.rooms.joins import (
     REQUEST_LIFETIME_SECONDS,
     REQUEST_STALE_SECONDS,
 )
+from tests.game_api import Faults
 from tests.rooms_api import hello, next_of
 from tests.test_invite_links import create_keyed, join, key_of
 
@@ -148,6 +150,23 @@ def test_an_accepted_request_waits_for_a_requester_who_stopped_polling(client: T
         assert requests_change(host) == []
         time.sleep(0.6)
         assert poll(client, code, mine).json()["status"] == "accepted"
+
+
+def test_a_poll_that_failed_to_write_the_player_can_be_repeated(
+    client: TestClient, faults: Faults
+) -> None:
+    code, admin = create_keyed(client)
+    with client.websocket_connect(f"/ws/{code}") as host:
+        hello(host, admin["session"])
+        zezima = ticket(client, code, "Zezima")
+        request = next_of(host, "room_updated")["room"]["requests"][0]
+        decide(host, request, accept=True)
+        next_of(host, "room_updated")
+        faults.fail_once("insert into players")
+        with pytest.raises(ConnectionResetError):
+            poll(client, code, zezima)
+        assert poll(client, code, zezima).json()["status"] == "accepted"
+        assert poll(client, code, zezima).json()["code"] == "request_gone"
 
 
 def test_an_accepted_request_still_lapses_at_the_end_of_its_lifetime(

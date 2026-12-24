@@ -154,6 +154,19 @@ describe('Join', () => {
     expect(document.querySelector('dialog')).toBeNull()
   })
 
+  it('keeps the seat but stays away when the player left while joining', async () => {
+    let answer = (_: api.Credentials): void => undefined
+    vi.mocked(api.joinRoom).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const { unmount } = render(Join, { code: 'ABYSSAL', navigate })
+    await waitFor(() => expect(api.joinRoom).toHaveBeenCalled())
+    unmount()
+    history.replaceState(null, '', '/history')
+    answer(CREDENTIALS)
+    await waitFor(() => expect(getSession('ABYSSAL')).toBe('token'))
+    expect(navigate).not.toHaveBeenCalled()
+    expect(location.pathname).toBe('/history')
+  })
+
   it('turns the number over on name_taken, with a new name each time, and keeps the profile', async () => {
     vi.mocked(api.joinRoom)
       .mockRejectedValueOnce(taken())
@@ -307,6 +320,15 @@ describe('Asking the host to let you in', () => {
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/r/ABYSSAL'))
   })
 
+  it.each([500, 502, 503])('keeps polling through a %i', async (status) => {
+    vi.mocked(api.pollRequest)
+      .mockRejectedValueOnce(new ApiFailure(status, 'unknown', `request failed (${status})`))
+      .mockResolvedValueOnce({ status: 'accepted', ...CREDENTIALS })
+    await asked()
+    await vi.advanceTimersByTimeAsync(4000)
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/r/ABYSSAL'))
+  })
+
   it('says a full queue in its own words', async () => {
     vi.mocked(api.askToJoin).mockRejectedValueOnce(new ApiFailure(409, 'requests_full', 'full'))
     render(Join, { code: 'ABYSSAL', navigate })
@@ -350,6 +372,18 @@ describe('Asking the host to let you in', () => {
     await fireEvent(window, new Event('pagehide'))
     expect(api.cancelRequest).toHaveBeenCalledWith('ABYSSAL', 'ticket')
     expect(await askButton()).toBeTruthy()
+  })
+
+  it('withdraws a request whose ticket arrives after the player left', async () => {
+    let answer = (_: { ticket: string }): void => undefined
+    vi.mocked(api.askToJoin).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const { unmount } = render(Join, { code: 'ABYSSAL', navigate })
+    await fireEvent.click(await askButton())
+    unmount()
+    answer({ ticket: 'ticket' })
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(api.cancelRequest).toHaveBeenCalledWith('ABYSSAL', 'ticket')
+    expect(api.pollRequest).not.toHaveBeenCalled()
   })
 
   it('withdraws the request when the page goes away', async () => {

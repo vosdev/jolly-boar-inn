@@ -17,6 +17,7 @@ from uuid import UUID, uuid4
 
 import asyncpg
 
+from app.errors import ApiError
 from app.questions import custom
 from app.questions.schema import QuestionError
 from app.rooms import codes
@@ -93,6 +94,11 @@ def _check_lobby(room: Room) -> None:
 def _check_seat(room: Room) -> None:
     if len(room.players) >= room.max_players:
         raise RoomFull(f"room {room.code} is full")
+
+
+def _forget(room: Room, request: JoinRequest) -> None:
+    request.drop()
+    del room.requests[request.ticket_hash]
 
 
 class Joins(RoomHost):
@@ -345,6 +351,9 @@ class Joins(RoomHost):
     async def poll_request(self, code: str, ticket: str) -> tuple[Player, str] | None:
         """The requester asking how it went: ``None`` while it waits, their player and
         session once an admin let them in. Turned away raises ``RequestDenied``.
+
+        An accepted request is over once it has an answer: a database that failed to write
+        the player gave none, so the next poll tries again.
         """
         code = code.upper()
         async with self._locked(code):
@@ -359,14 +368,18 @@ class Joins(RoomHost):
                 if self.clock() - request.asked_at >= REQUEST_LIFETIME_SECONDS:
                     raise RequestGone("nobody let you in in time, ask again")
                 return None
-            request.drop()
-            del room.requests[request.ticket_hash]
-            if not request.accepted:
-                raise RequestDenied("the host did not let you in")
-            _check_seat(room)
-            admitted = await self._admit(
-                room, request.display_name, request.avatar, request.returning, request.arrival
-            )
+            try:
+                if not request.accepted:
+                    raise RequestDenied("the host did not let you in")
+                _check_seat(room)
+                admitted = await self._admit(
+                    room, request.display_name, request.avatar, request.returning, request.arrival
+                )
+            except ApiError as error:
+                if error.status < 500:
+                    _forget(room, request)
+                raise
+            _forget(room, request)
             update = self._room_updated(room)
         self._broadcast(update)
         return admitted

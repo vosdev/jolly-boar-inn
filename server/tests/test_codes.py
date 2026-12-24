@@ -101,6 +101,8 @@ async def test_allocate_gives_up_eventually() -> None:
         ("CABBAGE7", False),
         ("TURNIP", False),
         ("CABBAGEXX", False),
+        ("CABBAGE\u0663\u0663", False),
+        ("CABBAGE\u00b2\u00b2", False),
     ],
 )
 def test_drawable_is_a_listed_word_with_at_most_two_digits(code: str, ok: bool) -> None:
