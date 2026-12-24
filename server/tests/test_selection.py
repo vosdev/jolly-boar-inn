@@ -666,6 +666,29 @@ def test_a_mode_with_a_pool_draws_its_round_from_that_pool() -> None:
         assert len({q["id"] for q in questions}) == 13
 
 
+def test_an_event_never_has_the_face_of_the_npc_question_beside_it(stubs: tuple[str, ...]) -> None:
+    settings = _settings(("random_events_only", 12), random_event_frequency="more")
+    for seed in range(60):
+        questions = select(PACKS + EVENT_PACKS, [], settings, random.Random(seed))[0].questions
+        for at, question in enumerate(questions):
+            if question["mode"] == "random_event":
+                beside = {questions[at - 1]["random_event"], questions[at + 1]["random_event"]}
+                assert question["random_event"] not in beside
+
+
+def test_a_drawn_face_counts_those_of_the_rounds_own_questions(stubs: tuple[str, ...]) -> None:
+    """Four of the six NPCs asked the round's questions, so an event is one of the other two."""
+    settings = _settings(("random_events_only", 8), random_event_frequency="more")
+    own = [q for pack in EVENT_PACKS[:4] for q in pack.questions[:2]]
+    rounds = [Round("random_events_only", [{**q, "mode": "random_events_only"} for q in own])]
+    events = [q for pack in EVENT_PACKS for q in pack.questions[2:]]
+    unseen = {pack.questions[0]["random_event"] for pack in EVENT_PACKS[4:]}
+    for seed in range(20):
+        placed = place_random_events(rounds, [], events, settings, random.Random(seed))
+        (event,) = [q for _, _, q in _events(placed) if q["mode"] == "random_event"]
+        assert event["random_event"] in unseen
+
+
 def test_a_mode_with_a_pool_gives_a_short_round_when_the_pool_runs_dry() -> None:
     settings = _settings(("random_events_only", 20), random_event_frequency="less")
     rounds = select(PACKS + EVENT_PACKS[:1], [], settings, random.Random(1))

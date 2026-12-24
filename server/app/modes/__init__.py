@@ -306,7 +306,8 @@ TILES = "map:tiles"
 
 def drawable(question: dict[str, Any], pictures: Collection[str]) -> bool:
     """Whether a room may draw ``question``: in a ``pictured`` mode, only with its picture,
-    on the map only with the tiles, and on a screenshot only with that."""
+    on the map only with the tiles, on a screenshot only with that, and with a wordless field
+    only with its icon."""
     if question.get("type") == "map_pin" and TILES not in pictures:
         return False
     payload = question["payload"]
@@ -315,6 +316,10 @@ def drawable(question: dict[str, Any], pictures: Collection[str]) -> bool:
     else:
         asset = payload.get("screenshot")
     if asset is not None and asset not in pictures:
+        return False
+    if question.get("type") == "matching" and any(
+        "text" not in field and field["icon"] not in pictures for field in payload.get("fields", ())
+    ):
         return False
     return not needs_picture(question) or question["payload"].get("image") in pictures
 
