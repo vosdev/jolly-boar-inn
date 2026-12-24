@@ -44,9 +44,11 @@ def begin(client: TestClient, code: str, admin: dict[str, Any]) -> None:
             assert frame["t"] != "error", frame
 
 
-def join(client: TestClient, code: str, name: str, returning: bool = False) -> httpx.Response:
+def join(
+    client: TestClient, code: str, name: str, returning: bool = False, **body: Any
+) -> httpx.Response:
     return client.post(
-        f"/api/rooms/{code}/join", json={"returning": returning, "display_name": name}
+        f"/api/rooms/{code}/join", json={"returning": returning, "display_name": name, **body}
     )
 
 

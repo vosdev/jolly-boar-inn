@@ -6,7 +6,6 @@ typo on a full accepted answer is accepted and a different answer is not.
 """
 
 import random
-import time
 from typing import SupportsIndex
 
 import pytest
@@ -113,21 +112,6 @@ def test_a_limited_distance_agrees_with_the_full_one_up_to_its_limit() -> None:
         assert distance(a, b, limit) == min(distance(a, b), limit + 1), (a, b, limit)
 
 
-def graded_in(answer: str, accepted: list[str], max_distance: int) -> float:
-    """Seconds one ``accepts`` takes: grading runs on the event loop every room shares."""
-    start = time.perf_counter()
-    accepts(answer, accepted, max_distance)
-    return time.perf_counter() - start
-
-
-def test_an_answer_nfkc_blows_up_grades_in_under_10_ms() -> None:
-    """U+FDFA is one character that NFKC makes eighteen, so 80 of them become 1,440."""
-    bloated = "ﷺ" * 80
-    worst = [f"{'x' * 78}{index:02}" for index in range(20)]
-    assert graded_in(bloated, worst, 2) < 0.010
-    assert graded_in("ﷻ" * 80, ["ﷺ" * 79] * 20, 2) < 0.010
-
-
 class Counted(str):
     """A string that counts how often one of its characters is read."""
 
@@ -148,3 +132,22 @@ def test_a_limited_distance_only_looks_near_the_diagonal() -> None:
     Counted.reads = 0
     assert distance(Counted(long), Counted("b" + long[1:]), 2) == 1
     assert 0 < Counted.reads <= 2 * len(long) * (2 * 2 + 1)
+
+
+def test_an_answer_nfkc_blows_up_is_compared_no_further_than_a_typo_reaches(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """U+FDFA is one character that NFKC makes eighteen, so 80 of them become 1,440.
+
+    Grading runs on the event loop every room shares. Counted for the reason above.
+    """
+    monkeypatch.setattr(
+        "app.questions.normalize.distance",
+        lambda a, b, limit: distance(Counted(a), Counted(b), limit),
+    )
+    Counted.reads = 0
+    assert not accepts("ﷺ" * 80, [f"{'x' * 78}{index:02}" for index in range(20)], 2)
+    assert not accepts("ﷻ" * 80, ["ﷺ" * 79] * 20, 2)
+    assert Counted.reads == 0  # every length is out of reach
+    assert accepts("ﷺ" * 80, ["ﷺ" * 80], 2)
+    assert 0 < Counted.reads <= 2 * 1_440 * (2 * 2 + 1)

@@ -26,7 +26,7 @@ from app.pets import PETS as PETS_JSON
 from app.pets import assign_missing_pets, load_pickable_pets
 from app.rooms.lobby import CHANGE_COOLDOWN
 from app.rooms.settings import NewRoomSettings
-from tests.rooms_api import create, held, hello, next_of
+from tests.rooms_api import create, held, hello, join, next_of
 from tests.test_invite_links import create_keyed
 
 PETS = sorted(load_pickable_pets())
@@ -200,11 +200,12 @@ async def test_startup_gives_a_player_from_before_pets_one_and_keeps_chosen_pets
 # --- set_profile ------------------------------------------------------------------
 
 
-def test_a_reroll_and_a_rename_reach_the_other_browser(
-    client: TestClient, lobby, db, clock
-) -> None:
+def test_a_reroll_and_a_rename_reach_the_other_browser(client: TestClient, db, clock) -> None:
     """Both browsers see the same pets, and a change in one reaches the other."""
-    code, admin, player = lobby["code"], lobby["admin"], lobby["player"]
+    code, admin = create(client)
+    # Named, because picking the pet the server happened to draw would change nothing, and
+    # a change that changes nothing is broadcast to nobody.
+    player = join(client, code, "Zezima", avatar=PETS[1]).json()
     with (
         client.websocket_connect(f"/ws/{code}") as one,
         client.websocket_connect(f"/ws/{code}") as two,
