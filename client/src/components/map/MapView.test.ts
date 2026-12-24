@@ -278,3 +278,54 @@ describe('MapView', () => {
     })
   })
 })
+
+describe('the glide to a new question', () => {
+  const any3d = L.Browser.any3d
+
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600)
+    // jsdom has no 3D transforms, without which Leaflet never animates.
+    ;(L.Browser as { any3d: boolean }).any3d = true
+    // As in a browser: every observer reports once as it starts. jsdom's stand-in never does.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        private frame = 0
+        constructor(private callback: () => void) {}
+        observe(): void {
+          this.frame = requestAnimationFrame(() => this.callback())
+        }
+        unobserve(): void {}
+        disconnect(): void {
+          cancelAnimationFrame(this.frame)
+        }
+      },
+    )
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    ;(L.Browser as { any3d: boolean }).any3d = any3d
+  })
+
+  it('is still under way after its frame has been measured', async () => {
+    const flights: { map: L.Map; to: L.LatLng }[] = []
+    const fly = L.Map.prototype.flyTo
+    vi.spyOn(L.Map.prototype, 'flyTo').mockImplementation(function (this: L.Map, to, ...rest) {
+      flights.push({ map: this, to: L.latLng(to) })
+      return fly.call(this, to, ...rest)
+    })
+    const first = render(MapView, { keep: true })
+    await waitFor(() =>
+      expect(first.container.querySelector<HTMLElement>('.map')?.dataset.zoom).toBeDefined(),
+    )
+    first.unmount()
+    render(MapView, { keep: true, fresh: true, opening: REGION })
+    await waitFor(() => expect(flights).toHaveLength(1))
+    await new Promise((done) => setTimeout(done, 200))
+    const { map, to } = flights[0]!
+    expect(Math.abs(map.getCenter().lng - to.lng)).toBeGreaterThan(1)
+  })
+})

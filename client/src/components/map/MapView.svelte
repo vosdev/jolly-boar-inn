@@ -705,12 +705,15 @@
       kept.canvas.addEventListener('keydown', pickMiddle)
 
       observer = new ResizeObserver(() => {
+        // It reports once as it starts, with nothing resized, which would cut the glide short.
+        const before = map.getSize()
         map.invalidateSize()
+        const resized = !map.getSize().equals(before)
         // A round's first map is built while the stage still has the splash's shape, and
         // would keep the zoom it got for that until the player moved it.
         ourMove(() => {
           fit()
-          if (frame === null && !moved)
+          if (resized && frame === null && !moved)
             map.setView(opening.getCenter(), filled(), { animate: false })
         })
         settle()
