@@ -6,13 +6,14 @@ direction, and the same on every machine whatever the checkout holds.
 """
 
 import atexit
+import pickle
 import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 from app.config import REPO_ROOT
-from app.questions.packs import load_packs
+from app.questions.packs import Pack, load_packs
 
 sys.path.insert(0, str(REPO_ROOT / "server" / "scripts"))
 
@@ -51,7 +52,20 @@ def _build() -> Path:
 
 
 PACKS_DIR = _build()
+_LOADED = pickle.dumps(load_packs(PACKS_DIR))
+
+
+def load_packs_once(directory: Path) -> list[Pack]:
+    """``load_packs``, with ``PACKS_DIR`` validated once per worker and copied after that.
+
+    Checking every shipped question took most of an app's start, and nearly every test starts
+    one. Each caller gets its own copy, so a test can change a question without the next seeing it.
+    """
+    if Path(directory) == PACKS_DIR:
+        return pickle.loads(_LOADED)
+    return load_packs(directory)
+
 
 # The modes the shipped packs hold questions of. A round fed only by player suggestions, such as
 # KGP Recon, holds none until the first import, so a test of every round's questions skips it.
-SHIPPED_MODES = frozenset(q["mode"] for pack in load_packs(PACKS_DIR) for q in pack.questions)
+SHIPPED_MODES = frozenset(q["mode"] for pack in load_packs_once(PACKS_DIR) for q in pack.questions)

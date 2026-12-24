@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app import main
 from app.config import REPO_ROOT, Settings
 from app.db import _init_connection, create_pool, run_migrations
 from app.main import create_app
@@ -22,7 +23,7 @@ from app.questions.types import map_pin
 from app.rooms import loop
 from app.ws import handler as ws_handler
 from tests.game_api import Faults, Game, seat_table
-from tests.packs import PACKS_DIR
+from tests.packs import PACKS_DIR, load_packs_once
 from tests.rooms_api import create, join
 
 BASE = "https://quiz.example"
@@ -44,6 +45,12 @@ def no_hold(monkeypatch: pytest.MonkeyPatch) -> None:
     the hold set their own.
     """
     monkeypatch.setattr(loop, "question_hold", lambda question: 0)
+
+
+@pytest.fixture(autouse=True)
+def packs_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Start every app on packs this worker has already validated."""
+    monkeypatch.setattr(main, "load_packs", load_packs_once)
 
 
 @pytest.fixture
