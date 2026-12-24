@@ -12,7 +12,7 @@ from typing import Any, get_args
 
 from app.modes import extra_answer_seconds
 from app.questions.types import answer_seconds, reveal_seconds
-from app.questions.types.timing import Pace
+from app.questions.types.timing import MIN_ANSWER, MIN_REVEAL, Pace
 from app.rooms.hold import payload_hold
 
 # The ready check's 10 s countdown plus a few seconds of players tapping ready.
@@ -42,7 +42,12 @@ def _held(type_id: str, payload: dict[str, Any], mode: str, event: bool) -> int:
 
 def _timed(type_id: str, payload: dict[str, Any], pace: str, mode: str) -> int:
     extra = extra_answer_seconds(mode)
-    return answer_seconds(type_id, payload, pace, extra) + reveal_seconds(type_id, payload, pace)
+    try:
+        answering = answer_seconds(type_id, payload, pace, extra)
+        return answering + reveal_seconds(type_id, payload, pace)
+    except Exception:
+        # As in ``_held``: the loop voids it, and the room must still load.
+        return MIN_ANSWER + MIN_REVEAL
 
 
 def typical_seconds(questions: Iterable[Mapping[str, Any]]) -> dict[str, float] | None:

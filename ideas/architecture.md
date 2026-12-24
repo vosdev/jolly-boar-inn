@@ -57,13 +57,13 @@ The retired `/r/:code/admin` resolves like `/r/:code`, because whoever holds tha
 
 ## 2. Room state
 
-`RoomManager` (`rooms/state.py`, with `joins`, `lobby`, `loop` and `daily_room`) owns every room. Handlers call it.
-The four mixins use only what `RoomHost` (`rooms/host.py`) declares of `self`, which mypy checks.
+`RoomManager` (`rooms/state.py`, with `joins`, `lobby`, `loop`, `daily_room` and `emotes`) owns every room. Handlers call it.
+The mixins use only what `RoomHost` (`rooms/host.py`) declares of `self`, which mypy checks.
 Nothing else writes `rooms`, `players`, `questions` or `answers` after creation.
 
 `RoomManager` methods: `get`, `get_listed`, `create`, `start_daily`, `daily_result`, `join`, `check_code`,
-`free_code`, `connect`, `disconnect`, `set_profile`, `check_avatar`, `set_ready`, `set_editing`, `set_team`,
-`move_team`, `set_teams`, `set_settings`, `set_questions`, `set_tv`, `start_game`, `submit_answer`, `skip`,
+`free_code`, `connect`, `holds_session`, `disconnect`, `set_profile`, `check_avatar`, `set_ready`, `set_editing`, `set_team`,
+`move_team`, `set_teams`, `set_settings`, `set_questions`, `set_tv`, `start_game`, `submit_answer`, `use_item`, `emote`, `skip`,
 `end_round`, `rotate_key`, `request_join`, `poll_request`, `cancel_request`, `decide_request`, `promote`, `kick`,
 `end_game`, `rematch`, `delete`, `purge_expired`, `evict_idle`, `evict`, `shutdown`. A `Room` holds `players`, `requests`, `plan`,
 `custom_questions`, `custom_author`, `played_ids`, `questions`, `totals`, `totals_round`, `current_index`, `phase`,
@@ -72,7 +72,7 @@ Nothing else writes `rooms`, `players`, `questions` or `answers` after creation.
 
 - One `asyncio.Lock` per room. Every public method takes it. Nothing locks across rooms.
 - A method writes to Postgres before it changes memory, so a failed write leaves memory as it was.
-  An answer is committed before its `answer_ack`.
+  Outside a game the room is then loaded again, in case Postgres has it after all. An answer is committed before its `answer_ack`.
 - A method builds its frames under the lock, then queues them on each socket's `Outbox`: 256 frames
   and one writer task, which also carries replies and closes so frames keep their order. Sockets
   sent the same frame share one `Frame`, serialised once. An overflow, or a send slower than 10 s,
@@ -440,11 +440,11 @@ PlayerResult { value, correct, credit, points, item_points, item, by_book }
   but for a `picture_at_reveal` round's, which only `question_closed` names. Devtools still show the
   whole picture before it builds up or loses its shadow, and a riddle's every clue. A `picture_pin`'s screenshot is
   `view.picture` instead, open and revealed, and its target only the reveal's.
-- `opened_at` is the moment the phase before ended on its clock (the reveal's `next_at`, or the splash's countdown), however long the
-  lock and the writes after it took; after a skip it is the time of the skip.
+- `opened_at` is the moment the phase before ended on its clock (the reveal's `next_at`, or the splash's countdown), however late the
+  question opens; after a skip it is the time of the skip.
 - `answerable_at` is `opened_at` plus the hold the question types in (`rooms/hold.py`): 0.4 s (0.9 s
   for an event), each line, a round's host's ask line counted as 50 letters, at 50 letters a second
-  with a 0.5–1 s pause after it, then 0.2 s. Answers before it are `not_open`, and `ends_at` and timing count from it, so the typing
+  with a 0.5–1 s pause after it, then 0.2 s, or a delay in opening over 0.5 s longer than that. Answers before it are `not_open`, and `ends_at` and timing count from it, so the typing
   costs nobody points.
 - `next_at` ends the timed phase. It is null while a question is open or a splash waits for the room.
   `reveal_seconds` is the reveal's whole length, for the countdown bar; null outside a reveal.

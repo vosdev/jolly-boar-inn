@@ -70,6 +70,8 @@ ALL_ANSWERED_PAUSE_SECONDS = 1.0
 # Seconds a dropped player still counts as here. A client is back within one or two of a blip or
 # a proxy reload, and a dying process detaches everybody just before it stops.
 AWAY_SECONDS = 3.0
+# How far past its typing hold a question may open late before that moves its answering time.
+STALL_SECONDS = 0.5
 
 
 def question_hold(question: RoomQuestion) -> float:
@@ -195,9 +197,14 @@ def _stop_timer(room: Room) -> None:
 
 
 def _voidable(room: Room) -> RoomQuestion | None:
-    """The question an early end voids: the open one, unless it has just closed."""
-    question = room.open_question()
-    return question if question is not None and question.closed_at is None else None
+    """The question an early end voids: the one shown and not closed, if any.
+
+    Whatever the phase: a room just loaded again is ``idle`` until its first connect.
+    """
+    question = room.current
+    if question is None or question.shown_at is None or question.closed_at is not None:
+        return None
+    return question
 
 
 def _round_under_way(room: Room) -> Segment | None:
@@ -350,6 +357,7 @@ class Loop(RoomHost):
             await _break_items(conn, room)
         metrics.GAMES.labels(outcome="ended_early").inc()
         _stop_timer(room)
+        room.awaiting_player = False  # else the next connect would recover a finished game
         if voiding is not None:
             voiding.closed_at, voiding.voided = closed_at, True
         if ending is not None:
@@ -769,6 +777,10 @@ class Loop(RoomHost):
             # again and fails again.
             seconds = self._answer_seconds(room, question)
             hold = question_hold(question)
+            # A stall that outlasts the hold moves the answering time rather than eat into it.
+            late = self.clock() - now
+            if late > hold + STALL_SECONDS:
+                hold = late
             question.shown_at = shown_at
             question.seconds = seconds
             question.answerable_at = shown_at + timedelta(seconds=hold)
@@ -925,7 +937,9 @@ class Loop(RoomHost):
             room.totals = totals
             room.totals_round = round_start
             hold, shown = self._reveal_hold(room, question)
-            room.enter("reveal", seconds=hold, reveal_seconds=shown, now=now, wall=closed_at)
+            # Read again after the writes, so a slow close does not come out of the reveal.
+            now, wall = self.clock(), datetime.now(UTC)
+            room.enter("reveal", seconds=hold, reveal_seconds=shown, now=now, wall=wall)
             reveal_ends = now + hold
             message = QuestionClosed(
                 question_id=str(question.id),
@@ -995,7 +1009,10 @@ class Loop(RoomHost):
                         await finish_attempt(conn, room, finished_at)
                     else:
                         await bump(conn, Metric.GAMES_FINISHED)
-                        started_at = room.questions[0].shown_at
+                        # Not question 0's: the host may have ended the first round on its splash.
+                        started_at = min(
+                            (q.shown_at for q in room.questions if q.shown_at), default=None
+                        )
                         if started_at is not None:
                             await bump(
                                 conn,
