@@ -655,8 +655,9 @@ The theme must be set before first paint, and `script-src 'self'` forbids an inl
   The display face and the logo are the owner's, and no D task waits on them.
 
 **Footer.** A full-width `--panel` band under every screen but a room's, which has it under the
-lobby only, edged like the bar, in the flow and never fixed: *RuneScape and RuneScape Old School are the trademarks of Jagex Limited.* Under
-it, *We count games and rounds per day. No cookies, no personal data.* Beside it: GitHub, Discord, the licence, the OSRS Wiki (CC BY-NC-SA), Credits and the version, linked to its release. Its sheet ranks the named question authors by count, ties sharing a rank, with a way to `/suggest`, and thanks the wiki. The
+lobby only, edged like the bar, in the flow and never fixed. Columns, Data under the others on a phone:
+Play, About (What's new, Credits, Discord, GitHub with the licence) and Data (question count, OSRS Wiki,
+GE price date). Under a rule: Jagex's Fan Content Policy line, word for word, then the privacy line. The Credits sheet ranks the named question authors by count, ties sharing a rank, with a way to `/suggest`, and thanks the wiki. The
 AGPL wants a source link reachable from the service, and this is it. GitHub is also a muted icon in
 the bar (§5). Every link opens a new tab, so a room is never
 left.

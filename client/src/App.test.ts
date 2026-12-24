@@ -328,7 +328,7 @@ describe('App', () => {
       REPO_URL,
     )
     expect(footer.getByRole('link', { name: 'AGPL-3.0' }).getAttribute('href')).toBe(LICENSE_URL)
-    expect(footer.getByText(/trademarks of Jagex Limited/)).toBeTruthy()
+    expect(footer.getByText(/Jagex's Fan Content Policy/)).toBeTruthy()
     expect(LICENSE_URL).toBe('https://github.com/vosdev/jolly-boar-inn/blob/main/LICENSE')
   })
 
