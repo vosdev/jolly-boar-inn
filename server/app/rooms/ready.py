@@ -13,8 +13,8 @@ A splash has no clock of its own. It waits for the room, and the room says when:
   finish in a room of people with phones in their pockets.
 
 The host's skip overrides all of it. Eligible is the connected players who can answer the
-round's first question: a disconnected player never holds up a round, so somebody leaving
-lowers the threshold rather than stalling it.
+round's first question, and those who dropped in the last few seconds: a disconnected player
+never holds up a round for longer, so somebody leaving lowers the threshold.
 """
 
 import math

@@ -67,6 +67,9 @@ log = logging.getLogger("app.rooms")
 # Seconds the reveal waits once everyone has answered early, so the last tap is seen to land
 # before the answer jumps up.
 ALL_ANSWERED_PAUSE_SECONDS = 1.0
+# Seconds a dropped player still counts as here. A client is back within one or two of a blip or
+# a proxy reload, and a dying process detaches everybody just before it stops.
+AWAY_SECONDS = 3.0
 
 
 def question_hold(question: RoomQuestion) -> float:
@@ -80,10 +83,9 @@ def question_hold(question: RoomQuestion) -> float:
 def _close_if_everyone_answered(room: Room) -> None:
     """Wake the timer to close the open question early, if nobody connected still owes it.
 
-    An answer, a disconnect and a kick each call this, since any of them can be the change
-    that leaves nobody owing one. A phone that drops unanswered is not waited for, because
-    it would not have been had it dropped before the others answered, and the order must
-    not decide how long the room waits. Lock held.
+    An answer, a kick and a player gone ``AWAY_SECONDS`` each call this, since any of them can
+    be the change that leaves nobody owing one. A phone that drops unanswered is waited for
+    that long and no longer, whether the others answered before or after it. Lock held.
     """
     question = room.open_question()
     if (
@@ -94,13 +96,18 @@ def _close_if_everyone_answered(room: Room) -> None:
         room.advance.set()
 
 
+def _here(room: Room) -> list[UUID]:
+    """The connected players, and those who dropped so recently that they may yet be back."""
+    return [pid for pid, p in room.players.items() if pid in room.sockets or p.away is not None]
+
+
 def _everyone_answered(room: Room, question: RoomQuestion) -> bool:
-    """Has every connected player who is allowed to score answered this question?
+    """Has every player who is here and allowed to score answered this question?
 
     A question nobody may answer (``host_only``) is never "all answered": it runs its
     full time, as "Room lifecycle" says it should.
     """
-    eligible = [pid for pid in room.sockets if room.can_answer(question, pid)]
+    eligible = [pid for pid in _here(room) if room.can_answer(question, pid)]
     return bool(eligible) and all(pid in question.answers for pid in eligible)
 
 
@@ -140,11 +147,11 @@ def _recount_splash(room: Room, now: float, unready: bool = False) -> None:
 
     ``now`` is the manager's clock, which the countdown runs on.
 
-    A no-op outside a splash. Eligible is every connected player who can answer the
+    A no-op outside a splash. Eligible is every player who is here and can answer the
     round's first question (``current_index`` points at it during a splash), and only
     their taps count: a player who cannot answer may tap, but holds nobody up either way.
 
-    Only an un-ready (``unready``) stops a running countdown; a connect, a disconnect or a
+    Only an un-ready (``unready``) stops a running countdown; a connect, a drop or a
     kick can start or shorten one but never stop it (``rooms/ready.py`` says why). Any
     change sets ``rescheduled``, so the timer task sleeps to the new ``next_mono``.
     """
@@ -153,7 +160,7 @@ def _recount_splash(room: Room, now: float, unready: bool = False) -> None:
     question = room.current
     if question is None:
         return
-    eligible = [pid for pid in room.sockets if room.can_answer(question, pid)]
+    eligible = [pid for pid in _here(room) if room.can_answer(question, pid)]
     tapped = sum(1 for pid in eligible if room.players[pid].ready)
     target = ready.countdown(room.next_mono, now, len(eligible), tapped)
     if target is None and not unready:
