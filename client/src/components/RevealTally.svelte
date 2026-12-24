@@ -264,7 +264,8 @@
       case 'free_text':
         return capped(
           grouped(
-            ({ value }) => normalize(String(value)),
+            // Marked as typed, so nobody can spell a key of the panel's own: right, missed, rest.
+            ({ value }) => `typed ${normalize(String(value))}`,
             ({ value }) => ({ label: `“${String(value)}”`, gem: null }),
           ),
         )
