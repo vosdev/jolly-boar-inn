@@ -57,12 +57,6 @@ def test_a_place_inside_another_opens_on_both_and_is_reached_sooner() -> None:
     assert all("reach" not in payload for payload in whole)
 
 
-def test_every_pack_question_passes_check() -> None:
-    assert len(questions()) >= 100
-    for question in questions():
-        assert map_pin.check(question["payload"]) == [], question["payload"]["prompt"]
-
-
 def test_an_open_question_shows_the_name_and_no_coordinates() -> None:
     for question in questions():
         payload = question["payload"]

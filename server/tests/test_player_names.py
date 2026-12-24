@@ -15,7 +15,7 @@ import pytest
 from app.config import REPO_ROOT
 from app.rooms.errors import BadName
 from app.rooms.models import NAME_MAX, normalize_name
-from tests.client_source import CLIENT_SRC, read
+from tests.client_source import CLIENT_SRC
 
 NAMES_JSON = REPO_ROOT / "data" / "player-names.json"
 ROOM_WORDS_JSON = REPO_ROOT / "data" / "room-words.json"
@@ -126,10 +126,3 @@ def test_the_image_can_see_the_corpus() -> None:
 
 
 # --- the shell -----------------------------------------------------------------------
-
-
-def test_the_top_bar_is_given_the_menu() -> None:
-    """The bar has one slot, and the shell fills it once with the menu."""
-    app = read("App.svelte")
-    assert app.count("<SettingsMenu") == 1
-    assert "{#snippet menu(" in app

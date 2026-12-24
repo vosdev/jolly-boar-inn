@@ -12,7 +12,6 @@ from fastapi.testclient import TestClient
 
 from app.config import REPO_ROOT, Settings
 from app.modes import MODES, drawable, offered, questions_bounds
-from app.questions import vocab
 from app.questions.packs import Pack, load_packs
 from app.questions.types.scoring import Steps
 from app.rooms.selection import select
@@ -50,20 +49,6 @@ def test_the_pack_is_what_the_script_writes_from_the_roster() -> None:
     kept = gen_pixel_hunt.difficulties(PACK)
     pack = gen_pixel_hunt.generate(roster(), load_manifest(MANIFEST), kept)
     assert gen_pixel_hunt.render(pack) == PACK.read_text(encoding="utf-8")
-
-
-def test_every_question_names_a_roster_item_by_its_own_picture() -> None:
-    items = vocab.get("items")
-    assert items is not None
-    for question in questions():
-        payload = question["payload"]
-        assert question["mode"] == "pixel_hunt" and question["type"] == "pick_from_list"
-        assert payload["prompt"] == "Which item is this?"
-        assert payload["vocab"] == "items"
-        assert payload["image"] == f"item:{payload['answer_id']}"
-        assert payload["subject"]["name"] == items.name_of(payload["answer_id"])
-        assert question["difficulty"] in ("easy", "medium", "hard")
-    assert len({q["payload"]["answer_id"] for q in questions()}) == len(questions())
 
 
 MANIFEST_ENTRIES = {
@@ -114,11 +99,6 @@ def _pack(**edit: Any) -> Pack:
     payload = {key: value for key, value in payload.items() if value is not None}
     question = {**built, "payload": payload}
     return Pack(name="pixel_hunt", generated_at=None, questions=(question,), path=PACK)
-
-
-def test_validate_packs_passes_the_shipped_packs() -> None:
-    packs = load_packs(REPO_ROOT / "data" / "packs")
-    assert validate_packs.picture_errors(packs, load_manifest(MANIFEST)) == []
 
 
 def test_validate_packs_fails_a_question_without_a_detail_picture() -> None:

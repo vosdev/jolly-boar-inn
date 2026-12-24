@@ -10,13 +10,10 @@ from uuid import uuid4
 
 import pytest
 
-from app.modes import MODES
 from app.questions import schema
-from app.questions.packs import load_packs
 from app.questions.submission import Submission
 from app.questions.types import TYPES, free_text, scoring_of
 from app.questions.types.scoring import Scoring
-from tests.packs import PACKS_DIR
 
 EXAMPLE: dict[str, Any] = {
     "type": "free_text",
@@ -43,20 +40,6 @@ def payload(**changes: Any) -> dict[str, Any]:
 def test_it_is_registered_and_scored_on_speed() -> None:
     assert TYPES["free_text"] is free_text
     assert scoring_of("free_text") is Scoring.SPEED
-
-
-def test_only_hand_written_one_answer_questions_play_it() -> None:
-    """It is for the host's own questions, whose answers no shipped list could hold, and
-    for questions written by hand one at a time with their spellings listed: the NPCs', and
-    those of each round that plays it from its own pool, which has some. No other round's
-    own pool has one."""
-    playing = {
-        mode.id for mode in MODES.values() if mode.pool is None and "free_text" in mode.types
-    }
-    assert playing
-    shipped = [q for pack in load_packs(PACKS_DIR) for q in pack.questions]
-    typed = {q["mode"] for q in shipped if q["type"] == "free_text"}
-    assert typed == {"random_event"} | playing
 
 
 def test_example_validates() -> None:

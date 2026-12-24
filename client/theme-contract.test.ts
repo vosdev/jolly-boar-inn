@@ -25,6 +25,17 @@ function rules(text: string): { selector: string; body: string }[] {
   }))
 }
 
+const THEMES = /THEMES = \[([^\]]*)\]/
+  .exec(readFileSync(join(SRC, 'lib/theme.ts'), 'utf8'))![1]!
+  .match(/[\w-]+/g)!
+
+it('keeps each theme in one block of app.css, so a copied block is the whole theme', () => {
+  const named = rules(sources['app.css'] ?? '').flatMap(
+    ({ selector }) => /\[data-theme=['"]?([\w-]+)/.exec(selector)?.[1] ?? [],
+  )
+  expect(named.sort()).toEqual(THEMES.sort())
+})
+
 describe.each(['party_room', 'tzhaar', 'jungle', 'prifddinas', 'morytania', 'zanaris'])(
   '%s',
   (theme) => {

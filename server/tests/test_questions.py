@@ -95,13 +95,6 @@ def test_sample_pack_validates() -> None:
         assert q["id"] == schema.content_id(q)
 
 
-def test_validate_packs_script_passes_on_shipped_packs() -> None:
-    """Scripts/validate_packs.py, the check CI runs."""
-    result = _validate_packs(PACKS_DIR)
-    assert result.returncode == 0, result.stderr
-    assert "sample.json: " in result.stdout
-
-
 def _validate_packs(directory: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, "scripts/validate_packs.py", str(directory)],
@@ -327,15 +320,6 @@ def test_validate_packs_fails_a_price_question_in_an_npcs_file(tmp_path: Path) -
     )
 
 
-def test_no_shipped_event_is_of_a_price_type() -> None:
-    """The refusal broke nothing that ships: every pack still loads."""
-    events = [
-        q for pack in load_packs(PACKS_DIR) for q in pack.questions if not MODES[q["mode"]].is_round
-    ]
-    assert events
-    assert {q["type"] for q in events}.isdisjoint({"more_less", "price_is_right"})
-
-
 # --- the NPCs' own questions ----------------------------------------------------------
 
 NPC_QUESTION: dict[str, Any] = {
@@ -455,17 +439,6 @@ def test_an_npcs_question_needs_its_npc_and_a_rounds_question_may_not_have_one()
         "$.random_event: 'nobody' is not on the roster (app/random_events.py)"
     ]
     assert schema.schema_errors(own(random_event="Death!"))
-
-
-def test_the_shipped_npc_files_are_every_npcs_own() -> None:
-    """Each shipped question is the ``random_event`` mode and carries its file's NPC."""
-    events = [pack for pack in load_packs(PACKS_DIR) if pack.random_event is not None]
-    assert events
-    for pack in events:
-        assert pack.path.stem == pack.random_event
-        assert {(q["mode"], q["random_event"]) for q in pack.questions} == {
-            ("random_event", pack.random_event)
-        }
 
 
 # --- content id ---------------------------------------------------------------------

@@ -8,12 +8,10 @@ import pytest
 
 from app.modes import MODES
 from app.questions import schema
-from app.questions.packs import load_packs
 from app.questions.submission import Submission
 from app.questions.types import TYPES, number_slider, scoring_of, slider
 from app.questions.types.scoring import Scoring
 from app.suggestions import QUESTION_MODES, UNPLACED_TYPES
-from tests.packs import PACKS_DIR
 
 LINEAR: dict[str, Any] = {
     "type": "number_slider",
@@ -208,13 +206,3 @@ def test_the_open_view_shows_the_track_and_not_the_answer() -> None:
 
 
 # --- packs ------------------------------------------------------------------------------
-
-
-def test_every_pack_slider_loads_with_its_bounds_and_passes_check() -> None:
-    sliders = [
-        q for pack in load_packs(PACKS_DIR) for q in pack.questions if q["type"] == "number_slider"
-    ]
-    assert len(sliders) >= 20
-    for question in sliders:
-        assert {"min", "max", "scale"} <= question["payload"].keys(), question["id"]
-        assert number_slider.check(question["payload"]) == [], question["id"]

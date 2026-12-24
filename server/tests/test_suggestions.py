@@ -18,9 +18,8 @@ from app.http.ratelimit import SUGGESTIONS_PER_HOUR, RateLimiter, client_key
 from app.main import create_app
 from app.modes import round_modes
 from app.modes.rules import MODES_PATH
-from app.questions.packs import load_packs
 from app.questions.submission import Submission
-from app.questions.types import matching, multiple_choice
+from app.questions.types import map_pin, matching, multiple_choice
 from app.rooms import queries
 from app.suggestions import (
     FIXED_PROMPTS,
@@ -29,6 +28,7 @@ from app.suggestions import (
     NO_EXPLANATION_MODES,
     PICTURE_FIELDS_MODES,
     PICTURE_ITEM_MODES,
+    PICTURE_MODES,
     QUESTION_MODES,
     QUOTE_MODES,
     check,
@@ -268,78 +268,80 @@ EVENT_ORDERING = _with(
 )
 
 
-@pytest.mark.parametrize(
-    "body",
-    [
-        _with(EVENT, payload={**EVENT["content"]["payload"], "options": ["One"] * 7}),
-        _with(EVENT, payload={**EVENT["content"]["payload"], "answer_index": 9}),
-        _with(EVENT, payload={**EVENT["content"]["payload"], "prompt": ""}),
-        _with(EVENT, wiki="https://example.com/w/Bob"),
-        _without(EVENT, "wiki"),
-        _without(EVENT, "random_event"),
-        _with(EVENT, random_event="nobody_at_all"),
-        _with(EVENT, mode="release_order"),
-        _with(EVENT, type="pick_all_that_apply"),
-        _with(UNBUILT, type="free_text"),
-        _with(UNBUILT, random_event="bob"),
-        _with(EVENT, extra="field"),
-        _with(SORT_IT_OUT, type="multiple_choice"),
-        _without(QUOTE, "source_url"),
-        _with(QUOTE, source_url="http://example.com/clip"),
-        _with(QUOTE, source_url="ftp://example.com/clip"),
-        _with(QUOTE, source_url=7),
-        _with(QUOTE, wiki="https://example.com/w/Rick"),
-        _with(QUOTE, mode="bestiary"),
-        _with(EVENT, payload={**EVENT["content"]["payload"], "quote": "Said by Bob"}),
-        _with(QUOTE, payload={**QUOTE["content"]["payload"], "quote": ""}),
-        _with(QUOTE, payload={**QUOTE["content"]["payload"], "quote": "x" * 301}),
-        _with(SORT_IT_OUT, type="free_text"),
-        _with(SORT_IT_OUT, mode="drop_table"),
-        _without(EVENT_ORDERING, "random_event"),
-        _with(EVENT_ORDERING, random_event="nobody_at_all"),
-        _with(EVENT_ORDERING, payload={**EVENT_ORDERING["content"]["payload"], "intro": ""}),
-        _ordering(entries=SORT_IT_OUT["content"]["payload"]["entries"][:2], answer=[0, 1]),
-        _ordering(ends=["Lowest"]),
-        _ordering(prompt=""),
-        # What ``ordering.check`` refuses, as a pack question is.
-        _ordering(answer=[1, 0, 2, 3]),
-        _ordering(
-            entries=[
-                {"text": "Sapphire", "rank": 1},
-                {"text": "Emerald", "rank": 3},
-                {"text": "Ruby", "rank": 4},
-                {"text": "Diamond", "rank": 5},
-            ]
-        ),
-        _ordering(picks=4),
-        _ordering(
-            entries=[
-                {"text": text, "rank": 1} for text in ("Sapphire", "Emerald", "Ruby", "Diamond")
-            ]
-        ),
-        _with(ODD, payload={**ODD["content"]["payload"], "prompt": "Which is not a brother?"}),
-        _examine(prompt="x" * 301),
-        _examine(explanation="Cabbages are yucky."),
-        _examine(options=["Cabbage", "Onion", "Potato"], answer_index=0),
-        _examine(options=["Cabbage", "Onion", "Potato", " cabbage "]),
-        _with(_without(EXAMINE, "wiki"), source_url="https://example.com/cabbage"),
-        _with(EXAMINE, type="free_text", payload={"prompt": "Yuck.", "accepted": ["Cabbage"]}),
-        _with(EVENT, payload={**EVENT["content"]["payload"], "intro": "x" * 151}),
-        _with(EVENT, payload={**EVENT["content"]["payload"], "image": "https://example.com/a.png"}),
-        _with(EVENT, payload={**EVENT["content"]["payload"], "image": "monster:12"}),
-        _with(EVENT, payload={**EVENT["content"]["payload"], "image": "item:"}),
-        _with(QUOTE, payload={**QUOTE["content"]["payload"], "intro": "Ahoy."}),
-        _with(ITEM, name=""),
-        _with(ITEM, name="x" * 81),
-        _with(ITEM, name="Nul\x00"),
-        _with(ITEM, name=" abyssal WHIP "),
-        {**ITEM, "credit_shown": True},
-    ],
-)
-def test_what_the_schema_refuses_is_a_422(client: TestClient, body: dict[str, Any]) -> None:
+REFUSED = [
+    _with(EVENT, payload={**EVENT["content"]["payload"], "options": ["One"] * 7}),
+    _with(EVENT, payload={**EVENT["content"]["payload"], "answer_index": 9}),
+    _with(EVENT, payload={**EVENT["content"]["payload"], "prompt": ""}),
+    _with(EVENT, wiki="https://example.com/w/Bob"),
+    _without(EVENT, "wiki"),
+    _without(EVENT, "random_event"),
+    _with(EVENT, random_event="nobody_at_all"),
+    _with(EVENT, mode="release_order"),
+    _with(EVENT, type="pick_all_that_apply"),
+    _with(UNBUILT, type="free_text"),
+    _with(UNBUILT, random_event="bob"),
+    _with(EVENT, extra="field"),
+    _with(SORT_IT_OUT, type="multiple_choice"),
+    _without(QUOTE, "source_url"),
+    _with(QUOTE, source_url="http://example.com/clip"),
+    _with(QUOTE, source_url="ftp://example.com/clip"),
+    _with(QUOTE, source_url=7),
+    _with(QUOTE, wiki="https://example.com/w/Rick"),
+    _with(QUOTE, mode="bestiary"),
+    _with(EVENT, payload={**EVENT["content"]["payload"], "quote": "Said by Bob"}),
+    _with(QUOTE, payload={**QUOTE["content"]["payload"], "quote": ""}),
+    _with(QUOTE, payload={**QUOTE["content"]["payload"], "quote": "x" * 301}),
+    _with(SORT_IT_OUT, type="free_text"),
+    _with(SORT_IT_OUT, mode="drop_table"),
+    _without(EVENT_ORDERING, "random_event"),
+    _with(EVENT_ORDERING, random_event="nobody_at_all"),
+    _with(EVENT_ORDERING, payload={**EVENT_ORDERING["content"]["payload"], "intro": ""}),
+    _ordering(entries=SORT_IT_OUT["content"]["payload"]["entries"][:2], answer=[0, 1]),
+    _ordering(ends=["Lowest"]),
+    _ordering(prompt=""),
+    # What ``ordering.check`` refuses, as a pack question is.
+    _ordering(answer=[1, 0, 2, 3]),
+    _ordering(
+        entries=[
+            {"text": "Sapphire", "rank": 1},
+            {"text": "Emerald", "rank": 3},
+            {"text": "Ruby", "rank": 4},
+            {"text": "Diamond", "rank": 5},
+        ]
+    ),
+    _ordering(picks=4),
+    _ordering(
+        entries=[{"text": text, "rank": 1} for text in ("Sapphire", "Emerald", "Ruby", "Diamond")]
+    ),
+    _with(ODD, payload={**ODD["content"]["payload"], "prompt": "Which is not a brother?"}),
+    _examine(prompt="x" * 301),
+    _examine(explanation="Cabbages are yucky."),
+    _examine(options=["Cabbage", "Onion", "Potato"], answer_index=0),
+    _examine(options=["Cabbage", "Onion", "Potato", " cabbage "]),
+    _with(_without(EXAMINE, "wiki"), source_url="https://example.com/cabbage"),
+    _with(EXAMINE, type="free_text", payload={"prompt": "Yuck.", "accepted": ["Cabbage"]}),
+    _with(EVENT, payload={**EVENT["content"]["payload"], "intro": "x" * 151}),
+    _with(EVENT, payload={**EVENT["content"]["payload"], "image": "https://example.com/a.png"}),
+    _with(EVENT, payload={**EVENT["content"]["payload"], "image": "monster:12"}),
+    _with(EVENT, payload={**EVENT["content"]["payload"], "image": "item:"}),
+    _with(QUOTE, payload={**QUOTE["content"]["payload"], "intro": "Ahoy."}),
+    _with(ITEM, name=""),
+    _with(ITEM, name="x" * 81),
+    _with(ITEM, name="Nul\x00"),
+    _with(ITEM, name=" abyssal WHIP "),
+    {**ITEM, "credit_shown": True},
+]
+
+
+def _taken(client: TestClient, body: dict[str, Any], naming: str = "") -> bool:
+    """Whether ``body`` got anything but the 422 it should, or one that leaves out ``naming``."""
     response = client.post("/api/suggestions", json=body)
-    assert response.status_code == 422, response.text
-    assert response.json()["code"] == "bad_suggestion"
+    refused = response.status_code == 422 and response.json()["code"] == "bad_suggestion"
+    return not refused or naming not in response.text
+
+
+def test_what_the_schema_refuses_is_a_422(client: TestClient) -> None:
+    assert [body for body in REFUSED if _taken(client, body)] == []
     assert queue(client)["suggestions"] == []
 
 
@@ -946,53 +948,6 @@ def test_know_your_content_creator_takes_a_number(client: TestClient) -> None:
     assert queue(client)["suggestions"][0]["content"]["mode"] == "know_your_content_creator"
 
 
-def _as_suggested(question: dict[str, Any]) -> dict[str, Any]:
-    """A pack question as a player sends it, before the import script fills it in."""
-    keys = ("type", "mode", "random_event", "source_url", "difficulty")
-    content = {key: question[key] for key in keys if key in question}
-    payload = {
-        key: value
-        for key, value in question["payload"].items()
-        if key not in ("image", "vocab", "answer_id", "view")
-    }
-    if question["type"] == "pick_from_list":
-        payload["subject"] = {"name": payload["subject"]["name"]}
-    if question["type"] == "matching":
-        payload["fields"] = [
-            {**field, "icon": f"Item {index}"} if "icon" in field else field
-            for index, field in enumerate(payload["fields"])
-        ]
-    return {**content, "wiki": question.get("wiki", WIKI), "payload": payload}
-
-
-def _shapes() -> list[Any]:
-    # One pack question for every round and type a player may suggest that the packs hold.
-    found: dict[tuple[str, str], dict[str, Any]] = {}
-    for pack in load_packs(PACKS_DIR):
-        for question in pack.questions:
-            key = (question["mode"], question["type"])
-            if question["type"] in QUESTION_MODES.get(question["mode"], ()):
-                found.setdefault(key, question)
-    return [pytest.param(question, id="-".join(key)) for key, question in sorted(found.items())]
-
-
-@pytest.mark.parametrize("question", _shapes())
-def test_every_round_takes_each_type_its_pack_holds(
-    client: TestClient, question: dict[str, Any]
-) -> None:
-    content = _as_suggested(question)
-    if question["mode"] == "whos_that_npc" and question["type"] == "pick_from_list":
-        content["payload"]["subject"] = {"name": "Nobody asked about yet"}
-    tried = client.post("/api/suggestions/try", json={"content": content})
-    assert tried.status_code == 200, tried.text
-    looked = client.post("/api/suggestions/similar", json={"content": content})
-    assert looked.status_code == 200, looked.text
-    body = {"kind": "question", "content": content, "credit": "AFKFisher", "credit_shown": True}
-    approve(client, suggest(client, body))
-    (sent,) = export(client)["questions"]
-    assert {key: sent[key] for key in content} == content
-
-
 def test_the_form_offers_the_modes_the_server_takes() -> None:
     assert "[...SUGGESTIBLE]" in client_source.read("lib/suggestions.ts")
     assert _read_by_the_form("types") == set(QUESTION_MODES)
@@ -1377,15 +1332,14 @@ BAD_LINKS = [
 ]
 
 
-@pytest.mark.parametrize(("key", "link"), BAD_LINKS)
-@pytest.mark.parametrize("base", [UNPLACED, NPC], ids=["unplaced", "whos_that_npc"])
-def test_a_link_the_schema_refuses_is_refused_on_every_path(
-    client: TestClient, base: dict[str, Any], key: str, link: str
-) -> None:
-    response = client.post("/api/suggestions", json=_with(base, **{key: link}))
-    assert response.status_code == 422, response.text
-    assert response.json()["code"] == "bad_suggestion"
-    assert f"$.{key}" in response.text
+def test_a_link_the_schema_refuses_is_refused_on_every_path(client: TestClient) -> None:
+    taken = [
+        (name, key, link)
+        for name, base in (("unplaced", UNPLACED), ("whos_that_npc", NPC))
+        for key, link in BAD_LINKS
+        if _taken(client, _with(base, **{key: link}), naming=f"$.{key}")
+    ]
+    assert taken == []
     assert queue(client)["suggestions"] == []
 
 
@@ -1663,6 +1617,79 @@ VERSE = {
 
 def _verse(**payload: Any) -> dict[str, Any]:
     return _with(VERSE, payload={**VERSE["content"]["payload"], **payload})
+
+
+# A form of its own where a round's rules ask for one, and otherwise one question per type.
+FORMS = {
+    "multiple_choice": _with(ODD, payload={**ODD["content"]["payload"], "prompt": "Who is not?"}),
+    "free_text": TYPED,
+    "pick_all_that_apply": PICK_ALL,
+    "ordering": SORT_IT_OUT,
+    "matching": MATCHING,
+    "closest_number": DROP_RATE,
+    "number_slider": SLIDER,
+    "guess_examine": EXAMINE,
+    "odd_one_out": ODD,
+    "who_said_that": QUOTE,
+    "scaperune": _with(QUOTE, payload=SCAPERUNE),
+    "forgetful_bard": VERSE,
+    "mark_the_map": PLACE,
+    "whos_that_npc-pick_from_list": NPC,
+    "whos_that_npc-multiple_choice": RENDER,
+    "riddles_of_the_sphinx": _with(
+        NPC,
+        payload={
+            "prompt": "Who or what am I?",
+            "subject": {"name": "Bob (cat)"},
+            "clues": ["I roam.", "I was a man.", "I purr.", "Fish!", "Meow."],
+        },
+    ),
+    "lost_in_gielinor": _with(
+        PLACE, payload={"prompt": "Big white walls and a castle.", "targets": [FALADOR]}
+    ),
+    "minimap_guesser": _with(
+        PLACE,
+        payload={
+            "prompt": "Where is this?",
+            "targets": [map_pin.minimap_target(3212, 3428, "Varrock Square")],
+            "minimap": {"x": 3212, "y": 3428, "angle": 0},
+        },
+    ),
+}
+
+
+def _form(mode: str, type_: str) -> dict[str, Any]:
+    """A question of ``type_`` for ``mode``, as the form sends it."""
+    held = next(FORMS[key] for key in (f"{mode}-{type_}", mode, type_) if key in FORMS)
+    content = {**held["content"], "mode": mode, "type": type_}
+    return {**content, "random_event": "bob"} if mode == "random_event" else content
+
+
+def test_every_round_takes_each_type_it_plays(client: TestClient, app: FastAPI) -> None:
+    """Tried, looked up, sent, approved and exported. A round that needs the suggester's own
+    picture is sent with one in ``test_kgp_recon.py`` and ``test_suggestion_pictures.py``."""
+    for name in ("suggestions", "similar", "tries"):
+        setattr(app.state, name, RateLimiter(limit=1000))
+    refused, sent = {}, {}
+    for mode, types in QUESTION_MODES.items():
+        for type_ in sorted(types if mode not in PICTURE_MODES else ()):
+            content = _form(mode, type_)
+            body = {"kind": "question", "content": content, "credit": "AFKFisher"}
+            answers = (
+                client.post("/api/suggestions/try", json={"content": content}),
+                client.post("/api/suggestions/similar", json={"content": content}),
+                client.post("/api/suggestions", json={**body, "credit_shown": True}),
+            )
+            if wrong := [answer.text for answer in answers if not answer.is_success]:
+                refused[f"{mode}-{type_}"] = wrong
+                continue
+            approve(client, answers[-1].json()["id"])
+            sent[mode, type_] = content
+    assert refused == {}
+    exported = {(q["mode"], q["type"]): q for q in export(client)["questions"]}
+    assert exported.keys() == sent.keys()
+    for form, content in sent.items():
+        assert {key: exported[form].get(key) for key in content} == content, form
 
 
 def test_a_verse_and_its_item_are_suggested_and_exported(client: TestClient) -> None:

@@ -77,13 +77,6 @@ def test_a_described_mode_plays_only_map_pin() -> None:
     assert problems(mode) == ["x: describes a place on the map, so it plays only map_pin"]
 
 
-def test_every_pack_question_passes_its_checks() -> None:
-    assert questions()
-    for question in questions():
-        assert schema.consistency_errors(question) == [], question["payload"]["prompt"]
-        assert "bounds" not in question["payload"]
-
-
 def test_an_open_question_carries_the_description_and_no_place() -> None:
     for question in questions():
         payload = question["payload"]

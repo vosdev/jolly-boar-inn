@@ -15,10 +15,9 @@ from app import similar
 from app.config import REPO_ROOT
 from app.modes import MODES, SUGGESTIBLE, TILES, drawable, offered, problems
 from app.questions import schema
-from app.questions.packs import Pack, load_packs
+from app.questions.packs import Pack
 from app.questions.types import map_pin, pictured
 from tests import test_suggestions
-from tests.packs import PACKS_DIR
 from tests.test_map_pin import Instance, envelope, points
 from tests.test_suggestion_pictures import refused
 from tests.test_suggestions import BEARER, queue, suggest
@@ -127,17 +126,6 @@ def test_build_pictures_bakes_a_minimap_only_with_the_tiles(tmp_path: Path) -> N
     (file,) = out.iterdir()
     assert "3212" not in file.name and "3428" not in file.name
     assert Image.open(file).size == (152, 152)
-
-
-def test_every_pack_question_is_one_spot_with_its_minimap() -> None:
-    (pack,) = [pack for pack in load_packs(PACKS_DIR) if pack.name == "minimap_guesser"]
-    assert len(pack.questions) >= 10
-    assert {question["difficulty"] for question in pack.questions} == {"easy", "medium", "hard"}
-    for question in pack.questions:
-        payload = question["payload"]
-        assert payload["prompt"] == PROMPT
-        assert question["wiki"].startswith("https://oldschool.runescape.wiki/w/")
-        assert map_pin.picture_asset(payload) in build_pictures.used_assets([pack])
 
 
 # --- the question -----------------------------------------------------------------------

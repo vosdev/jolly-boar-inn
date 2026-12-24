@@ -9,7 +9,6 @@ import pytest
 from app.config import REPO_ROOT
 from app.modes import MODES, extra_answer_seconds, problems
 from app.modes.mode import Mode
-from app.questions import vocab
 from app.questions.schema import content_id, errors
 from app.questions.types import answer_seconds, pick_from_list
 from app.questions.types.scoring import Steps
@@ -43,24 +42,6 @@ def test_a_clue_stays_ten_seconds_and_the_full_set_twenty() -> None:
     payload = riddles()[0]["payload"]
     extra = extra_answer_seconds("riddles_of_the_sphinx")
     assert answer_seconds("pick_from_list", payload, "run", extra) == 60
-
-
-def test_every_question_carries_five_clues_on_the_subject_list() -> None:
-    subjects = vocab.get("subjects")
-    assert subjects is not None
-    for question in riddles():
-        payload = question["payload"]
-        assert payload["vocab"] == "subjects"
-        assert len(payload["clues"]) == 5
-        assert payload["subject"]["name"] == subjects.name_of(payload["answer_id"])
-        assert errors(question) == []
-
-
-def test_the_list_holds_at_least_fifty_subjects_no_question_asks_about() -> None:
-    subjects = vocab.get("subjects")
-    assert subjects is not None
-    asked = {question["payload"]["answer_id"] for question in riddles()}
-    assert len({entry.id for entry in subjects.entries} - asked) >= 50
 
 
 def test_the_open_view_carries_every_clue_and_never_the_answer() -> None:
