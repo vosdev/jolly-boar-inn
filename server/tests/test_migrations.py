@@ -738,6 +738,9 @@ def test_0006_a_room_from_before_modes_rehydrates_and_plays_to_finished(
     asyncio.run(previous_release())
     settings = Settings(_env_file=None, database_url=test_db_dsn, packs_dir=PACKS_DIR)
     with TestClient(create_app(settings, dist)) as client:
+        # The migration is the subject, not the splashes and the reveals.
+        client.app.state.rooms.splashes = False
+        client.app.state.rooms.reveal_seconds = 0
         versions = db("select version from schema_migrations order by version")
         assert [row["version"] for row in versions] == ALL
         rows = db("select type, mode from questions order by position")
@@ -929,8 +932,9 @@ def test_0007_a_room_from_before_events_plays_its_custom_round_unchanged(
     asyncio.run(previous_release())
     settings = Settings(_env_file=None, database_url=test_db_dsn, packs_dir=PACKS_DIR)
     with TestClient(create_app(settings, dist)) as client:
-        # The migration is the subject, not the splashes.
+        # The migration is the subject, not the splashes and the reveals.
         client.app.state.rooms.splashes = False
+        client.app.state.rooms.reveal_seconds = 0
         assert [row["version"] for row in db("select version from schema_migrations")] == ALL
         (row,) = db("select settings from rooms")
         assert "order" not in row["settings"]

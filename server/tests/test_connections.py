@@ -91,7 +91,10 @@ def container_server(
 
 
 def _attach(held: ExitStack, base: str, code: str, session: str) -> ClientConnection:
-    ws = held.enter_context(connect(f"ws{base.removeprefix('http')}/ws/{code}", open_timeout=5))
+    # Nobody reads these sockets, and past ``max_queue`` unread frames the client stops reading
+    # too: it would miss the server's close and wait out its own ten seconds.
+    url = f"ws{base.removeprefix('http')}/ws/{code}"
+    ws = held.enter_context(connect(url, open_timeout=5, max_queue=None))
     ws.send(json.dumps({"t": "hello", "session": session}))
     assert json.loads(ws.recv(timeout=5))["t"] == "welcome"
     return ws

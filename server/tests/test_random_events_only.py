@@ -141,6 +141,6 @@ def test_a_round_of_it_plays_through_every_question_type(table, app) -> None:
         assert closed["results"][zezima.id]["correct"] is True
         assert closed["results"][woox.id]["points"] <= closed["results"][zezima.id]["points"]
         if index + 1 < len(questions):
-            game.skip()
+            game.admin.skip("reveal", index)
     finished = game.admin.take("game_finished")
     assert finished["standings"][0]["display_name"] == "Zezima"

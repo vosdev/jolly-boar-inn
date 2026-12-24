@@ -2345,7 +2345,7 @@ def test_a_game_of_two_real_modes_changes_type_between_rounds(table, db) -> None
     for index in range(4):
         assert game.admin.take("question_open")["question"]["index"] == index
         play_right_and_wrong(game, index)
-        game.skip()
+        game.admin.skip("reveal", index)
     finished = game.admin.take("game_finished")
     points = {s["display_name"]: s["points"] for s in finished["standings"]}
     assert points["Woox"] == 0 < points["Zezima"]
@@ -2403,7 +2403,7 @@ def reach(game: Game, index: int) -> dict[str, dict[str, Any]]:
         assert game.admin.take("question_open")["question"]["index"] == skipped
         game.skip()
         game.admin.take("question_closed")
-        game.skip()
+        game.admin.skip("reveal", skipped)
     frames = {}
     for seat in game.seats:
         while (question := seat.take("question_open")["question"])["index"] != index:
@@ -2725,7 +2725,8 @@ def test_answering_the_instant_the_buttons_appear_is_bucket_1(
     zezima = game.players[0]
     game.answer(zezima, event.position, TANZANITE["payload"]["answer_index"])
     assert zezima.take("answer_ack")["band"] == 1
-    closed = game.admin.take("question_closed")  # the host wrote it; Zezima is everyone
+    game.skip()  # the host never answers, so the question would run its whole time
+    closed = game.admin.take("question_closed")
     assert closed["results"][zezima.id]["points"] == 1000
 
 

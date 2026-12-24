@@ -179,6 +179,7 @@ def test_starting_again_mid_attempt_resumes_it_with_a_fresh_session(
 def test_a_resume_after_a_restart_picks_up_the_owed_question(
     quick: FastAPI, client: TestClient, evict: Callable[[str], bool]
 ) -> None:
+    quick.state.rooms.answer_seconds = 0.2  # nobody answers any of the ten
     code, session = started(client)
     with seat(client, code, session) as ws:
         next_of(ws, "question_open", 30)
@@ -198,6 +199,7 @@ def test_a_resume_after_a_restart_picks_up_the_owed_question(
 def test_no_answer_reaches_the_client_before_its_question_closes(
     quick: FastAPI, client: TestClient
 ) -> None:
+    quick.state.rooms.answer_seconds = 0.2  # nobody answers any of the ten
     code, session = started(client)
     room = room_of(client, code)
     manager = client.app.state.rooms  # type: ignore[attr-defined]
@@ -304,6 +306,7 @@ def left_after_one_answer(quick: FastAPI, client: TestClient, db) -> Room:
             }
         )
         next_of(ws, "question_closed", 30)
+    quick.state.rooms.answer_seconds = 0.1  # nine more questions that nobody answers
     deadline = time.monotonic() + 30
     while not db("select 1 from daily_attempts where finished_at is not null"):
         assert time.monotonic() < deadline, "the room never ran out"
@@ -330,7 +333,10 @@ def test_an_attempt_that_ran_out_is_not_counted_as_finished(
 def test_a_daily_counts_in_the_daily_metrics_and_in_no_game_metric(
     quick: FastAPI, client: TestClient, db
 ) -> None:
-    code = played(client, how=lambda index: "right" if index < 4 else None)
+    # The last is left to run out, which counts for nothing.
+    code = played(
+        client, how=lambda index: "right" if index < 4 else "wrong" if index < 9 else None
+    )
     started(client, OTHER)
     stats = {(row["metric"], row["key"]): row["count"] for row in db("select * from daily_stats")}
     points = db(
