@@ -50,6 +50,59 @@ const RESULT: DailyResult = {
 const NO_RESULT = new ApiFailure(404, 'no_result', 'no finished daily for that day')
 const navigate = vi.fn()
 
+/** The attempt's room as it ends. */
+function finish(day: string, number: number): void {
+  applyServerMessage({
+    t: 'welcome',
+    room: {
+      code: 'AbyssalWhip',
+      status: 'finished',
+      settings: {
+        modes: [],
+        mode_order: 'listed',
+        random_event_frequency: 'default',
+        pace: 'run',
+        difficulty: 'mixed',
+        standings_seconds: 0,
+        close_when_all_answered: true,
+        max_players: 1,
+        name_wrong_answers: false,
+        teams: [],
+        items: true,
+      },
+      current_index: 9,
+      total: 10,
+      events: 0,
+      phase: 'idle',
+      next_at: null,
+      reveal_seconds: null,
+      estimated_seconds: 0,
+      played: [],
+      segment: null,
+      finished_at: '2026-10-31T08:05:00Z',
+      daily: { day, number },
+    },
+    you: {
+      id: 'a',
+      display_name: 'Zezima',
+      role: 'player',
+      connected: true,
+      avatar: null,
+      ready: false,
+      editing: false,
+      team: null,
+      item: null,
+    },
+    players: [],
+    question: null,
+    your_answer: null,
+    standings: [],
+    team_standings: null,
+    server_time: new Date().toISOString(),
+    server_version: __APP_VERSION__,
+  })
+}
+
 beforeEach(() => {
   localStorage.clear()
   resetRoom()
@@ -187,58 +240,79 @@ describe('/daily', () => {
     render(Daily, { navigate })
     await vi.waitFor(() => expect(getSession('AbyssalWhip')).toBe('secret'))
     vi.mocked(api.getDailyResult).mockResolvedValue({ ...RESULT, day: '2026-10-30', number: 11 })
-    applyServerMessage({
-      t: 'welcome',
-      room: {
-        code: 'AbyssalWhip',
-        status: 'finished',
-        settings: {
-          modes: [],
-          mode_order: 'listed',
-          random_event_frequency: 'default',
-          pace: 'run',
-          difficulty: 'mixed',
-          standings_seconds: 0,
-          close_when_all_answered: true,
-          max_players: 1,
-          name_wrong_answers: false,
-          teams: [],
-          items: true,
-        },
-        current_index: 9,
-        total: 10,
-        events: 0,
-        phase: 'idle',
-        next_at: null,
-        reveal_seconds: null,
-        estimated_seconds: 0,
-        played: [],
-        segment: null,
-        finished_at: '2026-10-31T08:05:00Z',
-        daily: { day: '2026-10-30', number: 11 },
-      },
-      you: {
-        id: 'a',
-        display_name: 'Zezima',
-        role: 'player',
-        connected: true,
-        avatar: null,
-        ready: false,
-        editing: false,
-        team: null,
-        item: null,
-      },
-      players: [],
-      question: null,
-      your_answer: null,
-      standings: [],
-      team_standings: null,
-      server_time: new Date().toISOString(),
-      server_version: __APP_VERSION__,
-    })
+    finish('2026-10-30', 11)
     await screen.findByRole('button', { name: 'Copy result' })
     expect(api.getDailyResult).toHaveBeenCalledWith(dailyToken(), '2026-10-30')
     expect(dailyScores().map((score) => score.number)).toEqual([11])
     expect(lastDaily()).toEqual({ day: '2026-10-30', finished: true })
+  })
+
+  describe('when the result does not come as the daily ends', () => {
+    const DOWN = new ApiFailure(0, 'unreachable', 'cannot reach the server')
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    async function playToTheEnd(): Promise<void> {
+      render(Daily, { navigate })
+      await fireEvent.click(await screen.findByRole('button', { name: 'Start' }))
+      await vi.waitFor(() => expect(getSession('AbyssalWhip')).toBe('secret'))
+      finish(TODAY.day, 12)
+      await vi.waitFor(() => expect(api.getDailyResult).toHaveBeenCalled())
+    }
+
+    it('asks again, and keeps the score', async () => {
+      vi.mocked(api.getDailyResult).mockRejectedValueOnce(DOWN).mockResolvedValue(RESULT)
+      await playToTheEnd()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(screen.getByRole('button', { name: 'Copy result' })).toBeTruthy()
+      expect(dailyScores().map((score) => score.number)).toEqual([12])
+    })
+
+    it('keeps the day unfinished when it never comes, so the next visit asks', async () => {
+      vi.mocked(api.getDailyResult).mockRejectedValue(DOWN)
+      await playToTheEnd()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(screen.getByText('cannot reach the server')).toBeTruthy()
+      expect(lastDaily()).toEqual({ day: TODAY.day, finished: false })
+
+      cleanup()
+      vi.mocked(api.getDaily).mockResolvedValue({ ...TODAY, day: '2026-11-01', number: 13 })
+      vi.mocked(api.getDailyResult).mockResolvedValue(RESULT)
+      render(Daily, { navigate })
+      await vi.waitFor(() => expect(dailyScores().map((score) => score.number)).toEqual([12]))
+    })
+  })
+
+  it('forgets a finished daily’s room, whose word another room will get', async () => {
+    render(Daily, { navigate })
+    await fireEvent.click(await screen.findByRole('button', { name: 'Start' }))
+    await vi.waitFor(() => expect(getSession('AbyssalWhip')).toBe('secret'))
+    vi.mocked(api.getDailyResult).mockResolvedValue(RESULT)
+    finish(TODAY.day, 12)
+    await screen.findByRole('button', { name: 'Copy result' })
+    expect(getSession('AbyssalWhip')).toBeNull()
+  })
+
+  it('asks now and then, not every second, when this clock is ahead of the server’s', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    try {
+      const opensAt = new Date(Date.now() - 1000).toISOString()
+      vi.mocked(api.getDaily).mockRejectedValue(
+        new api.ApiFailure(404, 'daily_not_open', 'not yet', undefined, { opens_at: opensAt }),
+      )
+      render(Daily, { navigate })
+      await screen.findByText(/Available from/)
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(vi.mocked(api.getDaily).mock.calls.length).toBeGreaterThan(2)
+      expect(vi.mocked(api.getDaily).mock.calls.length).toBeLessThan(10)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

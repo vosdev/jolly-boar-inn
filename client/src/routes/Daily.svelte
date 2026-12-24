@@ -8,11 +8,12 @@
    * the attempt with a fresh session or refuses with `daily_played`. Either end, finishing
    * or that refusal, shows the result (`DailyResult`) for the attempt's own day. An attempt
    * left unfinished here may have run out on the server since, so that is asked first: a
-   * start would otherwise begin today's without a word.
+   * start would otherwise begin today's without a word. A daily that finished here is one of
+   * those until its result is in, since the score is kept nowhere else.
    *
    * The name is the profile's, else a generated one. Nobody else sees it.
    */
-  import { onMount } from 'svelte'
+  import { onDestroy, onMount } from 'svelte'
   import { get } from 'svelte/store'
 
   import DailyOpens from '../components/DailyOpens.svelte'
@@ -38,7 +39,7 @@
   import { generateName } from '../lib/names'
   import { profile } from '../lib/profile'
   import { DAILY_INTRO } from '../lib/seo'
-  import { setSession } from '../lib/session'
+  import { clearSession, setSession } from '../lib/session'
   import { room } from '../lib/stores'
   import Room from './Room.svelte'
 
@@ -117,11 +118,33 @@
     view = { name: 'result', result, streak: streak(dailyScores(), result.day) }
   }
 
-  async function showResult(day: string): Promise<void> {
-    try {
-      show(await getDailyResult(dailyToken(), day))
-    } catch (error) {
-      view = { name: 'error', message: error instanceof Error ? error.message : String(error) }
+  /** Waits before asking again for a result that did not come, the room's end still on screen. */
+  const RETRY_MS = [1000, 3000, 6000]
+  let gone = false
+  /** The room whose result is being asked for, so one that reports its end twice asks once. */
+  let asking: string | null = null
+  onDestroy(() => (gone = true))
+
+  async function showResult(code: string, day: string): Promise<void> {
+    if (asking === code) return
+    asking = code
+    for (const wait of [...RETRY_MS, null]) {
+      try {
+        const result = await getDailyResult(dailyToken(), day)
+        if (gone) return
+        // The room is over, and its word will be another room's one day.
+        clearSession(code)
+        show(result)
+        return
+      } catch (error) {
+        if (gone) return
+        if (wait === null) {
+          view = { name: 'error', message: error instanceof Error ? error.message : String(error) }
+          return
+        }
+        await new Promise((done) => setTimeout(done, wait))
+        if (gone) return
+      }
     }
   }
 
@@ -129,9 +152,8 @@
   $effect(() => {
     const daily = $room?.daily
     if (view.name !== 'playing' || daily == null) return
-    const finished = $room?.status === 'finished'
-    noteDaily({ day: daily.day, finished })
-    if (finished) void showResult(daily.day)
+    noteDaily({ day: daily.day, finished: false })
+    if ($room?.status === 'finished') void showResult(view.code, daily.day)
   })
 </script>
 
