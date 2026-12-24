@@ -11,7 +11,7 @@
     type ChangelogEntry,
     type InlineSpan,
   } from '../lib/changelog'
-  import { RELEASES_URL, versionLabel } from '../lib/links'
+  import { BUILD_LABEL, RELEASES_URL, versionLabel } from '../lib/links'
   import Sheet from './Sheet.svelte'
   import SheetHead from './SheetHead.svelte'
 
@@ -65,6 +65,7 @@
 
 <Sheet labelledby="{id}-title" wide full {onclose}>
   <SheetHead id="{id}-title" {onclose}>What's new</SheetHead>
+  <p class="build">{BUILD_LABEL}</p>
   <ol class="groups">
     {#each groups as group (group.key)}
       <li class="group">
@@ -123,6 +124,13 @@
 
   p {
     margin: 0;
+  }
+
+  .build {
+    margin-bottom: 1rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
   }
 
   .head {

@@ -22,6 +22,12 @@ import { siteBranding } from './site-branding.ts'
 // `/VERSION` is read here, once, rather than imported: it is a plain text file at the repo
 // root, the single source of the app's version (ideas/architecture.md, Versioning).
 const APP_VERSION = readFileSync(new URL('../VERSION', import.meta.url), 'utf-8').trim()
+// The commit the image is built from (Dockerfile). Unset in dev and tests.
+const { BUILD_COMMIT, BUILD_TIMESTAMP } = process.env
+const APP_BUILD =
+  BUILD_COMMIT && BUILD_TIMESTAMP
+    ? { commit: BUILD_COMMIT, timestamp: Number(BUILD_TIMESTAMP) }
+    : null
 const CHANGELOG_PATH = fileURLToPath(new URL('../CHANGELOG.md', import.meta.url))
 
 /** Serves `/CHANGELOG.md` as `virtual:changelog`, avoiding Vite's `?raw` fs-allow check on parent files. */
@@ -43,7 +49,10 @@ function changelogPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [svelte(), svelteTesting(), siteBranding(), changelogPlugin()],
-  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
+  define: {
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
+    __APP_BUILD__: JSON.stringify(APP_BUILD),
+  },
   build: {
     // Vite inlines every file under 4 kB, and nearly every pet and item icon is: hundreds of
     // data URLs would put both whole catalogues in the script every visitor downloads. Left

@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { RELEASES_URL } from '../lib/links'
+import { BUILD_LABEL, RELEASES_URL } from '../lib/links'
 import Changelog from './Changelog.svelte'
 
 vi.mock('../lib/changelog', async (importOriginal) => {
@@ -74,6 +74,11 @@ describe('Changelog', () => {
       newestPatch.compareDocumentPosition(screen.getByText('A footer.')) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
+  })
+
+  it('names the running build', () => {
+    render(Changelog, { onclose: () => {} })
+    expect(screen.getByText(BUILD_LABEL)).toBeTruthy()
   })
 
   it('links every release on GitHub in a new tab', () => {

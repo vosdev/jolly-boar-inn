@@ -21,6 +21,8 @@ COPY VERSION CHANGELOG.md ../
 # A selfhoster's name, logo and default theme are baked into the bundle (.env.example).
 ARG PUBLIC_SITE_NAME PUBLIC_SITE_LOGO PUBLIC_HERO_NAME PUBLIC_DEFAULT_THEME
 COPY branding/ ../branding/
+# Which commit this is, for the What's new sheet; `make build` passes both.
+ARG BUILD_COMMIT BUILD_TIMESTAMP
 RUN pnpm build
 
 # ---- Stage 2: build the server venv with uv --------------------------------
@@ -93,6 +95,8 @@ FROM python:3.14.11-slim-trixie AS runtime
 # `make image` passes the contents of /VERSION; a plain `docker build` leaves it unset.
 ARG VERSION=dev
 LABEL org.opencontainers.image.version=$VERSION
+ARG BUILD_COMMIT BUILD_TIMESTAMP
+ENV BUILD_COMMIT=$BUILD_COMMIT BUILD_TIMESTAMP=$BUILD_TIMESTAMP
 
 # HOME points at the tmpfs so a stray cache write cannot fail on a read-only root.
 ENV PYTHONUNBUFFERED=1 \

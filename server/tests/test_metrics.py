@@ -423,6 +423,7 @@ def test_every_label_comes_from_a_fixed_set_and_no_secret_reaches_the_output(
         "jbi_cleanup_interval_seconds": {},
         "jbi_event_loop_lag_seconds": {},
         "jbi_build_info": {"version": {APP_VERSION}},
+        "jbi_build_timestamp_seconds": {},
         "jbi_process_start_time_seconds": {},
     }
     for family in text_string_to_metric_families(body):
