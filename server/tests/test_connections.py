@@ -126,6 +126,26 @@ def test_past_the_socket_cap_a_socket_is_closed_1013_and_http_still_answers(
         assert http.get("/api/health").status_code == 200
 
 
+def test_the_container_logs_no_query_string(test_db_dsn: str, tmp_path: Path) -> None:
+    """uvicorn logs a websocket, accepted or refused, on another logger than a request."""
+    with container_server(test_db_dsn, tmp_path) as base:
+        ws = f"ws{base.removeprefix('http')}/ws/ANYTHING"
+        httpx.get(f"{base}/api/rooms/ANYTHING?session=secret-http")
+        with connect(f"{ws}?session=secret-accepted", open_timeout=5):
+            pass
+        with pytest.raises(InvalidStatus):
+            connect(
+                f"{ws}?session=secret-refused",
+                origin=Origin("https://evil.example"),
+                open_timeout=5,
+            )
+    log = (tmp_path / "uvicorn.log").read_text()
+    assert "GET /api/rooms/ANYTHING HTTP" in log
+    assert '"WebSocket /ws/ANYTHING" [accepted]' in log
+    assert '"WebSocket /ws/ANYTHING" 403' in log
+    assert "secret" not in log
+
+
 def test_the_container_does_not_compress_websocket_frames(test_db_dsn: str, tmp_path: Path) -> None:
     """A browser always offers permessage-deflate; the handshake must turn it down."""
     with (

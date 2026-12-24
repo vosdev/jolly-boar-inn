@@ -53,6 +53,27 @@ Besides assets, some questions are dynamically generated based on Grand Exchange
 2. `make all` to make sure all assets are up to date.
 3. `make deploy`
 
+## Backups
+
+Suggestions, reports, question edits and statistics live only in the `pgdata` volume. Back it up
+before every update, since a database never goes back to an older version. People can keep playing:
+
+```
+docker compose exec -T postgres pg_dump -U jbi jbi | gzip > jbi-$(date +%F).sql.gz
+```
+
+To restore, start Postgres alone on an empty volume, since the app fills an empty database itself.
+**`down -v` deletes the current data.**
+
+```
+docker compose down -v
+docker compose up -d --wait postgres
+gunzip -c jbi-2026-12-24.sql.gz | docker compose exec -T postgres psql -U jbi -q -v ON_ERROR_STOP=1 jbi
+make deploy
+```
+
+Keep a copy of `.env` too. With your own `POSTGRES_USER` or `POSTGRES_DB`, use those names.
+
 ## Branding
 
 Four variables in `.env` give your instance its own name, logo, host and default theme:
