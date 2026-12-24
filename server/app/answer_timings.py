@@ -6,7 +6,7 @@ A close adds one row per counted answer inside the transaction that writes
 A row carries no player, room or question id, so cleanup deleting a room leaves it.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Set
 from datetime import datetime, timedelta
 from uuid import UUID
 
@@ -22,10 +22,12 @@ async def record(
     room: Room,
     question: RoomQuestion,
     credit: Mapping[UUID, float],
+    helped: Set[UUID],
     closed_at: datetime,
 ) -> None:
     """Add a row for each counted answer to ``question``, with its settled ``credit``."""
-    answered = [pid for pid in question_stats.players(room, question, credit) if pid in credit]
+    counted = question_stats.players(room, question, credit, helped)
+    answered = [pid for pid in counted if pid in credit]
     if not answered:
         return
     # Both set when the question opened.

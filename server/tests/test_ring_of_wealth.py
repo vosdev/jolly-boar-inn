@@ -239,6 +239,29 @@ def test_an_answer_naming_a_removed_option_is_bad_value(table, wealth_round, db)
     assert reply(bob, lambda m: m["t"] == "answer_ack")["t"] == "answer_ack"
 
 
+def test_an_answer_with_options_gone_stays_out_of_the_stats(table, wealth_round, db) -> None:
+    """Bob and Ann wear one: Bob answers, Ann misses. Zezima, Woox and Lynx wear nothing."""
+    game = dealt(table, RING_OF_WEALTH, wealth_round, count=6)
+    zezima, woox, _, bob, _ = game.players
+    timed, seen = 0, set()
+    for index in range(1, 7):
+        helped = opened_by_name(game, index)["Bob"]["removed"] != []
+        answer_after(game, zezima, index, game.right(index), AFTER[1])
+        answer_after(game, woox, index, game.wrong(index), AFTER[1])
+        answer_after(game, bob, index, game.right(index), AFTER[1])
+        close(game)
+        (row,) = db(
+            "select answers, credit_sum, correct, unanswered from question_stats"
+            " where question_id = $1",
+            game.question(index).content_id,
+        )
+        assert tuple(row) == ((2, 1.0, 1, 1) if helped else (3, 2.0, 2, 2))
+        timed += 2 if helped else 3
+        assert len(db("select credit from answer_timings")) == timed
+        seen.add(helped)
+    assert seen == {True, False}
+
+
 def test_never_dealt_into_a_round_without_four_options(table, three_options, db) -> None:
     game = seated(table, *NAMES, table_items=(RING_OF_WEALTH,), modes=two_rounds(three_options, 3))
     game.start()

@@ -871,10 +871,12 @@ class Loop(RoomHost):
                         boosts[pid] = (effect.points, worn.item)
                     if effect.worn != worn:
                         slots[pid] = effect.worn
+            helped = {pid for pid, answer in question.answers.items() if answer.by_book}
             # Options taken off the question cost a charge, answered or not.
             for pid, player in room.players.items():
                 if player.item is not None and _removed(self.items, room, question, pid):
                     slots[pid] = items.spent(player.item)
+                    helped.add(pid)
             ending = _last_of_round(room, question.position)
             reveal = pictured(
                 question.type,
@@ -904,14 +906,9 @@ class Loop(RoomHost):
                     )
                 if slots:
                     await _write_slots(conn, slots)
-                # The Book's answers count for the standings, and for neither table.
-                got_credit = {
-                    pid: got
-                    for pid, (got, _, _) in graded.items()
-                    if not question.answers[pid].by_book
-                }
-                await answer_timings.record(conn, room, question, got_credit, closed_at)
-                await question_stats.record(conn, room, question, got_credit)
+                got_credit = {pid: got for pid, (got, _, _) in graded.items()}
+                await answer_timings.record(conn, room, question, got_credit, helped, closed_at)
+                await question_stats.record(conn, room, question, got_credit, helped)
                 settled: Settled = {}
                 if ending is not None:
                     settled = await self._settle_items(conn, room, ending, slots)
