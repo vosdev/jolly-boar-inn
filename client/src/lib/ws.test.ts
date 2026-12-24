@@ -221,6 +221,67 @@ describe('RoomSocket', () => {
     expect(FakeSocket.made).toHaveLength(2)
   })
 
+  it('gives up on a socket whose handshake never finishes', async () => {
+    live.open()
+    await vi.advanceTimersByTimeAsync(WELCOME_TIMEOUT_MS + FIRST_RETRY_MS)
+    expect(FakeSocket.made).toHaveLength(2)
+  })
+
+  it('replaces a socket still in its handshake when the tab comes back, unless it just started', async () => {
+    live.open()
+    await vi.advanceTimersByTimeAsync(PROBE_TIMEOUT_MS - 1)
+    window.dispatchEvent(new Event('online'))
+    expect(FakeSocket.made).toHaveLength(1)
+    await vi.advanceTimersByTimeAsync(1)
+    window.dispatchEvent(new Event('online'))
+    expect(FakeSocket.made).toHaveLength(2)
+  })
+
+  it('does not take a frame that waited while the phone slept as proof the socket is alive', async () => {
+    const socket = welcomed()
+    document.dispatchEvent(new Event('visibilitychange'))
+    socket.receive({ t: 'players_updated', players: [] })
+    await vi.advanceTimersByTimeAsync(PROBE_TIMEOUT_MS)
+    expect(states.at(-1)).toBe('reconnecting')
+  })
+
+  it('does not take the pong of a ping from before the sleep as proof either', async () => {
+    const socket = welcomed()
+    await vi.advanceTimersByTimeAsync(31_000)
+    document.dispatchEvent(new Event('visibilitychange'))
+    socket.receive({ t: 'pong', server_time: new Date().toISOString() })
+    await vi.advanceTimersByTimeAsync(PROBE_TIMEOUT_MS)
+    expect(states.at(-1)).toBe('reconnecting')
+  })
+
+  it('hands on a pong only when it came back fast enough to set the clock by', async () => {
+    const socket = welcomed()
+    const pongs = (): number => received.filter((message) => message.t === 'pong').length
+    const pong = { t: 'pong', server_time: new Date().toISOString() } as const
+    await vi.advanceTimersByTimeAsync(39_000)
+    socket.receive(pong)
+    expect(pongs()).toBe(0)
+    // Late, but an answer: the socket stays.
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(FakeSocket.made).toHaveLength(1)
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(200)
+    socket.receive(pong)
+    expect(pongs()).toBe(1)
+  })
+
+  it('reconnects when using an item gets no reply either', async () => {
+    const socket = welcomed()
+    live.send({ t: 'use_item', question_id: 'q' })
+    await vi.advanceTimersByTimeAsync(ANSWER_TIMEOUT_MS - 1)
+    socket.receive({ t: 'item_used', question_id: 'q', item: 'kebab' })
+    await vi.advanceTimersByTimeAsync(ANSWER_TIMEOUT_MS)
+    expect(FakeSocket.made).toHaveLength(1)
+    live.send({ t: 'use_item', question_id: 'q' })
+    await vi.advanceTimersByTimeAsync(ANSWER_TIMEOUT_MS + FIRST_RETRY_MS)
+    expect(FakeSocket.made).toHaveLength(2)
+  })
+
   it('reconnects at once when the tab comes back to a socket that is gone', async () => {
     const socket = welcomed()
     socket.readyState = FakeSocket.CLOSED

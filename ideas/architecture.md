@@ -737,12 +737,12 @@ without members is left out.
 
 Client (`lib/ws.ts`):
 
-1. On close, or no `welcome` 10 s after `hello`, retry after `min(8000, 500 × 2^attempt)` ms plus up
+1. On close, or no `welcome` 10 s after connecting, retry after `min(8000, 500 × 2^attempt)` ms plus up
    to 250 ms. A welcomed socket that stays up 10 s resets it.
 2. `welcome` replaces all local state. Timers count against `server_time`, not the local clock.
-3. On `visibilitychange` or `online`, reconnect a closed socket at once, and ping one that claims to
-   be open, reconnecting if nothing arrives in 4 s. Phones lie after sleep.
-4. Ping every 30 s. No frame in 10 s closes the socket. So does an `answer` unanswered in 5 s.
+3. On `visibilitychange` or `online`, reconnect at once if closed or over 4 s in connecting, and ping
+   a socket that claims to be open: no `pong`, or other frame after the first second, in 4 s reconnects.
+4. Ping every 30 s. No frame in 10 s closes the socket. So does an `answer` or `use_item` unanswered in 5 s.
 5. A `welcome` with a different `server_version` reloads the page at once; an API response's
    different `X-App-Version` (`lib/version.ts`) at the next navigation or tab return. Once per
    version. A lost lazy chunk (`vite:preloadError`) reloads once per build, then offers Try again.

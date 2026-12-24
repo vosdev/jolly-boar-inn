@@ -242,6 +242,18 @@
     if (vocab !== null) prefetchVocab(vocab)
   })
   /**
+   * What the reveal hands over to, from the room rather than the question that closed: a
+   * client that arrived during the reveal never saw that one.
+   */
+  const afterReveal = $derived.by(() => {
+    const current = $room
+    if (current?.phase !== 'reveal' || current.current_index === null) return null
+    const at = { index: current.current_index, total: current.total }
+    if (current.segment === null && at.index + 1 < at.total) return 'Next question'
+    const segment = current.segment ?? { start: 0, count: at.total }
+    return nextUp({ ...at, segment }, current.settings.standings_seconds > 0)
+  })
+  /**
    * The bar under the top bar: the open question's clock, or the reveal's or the
    * standings' countdown to what comes next. The splash draws its own, and nothing else
    * in a room is timed.
@@ -275,11 +287,7 @@
       daily === null
     ) {
       const standing = current.phase === 'standings'
-      const revealed = $lastClosed?.was ?? open
-      const what =
-        revealed === null
-          ? 'Next question'
-          : nextUp(revealed, current.settings.standings_seconds > 0)
+      const what = afterReveal ?? 'Next question'
       timerBar.set({
         endsAt: current.next_at,
         totalSeconds: standing ? current.settings.standings_seconds : (current.reveal_seconds ?? 0),
@@ -398,13 +406,7 @@
     if (current?.phase === 'splash') return 'Start the round now'
     if (current?.phase === 'open') return 'Close this question now'
     if (current?.phase === 'standings') return 'Start the next round now'
-    if (current?.phase !== 'reveal' || current.current_index === null) {
-      return 'Skip to the next question'
-    }
-    const at = { index: current.current_index, total: current.total }
-    if (current.segment === null && at.index + 1 < at.total) return 'Skip to the next question'
-    const segment = current.segment ?? { start: 0, count: at.total }
-    return SKIP_TO[nextUp({ ...at, segment }, current.settings.standings_seconds > 0)]
+    return SKIP_TO[afterReveal ?? 'Next question']
   })
 
   /** Ask before ending the round on screen; standings have no round left to end. */

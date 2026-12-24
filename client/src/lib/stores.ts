@@ -145,6 +145,7 @@ function patchRoom(patch: Partial<RoomView>): void {
 function forgetQuestion(): void {
   yourAnswer.set(null)
   answerAck.set(null)
+  answerPending = false
   answerCount.set(null)
   itemUsed.set(null)
   lastClosed.set(null)
@@ -168,7 +169,11 @@ function countFrom(frame: { answered?: number; of?: number; waiting?: string[] }
 export function noteAnswerSent(value: unknown): void {
   yourAnswer.set(value)
   answerAck.set(null)
+  answerPending = true
 }
+
+/** Whether a refusal can still be about our answer, rather than an item used after it. */
+let answerPending = false
 
 /**
  * Error codes that mean the answer we just sent was not taken, so the optimistic value
@@ -272,8 +277,11 @@ export function applyServerMessage(message: ServerMessage): void {
       }
       room.set(message.room)
       setPlayers(message.players)
-      if (message.standings !== undefined) standings.set(message.standings)
-      if (message.team_standings !== undefined) teamStandings.set(message.team_standings)
+      // The server leaves out a null, so standings alone are a game without teams.
+      if (message.standings !== undefined) {
+        standings.set(message.standings)
+        teamStandings.set(message.team_standings ?? null)
+      }
       break
 
     case 'players_updated':
@@ -339,6 +347,7 @@ export function applyServerMessage(message: ServerMessage): void {
       // Late news too, once the next question is up: its band is not this one's.
       if (get(question)?.question_id !== message.question_id) break
       answerAck.set({ scoring: message.scoring, band: message.band })
+      answerPending = false
       countFrom(message)
       // The ack carries no list, and the broadcast that does leaves the answerer out.
       answerCount.update((count) =>
@@ -376,7 +385,10 @@ export function applyServerMessage(message: ServerMessage): void {
           ? { ...message, early: refusedEarly(get(question), Date.now() + get(serverOffsetMs)) }
           : message,
       )
-      if (ANSWER_REJECTED.has(message.code)) yourAnswer.set(null)
+      if (answerPending && ANSWER_REJECTED.has(message.code)) {
+        yourAnswer.set(null)
+        answerPending = false
+      }
       break
   }
 }

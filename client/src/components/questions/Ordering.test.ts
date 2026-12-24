@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { OpenQuestion } from '../../lib/protocol'
 import { field, fields, limit } from '../../lib/questionSchema'
+import { serverOffsetMs } from '../../lib/stores'
 import { GEMS } from './GemButton.svelte'
 import { viewFor } from './index'
 import Question from './Question.svelte'
@@ -383,6 +384,22 @@ describe('ordering', () => {
     await press('Bronze', ' ')
     await press('Bronze', 'ArrowUp')
     vi.advanceTimersByTime(8_999)
+    expect(onAnswer).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith([1, 0, 2, 3, 4])
+  })
+
+  it('sends the order in time when the clock is put right after the question opened', async () => {
+    closingSoon()
+    serverOffsetMs.set(-9_000)
+    const onAnswer = vi.fn()
+    render(Question, { question: open(), yourValue: null, onAnswer })
+    await press('Bronze', ' ')
+    await press('Bronze', 'ArrowUp')
+    vi.advanceTimersByTime(5_000)
+    serverOffsetMs.set(0)
+    await tick()
+    vi.advanceTimersByTime(3_999)
     expect(onAnswer).not.toHaveBeenCalled()
     vi.advanceTimersByTime(1)
     expect(onAnswer).toHaveBeenCalledExactlyOnceWith([1, 0, 2, 3, 4])

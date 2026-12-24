@@ -359,6 +359,12 @@ describe('Room', () => {
     expect(get(timerBar)?.totalSeconds).toBe(16)
   })
 
+  it('says what follows a round’s last reveal to somebody who arrives during it', async () => {
+    await arrive(welcome(roomView({ phase: 'reveal', reveal_seconds: 8 })))
+    await waitFor(() => expect(get(timerBar)?.label).toBe('to the standings'))
+    expect(get(timerBar)?.next).toBe('Standings')
+  })
+
   it('says which question it is in the timer bar’s tab, and the round only on the splash', async () => {
     const open: OpenQuestion = {
       question_id: 'q1',
