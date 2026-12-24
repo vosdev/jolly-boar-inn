@@ -19,9 +19,13 @@ function errorMessage(error: unknown): string {
 export class TonightEdits {
   /** What in the setup stops the game starting, in words, or null when nothing does. */
   block = $state<string | null>(null)
+  /** Why the server does not have the room's own questions as they stand, or null when it does. */
+  unsaved = $state<string | null>(null)
   #unsent: TonightSettings | null = null
   #editTimer: ReturnType<typeof setTimeout> | undefined
   #questionsTimer: ReturnType<typeof setTimeout> | undefined
+  /** Bumped by every upload, so an earlier one answered late says nothing. */
+  #uploads = 0
 
   constructor(readonly send: (settings: TonightSettings) => void) {}
 
@@ -39,12 +43,17 @@ export class TonightEdits {
     this.#unsent = null
   }
 
-  /** Store the room's own questions once the ticking settles; a refusal blocks the start. */
+  /** Store the room's own questions once the ticking settles; a failure blocks the start until one works. */
   upload(code: string, session: string, questions: HostQuestion[]): void {
     clearTimeout(this.#questionsTimer)
     this.#questionsTimer = setTimeout(() => {
-      void setRoomQuestions(code, session, questions).catch(
-        (error: unknown) => (this.block = errorMessage(error)),
+      const upload = ++this.#uploads
+      const answered = (error: string | null): void => {
+        if (upload === this.#uploads) this.unsaved = error
+      }
+      setRoomQuestions(code, session, questions).then(
+        () => answered(null),
+        (error: unknown) => answered(errorMessage(error)),
       )
     }, EDIT_SETTLES_MS)
   }

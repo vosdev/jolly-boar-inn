@@ -131,7 +131,9 @@
   const startBlock = $derived(
     rounds === 0
       ? 'Pick at least one round to start.'
-      : (tonight.block ?? (teamGame ? teamsBlockStart($players, $you?.id ?? null) : null)),
+      : (tonight.block ??
+          tonight.unsaved ??
+          (teamGame ? teamsBlockStart($players, $you?.id ?? null) : null)),
   )
   const canStart = $derived(
     isAdmin && $room?.status === 'lobby' && $players.length > 0 && startBlock === null,

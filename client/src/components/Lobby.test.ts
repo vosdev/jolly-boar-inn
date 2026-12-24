@@ -14,6 +14,8 @@ import { clearModesCache } from '../lib/howToPlay'
 import { npcArt } from '../lib/npcs'
 import type { PlayerView, RoomView } from '../lib/protocol'
 import { applyServerMessage, resetRoom } from '../lib/stores'
+import { saveBank } from '../lib/savedQuestions'
+import { rememberCreated, setSession } from '../lib/session'
 import type { RoomSocket } from '../lib/ws'
 import { petsDrawn } from '../test-pets'
 import Lobby from './Lobby.svelte'
@@ -819,6 +821,63 @@ describe('Lobby', () => {
     it('offers the swap to no player', () => {
       lobby([HOST, WOOX], ROOM, WOOX)
       expect(screen.queryByRole('group', { name: 'How to play' })).toBeNull()
+    })
+  })
+
+  describe('the host’s own questions', () => {
+    beforeEach(() => {
+      localStorage.clear()
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      saveBank([
+        {
+          question: {
+            type: 'multiple_choice',
+            payload: { prompt: 'Who hosts?', options: ['Zezima', 'Woox'], answer_index: 0 },
+          },
+          used: false,
+        },
+      ])
+      rememberCreated('ABYSSAL', new Date(Date.now() + 86_400_000).toISOString())
+      setSession('ABYSSAL', 'session')
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+      localStorage.clear()
+    })
+
+    it('start again once an upload works after one that failed', async () => {
+      const answers = [
+        () => Promise.reject(new TypeError('Failed to fetch')),
+        () => Promise.resolve(new Response(null, { status: 204 })),
+      ]
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((input: string) =>
+          input.includes('/questions') ? answers.shift()!() : Promise.resolve(Response.json([])),
+        ),
+      )
+      // Rounds with room for the random event a question of the host's own needs.
+      const modes = ['more_less', 'drop_table'].map((mode) => ({ mode, questions: 30 }))
+      lobby([HOST, WOOX], { ...ROOM, settings: { ...ROOM.settings, modes } })
+      await fireEvent.click(screen.getByRole('tab', { name: /custom questions$/ }))
+      const start = document.querySelector<HTMLButtonElement>('.start')!
+      const tickQuestion = async (): Promise<void> => {
+        await fireEvent.click(
+          screen.getByRole('checkbox', { name: 'Use question 1 in this room', hidden: true }),
+        )
+        await vi.advanceTimersByTimeAsync(400)
+        await tick()
+      }
+
+      await tickQuestion()
+      expect(start.disabled).toBe(true)
+      expect(document.getElementById('start-blocked')?.textContent).toContain('cannot reach')
+
+      await tickQuestion()
+      expect(answers).toHaveLength(0)
+      expect(start.disabled).toBe(false)
     })
   })
 
