@@ -814,7 +814,7 @@ After 10 per address in 10 minutes, any token attempt is 429 until the window fr
   request is memory only, at most 5 a room and 2 an address (409 `requests_full`), and its name is taken like a
   player's. The ticket travels like a session: `.../requests/poll {ticket}` answers `waiting`, or
   `accepted` with a join's `{session, player}`, created only then; 403 `request_denied`; 410
-  `request_gone` once withdrawn (`.../requests/cancel`), unpolled for 10 s, or 5 minutes old.
+  `request_gone` once withdrawn (`.../requests/cancel`), 2 minutes unpolled and not accepted, or 5 minutes old.
   `start_game` drops every request.
 - `public` lists the room on Home (`rooms.public`); with `invite_only` too it is a 422.
   `GET /api/rooms/public` is the one route that shows a stranger rooms they were not given, so it

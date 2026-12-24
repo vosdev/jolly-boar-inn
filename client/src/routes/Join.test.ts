@@ -324,6 +324,34 @@ describe('Asking the host to let you in', () => {
     expect(await askButton()).toBeTruthy()
   })
 
+  it('asks at once when the player comes back to the page', async () => {
+    vi.mocked(api.pollRequest).mockResolvedValue({ status: 'accepted', ...CREDENTIALS })
+    await asked()
+    await fireEvent(document, new Event('visibilitychange'))
+    expect(api.pollRequest).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/r/ABYSSAL'))
+  })
+
+  it('never asks twice at once, or the second would find the ticket spent', async () => {
+    let answer = (_: api.RequestStatus): void => undefined
+    vi.mocked(api.pollRequest).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    await asked()
+    await vi.advanceTimersByTimeAsync(2000)
+    await fireEvent(document, new Event('visibilitychange'))
+    expect(api.pollRequest).toHaveBeenCalledTimes(1)
+    answer({ status: 'waiting' })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(api.pollRequest).toHaveBeenCalledTimes(2)
+  })
+
+  it('withdraws the request when the page is closed, and offers to ask again if it returns', async () => {
+    vi.mocked(api.pollRequest).mockResolvedValue({ status: 'waiting' })
+    await asked()
+    await fireEvent(window, new Event('pagehide'))
+    expect(api.cancelRequest).toHaveBeenCalledWith('ABYSSAL', 'ticket')
+    expect(await askButton()).toBeTruthy()
+  })
+
   it('withdraws the request when the page goes away', async () => {
     vi.mocked(api.pollRequest).mockResolvedValue({ status: 'waiting' })
     const { unmount } = render(Join, { code: 'ABYSSAL', navigate })
