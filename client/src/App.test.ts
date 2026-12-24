@@ -15,6 +15,8 @@ import { LICENSE_URL, REPO_URL, VERSION_LABEL } from './lib/links'
 import { profile } from './lib/profile'
 import type { OpenQuestion, RoomView } from './lib/protocol'
 import { applyServerMessage } from './lib/stores'
+import { setSession } from './lib/session'
+import type { RoomSocketHandlers } from './lib/ws'
 import { stubAnimations } from './test-animate'
 
 vi.mock('./lib/api', async (importOriginal) => {
@@ -22,8 +24,13 @@ vi.mock('./lib/api', async (importOriginal) => {
   return { ...real, getCredits: vi.fn(), getModes: vi.fn(), getRoom: vi.fn(), joinRoom: vi.fn() }
 })
 
+let closeSocket: RoomSocketHandlers['onClosed'] = () => {}
+
 vi.mock('./lib/ws', () => ({
   RoomSocket: class {
+    constructor(_code: string, _session: string, handlers: RoomSocketHandlers) {
+      closeSocket = handlers.onClosed
+    }
     open(): void {}
     close(): void {}
     send(): boolean {
@@ -336,6 +343,17 @@ describe('App', () => {
 
   it('leaves an invite link in the address bar for Join to read', async () => {
     at('/r/ABYSSAL#k=abc')
+    await waitFor(() => expect(api.joinRoom).toHaveBeenCalledOnce())
+    expect(vi.mocked(api.joinRoom).mock.calls[0]![4]).toBe('abc')
+  })
+
+  it('joins by the invite link when the session under that word is an earlier room’s', async () => {
+    setSession('ABYSSAL', 'from-an-earlier-room')
+    at('/r/ABYSSAL#k=abc')
+    await tick()
+    expect(api.joinRoom).not.toHaveBeenCalled()
+
+    closeSocket('bad_session', 'no player in this room has that session')
     await waitFor(() => expect(api.joinRoom).toHaveBeenCalledOnce())
     expect(vi.mocked(api.joinRoom).mock.calls[0]![4]).toBe('abc')
   })

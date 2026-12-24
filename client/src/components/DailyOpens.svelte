@@ -11,8 +11,14 @@
   const clock = localClock(1000)
   const left = $derived(Date.parse(opensAt) - $clock)
 
+  /** Between asks, for a clock ahead of the server's, which opens the daily and refuses until then. */
+  const ASK_EVERY_MS = 10_000
+  let asked = -Infinity
+
   $effect(() => {
-    if (left <= 0) onopen?.()
+    if (left > 0 || $clock - asked < ASK_EVERY_MS) return
+    asked = $clock
+    onopen?.()
   })
 </script>
 
