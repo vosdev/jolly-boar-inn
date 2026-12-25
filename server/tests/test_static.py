@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from xml.etree import ElementTree
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.config import REPO_ROOT, Settings
@@ -119,6 +120,18 @@ def test_a_nul_in_the_path_is_404(settings: Settings, dist: Path) -> None:
     with TestClient(create_app(settings, dist), raise_server_exceptions=False) as client:
         for path in ("/%00", "/assets/index-abc123.js%00", "/r/%00ABYSSAL"):
             assert client.get(path).status_code == 404, path
+
+
+@pytest.mark.parametrize("path", ["/a" * 5000, "/map/" + "a/" * 5000, "/" + "a" * 5000])
+def test_a_long_or_deep_path_is_404_without_a_look_at_the_disk(
+    settings: Settings, dist: Path, monkeypatch: pytest.MonkeyPatch, path: str
+) -> None:
+    """``Path`` handles each part again for every part before it."""
+    with TestClient(create_app(settings, dist)) as client:
+        monkeypatch.setattr(Path, "resolve", lambda *_, **__: pytest.fail("the path was resolved"))
+        response = client.get(path)
+    assert response.status_code == 404
+    assert response.headers["cache-control"] == "no-cache"
 
 
 def test_missing_dist_is_404(settings: Settings, tmp_path: Path) -> None:

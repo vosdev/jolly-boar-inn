@@ -16,11 +16,12 @@ import base64
 import binascii
 import io
 import secrets
+import struct
 from typing import Any
 from uuid import UUID
 
 import asyncpg
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import ExifTags, Image, UnidentifiedImageError
 
 from app.errors import ApiError
 
@@ -41,6 +42,19 @@ PREFIX = "screenshot:"
 # Modes Pillow shrinks smoothly as they are. Any other is converted first, at full size: a
 # palette shrinks by nearest neighbour, and the rest are rare.
 SHRINKS = frozenset({"RGB", "RGBA", "L", "LA"})
+# A camera's block fits: a JPEG segment holds no more. A PNG's may be megabytes of one tag,
+# and Pillow turns each number in it into a Python object.
+MAX_EXIF = 64 * 1024
+# What turns a picture upright, by its EXIF orientation. 1, or anything else, is upright.
+TURNS = {
+    2: Image.Transpose.FLIP_LEFT_RIGHT,
+    3: Image.Transpose.ROTATE_180,
+    4: Image.Transpose.FLIP_TOP_BOTTOM,
+    5: Image.Transpose.TRANSPOSE,
+    6: Image.Transpose.ROTATE_270,
+    7: Image.Transpose.TRANSVERSE,
+    8: Image.Transpose.ROTATE_90,
+}
 # One decode at a time, so concurrent uploads cannot each hold a full-size picture.
 DECODES = asyncio.Semaphore(1)
 
@@ -112,12 +126,32 @@ def _small_upright(opened: Image.Image) -> Image.Image:
         opened.close()
     image.thumbnail((MAX_SIDE, MAX_SIDE), Image.Resampling.LANCZOS)
     # A phone photo stores its rotation in EXIF, which the re-encode drops.
-    ImageOps.exif_transpose(image, in_place=True)
+    turn = TURNS.get(_orientation(image.info.get("exif")))
+    if turn is not None:
+        turned = image.transpose(turn)
+        image.close()
+        image = turned
     if image.mode == target:
         return image.copy() if image is opened else image
     converted = image.convert(target)
     image.close()
     return converted
+
+
+def _orientation(block: object) -> int:
+    """The orientation in an EXIF block, or 1 without one that can be read.
+
+    Not ``ImageOps.exif_transpose``, which also writes the block back without its tag.
+    """
+    if not isinstance(block, bytes) or len(block) > MAX_EXIF:
+        return 1
+    exif = Image.Exif()
+    try:
+        exif.load(block)
+        found = exif.get(ExifTags.Base.Orientation, 1)
+    except KeyError, OSError, SyntaxError, TypeError, ValueError, struct.error:
+        return 1
+    return found if isinstance(found, int) else 1
 
 
 async def prepare(encoded: str) -> tuple[bytes, int, int]:
