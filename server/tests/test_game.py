@@ -138,8 +138,12 @@ def test_the_next_question_opens_when_question_closed_said_it_would(table) -> No
 def test_a_slow_step_between_the_reveal_and_the_next_question_does_not_move_it(
     table, faults
 ) -> None:
-    """The write that moves the room on stalls 0.4 s; the question still opens at ``next_at``."""
-    faults.stall("update rooms set current_index", 0.4)
+    """The write that moves the room on stalls 0.2 s; the question still opens at ``next_at``.
+
+    Well under ``STALL_SECONDS``, past which a late question gets its time back: a busy
+    machine adds to the stall.
+    """
+    faults.stall("update rooms set current_index", 0.2)
     game = table("Zezima", seconds=1, reveal_seconds=1)
     game.start()
     game.opened(0)
