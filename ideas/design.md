@@ -149,7 +149,7 @@ learns the position, which is worth more than variety.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ [sign] The Jolly Boar Inn      [Host ⌄]  [⌥]  [pet Name emblem]  │  56px, sticky
+│ [sign] The Jolly Boar Inn    [Host ⌄] [bond] [pet Name emblem] │  56px, sticky
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -160,10 +160,10 @@ learns the position, which is worth more than variety.
   question now", the reveal's skip (next question, standings, next round or final standings), "Start
   the next round now", "End the round", "End the game"; the last two ask first. Kick, promote and
   Make TV stay on the pets.
-- **Right:** GitHub (`--muted`, the one control not about the game), then one control: the pet,
+- **Right:** *Buy us a bond* with the bond's icon (while `DONATE_URL` in `lib/links.ts` is set), then one control: the pet,
   the name and the current theme's **emblem**. One thumb target, not three. The name is the bar's
   priority: it shows at every width and is the one item that shrinks, ellipsising.
-- **Under 37.5rem** the wordmark and GitHub hide. At 320px the name keeps about 155px.
+- **Under 37.5rem** the wordmark and the bond hide; the bond already under 80rem where the bar's middle has words. At 320px the name keeps about 155px.
 - **Width:** the bar and the footer are as wide as the screen under them: 42rem, or 64rem on Home, Daily,
   Create and Admin; Home's own column is 960px inside it, so the floor and its lights show. In a
   room the bar runs the window's width, and from 1024px its middle says where the night is:
@@ -656,19 +656,17 @@ The theme must be set before first paint, and `script-src 'self'` forbids an inl
 
 **Footer.** A full-width `--panel` band under every screen but a room's, which has it under the
 lobby only, edged like the bar, in the flow and never fixed. Columns, Data under the others on a phone:
-Play, About (What's new, Credits, Discord, GitHub with the licence) and Data (question count, OSRS Wiki,
+Play, About (What's new, Credits, Discord, GitHub with the licence, *Buy us a bond*) and Data (question count, OSRS Wiki,
 GE price date). Under a rule: Jagex's Fan Content Policy line, word for word, then the privacy line. The Credits sheet ranks the named question authors by count, ties sharing a rank, with a way to `/suggest`, and thanks the wiki. The
-AGPL wants a source link reachable from the service, and this is it. GitHub is also a muted icon in
-the bar (§5). Every link opens a new tab, so a room is never
-left.
+AGPL wants a source link reachable from the service, and this is it. Every link opens a new tab, so a room is never left.
 
 **Selfhoster branding.** Four build-time env vars, which compose passes as build args:
 `PUBLIC_SITE_NAME` (default *The Jolly Boar Inn*; also the tab title), `PUBLIC_SITE_LOGO` (an image
 in `branding/`, also the tab icon; missing or unloadable, the bundled sign; a `logo-<theme>` beside it
 overrides it per theme, an `og-card.png` is a shared link's picture, a `hero` and `hero-<theme>` host
 Home and the lobby), `PUBLIC_HERO_NAME` (the hero's name; unset, the site's) and `PUBLIC_DEFAULT_THEME`
-(a theme id for browsers that never chose; unknown, `jolly`). The GitHub link is not configurable:
-a fork's footer should still point upstream.
+(a theme id for browsers that never chose; unknown, `jolly`). The GitHub and bond links are
+not configurable: a fork's should still lead to the original and its maker.
 
 A host cannot pin a room's theme, even as a suggestion: the theme is the one thing purely the
 player's.

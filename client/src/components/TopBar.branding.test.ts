@@ -25,7 +25,7 @@ describe('TopBar, branded', () => {
     render(TopBar, { navigate: vi.fn() })
     expect(screen.getByRole('link', { name: 'The Dancing Donkey, home' })).toBeTruthy()
     expect(document.querySelector('.wordmark')!.textContent!.trim()).toBe('The Dancing Donkey')
-    expect(document.querySelector('header img')!.getAttribute('src')).toBe(
+    expect(document.querySelector('header .home img')!.getAttribute('src')).toBe(
       '/assets/logo-abc123.png',
     )
     expect(document.querySelector('.sign-letter')).toBeNull()
@@ -35,7 +35,7 @@ describe('TopBar, branded', () => {
     const root = document.documentElement
     root.dataset.theme = 'jolly'
     render(TopBar, { navigate: vi.fn() })
-    const sign = () => document.querySelector('header img')!.getAttribute('src')
+    const sign = () => document.querySelector('header .home img')!.getAttribute('src')
     expect(sign()).toBe('/assets/logo-abc123.png')
     root.dataset.theme = 'tzhaar'
     await waitFor(() => expect(sign()).toBe('/assets/logo-tzhaar-def456.png'))
@@ -45,8 +45,8 @@ describe('TopBar, branded', () => {
 
   it('falls back to the bundled sign when the logo does not load', async () => {
     render(TopBar, { navigate: vi.fn() })
-    await fireEvent.error(document.querySelector('header img')!)
-    expect(document.querySelector('header img')).toBeNull()
+    await fireEvent.error(document.querySelector('header .home img')!)
+    expect(document.querySelector('header .home img')).toBeNull()
     expect(document.querySelector('.sign-letter')!.textContent!.trim()).toBe('D')
   })
 })

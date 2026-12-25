@@ -1,5 +1,5 @@
 /**
- * The bar: a sign that goes home, the name with no version, GitHub, and one slot for the
+ * The bar: a sign that goes home, the name with no version, the ask for a bond, and one slot for the
  * menu, a dead placeholder until filled. The stock branding; `TopBar.branding.test.ts` has
  * a selfhoster's.
  */
@@ -8,15 +8,25 @@ import { fireEvent, render, screen } from '@testing-library/svelte'
 import { createRawSnippet } from 'svelte'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { REPO_URL, VERSION_LABEL } from '../lib/links'
+import { VERSION_LABEL } from '../lib/links'
 import TopBar from './TopBar.svelte'
+
+const donate = vi.hoisted(() => ({ url: null as string | null }))
+
+vi.mock('../lib/links', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../lib/links')>()
+  return Object.defineProperty({ ...real }, 'DONATE_URL', { get: () => donate.url })
+})
 
 const navigate = vi.fn()
 
 const slot = (label: string) =>
   createRawSnippet(() => ({ render: () => `<button type="button">${label}</button>` }))
 
-beforeEach(() => navigate.mockClear())
+beforeEach(() => {
+  navigate.mockClear()
+  donate.url = null
+})
 
 /** The right-hand group's controls, left to right, by what they are called. */
 function controls(): string[] {
@@ -41,15 +51,22 @@ describe('TopBar', () => {
     render(TopBar, { navigate })
     expect(document.querySelector('.wordmark')!.textContent!.trim()).toBe('The Jolly Boar Inn')
     expect(document.querySelector('.sign-letter')!.textContent!.trim()).toBe('J')
-    expect(document.querySelector('header img')).toBeNull()
+    expect(document.querySelector('header .home img')).toBeNull()
     expect(document.querySelector('header')!.textContent).not.toContain(VERSION_LABEL)
   })
 
-  it('links to the source on GitHub, in a new tab', () => {
-    render(TopBar, { navigate })
-    const github = screen.getByRole('link', { name: 'Source code on GitHub' })
-    expect(github.getAttribute('href')).toBe(REPO_URL)
-    expect(github.getAttribute('target')).toBe('_blank')
+  it('asks for a bond in a new tab, only while there is somewhere to send it', () => {
+    const { unmount } = render(TopBar, { navigate })
+    expect(screen.queryByRole('link', { name: 'Buy us a bond' })).toBeNull()
+    unmount()
+
+    donate.url = 'https://example.com/bond'
+    render(TopBar, { navigate, menu: slot('menu') })
+    const link = screen.getByRole('link', { name: 'Buy us a bond' })
+    expect(link.getAttribute('href')).toBe('https://example.com/bond')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(link.nextElementSibling!.textContent).toBe('menu')
   })
 
   it('offers a way past the bar to the screen', () => {
@@ -59,16 +76,16 @@ describe('TopBar', () => {
     )
   })
 
-  it('holds GitHub and one control, a placeholder nobody can press', () => {
+  it('holds one control, a placeholder nobody can press', () => {
     render(TopBar, { navigate })
-    expect(controls()).toEqual(['Source code on GitHub', 'You'])
+    expect(controls()).toEqual(['You'])
     expect(document.querySelector('.controls button')).toBeNull()
     expect(screen.getByText('Guest')).toBeTruthy()
   })
 
   it('draws the menu it is given in place of the placeholder', () => {
     render(TopBar, { navigate, menu: slot('menu') })
-    expect(controls()).toEqual(['Source code on GitHub', 'menu'])
+    expect(controls()).toEqual(['menu'])
     expect(screen.queryByText('Guest')).toBeNull()
   })
 
@@ -78,10 +95,10 @@ describe('TopBar', () => {
       menu: slot('You'),
       host: [{ label: 'End the game', run: () => {} }],
     })
-    expect(controls().map((name) => name.trim())).toEqual(['Host', 'Source code on GitHub', 'You'])
+    expect(controls().map((name) => name.trim())).toEqual(['Host', 'You'])
     unmount()
     render(TopBar, { navigate, menu: slot('You') })
-    expect(controls()).toEqual(['Source code on GitHub', 'You'])
+    expect(controls()).toEqual(['You'])
   })
 
   it('names a past game and when it ended in its middle, and only the code for one never kept', () => {

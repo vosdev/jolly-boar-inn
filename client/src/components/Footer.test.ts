@@ -10,7 +10,15 @@ import { pricesAsOf } from '../lib/pricesAsOf.svelte'
 import { questionCounts } from '../lib/questionCounts.svelte'
 import Footer from './Footer.svelte'
 
+const donate = vi.hoisted(() => ({ url: null as string | null }))
+
+vi.mock('../lib/links', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../lib/links')>()
+  return Object.defineProperty({ ...real }, 'DONATE_URL', { get: () => donate.url })
+})
+
 beforeEach(() => {
+  donate.url = null
   localStorage.clear()
   vi.stubGlobal(
     'fetch',
@@ -125,6 +133,20 @@ describe('Footer', () => {
     render(Footer)
     const link = screen.getByRole('link', { name: 'Discord' })
     expect(link.getAttribute('href')).toBe(DISCORD_URL)
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
+  it('asks for a bond under About, in a new tab, only while there is somewhere to send it', () => {
+    const { unmount } = render(Footer)
+    expect(screen.queryByRole('link', { name: 'Buy us a bond' })).toBeNull()
+    unmount()
+
+    donate.url = 'https://example.com/bond'
+    render(Footer)
+    const link = screen.getByRole('link', { name: 'Buy us a bond' })
+    expect(link.closest('nav > div')!.querySelector('h2')!.textContent).toBe('About')
+    expect(link.getAttribute('href')).toBe('https://example.com/bond')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
   })
