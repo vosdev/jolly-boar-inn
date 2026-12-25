@@ -16,6 +16,9 @@ CLIENT_DIST = Path(__file__).resolve().parents[2] / "client" / "dist"
 
 IMMUTABLE = "public, max-age=31536000, immutable"
 NO_CACHE = "no-cache"
+# The longest file served is under a quarter of either, and no client route comes near.
+MAX_PATH = 512
+MAX_PARTS = 16
 # Never a client route, so a missing file here is a 404 rather than the page.
 MEDIA_PATHS = ("assets/", "pictures/", "map/")
 # Emitted by `client/site-branding.ts` for this module alone, never served publicly.
@@ -428,6 +431,9 @@ def mount_client(
         # No real file or client route has one, and it makes ``resolve`` raise.
         if "\0" in path:
             raise HTTPException(status_code=404)
+        # ``Path`` goes over each part again for every part before it, on the event loop.
+        if len(path) > MAX_PATH or path.count("/") > MAX_PARTS:
+            raise HTTPException(status_code=404, headers={"Cache-Control": NO_CACHE})
         candidate = (dist / path).resolve()
         media = path.startswith(MEDIA_PATHS)
         if path and path != SEO_MANIFEST and candidate.is_relative_to(dist) and candidate.is_file():

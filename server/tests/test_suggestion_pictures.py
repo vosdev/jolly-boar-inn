@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image, PngImagePlugin
+from PIL import Image, ImageOps, PngImagePlugin
 
 from app import suggestion_pictures
 from app.config import REPO_ROOT
@@ -180,7 +180,7 @@ def test_a_picture_pillow_fails_on_is_a_bad_picture(
     def fails(*args: Any, **kwargs: Any) -> None:
         raise error("broken chunk")
 
-    monkeypatch.setattr(suggestion_pictures.ImageOps, "exif_transpose", fails)
+    monkeypatch.setattr(Image.Image, "thumbnail", fails)
     with pytest.raises(suggestion_pictures.BadPicture):
         suggestion_pictures.reencode(base64.b64decode(picture()))
 
@@ -212,6 +212,39 @@ def test_a_large_picture_turned_by_its_exif_is_shrunk_and_upright() -> None:
     exif[0x0112] = 6  # rotate 90 degrees to view
     body = base64.b64decode(picture((3840, 2160), "JPEG", exif=exif.tobytes()))
     assert suggestion_pictures.reencode(body)[1:] == (1080, 1920)
+
+
+def test_a_huge_exif_block_is_not_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A tag may hold millions of numbers, and Pillow makes a Python object of each."""
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    exif[0x9286] = b"\0" * suggestion_pictures.MAX_EXIF
+    body = base64.b64decode(picture((800, 450), "PNG", exif=exif.tobytes()))
+    monkeypatch.setattr(Image.Exif, "load", lambda *_: pytest.fail("the block was read"))
+    assert suggestion_pictures.reencode(body)[1:] == (800, 450)
+
+
+def test_a_picture_with_a_broken_exif_block_is_taken_as_it_lies() -> None:
+    body = base64.b64decode(picture((800, 450), "PNG", exif=b"Exif\0\0MM\0*\0\0\0\x08\xff\xff"))
+    assert suggestion_pictures.reencode(body)[1:] == (800, 450)
+
+
+@pytest.mark.parametrize("orientation", range(1, 10))
+def test_every_orientation_is_turned_as_pillow_turns_it(orientation: int) -> None:
+    image = Image.new("RGB", (400, 300), "white")
+    image.paste("black", (0, 0, 200, 60))
+    exif = Image.Exif()
+    exif[0x0112] = orientation
+    out = io.BytesIO()
+    image.save(out, "PNG", exif=exif.tobytes())
+    with Image.open(io.BytesIO(out.getvalue())) as opened:
+        upright = ImageOps.exif_transpose(opened)
+    data = suggestion_pictures.reencode(out.getvalue())[0]
+    with Image.open(io.BytesIO(data)) as stored_as:
+        assert stored_as.size == upright.size
+        width, height = upright.size
+        for at in ((20, 20), (width - 20, 20), (20, height - 20), (width - 20, height - 20)):
+            assert abs(stored_as.getpixel(at)[0] - upright.getpixel(at)[0]) < 40
 
 
 async def test_pictures_are_decoded_one_at_a_time(monkeypatch: pytest.MonkeyPatch) -> None:
