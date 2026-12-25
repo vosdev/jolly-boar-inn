@@ -6,18 +6,16 @@ counts none of them on its own, and takes the browser's word, as it does for the
 """
 
 from fastapi import APIRouter, Request, Response
-from pydantic import BaseModel, ConfigDict
 
 from app import metrics, stats
+from app.body import Body
 from app.http.ratelimit import client_key
 from app.http.rooms import client_host
 
 router = APIRouter(prefix="/api/stats")
 
 
-class JoinFailureReport(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class JoinFailureReport(Body):
     reason: stats.JoinFailure
 
 

@@ -8,8 +8,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Request, Response
 from fastapi.exceptions import RequestValidationError
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, Field, model_validator
 
+from app.body import Body
 from app.errors import ApiError
 from app.http.ratelimit import client_key, room_lookup
 from app.modes import offered
@@ -23,9 +24,7 @@ from app.stats import Arrival, Device, Theme
 router = APIRouter(prefix="/api/rooms")
 
 
-class CreateRoom(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class CreateRoom(Body):
     # The creator is the room's admin, so the name is needed up front. 200 is the outer
     # bound on what is worth reading; ``normalize_name`` holds it to 1-``NAME_MAX``.
     display_name: str = Field(max_length=200)
@@ -57,17 +56,13 @@ class CreateRoom(BaseModel):
         return self
 
 
-class SetQuestions(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class SetQuestions(Body):
     session: str = Field(max_length=200)  # as on ``DeleteRoom``
     # Checked once the session is an admin's in a lobby, so a stranger's bank costs nothing.
     custom_questions: list[dict[str, Any]] = Field(max_length=MAX_QUESTIONS_PER_ROOM)
 
 
-class DeleteRoom(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class DeleteRoom(Body):
     # A session token is 32 random bytes urlsafe-encoded; the bound is only there so an
     # oversized body is refused before it is compared against anything.
     session: str = Field(max_length=200)

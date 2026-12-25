@@ -1105,7 +1105,50 @@ def test_an_ipv6_address_counts_by_its_64(app: FastAPI) -> None:
         assert from_("2001:db8:0:1::1") == 201
 
 
+@pytest.mark.parametrize("route", ["", "/similar", "/try"])
+def test_oversized_content_is_refused_before_it_is_checked(client: TestClient, route: str) -> None:
+    content = deepcopy(MATCHING["content"])
+    content["payload"]["fields"] = [{"icon": f"item {i}"} for i in range(3000)]
+    body = {**MATCHING, "content": content} if route == "" else {"content": content}
+    response = client.post(f"/api/suggestions{route}", json=body)
+    assert response.status_code == 422
+    assert response.json()["code"] == "bad_suggestion"
+    assert response.json()["message"].startswith("$: ")
+    assert len(response.content) < 500
+
+
+@pytest.mark.parametrize("index", [2.0, True])
+def test_an_index_that_is_not_a_whole_number_is_refused(client: TestClient, index: Any) -> None:
+    """JSON Schema counts 2.0 as an integer, and Python cannot index a list with it."""
+    body = deepcopy(ODD)
+    body["content"]["payload"]["answer_index"] = index
+    assert client.post("/api/suggestions", json=body).status_code == 422
+
+
+@pytest.mark.parametrize("name", ["Dragon dagger", "x" * 5000, 7])
+def test_a_named_round_takes_no_picture_item(client: TestClient, name: Any) -> None:
+    body = deepcopy(NPC)
+    assert client.post("/api/suggestions", json=body).status_code == 201
+    body["content"]["picture_item"] = name
+    response = client.post("/api/suggestions", json=body)
+    assert response.status_code == 422
+    assert "picture_item" in response.json()["message"]
+
+
 # --- the operator's queue -------------------------------------------------------------
+
+
+def test_a_stored_suggestion_that_cannot_be_read_does_not_hide_the_others(
+    client: TestClient, db
+) -> None:
+    broken, fine = suggest(client, ODD), suggest(client, EXAMINE)
+    db(
+        "update suggestions set content = jsonb_set(content, '{payload,answer_index}', '2.0')"
+        f" where id = '{broken}'"
+    )
+    listed = {row["id"]: row["matches"] for row in queue(client)["suggestions"]}
+    assert listed.keys() == {broken, fine}
+    assert listed[broken] == []
 
 
 def test_without_a_token_the_queue_routes_are_404s(settings: Settings, dist: Path) -> None:

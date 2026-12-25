@@ -851,7 +851,7 @@ Limits:
   backstop.
 - Limits key on uvicorn's `--proxy-headers` address: from a peer in `FORWARDED_ALLOW_IPS`, the
   rightmost `X-Forwarded-For` entry not in it; else the peer. The first ignored one logs a warning.
-- `/api/*` bodies over 256 KiB get 413, nested over 64 levels 422 `too_deep`. A 422's `detail` drops pydantic's `input` and `ctx`. Writes not declared `application/json` get 415, because a
+- `/api/*` bodies over 256 KiB get 413, nested over 64 levels 422 `too_deep`. A question or suggestion over 10,000 characters or with a list or object over 255 entries is a 422 before the schema reads it. A 422's `detail` drops pydantic's `input` and `ctx`. Writes not declared `application/json` get 415, because a
   cross-site `no-cors` fetch sends an untyped body without a preflight. Bodies over 256 KiB (only
   `/api/suggestions`) are read one per address and four at once; past that 503 `uploads_busy`.
 - uvicorn runs `--host "" --ws-max-size 65536 --limit-concurrency 2500 --ws-per-message-deflate

@@ -33,12 +33,19 @@ SOURCE = "room"
 
 
 def envelopes(raw: Sequence[Any]) -> list[dict[str, Any]]:
-    """Every question as a complete, valid envelope. Raises ``schema.QuestionError``."""
+    """Every question as a complete, valid envelope. Raises ``schema.QuestionError``, for the
+    first questions with ``schema.MAX_ERRORS`` problems between them if there are more."""
     found: list[str] = []
     done: list[dict[str, Any]] = []
     for index, question in enumerate(raw):
+        if len(found) >= schema.MAX_ERRORS:
+            break
         if not isinstance(question, dict):
             found.append(f"custom_questions[{index}]: a question is a JSON object")
+            continue
+        big = text.oversized(question)
+        if big is not None:
+            found.append(f"custom_questions[{index}] $: {big}")
             continue
         filled = {"mode": MODE, "source": SOURCE, "tags": [], **question}
         hashable = not text.errors(filled)

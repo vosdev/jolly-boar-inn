@@ -13,11 +13,13 @@ out for the same reason as ``mode``: the same payload asked by two NPCs is one q
 
 import hashlib
 import json
+from collections.abc import Iterable
 from functools import cache
+from itertools import islice
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator, FormatChecker, ValidationError, validators
 
 from app.modes import MODES
 from app.questions import text
@@ -25,6 +27,20 @@ from app.questions.types import TYPES, map_pin
 from app.random_events import BUILT_UP, RANDOM_EVENTS
 
 SCHEMA_PATH = Path(__file__).resolve().parents[3] / "schema" / "question.schema.json"
+
+# More than anyone fixes in one go, and few enough to send back.
+MAX_ERRORS = 20
+# A message repeats the value it is about, which may be all of what was sent. The longest
+# without one, the types there are, stays whole.
+_MESSAGE_SHOWN = 400
+
+# JSON Schema calls 2.0 an integer, and Python cannot index a list with it.
+_Validator = validators.extend(
+    Draft202012Validator,
+    type_checker=Draft202012Validator.TYPE_CHECKER.redefine(
+        "integer", lambda _, value: isinstance(value, int) and not isinstance(value, bool)
+    ),
+)
 
 
 class QuestionError(ValueError):
@@ -44,7 +60,7 @@ def load_schema() -> dict[str, Any]:
 def _validator() -> Draft202012Validator:
     schema = load_schema()
     Draft202012Validator.check_schema(schema)
-    return Draft202012Validator(schema, format_checker=FormatChecker())
+    return _Validator(schema, format_checker=FormatChecker())
 
 
 def canonical_json(value: Any) -> bytes:
@@ -60,37 +76,50 @@ def content_id(question: dict[str, Any]) -> str:
     return "q_" + hashlib.sha256(material).hexdigest()[:16]
 
 
+def _listed(found: Iterable[ValidationError]) -> list[tuple[str, str]]:
+    """The first ``MAX_ERRORS`` violations by path, each its path and a message kept short."""
+    first = sorted(islice(found, MAX_ERRORS), key=lambda e: e.json_path)
+    return [(error.json_path, _shortened(error.message)) for error in first]
+
+
+def _shortened(message: str) -> str:
+    # What is wrong comes last, after the value.
+    if len(message) <= _MESSAGE_SHOWN:
+        return message
+    half = _MESSAGE_SHOWN // 2
+    return f"{message[:half]}…{message[-half:]}"
+
+
 def schema_errors(question: Any) -> list[str]:
-    """Every JSON Schema violation, as ``<json path>: <message>``."""
-    found = sorted(_validator().iter_errors(question), key=lambda e: e.json_path)
-    return [f"{error.json_path}: {error.message}" for error in found]
+    """The JSON Schema violations, as ``<json path>: <message>``."""
+    return [f"{path}: {message}" for path, message in _listed(_validator().iter_errors(question))]
 
 
 @cache
 def _link_validator() -> Draft202012Validator:
     properties = load_schema()["properties"]
     links = {key: properties[key] for key in ("wiki", "source_url")}
-    return Draft202012Validator({"type": "object", "properties": links})
+    return _Validator({"type": "object", "properties": links})
 
 
 def link_errors(content: dict[str, Any]) -> list[str]:
-    """Every violation of the envelope's ``wiki`` and ``source_url`` rules in ``content``."""
-    found = sorted(_link_validator().iter_errors(content), key=lambda e: e.json_path)
-    return [f"{error.json_path}: {error.message}" for error in found]
+    """The violations of the envelope's ``wiki`` and ``source_url`` rules in ``content``."""
+    found = _listed(_link_validator().iter_errors(content))
+    return [f"{path}: {message}" for path, message in found]
 
 
 @cache
 def _payload_validator(kind: str) -> Draft202012Validator:
     whole = load_schema()
-    return Draft202012Validator(
+    return _Validator(
         {"$defs": whole["$defs"], "$ref": f"#/$defs/{kind}"}, format_checker=FormatChecker()
     )
 
 
 def payload_errors(kind: str, payload: Any) -> list[str]:
-    """Every violation of ``kind``'s payload schema alone, as ``$.payload<path>: <message>``."""
-    found = sorted(_payload_validator(kind).iter_errors(payload), key=lambda e: e.json_path)
-    return [f"$.payload{error.json_path[1:]}: {error.message}" for error in found]
+    """The violations of ``kind``'s payload schema alone, as ``$.payload<path>: <message>``."""
+    found = _listed(_payload_validator(kind).iter_errors(payload))
+    return [f"$.payload{path[1:]}: {message}" for path, message in found]
 
 
 def consistency_errors(question: dict[str, Any]) -> list[str]:
@@ -222,10 +251,14 @@ def event_errors(question: dict[str, Any]) -> list[str]:
 
 
 def errors(question: Any) -> list[str]:
-    """Characters Postgres cannot store, else schema errors, else consistency errors.
+    """Too much of it, else characters Postgres cannot store, else schema errors, else
+    consistency errors.
 
-    The characters come first because ``content_id`` cannot hash a lone surrogate.
+    The characters come before the schema because ``content_id`` cannot hash a lone surrogate.
     """
+    big = text.oversized(question)
+    if big is not None:
+        return [f"$: {big}"]
     return text.errors(question) or schema_errors(question) or consistency_errors(question)
 
 
