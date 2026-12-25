@@ -383,7 +383,7 @@ export function applyServerMessage(message: ServerMessage): void {
       lastError.set(
         message.code === 'not_open'
           ? { ...message, early: refusedEarly(get(question), Date.now() + get(serverOffsetMs)) }
-          : message,
+          : { ...message, lobby: get(room)?.phase === 'idle' },
       )
       if (answerPending && ANSWER_REJECTED.has(message.code)) {
         yourAnswer.set(null)

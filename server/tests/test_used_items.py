@@ -132,9 +132,9 @@ def test_kebab_eaten_on_a_question_left_unanswered_pays_nothing_and_is_gone(
 # --- Ring of Charos (a) -----------------------------------------------------------------
 
 
-def test_charos_pays_double_for_full_credit_and_takes_back_anything_less() -> None:
+def test_charos_doubles_any_score() -> None:
     assert paid(RING_OF_CHAROS, 1.0, 900) == 900
-    assert paid(RING_OF_CHAROS, 0.6, 540) == -540
+    assert paid(RING_OF_CHAROS, 0.6, 540) == 540
     assert paid(RING_OF_CHAROS, 0.0, 0) == 0
 
 
@@ -144,39 +144,42 @@ def test_a_charmed_question_pays_the_wearer_double_and_everyone_else_single(
     game = dealt(table, RING_OF_CHAROS, choice_round)
     zezima, bob, ann, admin = game.players[0], game.players[3], game.players[4], game.admin
     game.opened(1)
-    assert use(game, bob, 1, AFTER[2])["item"] == "ring_of_charos"
+    assert use(game, ann, 1, AFTER[2])["item"] == "ring_of_charos"
     assert use(game, admin, 1, AFTER[2])["item"] == "ring_of_charos"
     for seat in (zezima, bob, ann):
         answer_after(game, seat, 1, game.right(1), AFTER[2])
     answer_after(game, admin, 1, game.wrong(1), AFTER[2])
     closed = close(game)
 
-    assert result(closed, bob.id) == (900, 900, "ring_of_charos")
-    assert result(closed, ann.id) == (900, 0, None)
+    assert result(closed, ann.id) == (900, 900, "ring_of_charos")
+    assert result(closed, bob.id) == (900, 0, None)
     assert result(closed, zezima.id) == (900, 0, None)
     assert result(closed, admin.id) == (0, 0, None)
-    assert wearing(game, "Bob") is None and wearing(game, "Admin") is None
-    assert wearing(game, "Ann") == Worn("ring_of_charos", 1)
+    assert wearing(game, "Ann") is None and wearing(game, "Admin") is None
     assert_memory_matches_db(game, db)
 
 
-def test_a_charmed_partial_answer_pays_0_as_negative_item_points(
+def test_a_charmed_partial_answer_pays_double_too(
     table, choice_round, db, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     game = dealt(table, RING_OF_CHAROS, choice_round)
-    bob = game.players[3]
+    ann = game.players[4]
     game.opened(1)
     monkeypatch.setattr(
         TYPES["multiple_choice"], "grade", lambda payload, subs: {s.player_id: 0.6 for s in subs}
     )
-    use(game, bob, 1, AFTER[2])
-    answer_after(game, bob, 1, game.right(1), AFTER[2])
+    use(game, ann, 1, AFTER[2])
+    answer_after(game, ann, 1, game.right(1), AFTER[2])
+    answer_after(game, game.admin, 1, game.right(1), AFTER[2])
     closed = close(game)
 
-    assert result(closed, bob.id) == (540, -540, "ring_of_charos")
-    assert gained(closed, bob) == 0
+    assert result(closed, ann.id) == (540, 540, "ring_of_charos")
+    # Not charmed, it pays nothing and stays on through the round.
+    assert result(closed, game.admin.id) == (540, 0, None)
+    assert wearing(game, "Admin") == Worn("ring_of_charos", 1)
+    assert gained(closed, ann) == 1080
     rows = db("select points, item_points from answers where item = 'ring_of_charos'")
-    assert [tuple(r) for r in rows] == [(540, -540)]
+    assert [tuple(r) for r in rows] == [(540, 540)]
     assert_memory_matches_db(game, db)
 
 
@@ -184,17 +187,17 @@ def test_charos_charmed_then_left_unanswered_is_gone_and_pays_nothing(
     table, choice_round, db
 ) -> None:
     game = dealt(table, RING_OF_CHAROS, choice_round)
-    bob = game.players[3]
+    ann = game.players[4]
     game.opened(1)
-    use(game, bob, 1, AFTER[2])
+    use(game, ann, 1, AFTER[2])
     closed = close(game)
-    assert bob.id not in closed["results"]
-    assert wearing(game, "Bob") is None and "Bob" not in stored(db)
+    assert ann.id not in closed["results"]
+    assert wearing(game, "Ann") is None and "Ann" not in stored(db)
 
     game.opened(2)
-    assert use(game, bob, 2, AFTER[2])["code"] == "bad_state"
-    answer_after(game, bob, 2, game.right(2), AFTER[2])
-    assert result(close(game), bob.id) == (900, 0, None)
+    assert use(game, ann, 2, AFTER[2])["code"] == "bad_state"
+    answer_after(game, ann, 2, game.right(2), AFTER[2])
+    assert result(close(game), ann.id) == (900, 0, None)
 
 
 # --- Book of Knowledge ------------------------------------------------------------------

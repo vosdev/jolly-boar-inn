@@ -64,7 +64,7 @@ export const HOW_TO_ROWS: HowToRow[] = [
   {
     types: ['closest_number'],
     title: 'Closest number',
-    text: 'Type your guess, then press Submit. Shorthand like 12500, 1600k and 1.8m all work.',
+    text: "Type your guess, then press Submit. Shorthand like 12500, 1600k and 1.8m all work. Speed doesn't count - the closer you are, the more points you score.",
     drawing: 'number',
   },
   {
@@ -82,12 +82,12 @@ export const HOW_TO_ROWS: HowToRow[] = [
   {
     types: ['map_pin', 'picture_pin'],
     title: 'Drop a pin',
-    text: 'Tap where it is on the map or picture, then press Lock in.',
+    text: "Tap where it is on the map or picture, then press Lock in. Speed doesn't count - the closer you are, the more points you score.",
     drawing: 'pin',
   },
 ]
 
-export const SCORING_LINE = 'Faster correct answers score more points.'
+export const SCORING_LINE = 'On most questions, faster correct answers score more points.'
 
 /** Mystery Boxes, before the scoring line wherever a game deals them. */
 export const ITEMS_LINE =
@@ -173,7 +173,7 @@ export const NIGHT_STOPS: readonly NightStop[] = [
     id: 'answer',
     label: 'Answer',
     title: 'Answer the questions',
-    text: 'There are eight question types. Whenever you see a Submit button, make sure to press it before the timer runs out!',
+    text: 'Whenever you see a Submit button, make sure to press it before the timer runs out!',
     drawing: '',
     stamp: { kind: 'x' },
   },

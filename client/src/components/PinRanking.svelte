@@ -1,8 +1,10 @@
 <script lang="ts">
   /**
-   * A map question's results: how many pinned the place, then every pin nearest first with its
-   * pet, distance and points, and last who placed none. `MapPin` draws the same rows on the map.
+   * A map question's results: how many got the place, then who used the Book of Knowledge,
+   * every pin nearest first with its pet, distance and points, and last who placed none.
+   * `MapPin` draws the pins' rows on the map.
    */
+  import { BOOK, itemName } from '../lib/heldItems'
   import { pinRows, type PinTarget } from '../lib/pins'
   import { petOf } from '../lib/pets'
   import type { PlayerResult } from '../lib/protocol'
@@ -29,8 +31,14 @@
   const targets = $derived((reveal.targets ?? []) as PinTarget[])
   const reach = $derived((reveal.reach ?? 1) as number)
   const rows = $derived(pinRows(results, targets, reach))
-  const everyone = $derived(rows.length + unanswered.length)
-  const allIn = $derived(rows.filter((row) => row.inside === targets.length).length)
+  /** A Book of Knowledge answer is fully right but holds no pin, so it has no distance. */
+  const byBook = $derived(
+    Object.entries(results).flatMap(([id, { by_book, points }]) =>
+      by_book ? [{ id, points }] : [],
+    ),
+  )
+  const everyone = $derived(byBook.length + rows.length + unanswered.length)
+  const allIn = $derived(byBook.length + rows.filter((row) => row.inside === targets.length).length)
   const place = $derived(
     targets.length === 1 ? `inside ${targets[0]?.name}` : `got all ${targets.length}`,
   )
@@ -58,20 +66,27 @@
   )
 </script>
 
+{#snippet line(id: string, small: string, points: number)}
+  <li class="pinned" class:you={id === youId}>
+    <span class="pet"><Pet pet={petFor(id)} size={32} label="" /></span>
+    <span class="who">
+      {id === youId ? 'You' : (nameOf(id) ?? '?')}
+      <small>{small}</small>
+    </span>
+    <span class="number">+{count.format(points)}</span>
+  </li>
+{/snippet}
+
 {#if everyone === 0}
   <p class="got">Nobody answered this one.</p>
 {:else}
   <p class="got"><strong class="number">{allIn} of {everyone}</strong> {place}</p>
   <ol class="ranking">
+    {#each byBook as row (row.id)}
+      {@render line(row.id, itemName(BOOK), row.points)}
+    {/each}
     {#each rows as row (row.id)}
-      <li class="pinned" class:you={row.id === youId}>
-        <span class="pet"><Pet pet={petFor(row.id)} size={32} label="" /></span>
-        <span class="who">
-          {row.id === youId ? 'You' : (nameOf(row.id) ?? '?')}
-          <small>{detail(row)}</small>
-        </span>
-        <span class="number">+{count.format(row.points)}</span>
-      </li>
+      {@render line(row.id, detail(row), row.points)}
     {/each}
   </ol>
   {#if missing !== ''}

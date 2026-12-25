@@ -6,6 +6,7 @@ import { SHOWN } from '../components/ModeShowcase.svelte'
 import type { ModePacing } from './api'
 import {
   HOW_TO_ROWS,
+  NIGHT_STOPS,
   allTypes,
   howToPath,
   howToViewOf,
@@ -50,6 +51,23 @@ const SETTINGS: RoomSettings = {
   teams: [],
   items: true,
 }
+
+it('leaves the number of question types out of the last stop', () => {
+  expect(NIGHT_STOPS.at(-1)?.text).not.toMatch(/question types/)
+})
+
+it("says speed doesn't count on every row scored by closeness", () => {
+  for (const type of [
+    'closest_number',
+    'price_is_right',
+    'number_slider',
+    'map_pin',
+    'picture_pin',
+  ]) {
+    for (const row of rowsFor(new Set([type])))
+      expect(row.text, type).toContain("Speed doesn't count")
+  }
+})
 
 const titles = (types: Set<string>): string[] => rowsFor(types).map((row) => row.title)
 

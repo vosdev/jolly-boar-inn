@@ -38,6 +38,23 @@ describe('PinRanking', () => {
     expect(screen.getByText('No pin: DeepBlue')).toBeTruthy()
   })
 
+  it('counts a Book of Knowledge answer as right, first and without a distance', () => {
+    const book = { ...result(0, 0, 900), value: null, correct: true, credit: 1, by_book: true }
+    render(PinRanking, {
+      reveal: { targets: [SARIM], pins: 1, reach: 100 },
+      results: { a: result(2143, 3122, 59), b: book },
+      unanswered: ['c'],
+      nameOf: (id: string) => NAMES[id] ?? null,
+      youId: null,
+    })
+    expect(screen.getByText('1 of 3')).toBeTruthy()
+    const rows = screen.getAllByRole('listitem').map((row) => row.textContent ?? '')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toMatch(/Fisher\s*Book of Knowledge/)
+    expect(rows[0]).toContain('+900')
+    expect(rows[0]).not.toContain('tiles')
+  })
+
   it('counts who got every pin on a several-pin question', () => {
     const towns = [SARIM, { name: 'Rellekka', min_x: 2620, max_x: 2700, min_y: 3620, max_y: 3700 }]
     render(PinRanking, {

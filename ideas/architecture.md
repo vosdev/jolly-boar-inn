@@ -718,7 +718,7 @@ the close. A multiplier's extra is item points.
 | `ring_of_life` | strong | anything | The first answer under 500 gets `500 − points`, then breaks. |
 | `phoenix_necklace` | strong | three questions or more | `settle`: the worst answered question (the earlier of a tie) rises to the others' average base points, rounded half up, if higher. |
 | `kebab` | mild | anything | Used before or after answering: +300 with an answer, nothing without. |
-| `ring_of_charos` | mild | a question other than `more_less` | Used before answering, not on `more_less`: credit 1 pays `points` more, anything less `−points`. |
+| `ring_of_charos` | strong | a question other than `more_less` | As `xp_lamp`. |
 | `book_of_knowledge` | strong | anything | Used before answering: the answer, `value` null and `by_book`, at credit 1 in the tap's band, any type, ungraded; correct for the standings, in neither stats table. |
 | `xp_lamp` | strong | a question other than `more_less` | Used before answering, not on `more_less`: `points` more. |
 | `ring_of_wealth` (3 charges) | mild | a `multiple_choice` of four options or more | `removes`: one wrong option of four, two of five or six, for the wearer alone, seeded by room code, question id and player uuid; a charge at the close of each question it took any off, answered or not; breaks on the last. |

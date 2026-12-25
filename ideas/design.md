@@ -105,7 +105,7 @@ learns the position, which is worth more than variety.
   only their counts.
   The TV keeps its tally under its answers, as a line per wrong group. Then "Items", everywhere: a
   row per item that paid on the close, you first, its icon, wearer, name (a potion as before the
-  dose) and points: a charmed miss as `−540`, a Book answer with the answer's points.
+  dose) and points: a Book answer with the answer's points.
 - Six gems means no question offers more than six options.
 - `pick_all_that_apply` drags the right gems from a tray into a basket, as `ordering` does, nothing
   fading until Submit. Without `picks` the basket grows, unnumbered; with it, that many empty places.
@@ -388,8 +388,8 @@ and a disabled Answered, and its reveal says "Answered by the Book of Knowledge"
   (an error and the link to copy by hand where the clipboard refuses). Under it, for a player, a panel: the
   night's line, a card per round A–Z (its host's chathead, name and question count; a hidden
   round is "A surprise" with a "?"; from 9 rounds the 8th tile is "+N more", a popover of every
-  round that Esc, a click outside or the button closes), "How to play" and "Quicker and correct answers score
-  more." For the host, the dialogue box and scroll share a row, and Tonight's game takes the rest of the room: its title and tabs on
+  round that Esc, a click outside or the button closes), "How to play" and "On most questions, faster correct
+  answers score more points." For the host, the dialogue box and scroll share a row, and Tonight's game takes the rest of the room: its title and tabs on
   one row, Rounds (the hosts beside Pick for me and the running order), House rules (Mystery Boxes
   among them, Off and fixed in a team game) and Random events, sent as they edit, 250 ms after the last change. A host's own question is written in a pop-up, which fills a phone. At the table: the host's Free for all or Teams, then join requests, a team game's gods, the halves,
   the Ready switch, and Start (plain at the threshold, "Start anyway" below it, which asks first; off
@@ -431,8 +431,8 @@ chrome or circle around them), on in `--ok`, in lobby and splash;
 - **How to play:** a row per way of answering: a small drawing of the control and one plain
   sentence, with every Submit named in bold, since players overlooked it. The Lobby's link opens
   them on a sheet: its rounds' types, or all of them when random events, host's questions or
-  hidden rounds could bring any, ending with the Mystery Box line (items on, no teams) and "Quicker
-  and correct answers score more.", as the trail's answering stop does. On Home, Reldo's
+  hidden rounds could bring any, ending with the Mystery Box line (items on, no teams) and "On most
+  questions, faster correct answers score more points.", as the trail's answering stop does. On Home, Reldo's
   How to play and a slide's mode name open `/how-to-play` and `/how-to-play/<mode>`: under the dialogue
   box, which stays, the sheet and panels fade out and the page fades in. The overview (Reldo speaking): Back,
   the three ways to play, each a drawing in theme tokens, the trail, and a tile per playable mode and one
@@ -494,8 +494,7 @@ in display tabular numerals and the box's ink:
 - A timeout is not a wrong answer, and the slot says so. The number is the verdict: `--ok` and
   `--bad` do not reach 4.5:1 on parchment. A random event's card keeps them, on a plaque (#106).
 - An item's points are the chip's second part, its icon, name and points: `+120 | Ring of Life
-  +380`, Phoenix necklace's on the round's last reveal, whichever answer it raised, a charmed miss
-  `−540`. The Book's points are the answer's own, so its chip has no second part. A phone with a
+  +380`, Phoenix necklace's on the round's last reveal, whichever answer it raised. The Book's points are the answer's own, so its chip has no second part. A phone with a
   TV adds it to the plaque.
 - Only what you earned: the total waits for the standings. The slot never explains a number; a
   speed bonus explained mid-reveal is a second thing to read.

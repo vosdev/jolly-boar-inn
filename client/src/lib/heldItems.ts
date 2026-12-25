@@ -57,14 +57,14 @@ const ITEMS: Readonly<Record<string, ItemInfo>> = {
   kebab: {
     name: 'Kebab',
     short: 'Kebab',
-    line: 'Eat it during any question for an extra 300 points.',
+    line: 'Eat it during any question and answer that question for an extra 300 points.',
     icon: 1971,
     use: { button: 'Eat it', after: 'Eaten! +300 points on this question.', beforeAnswer: false },
   },
   ring_of_charos: {
     name: 'Ring of Charos (a)',
     short: 'Charos',
-    line: 'Charm the host before you answer to double your points on this question. Get it wrong and you score 0.',
+    line: 'Charm the host before you answer to double your points on this question.',
     icon: 6465,
     use: {
       button: 'Charm the host',
@@ -155,9 +155,9 @@ export function canUse(
 
 const numbers = new Intl.NumberFormat('en-GB')
 
-/** Points with their sign, a true minus for a ring that took them back: "+300", "−540". */
+/** Points an item added, with their sign: "+300". */
 export function signed(points: number): string {
-  return `${points < 0 ? '\u2212' : '+'}${numbers.format(Math.abs(points))}`
+  return `+${numbers.format(points)}`
 }
 
 /** The item's name where its icon is missing. */
@@ -184,7 +184,6 @@ export interface ItemPoints {
   item: string
   /** The charges it had before this close spent one; null for an item without charges. */
   charges: number | null
-  /** Below 0 for a charmed answer that was not right. */
   points: number
   /** The Book of Knowledge's answer: `points` are the answer's own, already on its chip. */
   byBook?: boolean

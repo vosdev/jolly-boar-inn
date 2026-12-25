@@ -29,9 +29,7 @@
       unscored: 'Not scored for you',
     }[outcomeOf(result, canAnswer)]
     const found =
-      item === null
-        ? ''
-        : `. ${itemName(item.item, item.charges)}, ${signed(item.points)} ${item.points < 0 ? 'taken back' : 'more'}`
+      item === null ? '' : `. ${itemName(item.item, item.charges)}, ${signed(item.points)} more`
     return said + found + (total === null ? '' : `. ${numbers.format(total)} in total.`)
   }
 </script>
