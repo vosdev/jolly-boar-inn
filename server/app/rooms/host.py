@@ -109,5 +109,5 @@ class RoomHost(ABC):
         """The modes this server plays as rounds."""
 
     @abstractmethod
-    def _plan_lobby(self, room: Room) -> None:
+    def _plan_lobby(self, room: Room, rounds: Sequence[str] | None = None) -> None:
         """Work out the numbers a lobby shows from its settings."""

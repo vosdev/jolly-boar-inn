@@ -28,6 +28,11 @@ from app.rooms.teams import God, check_teams
 
 # Seconds between one player's lobby ready changes, and between their profile changes.
 CHANGE_COOLDOWN = 1.0
+# Seconds each ``set_settings`` pays for, and how many one admin may send ahead of that. An
+# edit plans the game anew, on the event loop every room shares. A host's lobby sends one
+# 250 ms after the last change, so only a script gets to wait.
+SETTINGS_GAP = 1 / 3
+SETTINGS_BURST = 15
 # Seconds an ``editing`` flag lasts without being sent again. A tab that froze or lost its
 # socket half-way would otherwise leave "picking a name…" up for the rest of the lobby.
 EDITING_SECONDS = 60.0
@@ -229,8 +234,13 @@ class Lobby(RoomHost):
         ``hide_rounds`` was settled before the doors opened, because rounds already shown
         cannot be hidden again. Too many of the host's questions is the start's to refuse:
         one edit on the way to a good game should not bounce.
+
+        Edits past ``SETTINGS_BURST`` wait their turn rather than bounce, so the room ends up
+        with the last one either way.
         """
         code = code.upper()
+        _require_admin(by)
+        await self._settings_turn(by)
         pool = await self._pool()
         async with self._locked(code):
             room = await self._room(code)
@@ -243,11 +253,12 @@ class Lobby(RoomHost):
                 raise BadValue(_first_problem(exc)) from None
             if new.hide_rounds != room.settings.hide_rounds:
                 raise BadValue("surprise rounds are fixed once the lobby is open")
-            missing = sorted(set(new.mode_ids) - set(self._rounds_offered()))
+            rounds = self._rounds_offered()
+            missing = sorted(set(new.mode_ids) - set(rounds))
             if missing:
                 raise BadValue(f"this server does not offer {', '.join(missing)}")
             try:
-                new.drawn(self._rounds_offered(), self.rng)
+                new.drawn(rounds, self.rng)
             except ValueError as exc:
                 raise BadValue(str(exc)) from None
             stored = RoomSettings.stored(
@@ -260,9 +271,16 @@ class Lobby(RoomHost):
                     "update rooms set settings = $2 where id = $1", room.id, stored.model_dump()
                 )
             room.settings = stored
-            self._plan_lobby(room)
+            self._plan_lobby(room, rounds)
             update = self._room_updated(room)
         self._broadcast(update)
+
+    async def _settings_turn(self, admin: Player) -> None:
+        now = self.clock()
+        ahead = max(admin.settings_paid_at, now - SETTINGS_BURST * SETTINGS_GAP)
+        admin.settings_paid_at = ahead + SETTINGS_GAP
+        if admin.settings_paid_at > now:
+            await asyncio.sleep(admin.settings_paid_at - now)
 
     async def set_questions(
         self, code: str, session: str, questions: Sequence[dict[str, Any]]
@@ -302,9 +320,12 @@ class Lobby(RoomHost):
         modes = offered(self.settings, self.packs, self.pictures)
         return [mode.id for mode in modes if mode.is_round]
 
-    def _plan_lobby(self, room: Room) -> None:
-        """Work out the numbers a lobby shows from its settings as they stand."""
-        room.plan = plan(self.packs, room.settings, self.pictures, self._rounds_offered())
+    def _plan_lobby(self, room: Room, rounds: Sequence[str] | None = None) -> None:
+        """Work out the numbers a lobby shows from its settings as they stand, given the
+        ``rounds`` this server offers if the caller has them."""
+        if rounds is None:
+            rounds = self._rounds_offered()
+        room.plan = plan(self.packs, room.settings, self.pictures, rounds)
         room.total = room.plan.total
 
     async def _store_team(self, target: Player, team: God) -> None:

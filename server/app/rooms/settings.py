@@ -385,6 +385,10 @@ class NewRoomSettings(RoomSettings):
         if isinstance(data, dict) and data.get("surprise_modes") and "modes" in data:
             # The server draws a surprise room's rounds; picked ones would be overwritten.
             raise ValueError("send modes or surprise_modes, not both")
+        modes = data.get("modes") if isinstance(data, dict) else None
+        if isinstance(modes, list) and len(modes) > len(MODES):
+            # Said before the entries are read: the other refusals name every one.
+            raise ValueError(f"{len(modes)} rounds, more than there are modes")
         return data
 
     @model_validator(mode="after")

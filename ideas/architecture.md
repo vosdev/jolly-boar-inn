@@ -384,7 +384,7 @@ what the schema inlines (`Phase`, `ErrorCode`) and renames `Error` to `ProtocolE
 | `set_team` | `team` | all | Lobby of a team game, not while ready or the TV; a god not in the room is `bad_value`. One change a second. |
 | `move_team` | `player_id`, `team` | admin | Lobby of a team game: anyone but the TV, ready or not, connected or not. Their ready stays. |
 | `set_teams` | `teams` | admin | Lobby: the whole list, 2 to 6 gods in order, or `[]` for free for all, else `bad_value`. A dropped team's players go teamless; in a team game they, and everyone if teams just began, go un-ready. |
-| `set_settings` | `settings` | admin | Lobby: the whole game, checked like `POST /api/rooms`, as the host edits it. `teams` and `max_players` stay the room's, and a changed `hide_rounds` is `bad_value`. A plain object on the wire, so a bad one costs no socket. |
+| `set_settings` | `settings` | admin | Lobby: the whole game, checked like `POST /api/rooms`, as the host edits it. `teams` and `max_players` stay the room's, and a changed `hide_rounds` is `bad_value`. Past a burst of 15, an admin's edits wait for three a second. A plain object on the wire, so a bad one costs no socket. |
 | `editing` | `on: bool` | all | Name field focused. Lobby only, else ignored. An `on` within 1 s of a change is ignored; 60 s unsent, a disconnect or `start_game` clears it. |
 | `start_game` | | admin | `lobby → playing`. |
 | `skip` | `phase`, `index` | admin | Ends that phase if the room is still in it, so a double tap ends one. In a daily room its player skips the reveal (Next). |
