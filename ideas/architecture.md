@@ -181,7 +181,7 @@ Create and Home show the unbuilt ones greyed in the roster row their file's `gro
   takes, timed and scored alike; players read "Sort" where a plain one says "Match".
 - Who's That NPC?'s shadows use a strict list, not free text: free text needs an alias list and a
   typo argument per item. Mostly monsters: people look alike in shadow. A render, for lesser-known
-  NPCs, is the whole picture over look-alikes on buttons, its NPC off the list. Guess the Examine dropped its list for buttons: players found it too hard.
+  NPCs, is the whole picture over look-alikes on buttons, its NPC off the list; none has both. Guess the Examine dropped its list for buttons: players found it too hard.
 - Examine lines are hand-picked, not taken from `/mapping`. The wiki's were accurate and not funny.
 - The Price is Right is its own type: a log slider from `min` to `max` (`types/slider.py`,
   `lib/slider.ts`) on a three-figure grid; `value`, the price at two figures, lies strictly inside.

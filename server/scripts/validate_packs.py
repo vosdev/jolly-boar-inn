@@ -10,8 +10,9 @@ item, with a detail picture in ``data/assets.json``.
 
 Then what the app would load but a player or a contributor should not meet: a round's question
 without a difficulty or a link to its proof, one in another round's file, art the manifest
-lacks, an NPC with nothing to ask, and each round's own ``Mode.checks``, such as an anagram that
-does not spell its answer. Every problem names its question by id.
+lacks, an NPC with nothing to ask or with both a render and a shadow, and each round's own
+``Mode.checks``, such as an anagram that does not spell its answer. Every problem names its
+question by id.
 
 Usage (from ``server/``)::
 
@@ -374,6 +375,29 @@ def _examine_pages(packs: Iterable[Pack]) -> list[str]:
     return errors
 
 
+def _rendered_shadows(packs: Iterable[Pack]) -> list[str]:
+    """Renders of an NPC that has a shadow too: one NPC is asked about one way."""
+    asked = [(p, q) for p in packs for q in p.questions if "shows_npc" in _checks(q)]
+    shadows: dict[str, str] = {}
+    for _, question in asked:
+        if question["type"] == "pick_from_list":
+            payload = question["payload"]
+            # By name too: one NPC can have several ids.
+            for key in (payload.get("image", ""), payload["subject"]["name"].lower()):
+                shadows[key] = question["id"]
+    errors = []
+    for pack, question in asked:
+        if question["type"] == "pick_from_list":
+            continue
+        right, _ = _options(question)
+        shadow = shadows.get(question["payload"].get("image", "")) or shadows.get(right.lower())
+        if shadow is not None:
+            errors.append(
+                f"{_label(pack)}: {question['id']} renders {right}, whose shadow is {shadow}"
+            )
+    return errors
+
+
 def _unasked_npcs(packs: Iterable[Pack]) -> list[str]:
     """Names on Who's That NPC?'s list with no shadow: they could only be a wrong pick."""
     asked = [q for pack in packs for q in pack.questions if "shows_npc" in _checks(q)]
@@ -402,7 +426,7 @@ def content_errors(packs: Iterable[Pack], manifest: dict[str, str]) -> list[str]
             errors += [f"{_label(pack)}: {question['id']} {problem}" for problem in found]
         errors += _tier_errors(pack)
     errors += _unnamed_items(packs, manifest) + _repeats(packs) + _examine_pages(packs)
-    return errors + _npc_errors(packs) + _unasked_npcs(packs)
+    return errors + _npc_errors(packs) + _rendered_shadows(packs) + _unasked_npcs(packs)
 
 
 def main(argv: list[str]) -> int:

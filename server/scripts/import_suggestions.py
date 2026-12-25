@@ -18,7 +18,8 @@ the question gets that id, its shadow ``npc:<id>`` and the picture's ``data/asse
 A render question's right option names its NPC the same way: the question gets ``npc:<id>``
 as its ``image`` and the picture's entry, and the list stays as it is. One query to the
 ``infobox_monster`` bucket asks for every NPC in the file, and one to ``infobox_npc`` for those
-it did not find. A shadow's NPC the list already has is skipped.
+it did not find. An NPC is asked about as a shadow or as a render, never both: a shadow of one
+listed or rendered already is skipped, and so is a render of one with a shadow.
 
 A Riddles of the Sphinx question is five clues and its subject's name. A subject not on
 ``data/riddle-subjects.json`` joins it under the next free id. Its picture is its page's first
@@ -409,6 +410,17 @@ def npc_id(content: dict[str, Any], rows: list[dict[str, Any]]) -> tuple[int, st
     )
 
 
+def shown_as(kind: str, number: int, plan: Plan) -> bool:
+    """Whether a Who's That NPC? question of type ``kind`` shows this NPC already."""
+    return any(
+        question["type"] == kind
+        and suggestions.rules(question["mode"]).render
+        and question["payload"].get("image") == f"npc:{number}"
+        for pack in plan.packs.values()
+        for question in pack["questions"]
+    )
+
+
 def named_npc(
     content: dict[str, Any], where: str, rows: list[dict[str, Any]], plan: Plan
 ) -> dict[str, Any] | None:
@@ -424,6 +436,9 @@ def named_npc(
     number, spelled, picture = known
     if any(npc["id"] == number or fold(npc["name"]) == fold(spelled) for npc in plan.npcs):
         plan.skipped.append(f"{where}: {spelled!r} is already in the game")
+        return None
+    if shown_as("multiple_choice", number, plan):
+        plan.skipped.append(f"{where}: {spelled!r} already has a render")
         return None
     plan.npcs.append({"id": number, "name": spelled})
     if not has_target(plan.assets, f"pictures/npc/{number}"):
@@ -441,7 +456,7 @@ def named_npc(
 def rendered_npc(
     content: dict[str, Any], where: str, rows: list[dict[str, Any]], plan: Plan
 ) -> dict[str, Any] | None:
-    """A render question with its NPC's render as its ``image``; ``None`` if refused.
+    """A render question with its NPC's render as its ``image``; ``None`` if refused or skipped.
 
     Adds the NPC's picture to the manifest when it lacks one.
     """
@@ -449,7 +464,10 @@ def rendered_npc(
     if isinstance(known, str):
         plan.refused.append(f"{where}: {suggestions.rendered(content)!r} {known}")
         return None
-    number, _, picture = known
+    number, spelled, picture = known
+    if shown_as("pick_from_list", number, plan):
+        plan.skipped.append(f"{where}: {spelled!r} already has a shadow")
+        return None
     if not has_target(plan.assets, f"pictures/npc/{number}"):
         plan.assets[f"pictures/npc/{number}.png"] = picture
     return {**content, "payload": {**content["payload"], "image": f"npc:{number}"}}
