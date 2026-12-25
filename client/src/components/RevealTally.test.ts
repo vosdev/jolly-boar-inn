@@ -575,7 +575,7 @@ describe('RevealTally items', () => {
     }
   })
 
-  it('lists a Book answer and a charmed miss for everyone', () => {
+  it('lists a Book answer and a charmed answer for everyone', () => {
     const { container } = render(RevealTally, {
       type: 'multiple_choice',
       reveal: { options: ['A', 'B'], answer: 0 },
@@ -585,7 +585,7 @@ describe('RevealTally items', () => {
       showNames: true,
       panel: true,
       items: [
-        { playerId: 'a', item: 'ring_of_charos', charges: null, points: -540 },
+        { playerId: 'a', item: 'ring_of_charos', charges: null, points: 540 },
         { playerId: 'b', item: 'book_of_knowledge', charges: null, points: 800, byBook: true },
       ],
     })
@@ -594,7 +594,7 @@ describe('RevealTally items', () => {
       copy.querySelectorAll('.item-icon').forEach((icon) => icon.remove())
       return copy.textContent?.replace(/\s+/g, ' ').trim()
     })
-    expect(rows).toEqual(['Woox Book of Knowledge +800', 'Zezima Ring of Charos (a) \u2212540'])
+    expect(rows).toEqual(['Woox Book of Knowledge +800', 'Zezima Ring of Charos (a) +540'])
   })
 })
 

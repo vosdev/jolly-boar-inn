@@ -184,12 +184,8 @@ def _kebab(answered: Answered) -> int:
     return KEBAB_POINTS
 
 
-def _charos(answered: Answered) -> int:
-    """Double for full credit; anything less pays nothing, its own points taken back."""
-    return answered.points if answered.credit >= 1.0 else -answered.points
-
-
-def _lamp(answered: Answered) -> int:
+def _doubled(answered: Answered) -> int:
+    """The answer's own points once more, whatever its credit."""
     return answered.points
 
 
@@ -223,9 +219,9 @@ PHOENIX_NECKLACE = Item("phoenix_necklace", "strong", _phoenix_fits, settle=_pho
 KEBAB = Item("kebab", "mild", _anything, use=Use(before_answer=False, pays=_kebab))
 RING_OF_CHAROS = Item(
     "ring_of_charos",
-    "mild",
+    "strong",
     _doubles_fit,
-    use=Use(before_answer=True, refused_on=NOT_DOUBLED, pays=_charos),
+    use=Use(before_answer=True, refused_on=NOT_DOUBLED, pays=_doubled),
 )
 BOOK_OF_KNOWLEDGE = Item(
     "book_of_knowledge", "strong", _anything, use=Use(before_answer=True, answers=True)
@@ -234,7 +230,7 @@ XP_LAMP = Item(
     "xp_lamp",
     "strong",
     _doubles_fit,
-    use=Use(before_answer=True, refused_on=NOT_DOUBLED, pays=_lamp),
+    use=Use(before_answer=True, refused_on=NOT_DOUBLED, pays=_doubled),
 )
 RING_OF_WEALTH = Item("ring_of_wealth", "mild", _wealth_fits, charges=3, removes=_wealth)
 

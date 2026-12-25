@@ -64,11 +64,11 @@ const ITEMS: Readonly<Record<string, ItemInfo>> = {
   ring_of_charos: {
     name: 'Ring of Charos (a)',
     short: 'Charos',
-    line: 'Charm the host before you answer to double your points on this question. Anything less than fully right scores 0.',
+    line: 'Charm the host before you answer to double your points on this question.',
     icon: 6465,
     use: {
       button: 'Charm the host',
-      after: 'Host charmed! Fully right pays double, anything else 0.',
+      after: 'Host charmed! Your points for this question are doubled.',
       beforeAnswer: true,
       refusedOn: ['more_less'],
     },
@@ -155,9 +155,9 @@ export function canUse(
 
 const numbers = new Intl.NumberFormat('en-GB')
 
-/** Points with their sign, a true minus for a ring that took them back: "+300", "−540". */
+/** Points an item added, with their sign: "+300". */
 export function signed(points: number): string {
-  return `${points < 0 ? '\u2212' : '+'}${numbers.format(Math.abs(points))}`
+  return `+${numbers.format(points)}`
 }
 
 /** The item's name where its icon is missing. */
@@ -184,7 +184,6 @@ export interface ItemPoints {
   item: string
   /** The charges it had before this close spent one; null for an item without charges. */
   charges: number | null
-  /** Below 0 for a charmed answer that was not right. */
   points: number
   /** The Book of Knowledge's answer: `points` are the answer's own, already on its chip. */
   byBook?: boolean

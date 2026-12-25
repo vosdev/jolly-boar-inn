@@ -105,7 +105,7 @@ learns the position, which is worth more than variety.
   only their counts.
   The TV keeps its tally under its answers, as a line per wrong group. Then "Items", everywhere: a
   row per item that paid on the close, you first, its icon, wearer, name (a potion as before the
-  dose) and points: a charmed miss as `−540`, a Book answer with the answer's points.
+  dose) and points: a Book answer with the answer's points.
 - Six gems means no question offers more than six options.
 - `pick_all_that_apply` drags the right gems from a tray into a basket, as `ordering` does, nothing
   fading until Submit. Without `picks` the basket grows, unnumbered; with it, that many empty places.
@@ -494,8 +494,7 @@ in display tabular numerals and the box's ink:
 - A timeout is not a wrong answer, and the slot says so. The number is the verdict: `--ok` and
   `--bad` do not reach 4.5:1 on parchment. A random event's card keeps them, on a plaque (#106).
 - An item's points are the chip's second part, its icon, name and points: `+120 | Ring of Life
-  +380`, Phoenix necklace's on the round's last reveal, whichever answer it raised, a charmed miss
-  `−540`. The Book's points are the answer's own, so its chip has no second part. A phone with a
+  +380`, Phoenix necklace's on the round's last reveal, whichever answer it raised. The Book's points are the answer's own, so its chip has no second part. A phone with a
   TV adds it to the plaque.
 - Only what you earned: the total waits for the standings. The slot never explains a number; a
   speed bonus explained mid-reveal is a second thing to read.

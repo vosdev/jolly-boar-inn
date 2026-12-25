@@ -46,8 +46,8 @@ describe('held items', () => {
     expect(heldIcon('phoenix_necklace', null, files)).toBeNull()
   })
 
-  it('says when Charos and the Kebab pay nothing', () => {
-    expect(itemLine('ring_of_charos')).toContain('Anything less than fully right scores 0.')
+  it('says the Kebab needs an answer, and that Charos doubles any score', () => {
+    expect(itemLine('ring_of_charos')).not.toMatch(/scores? 0/)
     expect(itemLine('kebab')).toContain('answer that question')
   })
 
@@ -137,14 +137,13 @@ describe('used items', () => {
     expect(canUse({ id: 'book_of_knowledge', charges: null }, more, false, false)).toBe(true)
   })
 
-  it('lists a charmed miss as taken back and a Book answer with its own points', () => {
+  it('lists a charmed answer and a Book answer with its own points', () => {
     const book: PlayerResult = { ...result(null, 0, 800), value: null, by_book: true }
-    const rows = itemPoints({ a: result('ring_of_charos', -540, 540), b: book }, {}, [])
+    const rows = itemPoints({ a: result('ring_of_charos', 540, 540), b: book }, {}, [])
     expect(rows).toEqual([
-      { playerId: 'a', item: 'ring_of_charos', charges: null, points: -540 },
+      { playerId: 'a', item: 'ring_of_charos', charges: null, points: 540 },
       { playerId: 'b', item: 'book_of_knowledge', charges: null, points: 800, byBook: true },
     ])
-    expect(signed(-540)).toBe('\u2212540')
     expect(signed(1300)).toBe('+1,300')
   })
 })

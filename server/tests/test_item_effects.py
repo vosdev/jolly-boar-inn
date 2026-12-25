@@ -506,7 +506,7 @@ def test_the_items_and_their_tiers() -> None:
         ("ring_of_life", "strong", None),
         ("phoenix_necklace", "strong", None),
         ("kebab", "mild", None),
-        ("ring_of_charos", "mild", None),
+        ("ring_of_charos", "strong", None),
         ("book_of_knowledge", "strong", None),
         ("xp_lamp", "strong", None),
         ("ring_of_wealth", "mild", 3),

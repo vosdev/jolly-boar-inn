@@ -130,27 +130,4 @@ describe('PointsSlot with an item', () => {
     expect(earned(container)?.startsWith('+120')).toBe(true)
     expect(container.querySelector('.sr')?.textContent).toContain('Ring of Life, +380 more')
   })
-
-  it('shows a charmed answer that was not right as taken back', () => {
-    const { container } = render(PointsSlot, {
-      result: {
-        value: 0,
-        correct: false,
-        credit: 0.6,
-        points: 540,
-        item_points: -540,
-        item: 'ring_of_charos',
-        by_book: false,
-      },
-      canAnswer: true,
-      chip: true,
-      item: { playerId: 'a', item: 'ring_of_charos', charges: null, points: -540 },
-    })
-    const part = container.querySelector('.item-part')?.cloneNode(true) as HTMLElement
-    part.querySelectorAll('.item-icon').forEach((icon) => icon.remove())
-    expect(part.textContent?.replace(/\s+/g, ' ').trim()).toBe('Ring of Charos (a) \u2212540')
-    expect(container.querySelector('.sr')?.textContent).toContain(
-      'Ring of Charos (a), \u2212540 taken back',
-    )
-  })
 })
