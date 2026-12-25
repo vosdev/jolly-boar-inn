@@ -4,7 +4,7 @@
    * 56px and sticky:
    *
    *     ┌────────────────────────────────────────────────────────────┐
-   *     │ [sign] The Jolly Boar Inn           [⌥]  [◍ Name ✦] │
+   *     │ [sign] The Jolly Boar Inn          [bond]  [◍ Name ✦]      │
    *     └────────────────────────────────────────────────────────────┘
    *
    * **No room code up here**: a code in this app is a word — `SaradominGodsword`,
@@ -15,12 +15,12 @@
    * middle says "FireCape, finished Sun 25 Oct at 21:14", and on a narrow screen "FireCape,
    * 25 Oct", where the code gives way before the date or the name.
    *
-   * **One slot** after GitHub, for the menu: head, name and theme emblem in one control,
+   * **One slot** at the end, for the menu: head, name and theme emblem in one control,
    * which opens who you are, sound and theme. It falls back to a placeholder that holds
-   * the space the real control takes. GitHub is `--muted`, the one control not about the
-   * game, and it is a link rather than a slot because it is the same on every screen.
+   * the space the real control takes. Before it, the ask for a bond is the one control not
+   * about the game; the way to the source is in the footer.
    *
-   * **The player's name is the bar's priority.** Under 37.5rem the wordmark and GitHub go,
+   * **The player's name is the bar's priority.** Under 37.5rem the wordmark and the bond go,
    * and whatever width is left belongs to the name, which ellipsises rather than
    * disappearing. The sign keeps its size.
    *
@@ -43,9 +43,10 @@
   import type { BarPast, BarWhere } from '../lib/barWhere'
   import { finishedAt, finishedDay } from '../lib/dates'
   import type { HostAction } from '../lib/hostMenu'
-  import { REPO_URL } from '../lib/links'
+  import { DONATE_URL } from '../lib/links'
   import { team as teamNamed, type TeamId } from '../lib/teams'
   import { watchTheme } from '../lib/theme'
+  import BondIcon from './BondIcon.svelte'
   import HostMenu from './HostMenu.svelte'
   import TeamBadge from './TeamBadge.svelte'
   import TeamLogo from './TeamLogo.svelte'
@@ -176,20 +177,12 @@
       {#if host !== null}
         <HostMenu actions={host} />
       {/if}
-      <a
-        class="control github"
-        href={REPO_URL}
-        target="_blank"
-        rel="noopener"
-        aria-label="Source code on GitHub"
-      >
-        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-          <path
-            fill="currentColor"
-            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.06-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
-          />
-        </svg>
-      </a>
+      {#if DONATE_URL !== null}
+        <a class="control bond" href={DONATE_URL} target="_blank" rel="noopener noreferrer">
+          <BondIcon size={24} />
+          Buy us a bond
+        </a>
+      {/if}
       <div class="menu-slot">{@render (menu ?? menuPlaceholder)()}</div>
     </div>
   </div>
@@ -254,8 +247,7 @@
 
   /* The menu's panel opens inside the bar but on its own surface, so only the controls
      themselves take the frame's ink. */
-  .framed .controls :global(.control),
-  .framed .controls .github {
+  .framed .controls :global(.control) {
     color: var(--frame-ink);
     --muted: var(--frame-ink);
   }
@@ -450,8 +442,15 @@
     color: var(--ink);
   }
 
-  .controls .github {
-    color: var(--muted);
+  .controls .bond {
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .controls .bond:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   .controls :global(.control svg) {
@@ -489,10 +488,17 @@
     stroke: currentColor;
   }
 
-  /* The wordmark and GitHub give way under 37.5rem; the sign never does. */
+  /* With words in the bar's middle the name needs the bond's room until the window is wide. */
+  @media (width < 80rem) {
+    .placed .controls .bond {
+      display: none;
+    }
+  }
+
+  /* The wordmark and the bond give way under 37.5rem; the sign never does. */
   @media (max-width: 37.5rem) {
     .wordmark,
-    .controls .github {
+    .controls .bond {
       display: none;
     }
   }

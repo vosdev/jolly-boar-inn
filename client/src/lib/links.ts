@@ -1,13 +1,15 @@
 /**
  * Where the bar, the footer and Home point. None of it is configurable: the AGPL wants a
  * way to the source from the running service, and a fork's links should still lead
- * upstream.
+ * upstream. So does the ask for a bond: whoever hosts it, the same person made it.
  */
 
 export const REPO_URL = 'https://github.com/vosdev/jolly-boar-inn'
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
 export const RELEASES_URL = `${REPO_URL}/releases`
 export const DISCORD_URL = 'https://discord.gg/FrWVe2dSGj'
+/** Where a bond is bought for the inn's maker; null hides the ask in the bar and the footer. */
+export const DONATE_URL: string | null = 'https://ko-fi.com/jollyboarinn'
 export const WIKI_URL = 'https://oldschool.runescape.wiki'
 
 /** Whether `link` is safe to open from a page: a stored link may be anything a player typed. */

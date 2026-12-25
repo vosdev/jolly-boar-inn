@@ -177,13 +177,12 @@ describe('App', () => {
     underOneBar()
   })
 
-  it('fills the bar with GitHub and the one menu control, and nothing else', () => {
+  it('fills the bar with the one menu control, and nothing else', () => {
     at('/')
     const controls = within(bar()).getAllByRole('button')
     expect(controls.map((control) => control.getAttribute('aria-label'))).toEqual([
       'You are Zezima, theme Jolly Boar Inn. Open settings',
     ])
-    expect(within(bar()).getByRole('link', { name: 'Source code on GitHub' })).toBeTruthy()
   })
 
   it('lets the keyboard skip the bar to the screen', () => {
@@ -318,12 +317,9 @@ describe('App', () => {
     expect(bar().querySelector('.where')?.textContent?.trim()).toBe('Lobby')
   })
 
-  it('links to the source from the bar and the footer, and to the licence and the release', () => {
+  it('links to the source and the licence from the footer', () => {
     at('/')
     const footer = within(document.querySelector('footer')!)
-    expect(
-      within(bar()).getByRole('link', { name: 'Source code on GitHub' }).getAttribute('href'),
-    ).toBe(REPO_URL)
     expect(footer.getByRole('link', { name: 'Source on GitHub' }).getAttribute('href')).toBe(
       REPO_URL,
     )

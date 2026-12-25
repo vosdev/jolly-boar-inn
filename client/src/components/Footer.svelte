@@ -2,7 +2,7 @@
   /**
    * A quiet band under every screen, the top bar's twin: links into the public pages, which
    * crawlers follow too, about the inn (what's new, the credits, Discord, the source and its
-   * licence), and where the data comes from and how much there is. Under them Jagex's Fan
+   * licence, a bond for its maker), and where the data comes from and how much there is. Under them Jagex's Fan
    * Content Policy notice, whose wording is Jagex's own, and what is and is not collected.
    *
    * It sits in the page's flow, never fixed, so on a long screen it is below the last
@@ -10,12 +10,20 @@
    */
   import { tick } from 'svelte'
 
+  import BondIcon from './BondIcon.svelte'
   import Credits from './Credits.svelte'
   import Icon from './Icon.svelte'
   import QuestionCounts from './QuestionCounts.svelte'
   import { asOfDate } from '../lib/dates'
   import { faroUrl } from '../lib/faro'
-  import { DISCORD_URL, LICENSE_URL, REPO_URL, VERSION_LABEL, WIKI_URL } from '../lib/links'
+  import {
+    DISCORD_URL,
+    DONATE_URL,
+    LICENSE_URL,
+    REPO_URL,
+    VERSION_LABEL,
+    WIKI_URL,
+  } from '../lib/links'
   import { HOW_TO_PATH } from '../lib/seo'
   import { loadPricesAsOf, newestAsOf, pricesAsOf } from '../lib/pricesAsOf.svelte'
   import {
@@ -111,12 +119,20 @@
           </li>
           <li><a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">Discord</a></li>
           <li>
-            <a class="repo" href={REPO_URL} target="_blank" rel="noopener">
+            <a class="marked" href={REPO_URL} target="_blank" rel="noopener">
               <Icon name="github" />
               Source on GitHub
             </a>
             (<a href={LICENSE_URL} target="_blank" rel="noopener">AGPL-3.0</a>)
           </li>
+          {#if DONATE_URL !== null}
+            <li>
+              <a class="marked bond" href={DONATE_URL} target="_blank" rel="noopener noreferrer">
+                <BondIcon size={16} />
+                Buy us a bond
+              </a>
+            </li>
+          {/if}
         </ul>
       </div>
       <div class="data">
@@ -240,11 +256,16 @@
     cursor: pointer;
   }
 
-  .repo {
+  .marked {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     vertical-align: top;
+  }
+
+  .bond {
+    color: var(--ink);
+    font-weight: 600;
   }
 
   /* A phone puts Data under the other two, and spaces the links for a thumb. */
