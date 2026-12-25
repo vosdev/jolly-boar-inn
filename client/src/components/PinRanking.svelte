@@ -1,7 +1,8 @@
 <script lang="ts">
   /**
-   * A map question's results: how many pinned the place, then who used the Book of
-   * Knowledge, every pin nearest first with its pet, distance and points, and who placed none. `MapPin` draws the same rows on the map.
+   * A map question's results: how many got the place, then who used the Book of Knowledge,
+   * every pin nearest first with its pet, distance and points, and last who placed none.
+   * `MapPin` draws the pins' rows on the map.
    */
   import { BOOK, itemName } from '../lib/heldItems'
   import { pinRows, type PinTarget } from '../lib/pins'
