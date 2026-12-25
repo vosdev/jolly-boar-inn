@@ -9,9 +9,9 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict
 
 from app import roster_edits
+from app.body import Body
 from app.http.admin import require_token
 
 admin_router = APIRouter(prefix="/api/admin/roster", dependencies=[Depends(require_token)])
@@ -25,9 +25,7 @@ def items() -> dict[str, Any]:
     return {"items": roster_edits.roster()}
 
 
-class Rename(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Rename(Body):
     # Held to an item name's rules by ``roster_edits``; this only bounds what is read.
     name: str
 

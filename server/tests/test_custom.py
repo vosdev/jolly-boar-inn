@@ -143,3 +143,40 @@ def test_a_host_may_write_a_bins_matching() -> None:
     }
     (envelope,) = custom.envelopes([sorting])
     assert envelope["payload"] == sorting["payload"]
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"tags": ["a", *range(3000)]},
+        {"payload": {"prompt": "x" * 20_000, "answer": 1}},
+        {"payload": {str(i): i for i in range(3000)}},
+    ],
+    ids=["a-long-list", "a-long-string", "many-keys"],
+)
+def test_an_oversized_question_is_refused_before_the_schema_reads_it(
+    monkeypatch: pytest.MonkeyPatch, extra: dict[str, object]
+) -> None:
+    """``uniqueItems`` compares every pair of a mixed list, which would hold up every room."""
+
+    def unread(question: object) -> list[str]:
+        raise AssertionError("the schema read an oversized question")
+
+    monkeypatch.setattr(schema, "schema_errors", unread)
+    with pytest.raises(schema.QuestionError) as info:
+        custom.envelopes([{**WRITTEN, **extra}])
+    (error,) = info.value.errors
+    assert error.startswith("custom_questions[0] $: ") and len(error) < 200
+
+
+def test_a_refusal_neither_echoes_a_long_value_nor_lists_every_problem() -> None:
+    long = {**WRITTEN, "payload": {"prompt": ["z" * 5000], "answer": 1}}
+    many = {**WRITTEN, "type": "multiple_choice", "payload": {"options": [1] * 200}}
+    for question in (long, many):
+        with pytest.raises(schema.QuestionError) as info:
+            custom.envelopes([question])
+        assert 0 < len(info.value.errors) <= schema.MAX_ERRORS
+        with pytest.raises(schema.QuestionError) as info:
+            custom.envelopes([question] * 100)
+        assert len(info.value.errors) < 2 * schema.MAX_ERRORS
+        assert all(len(error) < 600 for error in info.value.errors)

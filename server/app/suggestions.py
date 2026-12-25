@@ -33,6 +33,7 @@ server stores goes back out only to the operator, and the client draws it as tex
 
 import asyncio
 import base64
+import logging
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Literal
 from uuid import UUID
@@ -50,6 +51,8 @@ from app.questions.submission import Submission
 from app.questions.types import TYPES, map_pin, scoring_of
 from app.questions.types.scoring import Scoring
 from app.rooms import scoring
+
+log = logging.getLogger(__name__)
 
 Kind = Literal["question", "item"]
 Status = Literal["pending", "approved", "rejected", "imported"]
@@ -183,8 +186,10 @@ def _question_errors(content: dict[str, Any], sourced: bool) -> list[str]:
     if not isinstance(content["payload"], dict) or not all(isinstance(url, str) for url in links):
         return ["$.payload: an object, and $.wiki and $.source_url: links"]
     # Named rounds and unplaced questions return before the envelope schema runs, and the
-    # operator's queue renders these as links.
+    # operator's queue renders these as links and the item's name.
     found = schema.link_errors(content)
+    if not found and "picture_item" in content:
+        found = _picture_item_errors(mode, content["picture_item"])
     if found:
         return found
     if held.named is not None and content["type"] == "pick_from_list":
@@ -202,10 +207,6 @@ def _question_errors(content: dict[str, Any], sourced: bool) -> list[str]:
     )
     if found:
         return found
-    if "picture_item" in content:
-        found = _picture_item_errors(mode, content["picture_item"])
-        if found:
-            return found
     content = {**content, "payload": _with_icons(content, _stand_ins(content))}
     if mode is None:
         found = schema.payload_errors(content["type"], content["payload"])
@@ -275,8 +276,8 @@ def _stand_ins(content: dict[str, Any]) -> dict[str, str]:
     # The ids are the import's to find, so any will do to hold the fields to the schema, as
     # long as one item named twice has one id.
     names = field_icons(content)
-    folded = sorted({vocab.fold(name.strip()) for name in names})
-    return {name: f"item:{folded.index(vocab.fold(name.strip()))}" for name in names}
+    ids: dict[str, int] = {}
+    return {name: f"item:{ids.setdefault(vocab.fold(name.strip()), len(ids))}" for name in names}
 
 
 def with_pictured_fields(content: dict[str, Any], assets: Mapping[str, str]) -> dict[str, Any]:
@@ -390,6 +391,9 @@ def errors(kind: str, content: Any, sourced: bool = True) -> list[str]:
     """
     if not isinstance(content, dict):
         return ["$: a suggestion is a JSON object"]
+    big = text.oversized(content)
+    if big is not None:
+        return [f"$: {big}"]
     found = text.errors(content)
     if found:
         return found
@@ -577,9 +581,11 @@ def _matches(
     candidates += [
         ((other["id"], other["content"]), features[other["id"]])
         for other in queued
-        if other["id"] != row["id"]
+        if other["id"] != row["id"] and other["id"] in features
     ]
-    own = features.get(row["id"]) or similar.features(row["content"])
+    own = features.get(row["id"]) or _readable(row)
+    if own is None:
+        return []
     return [
         {"score": score, "suggestion": suggestion, "question": question}
         for score, (suggestion, question) in similar.best(own, candidates)
@@ -699,11 +705,21 @@ async def listing(pool: asyncpg.Pool, status: Status, packs: list[Pack]) -> dict
     return {"suggestions": listed, "counts": totals}
 
 
+def _readable(row: asyncpg.Record) -> similar.Features | None:
+    """A stored question's features, or ``None`` for one older rules let in malformed: it is
+    listed without matches, so the operator can still reject it."""
+    try:
+        return similar.features(row["content"])
+    except AttributeError, IndexError, KeyError, TypeError, ValueError:
+        log.warning("suggestion %s cannot be compared", row["id"], exc_info=True)
+        return None
+
+
 def _listed(
     rows: list[asyncpg.Record], queued: list[asyncpg.Record], packs: list[Pack]
 ) -> list[dict[str, Any]]:
     """``listing``'s suggestions, each question with its matches."""
-    features = {row["id"]: similar.features(row["content"]) for row in queued}
+    features = {row["id"]: found for row in queued if (found := _readable(row)) is not None}
     candidates = _pack_candidates(packs)
     return [
         view(row)

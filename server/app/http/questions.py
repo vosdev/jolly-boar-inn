@@ -13,9 +13,10 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from app import question_edits, question_stats, reports
+from app.body import Body
 from app.http.admin import require_token
 from app.modes import SUGGESTIBLE, entry
 from app.questions.packs import mode_questions
@@ -85,9 +86,7 @@ async def stats(request: Request, mode: str | None = None) -> dict[str, Any]:
     return {"questions": await question_stats.listing(pool, request.app.state.packs, modes)}
 
 
-class Edit(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Edit(Body):
     payload: dict[str, Any]
     difficulty: str | None = None
     wiki: str | None = None

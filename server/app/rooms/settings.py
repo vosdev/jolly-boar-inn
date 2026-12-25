@@ -65,6 +65,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.body import few_keys
 from app.modes import MODES, questions_bounds
 from app.questions.types.timing import Pace
 from app.rooms.teams import God, check_teams
@@ -94,9 +95,14 @@ def _stored(info: ValidationInfo) -> bool:
 
 
 def _known_keys(model: type[BaseModel], data: Any, info: ValidationInfo, *legacy: str) -> Any:
-    """``data`` without the keys ``model`` does not have, when it is being read back."""
-    if not _stored(info) or not isinstance(data, dict):
+    """``data`` without the keys ``model`` does not have, when it is being read back.
+
+    From a host, a few are pydantic's to name and a flood is one error, not one each.
+    """
+    if not isinstance(data, dict):
         return data
+    if not _stored(info):
+        return few_keys(model, data)
     return {k: v for k, v in data.items() if k in model.model_fields or k in legacy}
 
 
@@ -163,7 +169,7 @@ class RoomSettings(BaseModel):
 
     model_config = ConfigDict(extra="forbid", use_attribute_docstrings=True)
 
-    modes: list[ModeSettings] = Field(default_factory=default_modes)
+    modes: list[ModeSettings] = Field(default_factory=default_modes, fail_fast=True)
     """One round each, in this order unless ``mode_order`` says to shuffle them."""
     mode_order: Literal["listed", "random"] = "listed"
     """``"listed"``: the rounds play in the order the host arranged them, which is the order
@@ -213,7 +219,7 @@ class RoomSettings(BaseModel):
     """``None`` means "the server's MAX_PLAYERS_PER_ROOM"; ``RoomManager.create`` resolves it,
     so a stored room always has a number here.
     """
-    teams: list[God] = Field(default_factory=list)
+    teams: list[God] = Field(default_factory=list, fail_fast=True)
     """The gods of a team game, in ``GODS`` order; ``[]`` is a game without teams, as is a room
     stored before teams existed.
     """

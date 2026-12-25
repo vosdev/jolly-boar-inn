@@ -20,6 +20,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 from starlette.testclient import WebSocketTestSession
 from starlette.websockets import WebSocketDisconnect
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
@@ -34,6 +35,7 @@ from app.http.ratelimit import (
     RateLimiter,
     client_key,
 )
+from app.http.rooms import CreateRoom
 from app.main import create_app
 from app.questions.types import TYPES
 from app.ws import handler as ws_handler
@@ -582,6 +584,36 @@ def test_a_422_does_not_echo_what_was_sent(client: TestClient) -> None:
         for error in response.json()["detail"]:
             assert {"type", "loc", "msg"} <= error.keys()
             assert not {"input", "ctx"} & error.keys()
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"display_name": "Zezima", "returning": False, **{f"k{i}": 0 for i in range(3000)}},
+        {"display_name": "Zezima", "returning": False, "custom_questions": [0] * 3000},
+        {
+            "display_name": "Zezima",
+            "returning": False,
+            "settings": {f"k{i}": 0 for i in range(3000)},
+        },
+        {"display_name": "Zezima", "returning": False, "settings": {"modes": [0] * 3000}},
+        {"display_name": "Zezima", "returning": False, "settings": {"teams": [0] * 3000}},
+        {
+            "display_name": "Zezima",
+            "returning": False,
+            "settings": {"modes": [{"mode": "more_less", **{f"k{i}": 0 for i in range(3000)}}]},
+        },
+    ],
+    ids=["keys", "questions", "settings", "modes", "teams", "a-mode"],
+)
+def test_a_body_wrong_in_thousands_of_places_is_refused_for_the_first(
+    client: TestClient, body: dict[str, Any]
+) -> None:
+    """Pydantic builds an error for each, and all of them would be held at once."""
+    with pytest.raises(ValidationError) as info:
+        CreateRoom.model_validate(body)
+    assert info.value.error_count() < 5
+    assert client.post("/api/rooms", json=body).status_code == 422
 
 
 def _upload_scope(host: str, declared: int | None) -> dict[str, Any]:

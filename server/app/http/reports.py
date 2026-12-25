@@ -10,9 +10,10 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from app import reports
+from app.body import Body
 from app.http.admin import require_token
 from app.http.ratelimit import client_key
 
@@ -20,9 +21,7 @@ router = APIRouter(prefix="/api/reports")
 admin_router = APIRouter(prefix="/api/admin/reports", dependencies=[Depends(require_token)])
 
 
-class Report(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Report(Body):
     mode: str = Field(max_length=64)
     question: str | None = Field(default=None, max_length=64)
     item: int | None = Field(default=None, strict=True)
@@ -30,9 +29,7 @@ class Report(BaseModel):
     text: str = Field(max_length=4 * reports.TEXT_MAX)
 
 
-class StatusChange(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class StatusChange(Body):
     status: reports.Status
 
 

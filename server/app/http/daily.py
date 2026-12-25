@@ -6,8 +6,9 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
+from app.body import Body
 from app.daily import day_of, next_opens, number_of, opens_at
 from app.errors import ApiError
 from app.http.ratelimit import client_key
@@ -17,9 +18,7 @@ from app.rooms.daily_room import DailyNotOpen, DailyPlayed, DailyResult
 router = APIRouter(prefix="/api/daily")
 
 
-class StartDaily(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class StartDaily(Body):
     # The browser's own random token, kept across days: one attempt per token per day.
     token: str = Field(min_length=16, max_length=200, strict=True)
     # As on ``CreateRoom``: the profile's name, or one the browser made up.
@@ -27,9 +26,7 @@ class StartDaily(BaseModel):
     avatar: str | None = Field(default=None, max_length=64, strict=True)
 
 
-class ResultOf(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class ResultOf(Body):
     token: str = Field(min_length=16, max_length=200, strict=True)
     # The attempt's own day, which is yesterday for one that ran past the rollover.
     day: date

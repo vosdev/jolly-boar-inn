@@ -21,9 +21,10 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from app import suggestion_pictures, suggestions
+from app.body import Body
 from app.http.admin import is_operator, require_token
 from app.http.ratelimit import client_key
 from app.rooms.models import normalize_name
@@ -32,9 +33,7 @@ router = APIRouter(prefix="/api/suggestions")
 admin_router = APIRouter(prefix="/api/admin/suggestions", dependencies=[Depends(require_token)])
 
 
-class Suggestion(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Suggestion(Body):
     kind: suggestions.Kind
     content: dict[str, Any]
     # ``normalize_name`` holds it to 1-``NAME_MAX``; this only bounds what is read.
@@ -74,9 +73,7 @@ async def suggest(body: Suggestion, request: Request) -> dict[str, Any]:
     return {"id": suggestion}
 
 
-class Draft(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Draft(Body):
     content: dict[str, Any]
 
 
@@ -91,9 +88,7 @@ async def similar(body: Draft, request: Request) -> dict[str, Any]:
     return {"matches": suggestions.similar_in_packs(request.app.state.packs, content)}
 
 
-class Try(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Try(Body):
     content: dict[str, Any]
     value: Any = None
 
@@ -109,23 +104,17 @@ async def try_question(body: Try, request: Request) -> dict[str, Any]:
     return suggestions.trial(content, body.value)
 
 
-class Edit(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Edit(Body):
     content: dict[str, Any]
     credit: str = Field(max_length=200)
     credit_shown: bool = Field(strict=True)
 
 
-class StatusChange(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class StatusChange(Body):
     status: Literal["pending", "approved", "rejected"]
 
 
-class ExportRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class ExportRequest(Body):
     status: Literal["approved", "imported"]
 
 

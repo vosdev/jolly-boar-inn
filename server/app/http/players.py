@@ -7,8 +7,9 @@ from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
+from app.body import Body
 from app.http.ratelimit import client_key, room_lookup
 from app.http.rooms import client_host, manager
 from app.stats import Arrival, Device, Route, Theme
@@ -16,9 +17,7 @@ from app.stats import Arrival, Device, Route, Theme
 router = APIRouter(prefix="/api/rooms")
 
 
-class Join(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Join(Body):
     display_name: str = Field(max_length=200)
     avatar: str | None = Field(default=None, max_length=64, strict=True)  # as on ``CreateRoom``
     returning: bool = Field(strict=True)  # as on ``CreateRoom``
@@ -34,9 +33,7 @@ class Join(BaseModel):
         return Arrival(theme=self.theme, device=self.device, via=self.via)
 
 
-class AskToJoin(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class AskToJoin(Body):
     display_name: str = Field(max_length=200)
     avatar: str | None = Field(default=None, max_length=64, strict=True)
     returning: bool = Field(strict=True)
@@ -49,9 +46,7 @@ class AskToJoin(BaseModel):
         return Arrival(theme=self.theme, device=self.device, via=self.via)
 
 
-class Ticket(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Ticket(Body):
     ticket: str = Field(max_length=200)  # as a session is bounded on ``DeleteRoom``
 
 
