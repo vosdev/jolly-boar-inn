@@ -1,10 +1,13 @@
 """Configuring the game in the lobby: empty rooms, ``set_settings``, the host's questions and
 selection at the start. ``test_rooms.py`` covers what creating a room checks."""
 
+import time
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
+from app.rooms import lobby as lobby_module
 from tests.rooms_api import begin, create, held, hello, join
 
 ROUND = [{"mode": "more_less", "questions": 5}]
@@ -84,6 +87,38 @@ def test_bad_settings_are_refused_and_the_socket_stays(
         assert set_settings(ws, standings_seconds=31)["code"] == "bad_value"
         assert set_settings(ws, bogus=1)["code"] == "bad_value"
         assert set_settings(ws, modes=ROUND)["t"] == "room_updated"
+
+
+def test_more_rounds_than_there_are_modes_is_refused_without_listing_them(
+    lobby: dict[str, Any], client: TestClient
+) -> None:
+    with client.websocket_connect(f"/ws/{lobby['code']}") as ws:
+        hello(ws, lobby["admin"]["session"])
+        for flood in ([{"mode": f"m{i}"} for i in range(2000)], [{"mode": 1}] * 2000):
+            refusal = set_settings(ws, modes=flood)
+            assert refusal["code"] == "bad_value"
+            assert len(refusal["message"]) < 200
+
+
+def test_a_flood_of_edits_is_slowed_down_and_none_is_lost(
+    lobby: dict[str, Any], client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each one plans the game anew on the event loop that runs every room."""
+    monkeypatch.setattr(lobby_module, "SETTINGS_BURST", 2)
+    monkeypatch.setattr(lobby_module, "SETTINGS_GAP", 0.1)
+    with client.websocket_connect(f"/ws/{lobby['code']}") as ws:
+        hello(ws, lobby["admin"]["session"])
+        started = time.monotonic()
+        for seconds in range(5):
+            ws.send_json({"t": "set_settings", "settings": {"standings_seconds": seconds}})
+        kept = []
+        while len(kept) < 5:
+            frame = ws.receive_json()
+            assert frame["t"] != "error", frame
+            if frame["t"] == "room_updated":
+                kept.append(frame["room"]["settings"]["standings_seconds"])
+        assert kept == [0, 1, 2, 3, 4]
+        assert time.monotonic() - started >= 0.25
 
 
 def test_surprise_rounds_cannot_change_once_the_doors_are_open(client: TestClient) -> None:

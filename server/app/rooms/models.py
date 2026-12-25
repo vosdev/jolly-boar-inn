@@ -111,6 +111,9 @@ class Player:
     ready_changed_at: float = field(default=-math.inf, repr=False)
     profile_changed_at: float = field(default=-math.inf, repr=False)
     team_changed_at: float = field(default=-math.inf, repr=False)
+    # When this admin's settings edits so far are paid for, on the same clock
+    # (``SETTINGS_GAP`` in ``rooms/lobby.py``).
+    settings_paid_at: float = field(default=-math.inf, repr=False)
     # Has the name field focused in the lobby. In memory only, like ``ready``, and advice only:
     # it holds up neither the ready check nor Start.
     editing: bool = False
