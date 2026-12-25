@@ -12,6 +12,9 @@ export const mode: Mode = {
   greeting: 'I came all the way from Sophanem. Answer my riddles, if you can.',
   blurb:
     'I’ll describe someone or something from Gielinor in five clues, starting vague. Pick the answer from the list as soon as you know it.',
+  // Steps pay in a team game too, so naming it from fewer clues is worth more there.
+  teams:
+    'Unlike most rounds in a team game, answering on an earlier clue still scores more points here.',
   ask: [
     'Hear my riddle, traveller. What do I describe?',
     'Who or what am I? Listen closely.',
@@ -48,8 +51,8 @@ export const mode: Mode = {
       'You did not wait for a second clue.',
     ],
     later: [
-      'You heard every clue first. A careful mind.',
-      'Every clue, then an answer. Better sure than sorry.',
+      'You let me speak a little longer. Wise.',
+      'A few clues, then an answer. Better sure than sorry.',
       'You took your time. The riddle was long, after all.',
     ],
   },

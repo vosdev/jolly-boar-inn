@@ -57,18 +57,18 @@ const ITEMS: Readonly<Record<string, ItemInfo>> = {
   kebab: {
     name: 'Kebab',
     short: 'Kebab',
-    line: 'Eat it during any question for an extra 300 points.',
+    line: 'Eat it during any question and answer that question for an extra 300 points.',
     icon: 1971,
     use: { button: 'Eat it', after: 'Eaten! +300 points on this question.', beforeAnswer: false },
   },
   ring_of_charos: {
     name: 'Ring of Charos (a)',
     short: 'Charos',
-    line: 'Charm the host before you answer to double your points on this question. Get it wrong and you score 0.',
+    line: 'Charm the host before you answer to double your points on this question. Anything less than fully right scores 0.',
     icon: 6465,
     use: {
       button: 'Charm the host',
-      after: 'Host charmed! Your points for this question are doubled.',
+      after: 'Host charmed! Fully right pays double, anything else 0.',
       beforeAnswer: true,
       refusedOn: ['more_less'],
     },

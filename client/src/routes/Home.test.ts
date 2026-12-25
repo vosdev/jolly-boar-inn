@@ -139,7 +139,9 @@ describe('How to play on Home', () => {
     expect(within(night).getAllByRole('listitem')).toHaveLength(NIGHT_STOPS.length)
     await fireEvent.click(within(night).getByRole('button', { name: /Answer$/ }))
     await within(night).findByRole('heading', { name: 'One answer' })
-    expect(within(night).getByText('Faster correct answers score more points.')).toBeTruthy()
+    expect(
+      within(night).getByText('On most questions, faster correct answers score more points.'),
+    ).toBeTruthy()
   })
 
   it('goes to Create from the last stop, as Home does', async () => {

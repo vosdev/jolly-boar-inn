@@ -249,6 +249,18 @@ describe('applyServerMessage', () => {
     expect(get(lastError)).toBeNull()
   })
 
+  it('tells a refused lobby edit from a refused answer', () => {
+    const refused = { t: 'error', code: 'bad_value', message: 'x' } as const
+    applyServerMessage(welcome({ room: { ...lobby, phase: 'idle' } }))
+    applyServerMessage(refused)
+    expect(errorText(get(lastError)!)).toBe("That change wasn't saved.")
+    applyServerMessage(
+      welcome({ room: { ...lobby, status: 'playing', phase: 'open' }, question: open('q1') }),
+    )
+    applyServerMessage(refused)
+    expect(errorText(get(lastError)!)).toBe("That answer didn't go through. Try again.")
+  })
+
   it('tells a refusal before an event’s answers from one after its close', () => {
     const now = Date.now()
     const held = {

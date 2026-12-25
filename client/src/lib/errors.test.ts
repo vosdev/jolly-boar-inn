@@ -33,6 +33,11 @@ describe('errorText', () => {
   )
 })
 
+it('does not call a refused lobby edit an answer', () => {
+  const refused = { t: 'error', code: 'bad_value', message: 'Value error, 132 questions' } as const
+  expect(errorText({ ...refused, lobby: true })).toBe("That change wasn't saved.")
+})
+
 describe('an early not_open', () => {
   const event = {
     answerable_at: '2026-09-25T12:00:05Z',

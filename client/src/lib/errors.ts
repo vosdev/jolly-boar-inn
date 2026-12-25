@@ -13,6 +13,8 @@ import type { ErrorCode, OpenQuestion, ProtocolError } from './protocol'
 export interface Refusal extends ProtocolError {
   /** A `not_open` that came before the question's answers did, not after they closed. */
   early?: boolean
+  /** It came in the lobby, where a `bad_value` is about a setting or a team, not an answer. */
+  lobby?: boolean
 }
 
 const PLAYER_TEXT: Partial<Record<ErrorCode, string>> = {
@@ -37,5 +39,6 @@ export function refusedEarly(question: OpenQuestion | null, serverNow: number): 
 /** The banner text for a refusal: ours for the codes players hit, the server's otherwise. */
 export function errorText(error: Refusal): string {
   if (error.code === 'not_open' && error.early === true) return "Hold on, answers aren't open yet."
+  if (error.code === 'bad_value' && error.lobby === true) return "That change wasn't saved."
   return PLAYER_TEXT[error.code] ?? error.message
 }

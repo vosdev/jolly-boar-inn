@@ -23,6 +23,7 @@ import {
   trophyLine,
 } from './modes'
 import { TIERS } from './hiscores'
+import { MODE_RULES } from './modeRules'
 
 // The longest waiting and reveal lines measured to fit two lines at the scroll's foot on a
 // 350px screen, the narrowest supported; the reveal line shares its row with the points.
@@ -170,6 +171,17 @@ describe('mode files', () => {
     expect(Object.keys(MODES)).toEqual(MODE_IDS.filter((id) => MODE_FILES[id]?.mode))
     expect(Object.keys(MODES)).not.toEqual(Object.keys(MODES).sort())
   })
+})
+
+it('says in a team game that an earlier answer still pays, for every mode scored by step', () => {
+  const stepped = MODE_RULES.filter((rules) => rules.steps !== null)
+  expect(stepped.length).toBeGreaterThan(0)
+  for (const { id } of stepped) expect(MODES[id]?.teams, id).toBeTruthy()
+})
+
+it('never says every clue was heard to a Sphinx answer that may be on the second', () => {
+  for (const line of MODES.riddles_of_the_sphinx!.pace.later)
+    expect(line).not.toMatch(/every clue/i)
 })
 
 it('describes The Price is Right as a slider, not four prices', () => {

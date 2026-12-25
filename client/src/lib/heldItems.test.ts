@@ -46,6 +46,11 @@ describe('held items', () => {
     expect(heldIcon('phoenix_necklace', null, files)).toBeNull()
   })
 
+  it('says when Charos and the Kebab pay nothing', () => {
+    expect(itemLine('ring_of_charos')).toContain('Anything less than fully right scores 0.')
+    expect(itemLine('kebab')).toContain('answer that question')
+  })
+
   it('counts Ring of wealth down from (3) to (1), on the one ring icon', () => {
     expect([3, 2, 1].map((charges) => itemName('ring_of_wealth', charges))).toEqual([
       'Ring of wealth (3)',

@@ -46,7 +46,9 @@ describe('HowToPlay', () => {
     const order = await screen.findByRole('heading', { name: 'Put in order' })
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
     expect(order.nextElementSibling?.querySelector('strong')?.textContent).toBe('Submit')
-    expect(screen.getByText('Faster correct answers score more points.')).toBeTruthy()
+    expect(
+      screen.getByText('On most questions, faster correct answers score more points.'),
+    ).toBeTruthy()
   })
 
   it('shows every way of answering from Home', async () => {

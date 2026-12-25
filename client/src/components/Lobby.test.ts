@@ -681,7 +681,9 @@ describe('Lobby', () => {
     ])
     expect(cards.every((card) => card.querySelector('.face img') !== null)).toBe(true)
     expect(screen.getByText('Listed A–Z, not in play order.')).toBeTruthy()
-    expect(screen.getByText('Faster correct answers score more points.')).toBeTruthy()
+    expect(
+      screen.getByText('On most questions, faster correct answers score more points.'),
+    ).toBeTruthy()
   })
 
   it('gives the server’s estimate of the game in whole minutes', () => {

@@ -36,6 +36,7 @@
 
   import { SETTLED, SPLASH_TYPE_FROM_MS, interludeFor, reducedMotion } from '../lib/interlude'
   import { heroFor, speakerFor } from '../lib/hero'
+  import { SCORING_LINE } from '../lib/howToPlay'
   import { inviteLink } from '../lib/invite'
   import { roomShown } from '../lib/roomFit'
   import { namesOf, roomLength, statusOf, tableStatus, teamsBlockStart } from '../lib/lobbyLines'
@@ -372,7 +373,7 @@
             >
               How to play
             </button>
-            <p class="aside">Faster correct answers score more points.</p>
+            <p class="aside">{SCORING_LINE}</p>
           </div>
         </section>
       {/if}
