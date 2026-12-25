@@ -443,9 +443,22 @@
   }
 
   .controls .bond {
+    position: relative;
+    margin-right: 1rem;
     font-size: 0.9rem;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  /* Drawn by the link itself, so it goes wherever the link is hidden. */
+  .controls .bond::after {
+    content: '';
+    position: absolute;
+    right: -0.75rem;
+    width: 1px;
+    height: 1.5rem;
+    background: currentColor;
+    opacity: 0.3;
   }
 
   .controls .bond:hover {
