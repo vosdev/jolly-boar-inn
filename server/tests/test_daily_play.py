@@ -196,6 +196,30 @@ def test_a_resume_after_a_restart_picks_up_the_owed_question(
     assert start(client).json()["result"]["results"] == ["missed"] * 10
 
 
+def test_a_question_open_at_a_restart_counts_as_missed(
+    quick: FastAPI, client: TestClient, evict: Callable[[str], bool], db
+) -> None:
+    quick.state.rooms.answer_seconds = 30
+    code, session = started(client)
+    with seat(client, code, session) as ws:
+        next_of(ws, "question_open", 30)
+    assert evict(code)
+    _, fresh = started(client)
+    with seat(client, code, fresh):
+        pass
+    assert db("select results from daily_attempts")[0]["results"] == ["missed"]
+
+
+def test_a_resumes_fresh_session_outlives_a_restart(
+    quick: FastAPI, client: TestClient, evict: Callable[[str], bool]
+) -> None:
+    code, _ = started(client)
+    _, fresh = started(client)
+    assert evict(code)
+    with seat(client, code, fresh):
+        pass
+
+
 def test_no_answer_reaches_the_client_before_its_question_closes(
     quick: FastAPI, client: TestClient
 ) -> None:

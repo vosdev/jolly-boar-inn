@@ -642,6 +642,19 @@ def test_a_player_leaving_while_another_still_owes_an_answer_keeps_it_open(game,
     assert (room.phase, room.advance.is_set()) == ("open", False)
 
 
+def test_with_the_early_close_off_a_kick_leaves_the_question_open(table) -> None:
+    """The last player owing an answer goes; ``submit_answer`` has a check of its own."""
+    game = table("Zezima", seconds=30, close_when_all_answered=False)
+    game.start()
+    game.opened(0)
+    game.answer(game.admin, 0, game.right(0))
+    game.admin.take("answer_ack")
+    game.admin.send(t="kick", player_id=game.players[0].id)
+    updated(game.admin, lambda m: len(m["players"]) == 1)
+    room = game.room
+    assert (room.phase, room.advance.is_set()) == ("open", False)
+
+
 def test_an_unanswered_seat_keeps_the_question_open(game) -> None:
     """The early close waits for every connected player who can answer.
 
@@ -1869,6 +1882,17 @@ def test_every_splash_starts_nobody_ready(table) -> None:
     updated(game.admin, lambda m: all(ready_of(m).values()))
     game.start()
     assert not any(ready_of(game.splash()).values())
+
+
+def test_a_second_splash_asks_everybody_again(table, second_mode) -> None:
+    game = table("Zezima", modes=["more_less", second_mode], splash=True)
+    game.start()
+    game.splash()
+    tap(game, game.players[0])
+    game.skip()
+    update = game.splash()
+    assert update["room"]["segment"]["index"] == 1
+    assert not any(ready_of(update).values())
 
 
 def test_a_splash_has_no_clock_of_its_own(table) -> None:

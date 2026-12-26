@@ -21,7 +21,8 @@ import { RETURN_MS } from '../lib/interlude'
 import { MODES, modeLabel } from '../lib/modes'
 import { npcArt } from '../lib/npcs'
 import { ENTER_MOVE_MS, HOST_IN_MS, HOST_OUT_MS, MOVE_MS, WORDS_OUT_MS } from '../lib/stageMoves'
-import { applyServerMessage, connection, resetRoom } from '../lib/stores'
+import { setSession } from '../lib/session'
+import { applyServerMessage, connection, resetRoom, roomSend } from '../lib/stores'
 import { barWhere } from '../lib/barWhere'
 import { hostMenu } from '../lib/hostMenu'
 import { roomShown } from '../lib/roomFit'
@@ -40,6 +41,9 @@ vi.mock('../lib/session', async (importOriginal) => {
 
 const sent: unknown[] = []
 let closeSocket: RoomSocketHandlers['onClosed'] = () => {}
+/** Whether the socket takes what it is given: a dying one refuses. */
+let takes = true
+let closes = 0
 
 vi.mock('../lib/ws', () => ({
   RoomSocket: class {
@@ -47,8 +51,11 @@ vi.mock('../lib/ws', () => ({
       closeSocket = handlers.onClosed
     }
     open(): void {}
-    close(): void {}
+    close(): void {
+      closes += 1
+    }
     send(message: unknown): boolean {
+      if (!takes) return false
       sent.push(message)
       return true
     }
@@ -153,6 +160,8 @@ function welcome(room: RoomView, role: 'admin' | 'player' = 'player'): Welcome {
 
 beforeEach(() => {
   sent.length = 0
+  takes = true
+  closes = 0
 })
 
 function inSeconds(seconds: number): string {
@@ -632,6 +641,11 @@ function halves(table: HTMLElement): { answered: string[]; thinking: string[] } 
   return { answered: names('Answered'), thinking: names('Still thinking') }
 }
 
+/** The names on the options themselves, as the desktop room's reveal draws them. */
+function pickersShown(): (string | undefined)[] {
+  return [...document.querySelectorAll('.picker')].map((picker) => picker.textContent?.trim())
+}
+
 describe('the room’s frame', () => {
   const root = document.documentElement
   const height = innerHeight
@@ -771,6 +785,32 @@ describe('the room’s frame', () => {
     expect(sent.at(-1)).toEqual({ t: 'emote', emote: 'cheer' })
   })
 
+  it('does not count an answer the socket refused as given', async () => {
+    windowOf(1440, 900)
+    await arrive(welcome(roomView({ phase: 'open', next_at: null })))
+    applyServerMessage({ t: 'question_open', question: tableQuestion('q1', ['a', 'b']) })
+    const table = await screen.findByRole('group', { name: 'At the table' })
+    takes = false
+    ;(await screen.findByText('Abyssal whip')).click()
+    await tick()
+    expect(halves(table).thinking).toContain('Zezima')
+    expect(screen.queryByRole('button', { name: 'Emotes' })).toBeNull()
+
+    takes = true
+    screen.getByText('Abyssal whip').click()
+    expect(sent).toEqual([{ t: 'answer', question_id: 'q1', value: 0 }])
+  })
+
+  it('sends the use of a held item, for the question on screen', async () => {
+    windowOf(1440, 900)
+    const message = welcome(roomView({ phase: 'open', next_at: null }))
+    message.players[0]!.item = { id: 'kebab', charges: null }
+    await arrive(message)
+    applyServerMessage({ t: 'question_open', question: tableQuestion('q1', ['a', 'b']) })
+    await fireEvent.click(await screen.findByRole('button', { name: 'Eat it' }))
+    expect(sent).toEqual([{ t: 'use_item', question_id: 'q1' }])
+  })
+
   it('offers Emotes between rounds, under Next up, and sends the pick', async () => {
     windowOf(1440, 900)
     await arrive(welcome(roomView({ phase: 'standings', next_segment: { ...SEGMENT, index: 1 } })))
@@ -837,6 +877,7 @@ describe('the room’s frame', () => {
       ['Dragon bones', '1', 'Woox'],
       ['No answer', '1', 'You'],
     ])
+    expect(pickersShown()).toEqual(['Woox'])
   })
 
   it('names the right answer’s players always, and the others only when the room asks', async () => {
@@ -876,6 +917,7 @@ describe('the room’s frame', () => {
     expect(rows[0]!.querySelector('.names')?.textContent?.trim()).toBe('You')
     expect(rows[1]!.querySelector('.names')).toBeNull()
     expect(rows[1]!.querySelector('.number')?.textContent).toBe('1')
+    expect(pickersShown()).toEqual(['you'])
   })
 
   it('opens the results from a phone’s strip, which says who got it right', async () => {
@@ -1032,6 +1074,38 @@ describe('the room’s own headings', () => {
     expect(onPanel(await screen.findByRole('heading', { level: 1, name: 'Disconnected' }))).toBe(
       true,
     )
+  })
+})
+
+describe('the room’s socket', () => {
+  it('sends the ready tap of a splash', async () => {
+    render(Room, { code: 'ABYSSAL', navigate: () => {} })
+    applyServerMessage(welcome(roomView({ phase: 'splash', next_at: null })))
+    await fireEvent.click(await screen.findByRole('switch', { name: /ready/i }))
+    await waitFor(() => expect(sent).toEqual([{ t: 'ready', ready: true }]))
+  })
+
+  it('carries what the top bar sends, until the room is left', () => {
+    const { unmount } = render(Room, { code: 'ABYSSAL', navigate: () => {} })
+    const rename = { t: 'set_profile', display_name: 'Woox' } as const
+    expect(get(roomSend)?.(rename)).toBe(true)
+    expect(sent).toEqual([rename])
+    unmount()
+    expect(get(roomSend)).toBeNull()
+  })
+
+  it('closes on the way out, or the player stays in the room', () => {
+    const { unmount } = render(Room, { code: 'ABYSSAL', navigate: () => {} })
+    expect(closes).toBe(0)
+    unmount()
+    expect(closes).toBe(1)
+  })
+
+  it('forgets the session of a room that kicked it', () => {
+    setSession('ABYSSAL', 'session')
+    render(Room, { code: 'ABYSSAL', navigate: () => {} })
+    closeSocket('kicked', '')
+    expect(localStorage.getItem('jbi:session:ABYSSAL')).toBeNull()
   })
 })
 
