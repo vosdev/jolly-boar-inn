@@ -1021,6 +1021,30 @@ html[data-team] body::after {
      track: the contrast check already holds the muted inks to 4.5:1 there, in every theme.
      It inherits, so a surface below resets it for its own ground. */
   scrollbar-color: var(--bg-muted) var(--bg);
+
+  /* The height of what a thumb answers with: a choice, a row to drag, Submit. */
+  --thumb: 56px;
+}
+
+/* A short phone's question gives up air, so its answers stand above the table's strip. The
+   height covers an iPhone's Safari with its bars out or in, so scrolling never changes it. */
+@media (max-width: 447.98px) and (max-height: 760px) {
+  :root {
+    --thumb: 46px;
+    --scroll-lines: 2;
+    --picture-most: 9rem;
+    --clue-air: 0.15rem;
+    --head-tall: 64px;
+    --under-gap: 0.5rem;
+    --drag-gap: 0.3rem;
+  }
+}
+
+/* The shortest of them, an iPhone SE among them, gives up some of the picture too. */
+@media (max-width: 447.98px) and (max-height: 640px) {
+  :root {
+    --picture-most: 6.5rem;
+  }
 }
 
 * {
@@ -1141,6 +1165,8 @@ label {
 
 input[type='text'],
 input[type='number'],
+input[type='search'],
+textarea,
 select {
   width: 100%;
   font: inherit;
@@ -1154,7 +1180,13 @@ select {
   border-radius: min(var(--radius), 8px);
 }
 
+/* Safari focuses the page itself as a sheet closes, and would ring all of it. */
+main:focus-visible {
+  outline: none;
+}
+
 input:focus-visible,
+textarea:focus-visible,
 select:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--accent);
@@ -1215,6 +1247,13 @@ button.primary {
 button.small {
   padding: calc(0.3rem - var(--border-give)) calc(0.6rem - var(--border-give));
   font-size: 0.85rem;
+}
+
+@media (pointer: coarse) {
+  button.small {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
 }
 
 .row {

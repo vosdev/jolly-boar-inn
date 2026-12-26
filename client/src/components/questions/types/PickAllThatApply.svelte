@@ -219,12 +219,12 @@
   }
 
   .basket {
-    min-height: 56px;
+    min-height: var(--thumb);
   }
 
   .tray {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: 56px;
+    min-height: var(--thumb);
   }
 
   .basket.over,
@@ -238,7 +238,7 @@
   .empty {
     display: grid;
     align-items: center;
-    min-height: 56px;
+    min-height: var(--thumb);
     padding: 0 0.75rem;
     border: var(--border-width) dashed var(--line);
     border-radius: min(var(--radius), 8px);

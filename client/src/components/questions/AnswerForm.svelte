@@ -71,6 +71,6 @@
   /* Thumb targets: the box and its button are as tall as an answer button. */
   .row > :global(input),
   .row button {
-    min-height: 56px;
+    min-height: var(--thumb);
   }
 </style>

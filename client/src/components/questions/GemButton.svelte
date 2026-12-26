@@ -248,7 +248,7 @@
     gap: 0.5rem;
     width: 100%;
     /* Thumb targets at a pub table: 56px, whatever the answer's length. */
-    min-height: 56px;
+    min-height: var(--thumb);
     padding: calc(0.5rem - var(--border-give)) calc(0.75rem - var(--border-give));
     background: var(--fill);
     color: var(--mark);

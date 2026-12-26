@@ -369,6 +369,11 @@
       margin-bottom: 0.5rem;
     }
 
+    .speaker .npc img {
+      max-height: var(--head-tall, none);
+      object-fit: contain;
+    }
+
     .bubble {
       column-gap: 0.6rem;
       padding: 0.45rem 0.8rem 0.5rem 0.5rem;
@@ -641,7 +646,7 @@
   }
 
   .under {
-    margin-top: 1rem;
+    margin-top: var(--under-gap, 1rem);
   }
 
   .under:empty {

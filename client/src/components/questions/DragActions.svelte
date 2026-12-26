@@ -42,14 +42,14 @@
 
   .rewind {
     flex: none;
-    width: 56px;
-    min-height: 56px;
+    width: var(--thumb);
+    min-height: var(--thumb);
     font-size: 1.5rem;
   }
 
   .submit {
     flex: 1;
-    min-height: 56px;
+    min-height: var(--thumb);
   }
 
   .word {

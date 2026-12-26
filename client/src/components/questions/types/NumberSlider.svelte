@@ -162,7 +162,7 @@
 
   .primary {
     align-self: center;
-    min-height: 56px;
+    min-height: var(--thumb);
     min-width: 10rem;
   }
 </style>

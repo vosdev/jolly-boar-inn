@@ -321,7 +321,7 @@
 
   .pool {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: 56px;
+    min-height: var(--thumb);
     margin-top: 1rem;
   }
 

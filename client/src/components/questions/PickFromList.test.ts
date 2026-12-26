@@ -347,6 +347,8 @@ describe('pick_from_list', () => {
     // A mouse or touch press on an option would otherwise blur the input and close the
     // list before the click lands.
     expect(await fireEvent.pointerDown(option)).toBe(false)
+    // An iPhone moves focus on the mousedown it sends after the tap, whatever pointerdown did.
+    expect(await fireEvent.mouseDown(option)).toBe(false)
   })
 
   it('fetches the list once for every question of the round', async () => {

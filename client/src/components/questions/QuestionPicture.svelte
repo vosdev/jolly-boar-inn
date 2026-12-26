@@ -105,7 +105,10 @@
         stage.clientHeight - Math.max(rest + list, taken),
         natural,
         scale || 1,
-        PICTURE_MOST_REM * rem * sheet,
+        (parseFloat(getComputedStyle(mine).getPropertyValue('--picture-most')) ||
+          PICTURE_MOST_REM) *
+          rem *
+          sheet,
       )
       if (!late) held = fitted
     }
@@ -155,7 +158,7 @@
   }
 
   .large {
-    --picture-height: calc(12rem * var(--scroll-scale, 1));
+    --picture-height: calc(var(--picture-most, 12rem) * var(--scroll-scale, 1));
   }
 
   .frame {

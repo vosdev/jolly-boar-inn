@@ -296,8 +296,8 @@ Create shows each mode on a card with its host's chathead. The stage was agreed 
   and on the TV, it stands on the sheet and the words wrap around it.
 - **Under 448px of screen** the sheet runs edge to edge and the rolls sit half off the screen's
   edges.
-- **The sheet** is at least four prompt lines tall, so a one-line question still makes a scroll,
-  and faint facets crease it. An examine line sits centred in the height the prompt leaves.
+- **The sheet** is at least four prompt lines tall (two on a short phone, §10), so a one-line
+  question still makes a scroll, and faint facets crease it. An examine line sits centred in the height the prompt leaves.
 - **One scroll, always open**, from the lobby to the final hiscores. Between screens the words
   fade off (150 ms), the scroll moves to the next screen's size and place (250 ms), and the new
   words fade up, in the bubble as on the sheet, the bubble holding its size while they fade.
@@ -376,8 +376,8 @@ take-back rule are architecture §7. A found item (§11) heads the column throug
 inventory square (charges top left), its name, line and "Gone after this round"; on a phone a square
 at the strip's right end, opening it as a sheet. Every pet wears its item in a round slot on its
 shoulder; one that breaks stays through that reveal. An item you use has its button under the
-slot while it can be used, one tap, no confirm; on a phone a bar over the strip, the item, its line
-and the button. Once used the slot, or the bar, has the after-use line and a spent square until
+slot while it can be used, one tap, no confirm; on a phone in the sheet, which it closes, and the
+square is lit in `--accent` meanwhile. Once used the slot has the after-use line and a spent square until
 the reveal ends; nobody else sees a change until then. The Book swaps the answers for its line
 and a disabled Answered, and its reveal says "Answered by the Book of Knowledge".
 
@@ -452,7 +452,8 @@ chrome or circle around them), on in `--ok`, in lobby and splash;
   never turning urgent. A Daily reveal's track is full in the accent and the tab is its Next button, "Next ›".
 - **The answers take the size the question needs**, laid out by the stage's width, so a preview
   matches the room. Choices are two abreast and 56px tall on a phone, an odd last one across the
-  row: thumb targets at a pub table. On a wide stage they are at least 84px tall, three abreast,
+  row. Under 448px by 760px, an iPhone in Safari, everything a thumb answers with is 46px, pictures are 9rem
+  and More or Less's icons stand beside the names, so the answers clear the strip. On a wide stage they are at least 84px tall, three abreast,
   two and four two abreast, five's last two centred. More or Less's two items are cards of the
   item's size, at most 16rem wide, with "or" between. Ordering, matching and pick-all put the list
   on the left and the instruction, Start over and Submit in a 230px column on its right; a phone
@@ -469,10 +470,9 @@ chrome or circle around them), on in `--ok`, in lobby and splash;
   in every theme: the scroll ink, Toktz's lava orange and Prifddinas's deep green.
   An item's inventory icon, in a 72px box at whole pixels, sits under The Price is Right's question
   and above each More or Less name. Without a file, the name stands alone.
-- The `pick_from_list` combobox (behaviour in architecture §4) is full width, 56px tall, in the body
-  face, with a 56px Submit under it. Its list floats over the page, so opening it never scrolls: below the field, and on a phone
-  *above* it, clear of the keyboard. Typed text reads as a search; only a selection lights Submit.
-  No visible label, "Search the list" for a screen reader.
+- The `pick_from_list` combobox (behaviour in architecture §4) is full width, as tall as a choice, in the body
+  face, as is the Submit under it. Its list floats over the page, so opening it never scrolls: below the field, and on a phone
+  *above* it, clear of the keyboard. Only a selection lights Submit. No visible label.
 - Answered and waiting shows your answer held and dimmed.
 - **With a TV connected** a phone draws no stage: no host, scroll, stem, picture or event NPC,
   bar a picture pin's picture, which is its answers. The answers and the table's strip take the

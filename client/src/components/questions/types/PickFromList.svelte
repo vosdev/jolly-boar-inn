@@ -286,6 +286,7 @@
             aria-selected={index === box.active}
             class:active={index === box.active}
             onpointerdown={(event) => event.preventDefault()}
+            onmousedown={(event) => event.preventDefault()}
             onclick={() => select(entry)}
           >
             {entry.name}
@@ -320,7 +321,7 @@
   /* Section 7.2: the search field full width and 56px tall, like an answer button. */
   .field input {
     width: 100%;
-    min-height: 56px;
+    min-height: var(--thumb);
     box-sizing: border-box;
     font-size: 1.1rem;
   }
@@ -381,7 +382,7 @@
   }
 
   .pick button {
-    min-height: 56px;
+    min-height: var(--thumb);
   }
 
   .pick .note {

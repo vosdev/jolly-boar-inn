@@ -139,6 +139,40 @@
     }
   }
 
+  /* A short phone has no room for two cards, so the icon stands beside the name. */
+  @media (max-width: 447.98px) and (max-height: 760px) {
+    .choices {
+      gap: 0.5rem;
+    }
+
+    .choice {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 0 0.75rem;
+      padding: 0.35rem 0;
+      text-align: left;
+    }
+
+    .choice > :global(.item) {
+      grid-row: 1 / span 2;
+      max-width: 2.5rem;
+      max-height: 2.5rem;
+    }
+
+    .choice > :global(.item img) {
+      object-fit: contain;
+    }
+
+    .who,
+    .value {
+      grid-column: 2;
+    }
+
+    .who {
+      overflow-wrap: break-word;
+    }
+  }
+
   /* On a wide stage the two are cards of the item's size, with "or" between, rather than
      halves of the board. */
   @container (min-width: 40rem) {

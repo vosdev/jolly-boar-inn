@@ -34,3 +34,19 @@ describe('Combobox', () => {
     }
   })
 })
+
+describe('the options of every combobox', () => {
+  const sources = Object.entries(
+    import.meta.glob<string>('../components/**/*.svelte', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }),
+  ).filter(([, source]) => source.includes('new Combobox('))
+
+  it.each(sources)('keep the input focused through an iPhone’s tap: %s', (_, source) => {
+    const option = /<li\s+id=\{box\.optionId\(index\)\}[^]*?\n\s*>/.exec(source)?.[0]
+    expect(option).toContain('onpointerdown={(event) => event.preventDefault()}')
+    expect(option).toContain('onmousedown={(event) => event.preventDefault()}')
+  })
+})

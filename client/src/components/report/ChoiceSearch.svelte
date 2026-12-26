@@ -94,6 +94,7 @@
         class:active={index === box.active}
         class:other={entry === 'other'}
         onpointerdown={(event) => event.preventDefault()}
+        onmousedown={(event) => event.preventDefault()}
         onclick={() => select(entry)}
       >
         {nameOf(entry)}

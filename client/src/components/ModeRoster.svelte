@@ -181,6 +181,17 @@
     .n {
       display: none;
     }
+
+    /* Wide enough for a name's longest word, "Unravelling". */
+    .faces {
+      grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+    }
+  }
+
+  @media (pointer: coarse) {
+    .chip {
+      min-height: 2.5rem;
+    }
   }
 
   .n {

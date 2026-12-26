@@ -388,6 +388,21 @@
     gap: 0.25rem;
   }
 
+  /* On a phone the buttons go under the fields, which take the width. */
+  @media (max-width: 30rem) {
+    .entry {
+      flex-wrap: wrap;
+    }
+
+    .inputs {
+      flex-basis: calc(100% - 2.1rem);
+    }
+
+    .moves {
+      margin-left: auto;
+    }
+  }
+
   :global(.fields) .note {
     margin: 0.3rem 0 0;
   }
