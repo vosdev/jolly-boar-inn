@@ -1180,6 +1180,11 @@ select {
   border-radius: min(var(--radius), 8px);
 }
 
+/* Safari focuses the page itself as a sheet closes, and would ring all of it. */
+main:focus-visible {
+  outline: none;
+}
+
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,

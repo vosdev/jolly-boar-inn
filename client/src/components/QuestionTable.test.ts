@@ -233,22 +233,44 @@ describe('QuestionTable used items', () => {
     expect(slot.textContent).toContain('Eaten! +300 points on this question.')
   })
 
-  it('puts the item and its button in a bar over the strip on a phone', async () => {
+  it('lights the phone’s item square while the item can be used, over nothing else', async () => {
     const { onUse } = table('kebab', { stacked: true })
-    const button = screen.getByRole('button', { name: 'Eat it' })
-    expect(button.closest('.item-bar')?.textContent).toContain('Kebab')
-    // The bar hangs outside any panel: without `surface` its words take the floor's ink.
-    expect(button.closest('.item-bar')?.classList).toContain('surface')
-    await fireEvent.click(button)
+    const square = screen.getByRole('button', { name: /^Kebab/ })
+    expect(square.classList).toContain('ready')
+    // Nothing lies over the answers until the square is tapped.
+    expect(screen.queryByRole('button', { name: 'Eat it' })).toBeNull()
+
+    await fireEvent.click(square)
+    expect(screen.getByRole('dialog').textContent).toContain('an extra 300 points')
+    expect(onUse).not.toHaveBeenCalled()
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Eat it' }))
     expect(onUse).toHaveBeenCalledTimes(1)
+    // Back to the question at once, and no second use before the server's reply.
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(square.classList).not.toContain('ready')
+    await fireEvent.click(square)
+    expect(screen.queryByRole('button', { name: 'Eat it' })).toBeNull()
   })
 
-  it('keeps the phone’s bar saying what the item did once used', () => {
-    const { container } = table('book_of_knowledge', { stacked: true, used: 'book_of_knowledge' })
-    expect(container.querySelector('.item-bar')?.textContent).toContain(
-      'The book answered for you.',
-    )
-    expect(container.querySelector('.item-bar')?.classList).toContain('surface')
+  it('leaves the phone’s square unlit for an item that works by itself or is out of time', () => {
+    for (const [item, patch] of [
+      ['ring_of_life', {}],
+      ['xp_lamp', { answered: true }],
+      ['kebab', { openQuestion: null }],
+    ] as const) {
+      const { container, unmount } = table(item, { stacked: true, ...patch })
+      expect(container.querySelector('.item-square')?.classList).not.toContain('ready')
+      unmount()
+    }
+  })
+
+  it('dims the phone’s square once used, and its sheet says what the item did', async () => {
+    table('book_of_knowledge', { stacked: true, used: 'book_of_knowledge' })
+    const square = screen.getByRole('button', { name: /^Book of Knowledge/ })
+    expect(square.classList).toContain('spent')
+    await fireEvent.click(square)
+    expect(screen.getByRole('dialog').textContent).toContain('The book answered for you.')
     expect(screen.queryByRole('button', { name: 'Open the book' })).toBeNull()
   })
 })

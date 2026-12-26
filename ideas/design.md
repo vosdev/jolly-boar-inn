@@ -376,8 +376,8 @@ take-back rule are architecture §7. A found item (§11) heads the column throug
 inventory square (charges top left), its name, line and "Gone after this round"; on a phone a square
 at the strip's right end, opening it as a sheet. Every pet wears its item in a round slot on its
 shoulder; one that breaks stays through that reveal. An item you use has its button under the
-slot while it can be used, one tap, no confirm; on a phone a bar over the strip, the item, its line
-and the button. Once used the slot, or the bar, has the after-use line and a spent square until
+slot while it can be used, one tap, no confirm; on a phone in the sheet, which it closes, and the
+square is lit in `--accent` meanwhile. Once used the slot has the after-use line and a spent square until
 the reveal ends; nobody else sees a change until then. The Book swaps the answers for its line
 and a disabled Answered, and its reveal says "Answered by the Book of Knowledge".
 

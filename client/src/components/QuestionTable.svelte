@@ -9,22 +9,24 @@
    * strip says "5 of 9 got it right" with the faces of who did.
    *
    * The item you found heads the panel, and on a phone is a square at the strip's right
-   * end that opens what it does. An item you use has its button under the slot, and on a
-   * phone a bar over the strip (`ItemUse`).
+   * end that opens it as a sheet, so nothing lies over the answers. An item you use has its
+   * button under it, no confirm, since no item hurts when used by mistake. The button shows
+   * only while the item can be used (`canUse`), from the moment the question takes answers,
+   * and the phone's square is lit as long.
    *
    * `emotes` is the Emotes button, under the panel, or at the strip's left end on a phone.
    */
   import type { Snippet } from 'svelte'
-  import { GONE_THIS_ROUND, itemName, shownItems } from '../lib/heldItems'
+  import { canUse, GONE_THIS_ROUND, itemName, shownItems, useButton } from '../lib/heldItems'
 
   import { petOf } from '../lib/pets'
   import type { OpenQuestion, PlayerResult, PlayerView } from '../lib/protocol'
   import { Seating } from '../lib/tableGroups'
   import type { TeamId } from '../lib/teams'
+  import { Until } from '../lib/typing.svelte'
   import Icon from './Icon.svelte'
   import ItemIcon from './ItemIcon.svelte'
   import ItemSlot from './ItemSlot.svelte'
-  import ItemUse from './ItemUse.svelte'
   import Emoting from './Emoting.svelte'
   import Pet from './Pet.svelte'
   import Sheet from './Sheet.svelte'
@@ -125,6 +127,28 @@
   )
   let itemOpen = $state(false)
 
+  const answerable = new Until(() =>
+    openQuestion === null ? NaN : Date.parse(openQuestion.answerable_at ?? openQuestion.opened_at),
+  )
+  /** The question a tap went out on, so a second tap before the reply sends nothing. */
+  let sentOn = $state<string | null>(null)
+  const sent = $derived(openQuestion !== null && sentOn === openQuestion.question_id)
+  const useLabel = $derived(
+    held !== null &&
+      answerable.passed &&
+      !sent &&
+      canUse(held, openQuestion, answered, used !== null)
+      ? useButton(held.id)
+      : null,
+  )
+
+  function use(): void {
+    if (openQuestion === null) return
+    sentOn = openQuestion.question_id
+    itemOpen = false
+    onUse()
+  }
+
   /** The question the sheet was opened on: a new one closes it. */
   let openedOn = $state<string | null>(null)
   const open = $derived(openedOn === questionId)
@@ -138,11 +162,17 @@
   {/if}
 {/snippet}
 
+{#snippet useIt()}
+  {#if useLabel !== null}
+    <button type="button" class="primary use" onclick={use}>{useLabel}</button>
+  {/if}
+{/snippet}
+
 {#if !stacked}
   {#if held !== null}
     <div class="slot">
       <ItemSlot {held} last={GONE_THIS_ROUND} used={used === held.id} />
-      <ItemUse {held} question={openQuestion} {answered} {used} {onUse} />
+      {@render useIt()}
     </div>
   {/if}
   {@render panel()}
@@ -152,9 +182,13 @@
     <button
       type="button"
       class="item-square"
+      class:ready={useLabel !== null}
+      class:spent={used === held.id}
       aria-haspopup="dialog"
       aria-expanded={itemOpen}
-      aria-label="{itemName(held.id, held.charges)}: what it does"
+      aria-label="{itemName(held.id, held.charges)}: {useLabel === null
+        ? 'what it does'
+        : 'ready to use'}"
       onclick={() => (itemOpen = true)}
     >
       <ItemIcon id={held.id} charges={held.charges} size={36} label="" />
@@ -168,10 +202,10 @@
           </button>
         </div>
         <ItemSlot {held} last={GONE_THIS_ROUND} used={used === held.id} bare />
+        {@render useIt()}
       </Sheet>
     {/if}
   {/if}
-  <ItemUse {held} question={openQuestion} {answered} {used} {onUse} bar />
   {@render emotes?.(true)}
   <button
     type="button"
@@ -210,6 +244,19 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+  }
+
+  .use {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  :global(.item-slot) + .use {
+    margin-top: 0.75rem;
+  }
+
+  .slot > .use {
+    margin-top: 0;
   }
 
   .strip {
@@ -255,6 +302,18 @@
     border: var(--border-width) solid var(--line);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
+  }
+
+  /* Lit in the button's own colour while the item can be used. */
+  .item-square.ready {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 0 14px 4px color-mix(in srgb, var(--warn) 65%, transparent);
+  }
+
+  .item-square.spent > :global(*) {
+    opacity: 0.45;
   }
 
   .faces {

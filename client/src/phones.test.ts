@@ -25,4 +25,8 @@ describe('on a phone', () => {
     expect(heights).toHaveLength(2)
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44)
   })
+
+  it('draws no ring round the whole page, which Safari focuses as a sheet closes', () => {
+    expect(app).toMatch(/\nmain:focus-visible \{\s*outline: none;/)
+  })
 })
