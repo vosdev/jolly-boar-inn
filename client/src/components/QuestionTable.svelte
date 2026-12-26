@@ -213,6 +213,7 @@
   }
 
   .strip {
+    container-type: inline-size;
     position: fixed;
     right: 0.75rem;
     bottom: calc(0.75rem + env(safe-area-inset-bottom));
@@ -273,6 +274,24 @@
   .summary {
     flex: 1;
     padding-left: 0.5rem;
+    white-space: nowrap;
+  }
+
+  /* The count is the news: between the emote and item buttons the faces make way for it. */
+  @container (max-width: 18rem) {
+    .face:nth-child(n + 3) {
+      display: none;
+    }
+  }
+
+  @container (max-width: 15rem) {
+    .faces {
+      display: none;
+    }
+
+    .summary {
+      padding-left: 0;
+    }
   }
 
   .up {

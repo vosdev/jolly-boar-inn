@@ -103,7 +103,7 @@
 <style>
   .track {
     position: relative;
-    height: 56px;
+    height: var(--thumb);
     touch-action: none;
     cursor: pointer;
     margin: 0 14px;

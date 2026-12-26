@@ -226,6 +226,7 @@
     font-size: 0.8rem;
     font-weight: 700;
     line-height: 1.5;
+    white-space: nowrap;
   }
 
   /* A button, so in the accent like a primary one and wider than the read-only tabs, but

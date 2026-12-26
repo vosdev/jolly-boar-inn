@@ -237,6 +237,8 @@ describe('QuestionTable used items', () => {
     const { onUse } = table('kebab', { stacked: true })
     const button = screen.getByRole('button', { name: 'Eat it' })
     expect(button.closest('.item-bar')?.textContent).toContain('Kebab')
+    // The bar hangs outside any panel: without `surface` its words take the floor's ink.
+    expect(button.closest('.item-bar')?.classList).toContain('surface')
     await fireEvent.click(button)
     expect(onUse).toHaveBeenCalledTimes(1)
   })
@@ -246,6 +248,7 @@ describe('QuestionTable used items', () => {
     expect(container.querySelector('.item-bar')?.textContent).toContain(
       'The book answered for you.',
     )
+    expect(container.querySelector('.item-bar')?.classList).toContain('surface')
     expect(screen.queryByRole('button', { name: 'Open the book' })).toBeNull()
   })
 })

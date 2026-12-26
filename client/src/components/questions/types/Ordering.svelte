@@ -303,20 +303,20 @@
 
 <style>
   .ask {
-    margin: 0 0 0.6rem;
+    margin: 0 0 var(--drag-gap, 0.6rem);
     color: var(--muted);
   }
 
   .entries {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--drag-gap, 0.5rem);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .end {
-    margin: 0.3rem 0;
+    margin: calc(var(--drag-gap, 0.6rem) / 2) 0;
     color: var(--muted);
     font-size: 0.85rem;
     text-align: center;
@@ -332,7 +332,7 @@
   .empty {
     display: grid;
     place-items: center;
-    min-height: 56px;
+    min-height: var(--thumb);
     border: var(--border-width) dashed var(--line);
     border-radius: min(var(--radius), 8px);
     color: var(--muted);

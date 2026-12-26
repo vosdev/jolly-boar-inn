@@ -235,8 +235,8 @@
         <input type="checkbox" bind:checked={own} /> I took this screenshot myself in Old School RuneScape
       </label>
       <label>
-        <input type="checkbox" bind:checked={hidden} /> I hid my own character with
-        <code>::renderself</code> in RuneLite
+        <input type="checkbox" bind:checked={hidden} />
+        <span>I hid my own character with <code>::renderself</code> in RuneLite</span>
       </label>
       {@render problem(tickError, attempted)}
     </fieldset>

@@ -67,7 +67,7 @@
   li {
     display: grid;
     align-items: center;
-    min-height: 2.75rem;
+    min-height: calc(2.05rem + 2 * var(--clue-air, 0.35rem));
     border-top: 1px dashed color-mix(in srgb, var(--scroll-ink) 45%, transparent);
   }
 
@@ -78,7 +78,7 @@
   /* Never the desktop stage's 1.5: five clues at that size wrap to two lines each and leave
      no room for the answer list or the reveal's picture. */
   .clue {
-    padding-block: 0.35rem;
+    padding-block: var(--clue-air, 0.35rem);
     font-size: max(1rem, 1.2rem * min(var(--scroll-text, 1), 1));
     line-height: 1.2;
     text-align: center;

@@ -4,7 +4,8 @@
  * naming the highlighted option, so a screen reader hears the highlight move.
  *
  * Arrow keys open the list or move the highlight, Enter picks the highlighted option, and
- * Escape closes. Each component draws its own input and options, and says what opening and
+ * Escape closes. An option prevents `mousedown` as well as `pointerdown`: an iPhone moves focus
+ * on the first alone, which would close the list before the tap's click lands. Each component draws its own input and options, and says what opening and
  * picking mean for it.
  */
 

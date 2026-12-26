@@ -78,6 +78,25 @@
 
   .title .name {
     margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* A chip too wide to stand beside the whole name, as an item's points are on a phone, goes
+     under it. */
+  @container (max-width: 26rem) {
+    .title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.6rem;
+    }
+
+    .who {
+      flex: 1 1 auto;
+    }
+
+    .chip {
+      margin-left: auto;
+    }
   }
 
   .name {

@@ -131,4 +131,31 @@
     color: var(--muted);
     font-weight: 400;
   }
+
+  /* A phone shows every step at once: the names under their dots, an optional one marked by
+     its dashed dot alone. */
+  @media (max-width: 30rem) {
+    .progress-line {
+      align-items: flex-start;
+      padding-inline: 0.35rem;
+    }
+
+    .node {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .label {
+      font-size: 0.7rem;
+    }
+
+    .opt {
+      display: none;
+    }
+
+    .connector {
+      min-width: 0.2rem;
+      margin: 0.7rem 0 0;
+    }
+  }
 </style>

@@ -50,12 +50,12 @@
 
 {#if bar}
   {#if used !== null}
-    <div class="bar item-bar">
+    <div class="bar surface item-bar">
       <span class="square spent"><ItemIcon id={used} size={30} label="" /></span>
       <span class="words"><b>{itemName(used)}</b><span class="line">{afterUse(used)}</span></span>
     </div>
   {:else if usable && held !== null && label !== null}
-    <div class="bar item-bar">
+    <div class="bar surface item-bar">
       <span class="square">
         <ItemIcon id={held.id} charges={held.charges} size={30} label="" />
       </span>
