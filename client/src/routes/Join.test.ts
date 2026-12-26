@@ -202,6 +202,18 @@ describe('Join', () => {
     expect(screen.getByRole('button', { name: 'Roll a random name' })).toBeTruthy()
   })
 
+  it('joins as the name typed into the form, and keeps it as the profile', async () => {
+    vi.mocked(api.joinRoom).mockRejectedValueOnce(
+      new ApiFailure(422, 'bad_name', 'that name will not do'),
+    )
+    render(Join, { code: 'ABYSSAL', navigate })
+    await fireEvent.input(await screen.findByRole('textbox'), { target: { value: 'Woox' } })
+    await fireEvent.click(screen.getByRole('button', { name: 'Join' }))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/r/ABYSSAL'))
+    expect(joinedAs()).toEqual(['Zezima', 'Woox'])
+    expect(get(profile)).toEqual({ name: 'Woox', pet: 'aggy' })
+  })
+
   it('says so for a room that does not exist, and joins nothing', async () => {
     vi.mocked(api.getRoom).mockRejectedValue(new ApiFailure(404, 'not_found', 'no such room'))
     render(Join, { code: 'ABYSSAL', navigate })
