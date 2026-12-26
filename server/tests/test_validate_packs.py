@@ -436,6 +436,25 @@ def test_one_examined_answer_under_two_pages_is_refused(check: Check) -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    ("options", "wiki", "image"),
+    [
+        (["Hill Giant", "Moss giant", "Ice giant"], "Hill_Giant", "npc:8058"),
+        (["Vorkath", "Galvek", "Elvarg"], "Vorkath", "npc:2042"),
+    ],
+    ids=["by its id", "by its name"],
+)
+def test_an_npc_with_both_a_render_and_a_shadow_is_refused(
+    check: Check, options: list[str], wiki: str, image: str
+) -> None:
+    render = changed(RENDER, payload={"options": options, "image": image}, wiki=WIKI + wiki)
+    render["difficulty"] = "hard"
+    found = [line for line in check(whos_that_npc=[SHADOW, render]) if render["id"] in line]
+    assert found == [
+        f"whos_that_npc.json: {render['id']} renders {options[0]}, whose shadow is {SHADOW['id']}"
+    ]
+
+
 def test_a_listed_npc_nobody_is_asked_about_is_refused(
     check: Check, monkeypatch: pytest.MonkeyPatch
 ) -> None:

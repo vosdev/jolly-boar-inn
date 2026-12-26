@@ -874,15 +874,33 @@ def test_a_render_question_gets_its_npc_s_render_and_leaves_the_list_alone(
     assert loads(repo)
 
 
-def test_a_render_of_an_npc_the_shadows_ask_about_is_still_added(repo: dict[str, Path]) -> None:
+def test_a_render_of_an_npc_the_shadows_ask_about_is_skipped(
+    repo: dict[str, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    before = snapshot(repo)
     vorkath = {
         **RENDER,
         "payload": {**RENDER["payload"], "options": ["Vorkath", "Galvek", "Elvarg", "Vorki"]},
         "wiki": "https://oldschool.runescape.wiki/w/Vorkath",
     }
     assert run(repo, {"questions": [vorkath]}) == 0
-    pack = json.loads((repo["packs"] / "whos_that_npc.json").read_text())["questions"]
-    assert pack[-1]["payload"]["image"] == "npc:8058"
+    assert snapshot(repo) == before
+    assert "questions[0]: 'Vorkath' already has a shadow" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("entries", [[RENDER, NPC], [NPC, RENDER]], ids=["render", "shadow"])
+def test_of_a_render_and_a_shadow_of_one_npc_only_the_first_is_added(
+    repo: dict[str, Path], entries: list[dict[str, Any]]
+) -> None:
+    pack = repo["packs"] / "whos_that_npc.json"
+    before = len(json.loads(pack.read_text())["questions"])
+    assert run(repo, {"questions": entries}) == 0
+    questions = json.loads(pack.read_text())["questions"]
+    assert len(questions) == before + 1
+    assert questions[-1]["type"] == entries[0]["type"]
+    after = snapshot(repo)
+    assert run(repo, {"questions": entries}) == 0
+    assert snapshot(repo) == after
 
 
 VERSE = {
