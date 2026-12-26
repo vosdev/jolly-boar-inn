@@ -2,12 +2,12 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import * as admin from './admin'
 import {
   ADMIN_TABS,
   adminPath,
   adminTabOf,
   forgetAdminToken,
-  getCounts,
   getLive,
   hasAdminToken,
   keepAdminToken,
@@ -17,7 +17,7 @@ import {
   takeAdminToken,
   timeUntil,
 } from './admin'
-import { findSimilar, getSuggestionAllowance } from './api'
+import { findSimilar, getSuggestionAllowance, sendSuggestion, tryQuestion } from './api'
 
 const TOKEN = '0123456789abcdef0123456789abcdef'
 
@@ -80,22 +80,128 @@ describe('takeAdminToken', () => {
   })
 })
 
-describe('the admin reads', () => {
-  it('send the token as a bearer header and never in the URL', async () => {
-    const fetch = vi.fn(
-      async (url: string) =>
-        new Response(
-          JSON.stringify(url.endsWith('rooms') ? { rooms: [], sockets: 0 } : { counts: [] }),
-        ),
-    )
-    vi.stubGlobal('fetch', fetch)
-    await getLive(TOKEN)
-    await getCounts(TOKEN)
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/api/admin/rooms', '/api/admin/stats'])
-    for (const [url, init] of fetch.mock.calls as unknown as [string, RequestInit][]) {
-      expect(url).not.toContain(TOKEN)
-      expect(init.headers).toEqual({ authorization: `Bearer ${TOKEN}` })
-    }
+type Request = [act: () => Promise<unknown>, line: string, body?: unknown]
+
+/** By function: the call, its method and path, and its JSON body when it has one. */
+const REQUESTS: Record<string, Request> = {
+  getLive: [() => admin.getLive(TOKEN), 'GET /api/admin/rooms'],
+  getCounts: [() => admin.getCounts(TOKEN), 'GET /api/admin/stats'],
+  getQueue: [() => admin.getQueue(TOKEN, 'pending'), 'GET /api/admin/suggestions?status=pending'],
+  editSuggestion: [
+    () => admin.editSuggestion(TOKEN, 'a/b', { credit: 'Zezima' } as never),
+    'PUT /api/admin/suggestions/a%2Fb',
+    { credit: 'Zezima' },
+  ],
+  setSuggestionStatus: [
+    () => admin.setSuggestionStatus(TOKEN, 'a/b', 'approved'),
+    'POST /api/admin/suggestions/a%2Fb/status',
+    { status: 'approved' },
+  ],
+  getSuggestionPicture: [
+    () => admin.getSuggestionPicture(TOKEN, 'a/b'),
+    'GET /api/admin/suggestions/a%2Fb/picture',
+  ],
+  exportSuggestions: [
+    () => admin.exportSuggestions(TOKEN, 'approved'),
+    'POST /api/admin/suggestions/export',
+    { status: 'approved' },
+  ],
+  markImported: [() => admin.markImported(TOKEN), 'POST /api/admin/suggestions/imported', {}],
+  getReports: [() => admin.getReports(TOKEN, 'open'), 'GET /api/admin/reports?status=open'],
+  setReportStatus: [
+    () => admin.setReportStatus(TOKEN, 'a/b', 'open'),
+    'POST /api/admin/reports/a%2Fb/status',
+    { status: 'open' },
+  ],
+  getPackQuestions: [
+    () => admin.getPackQuestions(TOKEN, 'a&b'),
+    'GET /api/admin/questions?mode=a%26b',
+  ],
+  getScreenshots: [() => admin.getScreenshots(TOKEN), 'GET /api/admin/questions/pictures'],
+  getQuestionStats: [() => admin.getQuestionStats(TOKEN), 'GET /api/admin/questions/stats'],
+  getEditModes: [() => admin.getEditModes(TOKEN), 'GET /api/admin/questions/modes'],
+  editPackQuestion: [
+    () => admin.editPackQuestion(TOKEN, 'a/b', { payload: {} } as never),
+    'PUT /api/admin/questions/a%2Fb',
+    { payload: {} },
+  ],
+  deletePackQuestion: [
+    () => admin.deletePackQuestion(TOKEN, 'a/b'),
+    'DELETE /api/admin/questions/a%2Fb',
+    {},
+  ],
+  getQuestionChanges: [() => admin.getQuestionChanges(TOKEN), 'GET /api/admin/question-changes'],
+  discardQuestionChange: [
+    () => admin.discardQuestionChange(TOKEN, 'a/b'),
+    'DELETE /api/admin/question-changes/a%2Fb',
+    {},
+  ],
+  exportQuestionChanges: [
+    () => admin.exportQuestionChanges(TOKEN),
+    'POST /api/admin/question-changes/export',
+    {},
+  ],
+  markQuestionChangesApplied: [
+    () => admin.markQuestionChangesApplied(TOKEN),
+    'POST /api/admin/question-changes/applied',
+    {},
+  ],
+  getRosterItems: [() => admin.getRosterItems(TOKEN), 'GET /api/admin/roster'],
+  renameRosterItem: [
+    () => admin.renameRosterItem(TOKEN, 4151, 'Whip'),
+    'PUT /api/admin/roster/4151',
+    { name: 'Whip' },
+  ],
+  removeRosterItem: [
+    () => admin.removeRosterItem(TOKEN, 4151),
+    'DELETE /api/admin/roster/4151',
+    {},
+  ],
+  getRosterChanges: [() => admin.getRosterChanges(TOKEN), 'GET /api/admin/roster-changes'],
+  discardRosterChange: [
+    () => admin.discardRosterChange(TOKEN, 4151),
+    'DELETE /api/admin/roster-changes/4151',
+    {},
+  ],
+  exportRosterChanges: [
+    () => admin.exportRosterChanges(TOKEN),
+    'POST /api/admin/roster-changes/export',
+    {},
+  ],
+  markRosterChangesApplied: [
+    () => admin.markRosterChangesApplied(TOKEN),
+    'POST /api/admin/roster-changes/applied',
+    {},
+  ],
+}
+
+describe('the admin requests', () => {
+  // Admin's own tests mock this module, so a wrong path or method shows only here.
+  it.each(Object.entries(REQUESTS))(
+    '%s, with the token as a bearer header and never in the URL',
+    async (_name, [act, line, body]) => {
+      const fetch = vi.fn(async (_url: string, _init?: RequestInit) => new Response('{}'))
+      vi.stubGlobal('fetch', fetch)
+      vi.stubGlobal('URL', { createObjectURL: () => 'blob:x' })
+      await act()
+      expect(fetch).toHaveBeenCalledTimes(1)
+      const [url, init] = fetch.mock.calls[0]!
+      expect(`${init?.method ?? 'GET'} ${url}`).toBe(line)
+      expect(init?.body === undefined ? undefined : JSON.parse(init.body as string)).toEqual(body)
+      expect(init?.headers).toEqual({
+        authorization: `Bearer ${TOKEN}`,
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      })
+    },
+  )
+
+  it('are all in the list above', () => {
+    const verbs = /^(get|set|edit|delete|discard|export|mark|rename|remove)[A-Z]/
+    expect(
+      Object.keys(admin)
+        .filter((name) => verbs.test(name))
+        .sort(),
+    ).toEqual(Object.keys(REQUESTS).sort())
   })
 
   it('fail with the status', async () => {
@@ -156,7 +262,11 @@ describe('suggestion calls', () => {
     expect(fetchMock.mock.calls[0]).toEqual(['/api/suggestions/allowance', { headers: {} }])
     localStorage.setItem('jbi:admin', TOKEN)
     await getSuggestionAllowance()
-    await findSimilar({ type: 'free_text', payload: { prompt: 'p', accepted: ['a'] } } as never)
+    const content = { type: 'free_text', payload: { prompt: 'p', accepted: ['a'] } } as never
+    await findSimilar(content)
+    await sendSuggestion({ kind: 'question', content } as never)
+    await tryQuestion(content)
+    expect(fetchMock).toHaveBeenCalledTimes(5)
     for (const call of fetchMock.mock.calls.slice(1)) {
       expect(call[1]?.headers).toMatchObject({ authorization: `Bearer ${TOKEN}` })
     }
