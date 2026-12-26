@@ -779,6 +779,20 @@ describe('Lobby', () => {
       ])
     })
 
+    it('sends an edit still settling before the start, which would play without it', async () => {
+      lobby([
+        { ...HOST, ready: true },
+        { ...WOOX, ready: true },
+      ])
+      await fireEvent.click(await screen.findByRole('radio', { name: 'Walk', hidden: true }))
+      expect(sent).toEqual([])
+      await fireEvent.click(screen.getByRole('button', { name: 'Start the game' }))
+      expect(sent).toEqual([
+        { t: 'set_settings', settings: expect.objectContaining({ pace: 'walk' }) },
+        { t: 'start_game' },
+      ])
+    })
+
     it('does not send what the room just told it', async () => {
       lobby()
       await screen.findByRole('checkbox', { name: 'More or Less' })
