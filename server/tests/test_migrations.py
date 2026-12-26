@@ -345,6 +345,25 @@ async def test_recorded_migration_missing_from_disk_refuses(
         await run_migrations(pool, tmp_path)
 
 
+async def test_an_older_build_refuses_a_newer_database(pool: asyncpg.Pool, tmp_path: Path) -> None:
+    """A rollback has files of its own, only not the newest: that is what sets it apart."""
+    await run_migrations(pool)
+    (tmp_path / "0001_a.sql").write_text("select 1")
+    with pytest.raises(MigrationError, match="refusing to start"):
+        await run_migrations(pool, tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("names", "said"),
+    [(["1_a.sql"], "NNNN_name"), (["0001_a.sql", "0001_b.sql"], "duplicate")],
+)
+def test_misnamed_migrations_are_refused(tmp_path: Path, names: list[str], said: str) -> None:
+    for name in names:
+        (tmp_path / name).write_text("select 1")
+    with pytest.raises(MigrationError, match=said):
+        migration_files(tmp_path)
+
+
 async def test_lexical_order_and_one_transaction_per_file(
     pool: asyncpg.Pool, tmp_path: Path
 ) -> None:

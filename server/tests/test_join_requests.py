@@ -297,3 +297,19 @@ def test_a_full_room_lets_nobody_else_in(client: TestClient) -> None:
         decide(host, requests[1], accept=True)
         assert next_of(host, "error")["code"] == "bad_state"
     assert ask(client, code, "Durial").json()["code"] == "room_full"
+
+
+def test_two_accepted_requests_for_one_seat_admit_one(client: TestClient) -> None:
+    code, admin = create_keyed(client, max_players=2)
+    with client.websocket_connect(f"/ws/{code}") as host:
+        hello(host, admin["session"])
+        first = ticket(client, code, "Zezima")
+        next_of(host, "room_updated")
+        second = ticket(client, code, "Woox")
+        # Both let in before either polls: the room holds one player each time.
+        for request in next_of(host, "room_updated")["room"]["requests"]:
+            decide(host, request, accept=True)
+            next_of(host, "room_updated")
+        assert poll(client, code, first).json()["status"] == "accepted"
+        assert poll(client, code, second).json()["code"] == "room_full"
+    assert client.get(f"/api/rooms/{code}").json()["players"] == 2

@@ -12,6 +12,7 @@ import {
   RoomSocket,
   STABLE_MS,
   WELCOME_TIMEOUT_MS,
+  type ClosureReason,
   type ConnectionState,
 } from './ws'
 
@@ -68,6 +69,7 @@ const welcome = {
 
 let states: ConnectionState[]
 let received: ServerMessage[]
+let closed: ClosureReason[]
 let live: RoomSocket
 
 function latest(): FakeSocket {
@@ -90,10 +92,11 @@ beforeEach(() => {
   Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
   states = []
   received = []
+  closed = []
   live = new RoomSocket('OAK', 'secret', {
     onMessage: (message) => received.push(message),
     onState: (state) => states.push(state),
-    onClosed: () => {},
+    onClosed: (reason) => closed.push(reason),
   })
 })
 
@@ -105,6 +108,32 @@ afterEach(() => {
 })
 
 describe('RoomSocket', () => {
+  it('is a wss: socket on an https: page, and names the room but never the session', () => {
+    vi.stubGlobal('location', { protocol: 'https:', host: 'inn.example' })
+    live.open()
+    expect(latest().url).toBe('wss://inn.example/ws/OAK')
+  })
+
+  it.each([
+    [4000, 'replaced'],
+    [4001, 'bad_session'],
+    [4003, 'kicked'],
+    [4004, 'no_room'],
+    [4008, 'protocol'],
+  ])('takes close code %i as final, and never connects again', async (code, reason) => {
+    welcomed().onclose?.({ code, reason: '' })
+    expect(closed).toEqual([reason])
+    await vi.advanceTimersByTimeAsync(60_000)
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(FakeSocket.made).toHaveLength(1)
+  })
+
+  it('replaces a socket whose pings go unanswered', async () => {
+    welcomed()
+    await vi.advanceTimersByTimeAsync(120_000)
+    expect(FakeSocket.made.length).toBeGreaterThan(1)
+  })
+
   it('sends nothing but hello before the welcome, so a tap then is refused', () => {
     live.open()
     const socket = latest()
