@@ -340,7 +340,7 @@
       }
     },
     {
-      "id": "q_2f97a8e0901a4ef4",
+      "id": "q_31014643609c46dc",
       "type": "map_pin",
       "mode": "minimap_guesser",
       "source": "pack",
@@ -365,7 +365,7 @@
             "round": true
           }
         ],
-        "explanation": "The ritual site in the Stranglewoods where that scary Vardorvis lives"
+        "explanation": "The ritual site in the Stranglewood where that scary Vardorvis lives"
       }
     },
     {
@@ -630,7 +630,7 @@
       }
     },
     {
-      "id": "q_a1370213fce9f1f4",
+      "id": "q_181e1d91379ffec2",
       "type": "map_pin",
       "mode": "minimap_guesser",
       "source": "pack",
@@ -655,7 +655,7 @@
             "round": true
           }
         ],
-        "explanation": "Just across Taverly gate sits Dorics' Hut"
+        "explanation": "Just across Taverley gate sits Doric's hut"
       }
     },
     {
@@ -1782,12 +1782,12 @@
       }
     },
     {
-      "id": "q_891c7d9ed17b4de2",
+      "id": "q_f143afccc998db8a",
       "type": "map_pin",
       "mode": "minimap_guesser",
       "source": "pack",
       "tags": [],
-      "wiki": "https://oldschool.runescape.wiki/w/Hunters_Guild",
+      "wiki": "https://oldschool.runescape.wiki/w/Hunter_Guild",
       "difficulty": "easy",
       "credit": "TwintigApril",
       "payload": {
@@ -1799,7 +1799,7 @@
         },
         "targets": [
           {
-            "name": "Hunters Guild",
+            "name": "Hunter Guild",
             "max_x": 1593,
             "max_y": 3066,
             "min_x": 1555,

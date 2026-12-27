@@ -1678,7 +1678,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_582812e6a7542d3e",
+      "id": "q_22f62ca638c38971",
       "type": "ordering",
       "mode": "sort_it_out",
       "source": "pack",
@@ -1715,7 +1715,7 @@
           {
             "text": "Twisted bow",
             "rank": 5,
-            "detail": "Level 75"
+            "detail": "Level 85"
           }
         ],
         "answer": [
@@ -1725,7 +1725,7 @@
           3,
           4
         ],
-        "explanation": "A maple longbow takes 30 Ranged, a yew 40, a magic 50, a dark bow 60 and a twisted bow 75."
+        "explanation": "A maple longbow takes 30 Ranged, a yew 40, a magic 50, a dark bow 60 and a twisted bow 85."
       },
       "difficulty": "easy"
     },

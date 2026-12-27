@@ -2,7 +2,7 @@
   "pack": "drop_table",
   "questions": [
     {
-      "id": "q_f8a5fd257f68b755",
+      "id": "q_4363063ce36d2cbd",
       "type": "multiple_choice",
       "mode": "drop_table",
       "source": "pack",
@@ -19,7 +19,7 @@
           "Giant Mole"
         ],
         "answer_index": 1,
-        "explanation": "Kalphite Queen, per the OSRS Wiki's drop table. The others drop a jar too, just a different one."
+        "explanation": "Kalphite Queen, per the OSRS Wiki's drop table. Sarachnis and Zulrah drop a jar too, just a different one."
       },
       "wiki": "https://oldschool.runescape.wiki/w/Kalphite_Queen",
       "difficulty": "medium"

@@ -800,13 +800,13 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_ecf4326a65181f12",
+      "id": "q_40eaceb9b6346769",
       "type": "map_pin",
       "mode": "lost_in_gielinor",
       "source": "pack",
       "tags": [],
       "payload": {
-        "prompt": "Sun-baked marble streets, a bustling golden bazaar, and the roar of a massive fighting arena just to the north! I feel awfully scruffy standing here in my old castle tunic—this place is enormous.",
+        "prompt": "Sun-baked marble streets, a bustling golden bazaar, and the roar of a massive fighting arena just to the east! I feel awfully scruffy standing here in my old castle tunic—this place is enormous.",
         "targets": [
           {
             "name": "Civitas illa Fortis",
