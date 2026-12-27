@@ -98,7 +98,7 @@ learns the position, which is worth more than variety.
 - Every reveal's results take the table panel (§9): "22 of 41 got it right", then a row per
   group, the right one first, labelled with the answer, then the wrong ones: the option (with its
   gem's chip), the typed answer (three, then "Something else"), the list entry, the closest-number
-  rank ("Further off" last, every name with its guess), right picks, entries in place, or fields
+  rank ("Further off" last, every name with its guess), right picks, entries in order, or fields
   right. Each row has its count, a bar for its share of everyone who could answer, and its names,
   each with its chathead: eight, you first, then "and N more". "No answer" comes last, muted: it is
   not wrong. The right row always names its players; with `name_wrong_answers` off the others keep

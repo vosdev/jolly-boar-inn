@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import { inOrder } from '../../../lib/inOrder'
   import { emptySlots, filled as fill, stepped as steppedBy, type Slots } from '../../../lib/slots'
 
   /** Each place's number in an order where equal ranks tie: 1, 2, 2, 4. */
@@ -7,9 +8,9 @@
   }
 
   /**
-   * A value against the reveal: places holding their rank and, with `picks`, picks that
-   * belong among the picked but sit elsewhere, which earn half. Credit cannot say either:
-   * without `picks` it counts swaps, and with them one in place and two halves pay alike.
+   * A value against a reveal with `picks`: places holding their rank, and picks that belong
+   * among the picked but sit elsewhere, which earn half. Credit cannot say either: one in
+   * place and two halves pay alike.
    */
   export function placement(
     reveal: Record<string, unknown>,
@@ -17,11 +18,8 @@
   ): { inPlace: number; outOfPlace: number } {
     const entries = (reveal.entries as { rank?: number }[] | undefined) ?? []
     const ranks = entries.map((entry) => entry.rank ?? 0)
-    const picked = typeof reveal.picks === 'number'
-    const wanted = [...ranks]
-      .sort((a, b) => a - b)
-      .slice(0, picked ? Number(reveal.picks) : undefined)
-    const cut = picked ? (wanted[wanted.length - 1] ?? -Infinity) : -Infinity
+    const wanted = [...ranks].sort((a, b) => a - b).slice(0, Number(reveal.picks))
+    const cut = wanted[wanted.length - 1] ?? -Infinity
     let placed = 0
     let elsewhere = 0
     ;(Array.isArray(value) ? (value as number[]) : []).forEach((shown, index) => {
@@ -31,6 +29,33 @@
       else if (rank <= cut) elsewhere += 1
     })
     return { inPlace: placed, outOfPlace: elsewhere }
+  }
+
+  /** The shown positions of a value's entries that are in the right order, without `picks`. */
+  function ordered(reveal: Record<string, unknown>, value: unknown): number[] {
+    const entries = (reveal.entries as { rank?: number }[] | undefined) ?? []
+    const sent = (Array.isArray(value) ? (value as number[]) : []).filter(
+      (shown) => entries[shown]?.rank !== undefined,
+    )
+    return inOrder(sent.map((shown) => entries[shown]!.rank!)).map((at) => sent[at]!)
+  }
+
+  /**
+   * How a value did, in words, and the count they lead with: entries in the right order, or
+   * with `picks` those in place and out of it.
+   */
+  export function standing(
+    reveal: Record<string, unknown>,
+    value: unknown,
+  ): { hits: number; outOfPlace: number; words: string } {
+    if (typeof reveal.picks === 'number') {
+      const { inPlace, outOfPlace } = placement(reveal, value)
+      const out = outOfPlace > 0 ? `, ${outOfPlace} out of place` : ''
+      return { hits: inPlace, outOfPlace, words: `${inPlace} of ${reveal.picks} in place${out}` }
+    }
+    const count = (reveal.entries as unknown[] | undefined)?.length ?? 0
+    const hits = ordered(reveal, value).length
+    return { hits, outOfPlace: 0, words: `${hits} of ${count} in the right order` }
   }
 
   /** Every entry in its shown order, or `picks` empty places to fill from the tray. */
@@ -97,8 +122,9 @@
    *
    * The reveal lists the entries in the right order, numbered so that ties share a
    * number, each with its `detail`; with `picks` only that many, and any tied with the
-   * last of them. One we put in its place stays lit; one we put elsewhere fades and says
-   * where we had it, which is the verdict without a colour, and one we left out fades.
+   * last of them. One we had in the right order, or with `picks` in its place, stays lit;
+   * another fades and says where we had it, which is the verdict without a colour, and one
+   * we left out fades.
    */
   import { untrack } from 'svelte'
 
@@ -192,16 +218,17 @@
     answer.filter((shown, index) => index < places || rankAt(shown) === rankAt(answer[places - 1])),
   )
   const numbers = $derived(placeNumbers(answer.map(rankAt).map((rank) => rank ?? 0)))
-  /** Whether it is lit: ours in a place of its rank, or any, if we sent nothing. */
+  const run = $derived(new Set(revealed && q.picks === undefined ? ordered(data, sent) : []))
+  /** Whether it is lit: ours in order, or with `picks` in place, or any, if we sent nothing. */
   function placedRight(shown: number): boolean {
     const had = ours.get(shown)
     if (had === undefined) return sent.length === 0
+    if (q.picks === undefined) return run.has(shown)
     return rankAt(answer[had - 1]) === rankAt(shown)
   }
   const verdict = $derived.by(() => {
     if (result == null || answer.length === 0) return null
-    const { inPlace: placed, outOfPlace } = placement(data, result.value)
-    return `You had ${placed} of ${places} in place${outOfPlace > 0 ? `, ${outOfPlace} out of place` : ''}`
+    return `You had ${standing(data, result.value).words}`
   })
 </script>
 

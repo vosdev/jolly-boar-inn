@@ -225,7 +225,7 @@ server's Pydantic models and the client's TS types are derived by hand and teste
 | `number_slider` | an integer on the slider's track, in `[min, max]` | by distance (section 8) |
 | `pick_from_list` | an entry id of the question's vocabulary | 1 or 0 |
 | `pick_all_that_apply` | distinct shown positions, sorted, at least one; exactly `picks` if set | right share − wrong share, at least 0; with `picks`, right picks ÷ options right or picked |
-| `ordering` | shown positions, first end first: all, or `picks` of them | by swaps (§8); with `picks`, per place: 1 for its rank, ½ for another picked one |
+| `ordering` | shown positions, first end first: all, or `picks` of them | by swaps or moves (§8); with `picks`, per place: 1 for its rank, ½ for another picked one |
 | `matching` | a shown option position per field, in field order, distinct unless `bins` | right fields ÷ fields |
 | `map_pin` | a list of `{x, y}` in game tiles, one per target, inside `bounds` or the surface | mean of each pin's credit, at the pairing that scores best (section 8) |
 | `picture_pin` | one `{x, y}`, fractions 0..1 of the picture's width and height; on a grid its cell's middle | by distance from the box (section 8), or 1 or 0 on a grid |
@@ -459,7 +459,7 @@ PlayerResult { value, correct, credit, points, item_points, item, by_book }
 - `band` is the speed bucket for SPEED, the step for STEP, null for ACCURACY. `of` is every connected
   player who can answer, plus anyone who answered and dropped. `waiting` is the ids of the connected
   ones who can and have not, for the TV's panel (design §16).
-- `credit` lets a reveal say "3 of 5 in place". `correct` is `credit >= 1.0`.
+- `credit` lets a reveal say "3 of 4 matched". `correct` is `credit >= 1.0`.
 - `drops` is what the standings dealt (section 8), in standings order, sent only in that phase.
   `item` is a player's worn `HeldItem`, for everyone to see, null outside its round; `charges` is
   null for an item without. `points` is the answer's own, `item_points` the item's line on the
@@ -652,9 +652,11 @@ from taking the lock. `grade` returns credit; `scoring.py` turns it into points 
 - Partial credit rides the bucket: 0.6 in bucket 2 is 540.
 - `pick_all_that_apply` without `picks` pays `max(0, right ticked ÷ right − wrong ticked ÷ wrong)`
   (no wrong option: wrong share 0), so ticking everything pays 0.
-- `ordering` without `picks` pays `max(0, 1 − 2 × swaps ÷ pairs)` over pairs of different ranks,
-  `swaps` the pairs put the wrong way round, so a random order of five averages 0.16. With `picks`,
-  1 per exact place and half for a picked entry elsewhere. The reveal counts places from the value.
+- `ordering` without `picks` pays the better of `1 − 2 × swaps ÷ pairs`, `swaps` the pairs of
+  different ranks put the wrong way round, and `1 − m(m + 1) ÷ 2n`, `m` the entries of `n` outside
+  the longest run in order; at least 0. One misplaced entry costs `1 ÷ n` at most; a random order of
+  four, five or six averages 0.46, 0.33 or 0.20. With `picks`, 1 per exact place and half for a
+  picked entry elsewhere. The reveal counts entries in order, or places with `picks`, from the value.
 - `matching` with `bins` grades as without, entries in their bin over the entries, with no floor
   for chance: a blind guess over two bins averages half, so `check` wants three or four.
 - A team game (`settings.teams` non-empty) drops speed: `SPEED` pays `round(1000 × credit)` and

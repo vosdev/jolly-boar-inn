@@ -20,17 +20,20 @@ socket and every reconnect sees one order, and a value is that shown order's pos
 first end first. The entries themselves carry no key: an author writes them in answer
 order, so any index or key from the payload would give the answer away.
 
-Without ``picks``, credit counts swaps: pairs of entries of different ranks the player put
-the wrong way round, which is also the swaps of neighbours that would repair the answer.
-Credit is ``1 - 2 × swaps / pairs``, floored at 0, over the pairs of different ranks, so a
-random order averages little and one entry moved to the front still pays for the rest
-being in order. Places would score that answer 0.
+Without ``picks``, credit is the better of two counts, each floored at 0. Swaps are the pairs
+of entries of different ranks put the wrong way round: ``1 - 2 × swaps / pairs``, over the
+pairs of different ranks. Moves are the entries that would have to be taken out and put back
+elsewhere: the first costs one share of the entries, the second two more, the third three.
+Swaps alone charge one entry put at the wrong end once for every entry it passed, and moves
+alone charge three swapped pairs of neighbours as three mistakes. The cost of a move climbs
+because half of a random order is in order by chance.
 
 With ``picks`` credit is per place played: 1 for an entry of the rank that belongs there,
 and half for one that belongs among the picked but sits in another place, so the right
 three in the wrong order is not scored like three wrong ones.
 """
 
+from bisect import bisect_right
 from typing import Any
 from uuid import UUID
 
@@ -98,15 +101,11 @@ def reveal(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def grade(payload: dict[str, Any], submissions: list[Submission]) -> dict[UUID, float]:
-    """Without ``picks`` by swaps away from the right order, with ``picks`` per place played."""
+    """Without ``picks`` by swaps or moves from the right order, with ``picks`` per place played."""
     ranks = [payload["entries"][index]["rank"] for index in shown_order(payload)]
     if "picks" not in payload:
-        pairs = _swaps(sorted(ranks, reverse=True))
         return {
-            s.player_id: max(0.0, 1.0 - 2 * _swaps([ranks[shown] for shown in s.value]) / pairs)
-            if pairs
-            else 1.0
-            for s in submissions
+            s.player_id: _order_credit([ranks[shown] for shown in s.value]) for s in submissions
         }
     wanted = sorted(ranks)[: places(payload)]
     credit: dict[UUID, float] = {}
@@ -120,6 +119,30 @@ def grade(payload: dict[str, Any], submissions: list[Submission]) -> dict[UUID, 
                 earned += 0.5
         credit[s.player_id] = earned / len(wanted)
     return credit
+
+
+def _order_credit(ranks: list[int]) -> float:
+    """What a whole order of ``ranks`` earns: the better of its swaps and its moves."""
+    pairs, swaps = _swaps(sorted(ranks, reverse=True)), _swaps(ranks)
+    if not pairs:
+        return 1.0
+    # Without this a reversed order would earn moves for a tie, which is in order anywhere.
+    if swaps == pairs:
+        return 0.0
+    by_swaps = 1.0 - 2 * swaps / pairs
+    moves = _moves(ranks)
+    by_moves = 1.0 - moves * (moves + 1) / 2 / len(ranks)
+    return max(0.0, by_swaps, by_moves)
+
+
+def _moves(ranks: list[int]) -> int:
+    """Entries outside the longest run in the right order, equal ranks either way round."""
+    # ``ends[n]`` is the lowest rank a run of n + 1 entries can end on.
+    ends: list[int] = []
+    for rank in ranks:
+        at = bisect_right(ends, rank)
+        ends[at : at + 1] = [rank]
+    return len(ranks) - len(ends)
 
 
 def _swaps(ranks: list[int]) -> int:
