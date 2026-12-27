@@ -18,7 +18,7 @@ import { clearConfigCache } from '../lib/config'
 import { PLACEHOLDER_PET } from '../lib/pets'
 import { profile } from '../lib/profile'
 import type { ModeSettings } from '../lib/protocol'
-import { createdRooms, rememberCreated, setSession } from '../lib/session'
+import { createdRooms, getSession, rememberCreated, setSession } from '../lib/session'
 import { arrival } from '../lib/stats'
 import Create from './Create.svelte'
 import Home from './Home.svelte'
@@ -219,6 +219,8 @@ describe('Create', () => {
       'AbyssalWhip',
     ])
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/r/ABYSSAL'))
+    // Without it the room's address is the Join page.
+    expect(getSession('ABYSSAL')).toBe('s')
     expect(get(profile)).toEqual({ name: 'Zezima', pet: 'aggy' })
   })
 
@@ -333,6 +335,21 @@ describe('Create', () => {
     )
     expect(navigate).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Reroll' })).toBeTruthy()
+  })
+
+  it('can be pressed again after a create that failed', async () => {
+    const navigate = vi.fn()
+    vi.mocked(api.createRoom).mockRejectedValueOnce(
+      new api.ApiFailure(503, 'db_unavailable', 'down'),
+    )
+    render(Create, { navigate })
+    await screen.findByRole('checkbox', { name: /^More or Less/ })
+    await pick(...BOTH)
+    await submitted()
+    await screen.findByText('down')
+    await fireEvent.click(createButton())
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/r/ABYSSAL'))
+    expect(api.createRoom).toHaveBeenCalledTimes(2)
   })
 
   it('leaves the code to the server when none could be fetched', async () => {
