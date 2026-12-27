@@ -139,12 +139,12 @@ describe('Footer', () => {
 
   it('asks for a bond under About, in a new tab, only while there is somewhere to send it', () => {
     const { unmount } = render(Footer)
-    expect(screen.queryByRole('link', { name: 'Buy us a bond' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Donate a bond' })).toBeNull()
     unmount()
 
     donate.url = 'https://example.com/bond'
     render(Footer)
-    const link = screen.getByRole('link', { name: 'Buy us a bond' })
+    const link = screen.getByRole('link', { name: 'Donate a bond' })
     expect(link.closest('nav > div')!.querySelector('h2')!.textContent).toBe('About')
     expect(link.getAttribute('href')).toBe('https://example.com/bond')
     expect(link.getAttribute('target')).toBe('_blank')

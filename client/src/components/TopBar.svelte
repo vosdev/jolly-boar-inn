@@ -180,7 +180,7 @@
       {#if DONATE_URL !== null}
         <a class="control bond" href={DONATE_URL} target="_blank" rel="noopener noreferrer">
           <BondIcon size={24} />
-          Buy us a bond
+          Donate a bond
         </a>
       {/if}
       <div class="menu-slot">{@render (menu ?? menuPlaceholder)()}</div>

@@ -129,7 +129,7 @@
             <li>
               <a class="marked bond" href={DONATE_URL} target="_blank" rel="noopener noreferrer">
                 <BondIcon size={16} />
-                Buy us a bond
+                Donate a bond
               </a>
             </li>
           {/if}
