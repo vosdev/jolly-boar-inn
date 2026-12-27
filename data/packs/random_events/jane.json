@@ -181,7 +181,7 @@
       }
     },
     {
-      "id": "q_5fb79b1b2eed1118",
+      "id": "q_414a9435407a057a",
       "type": "matching",
       "mode": "random_event",
       "source": "pack",
@@ -232,11 +232,11 @@
           1,
           2
         ],
-        "explanation": "The level 45 west wing holds allotments, flowers, bushes, cacti and trees; the level 65 north wing holds the herb patch, anima patch and Hespori cave; the level 85 east wing holds fruit trees, spirit trees, celastrus and the redwood tree."
+        "explanation": "The level 45 east wing holds allotments, flowers, bushes and cacti; the level 65 west wing holds the herb patch, tree patch, anima patch and Hespori cave; the level 85 north wing holds fruit trees, spirit trees, celastrus and the redwood tree."
       }
     },
     {
-      "id": "q_7b08a93c0d7bcf55",
+      "id": "q_201c505e8dc2d126",
       "type": "free_text",
       "mode": "random_event",
       "source": "pack",
@@ -250,7 +250,7 @@
         "accepted": [
           "Volcanic ash"
         ],
-        "explanation": "Adding 2 volcanic ash to a bucket of supercompost (or 50 to a full compost bin) turns it into ultracompost."
+        "explanation": "Adding 2 volcanic ash to a bucket of supercompost (or 25 to a compost bin, 50 to a big one) turns it into ultracompost."
       }
     },
     {

@@ -531,7 +531,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_759b42aeadf9b990",
+      "id": "q_16dfee8209af27b7",
       "type": "number_slider",
       "mode": "know_your_content_creator",
       "source": "pack",
@@ -545,7 +545,7 @@
         "max": 60,
         "scale": "linear",
         "unit": "episodes",
-        "explanation": "33 episodes between 2018 and 2022, ending with Swampletics completing the Theatre of Blood."
+        "explanation": "33 episodes between 2018 and 2021, ending with Swampletics completing the Theatre of Blood."
       },
       "wiki": "https://oldschool.runescape.wiki/w/Soggy_journal",
       "difficulty": "medium"
@@ -1289,7 +1289,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_575acae7b9db46bb",
+      "id": "q_0651683e00661b1f",
       "type": "number_slider",
       "mode": "know_your_content_creator",
       "source": "pack",
@@ -1304,7 +1304,7 @@
         "max": 6000,
         "scale": "linear",
         "unit": "kills",
-        "explanation": "Mr Mammal went 3,905 Cerberus kills dry for his first Primordial crystal, nearly eight times the 1 in 512 drop rate."
+        "explanation": "Mr Mammal went 3,905 Cerberus kills dry for his first Primordial crystal, nearly eight times the 1 in 520 drop rate."
       },
       "difficulty": "hard"
     },

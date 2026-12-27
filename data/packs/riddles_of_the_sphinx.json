@@ -314,7 +314,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_2e2cff76a2b47d51",
+      "id": "q_ea49070976b63fbb",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -324,7 +324,7 @@
         "vocab": "subjects",
         "answer_id": 35,
         "clues": [
-          "I am wielded in two hands, yet I deal no damage at all.",
+          "I am wielded in one hand, yet I deal no damage at all.",
           "I first arrived as a springtime gift rather than a drop from any monster.",
           "Diango in Draynor Village will happily hand you another if you misplace me.",
           "My only combat option lets you whack another adventurer harmlessly on the head.",
@@ -602,7 +602,7 @@
       "difficulty": "hard"
     },
     {
-      "id": "q_92591cc60b0a02b1",
+      "id": "q_ce8b80b6ea02558c",
       "type": "pick_from_list",
       "mode": "riddles_of_the_sphinx",
       "source": "pack",
@@ -615,7 +615,7 @@
           "I belong to the dark son of Zamorak, deep beneath the western mountains.",
           "You must navigate a vast, trapped cavern and cast a doll into a well to claim me.",
           "Freshly claimed, I hold only 120 charges until a dark mage in West Ardougne upgrades me to 2,500.",
-          "I require 50 Attack and 50 Magic, and I draw power from the Well of Voyage.",
+          "I require 50 Attack and 50 Magic.",
           "Five Fire runes and a Death rune unleash my signature blast."
         ],
         "image": "item:1409",

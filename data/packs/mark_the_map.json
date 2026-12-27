@@ -814,13 +814,13 @@
       "difficulty": "easy"
     },
     {
-      "id": "q_a8caf2ef4d9b7901",
+      "id": "q_833aae9a2570dd0a",
       "type": "map_pin",
       "mode": "mark_the_map",
       "source": "pack",
       "tags": [],
       "payload": {
-        "prompt": "Where is the Chaos Temple in the Wilderness?",
+        "prompt": "Where is the southern Chaos Temple in the Wilderness?",
         "targets": [
           {
             "name": "Chaos Temple",

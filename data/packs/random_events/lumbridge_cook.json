@@ -252,7 +252,7 @@
       }
     },
     {
-      "id": "q_f9fc1e5e1d72a268",
+      "id": "q_17a3ba3a5d411cbd",
       "type": "matching",
       "mode": "random_event",
       "source": "pack",
@@ -273,10 +273,10 @@
             "text": "Slayer"
           },
           {
-            "text": "Thieving"
+            "text": "Construction"
           },
           {
-            "text": "Construction"
+            "text": "Thieving"
           },
           {
             "text": "Mining"
@@ -301,13 +301,13 @@
         ],
         "answer": [
           0,
-          1,
           2,
           3,
+          2,
           1,
           2
         ],
-        "explanation": "Red spice affects combat skills, brown affects gathering skills and Slayer, yellow affects Agility, Thieving and Prayer, and orange affects artisan skills."
+        "explanation": "Red spice affects combat skills, brown affects gathering skills, yellow affects Agility, Thieving, Slayer and Prayer, and orange affects artisan skills."
       }
     },
     {
