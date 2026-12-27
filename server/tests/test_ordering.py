@@ -1,6 +1,7 @@
 """``ordering``: three to six entries the player puts in order, ties allowed."""
 
 import copy
+import itertools
 import random
 from collections.abc import Iterable, Iterator
 from pathlib import Path
@@ -129,13 +130,16 @@ def test_one_swap_is_credit_0_8_and_720_points_in_bucket_2() -> None:
     ("order", "credit"),
     [
         (METALS, 1.0),
-        (["Iron", "Bronze", "Steel", "Mithril", "Adamant"], 0.8),  # one swap
-        (["Bronze", "Iron", "Adamant", "Steel", "Mithril"], 0.6),  # two swaps
-        (["Adamant", "Bronze", "Iron", "Steel", "Mithril"], 0.2),  # four swaps
-        (list(reversed(METALS)), 0.0),  # ten swaps, floored
+        (["Iron", "Bronze", "Steel", "Mithril", "Adamant"], 0.8),  # one swap, one move
+        (["Bronze", "Iron", "Adamant", "Steel", "Mithril"], 0.8),  # two swaps, one move
+        (["Adamant", "Bronze", "Iron", "Steel", "Mithril"], 0.8),  # four swaps, one move
+        (["Iron", "Steel", "Mithril", "Adamant", "Bronze"], 0.8),  # four swaps, one move
+        (["Iron", "Bronze", "Mithril", "Steel", "Adamant"], 0.6),  # two swaps, two moves
+        (["Steel", "Mithril", "Adamant", "Bronze", "Iron"], 0.4),  # six swaps, two moves
+        (list(reversed(METALS)), 0.0),  # ten swaps, four moves
     ],
 )
-def test_credit_falls_by_a_fifth_per_swap_of_ten_pairs(order: list[str], credit: float) -> None:
+def test_credit_is_the_better_of_swaps_and_moves(order: list[str], credit: float) -> None:
     got = credit_for(EXAMPLE["payload"], value_for(EXAMPLE["payload"], order))
     assert got == pytest.approx(credit)
 
@@ -147,9 +151,9 @@ def test_two_entries_sharing_a_rank_score_full_credit_in_either_order() -> None:
     assert credit_for(TIED, value_for(TIED, second)) == 1.0
 
 
-def test_with_a_tie_one_real_swap_of_five_pairs_pays_0_6() -> None:
+def test_with_a_tie_one_entry_out_of_four_misplaced_costs_a_quarter() -> None:
     swapped = ["Cook's Assistant", "Dragon Slayer I", "Demon Slayer", "Monkey Madness I"]
-    assert credit_for(TIED, value_for(TIED, swapped)) == pytest.approx(0.6)
+    assert credit_for(TIED, value_for(TIED, swapped)) == pytest.approx(0.75)
 
 
 def test_grade_takes_every_answer_at_once() -> None:
@@ -323,11 +327,49 @@ def test_with_picks_a_right_entry_in_the_wrong_place_earns_half(
     assert credit_for(PICKED, value_for(PICKED, order)) == pytest.approx(credit)
 
 
-def test_without_picks_one_entry_moved_to_the_end_still_pays_for_the_rest() -> None:
-    order = ["Iron", "Steel", "Mithril", "Adamant", "Bronze"]
-    assert credit_for(EXAMPLE["payload"], value_for(EXAMPLE["payload"], order)) == pytest.approx(
-        0.2
+def every_credit(ranks: tuple[int, ...]) -> dict[tuple[int, ...], float]:
+    """Every order of ``ranks`` without ``picks``, and its credit."""
+    p = payload(
+        entries=[{"text": f"Entry {i}", "rank": rank} for i, rank in enumerate(ranks)],
+        answer=list(range(len(ranks))),
     )
+    shown_ranks = [ranks[index] for index in ordering.shown_order(p)]
+    sent = {uuid4(): list(value) for value in itertools.permutations(range(len(ranks)))}
+    graded = ordering.grade(p, [Submission(player, value) for player, value in sent.items()])
+    return {
+        tuple(shown_ranks[shown] for shown in value): graded[player]
+        for player, value in sent.items()
+    }
+
+
+@pytest.mark.parametrize(
+    "ranks",
+    [
+        (1, 2, 3),
+        (1, 2, 3, 4),
+        (1, 1, 2, 3),
+        (1, 2, 3, 4, 5),
+        (1, 2, 3, 4, 5, 6),
+        (1, 2, 3, 3, 4, 5),
+        (1, 1, 1, 2, 3),
+    ],
+)
+def test_over_every_answer_a_slip_costs_one_share_and_a_repair_never_costs(
+    ranks: tuple[int, ...],
+) -> None:
+    credit = every_credit(ranks)
+    count = len(ranks)
+    for taken, to in itertools.product(range(count), repeat=2):
+        rest = ranks[:taken] + ranks[taken + 1 :]
+        moved = (*rest[:to], ranks[taken], *rest[to:])
+        assert credit[moved] >= (count - 1) / count - 1e-9, moved
+    for order, earned in credit.items():
+        assert (earned == 1.0) == (order == ranks), order
+        for i in range(count - 1):
+            if order[i] > order[i + 1]:
+                repaired = (*order[:i], order[i + 1], order[i], *order[i + 2 :])
+                assert credit[repaired] >= earned - 1e-9, (order, repaired)
+    assert credit[tuple(reversed(ranks))] == 0.0
 
 
 def test_with_picks_a_tie_at_the_cut_counts_as_picked() -> None:

@@ -3,7 +3,7 @@
  * group of answers that were not right, with its count, and its names only when the host
  * asked for them; then who did not answer, muted. What a group is depends on the type:
  * the option for a pick of one, the typed form for free text, the entry for a list, the
- * closeness for a number, right picks for pick all, entries in place for ordering,
+ * closeness for a number, right picks for pick all, entries in order for ordering,
  * fields right for matching.
  */
 
@@ -328,26 +328,25 @@ describe('RevealTally', () => {
     ])
   })
 
-  it('groups an ordering answer by its entries in place, read off its value', () => {
+  it('groups an ordering answer by its entries in the right order, read off its value', () => {
     const entries = ['a', 'b', 'c', 'd', 'e'].map((text, index) => ({ text, rank: index + 1 }))
     const { container } = draw(
       {
-        // Three swaps and one: credit 0.4 and 0.8, both three in place.
         a: partly(0.4, [0, 3, 2, 1, 4]),
         b: right([0, 1, 2, 3, 4]),
         c: partly(0.8, [1, 0, 2, 3, 4]),
-        // One entry moved to the front: four swaps, credit 0.2, none in place.
-        d: partly(0.2, [4, 0, 1, 2, 3]),
-        // Reversed: credit 0, the middle one in place.
+        // One entry moved to the front: none in its place, four in order.
+        d: partly(0.8, [4, 0, 1, 2, 3]),
+        // Reversed: no two in order, though the middle one is in its place.
         e: wrong([4, 3, 2, 1, 0]),
       },
       { type: 'ordering', reveal: { entries, answer: [0, 1, 2, 3, 4] } },
     )
     expect(count(container)).toBe('1 of 5 got it right')
     expect(lines(container)).toEqual([
-      '3 of 5 in place (2): Zezima (you), Lynx',
-      '1 of 5 in place (1): Alkan',
-      'None in place (1): Dorn',
+      '4 of 5 in the right order (2): Dorn, Lynx',
+      '3 of 5 in the right order (1): Zezima (you)',
+      'None in the right order (1): Alkan',
     ])
   })
 

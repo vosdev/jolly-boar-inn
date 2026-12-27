@@ -15,8 +15,8 @@
    * and fold the rest into one. A number's misses, typed or slid, are "close" while they
    * still scored and "further off" after, every name carrying its guess. Pick all that
    * apply groups by right picks against the reveal's `answer_indices`, because its credit
-   * punishes misses and extras alike. Ordering groups by entries in place, and
-   * with `picks` also those out of place, read off the value: its credit counts swaps. Grouping
+   * punishes misses and extras alike. Ordering groups by entries in the right order, or
+   * with `picks` by those in and out of place, read off the value: credit says neither. Grouping
    * by how many, not by which, keeps six entries to six lines. Matching groups the same
    * way, by fields right, read off `credit`, and a sort into bins says "sorted" for "matched".
    *
@@ -54,7 +54,7 @@
   import { team as god, teamMeans, type TeamId } from '../lib/teams'
   import { loadVocab } from '../lib/vocab'
   import { GEMS, type Gem } from './questions/GemButton.svelte'
-  import { placement } from './questions/types/Ordering.svelte'
+  import { standing } from './questions/types/Ordering.svelte'
   import Emoting from './Emoting.svelte'
   import ItemIcon from './ItemIcon.svelte'
   import Pet from './Pet.svelte'
@@ -294,15 +294,15 @@
       case 'ordering': {
         const lines = new Map<string, Group & { credit: number; hits: number }>()
         for (const [id, { value }] of wrong) {
-          const { inPlace: hits, outOfPlace } = placement(reveal, value)
-          // Without `picks` credit counts swaps, so answers with as many in place differ in
-          // credit; this orders the groups by what their labels say.
+          const { hits, outOfPlace, words } = standing(reveal, value)
+          // Answers with as many in order can differ in credit; this orders the groups by
+          // what their labels say.
           const credit = (hits + outOfPlace / 2) / places
           const key = `${hits}/${outOfPlace}`
           const label =
             hits === 0 && outOfPlace === 0
-              ? 'None in place'
-              : `${hits} of ${places} in place${outOfPlace > 0 ? `, ${outOfPlace} out of place` : ''}`
+              ? `None in ${'picks' in reveal ? 'place' : 'the right order'}`
+              : words
           const line = lines.get(key) ?? { key, label, gem: null, players: [], credit, hits }
           line.players.push(who(id))
           lines.set(key, line)
@@ -385,7 +385,7 @@
       case 'pick_all_that_apply':
         return { label: 'All right', gem: null }
       case 'ordering':
-        return { label: 'All in place', gem: null }
+        return { label: `All in ${'picks' in reveal ? 'place' : 'the right order'}`, gem: null }
       case 'matching':
         return { label: `All ${done}`, gem: null }
       case 'picture_pin':

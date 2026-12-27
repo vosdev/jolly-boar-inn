@@ -57,12 +57,12 @@ describe('TopBar', () => {
 
   it('asks for a bond in a new tab, only while there is somewhere to send it', () => {
     const { unmount } = render(TopBar, { navigate })
-    expect(screen.queryByRole('link', { name: 'Buy us a bond' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Donate a bond' })).toBeNull()
     unmount()
 
     donate.url = 'https://example.com/bond'
     render(TopBar, { navigate, menu: slot('menu') })
-    const link = screen.getByRole('link', { name: 'Buy us a bond' })
+    const link = screen.getByRole('link', { name: 'Donate a bond' })
     expect(link.getAttribute('href')).toBe('https://example.com/bond')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')

@@ -444,7 +444,7 @@ describe('ordering', () => {
     expect(filled([null, 3, null], 5)).toEqual([0, 3, 1])
   })
 
-  it('reveals the right order with details, and fades what we put elsewhere', () => {
+  it('reveals the right order with details, and fades what we put out of order', () => {
     render(Question, {
       question: open(),
       reveal: REVEAL,
@@ -452,21 +452,21 @@ describe('ordering', () => {
       result: {
         value: [1, 3, 4, 2, 0],
         correct: false,
-        credit: 0.6,
-        points: 540,
+        credit: 0.8,
+        points: 720,
         item_points: 0,
         item: null,
         by_book: false,
       },
       onAnswer: () => {},
     })
-    expect(screen.getByText('You had 3 of 5 in place')).toBeTruthy()
+    expect(screen.getByText('You had 4 of 5 in the right order')).toBeTruthy()
     const order = [...document.querySelectorAll('.entries .text')].map((t) => t.textContent)
     expect(order).toEqual(['Bronze', 'Iron', 'Steel', 'Mithril', 'Adamant'])
     const state = (name: string) => (gem(name).classList.contains('faded') ? 'faded' : 'lit')
-    expect(order.map((name) => state(name!))).toEqual(['lit', 'lit', 'lit', 'faded', 'faded'])
+    expect(order.map((name) => state(name!))).toEqual(['lit', 'lit', 'lit', 'faded', 'lit'])
     expect(gem('Mithril').textContent).toContain('you: 5')
-    expect(gem('Adamant').textContent).toContain('you: 4')
+    expect(gem('Adamant').textContent).not.toContain('you')
     expect(gem('Bronze').textContent).not.toContain('you')
     expect(gem('Iron').textContent).toContain('Rank 2')
     expect(screen.getByText('Weakest')).toBeTruthy()
@@ -474,8 +474,8 @@ describe('ordering', () => {
     expect(screen.queryByText(/Tap in order/)).toBeNull()
   })
 
-  it('counts the verdict off the value, and marks nothing displaced as wrong', () => {
-    // Adamant first, the rest in order: four swaps pay 0.2, and nothing is in its place.
+  it('keeps what is in order lit out of its place, and marks nothing displaced as wrong', () => {
+    // Adamant first, the rest in order: nothing is in its place.
     const value = [2, 1, 3, 4, 0]
     render(Question, {
       question: open(),
@@ -484,17 +484,17 @@ describe('ordering', () => {
       result: {
         value,
         correct: false,
-        credit: 0.2,
-        points: 180,
+        credit: 0.8,
+        points: 720,
         item_points: 0,
         item: null,
         by_book: false,
       },
       onAnswer: () => {},
     })
-    expect(screen.getByText('You had 0 of 5 in place')).toBeTruthy()
+    expect(screen.getByText('You had 4 of 5 in the right order')).toBeTruthy()
     for (const name of SHOWN) {
-      expect(gem(name).classList.contains('faded')).toBe(true)
+      expect(gem(name).classList.contains('faded')).toBe(name === 'Adamant')
       expect(gem(name).classList.contains('wrong')).toBe(false)
       expect(gem(name).textContent).not.toMatch(/wrong/)
     }
