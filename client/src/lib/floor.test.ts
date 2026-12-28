@@ -9,12 +9,17 @@ import {
   scatter,
   shade,
   SPRITES,
+  VISITOR_ROOM,
 } from './floor'
 
 const THEMES = Object.keys(FLOORS) as FloorTheme[]
 
 const kinds = (drops: Drop[]): Set<string> =>
   new Set(drops.map((drop) => (drop.kind === 'sprite' ? drop.sprite : drop.kind)))
+
+const BROTHERS = ['ahrim', 'dharok', 'guthan', 'karil', 'torag', 'verac']
+
+const isBrother = (drop: Drop): boolean => drop.kind === 'sprite' && BROTHERS.includes(drop.sprite)
 
 describe.each(THEMES)('scatter on the %s floor', (theme) => {
   const floor = FLOORS[theme]
@@ -110,6 +115,44 @@ describe('what lies on each floor', () => {
         'rocks',
       ]),
     )
+  })
+
+  it('strews Morytania with swamp lizards, araxytes, ghasts and the odd Blamish snail', () => {
+    const drops = large('morytania')
+    const snails = ['myre_snail', 'blood_snail', 'ochre_snail', 'bruise_snail', 'bark_snail']
+    const creatures = drops.filter((drop) => !isBrother(drop))
+    expect(kinds(creatures)).toEqual(new Set(['swamp_lizard', 'araxyte', 'ghast', ...snails]))
+    const found = drops.filter((drop) => drop.kind === 'sprite' && snails.includes(drop.sprite))
+    expect(found.length / drops.length).toBeLessThan(0.3)
+  })
+
+  it('sends exactly one Barrows brother to Morytania each visit, and each of the six in turn', () => {
+    const met = new Set<string>()
+    for (let seed = 0; seed < 200; seed++) {
+      const drops = scatter(FLOORS.morytania, 1512, 2000, seed)
+      const found = drops.filter(isBrother)
+      expect(found).toHaveLength(1)
+      for (const brother of kinds(found)) met.add(brother)
+    }
+    expect([...met].sort()).toEqual(BROTHERS)
+  })
+
+  it.each([390, 1512, 2560])('stands him clear, by the edge of the first screen at %i', (width) => {
+    for (let seed = 0; seed < 200; seed++) {
+      const [brother, ...rest] = scatter(FLOORS.morytania, width, 2000, seed)
+      if (!brother || !isBrother(brother)) throw new Error('no brother')
+      const inset = Math.min(brother.x, width - brother.x)
+      expect(inset).toBeGreaterThanOrEqual(11)
+      expect(inset).toBeLessThanOrEqual(Math.max(16, Math.ceil(width * 0.08)))
+      expect(brother.y).toBeLessThanOrEqual(600)
+      for (const drop of rest)
+        expect(Math.hypot(drop.x - brother.x, drop.y - brother.y)).toBeGreaterThan(VISITOR_ROOM - 2)
+    }
+  })
+
+  it('keeps the brothers out of every other floor', () => {
+    for (const theme of THEMES.filter((name) => name !== 'morytania'))
+      expect(large(theme).some(isBrother)).toBe(false)
   })
 
   it('keeps the desert at about a third of the Party Room', () => {

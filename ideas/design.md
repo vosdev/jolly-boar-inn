@@ -18,7 +18,7 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 | `tzhaar` | Toktz | Hot. The volcano's cracked obsidian floor. | Brown-black, ember seams, near-black panels | Lava orange |
 | `wilderness` | Wilderness | Dark. Cold ash and ember. | Near-black slate | Ember red, bone white |
 | `prifddinas` | Prifddinas | The elves' crystal city. | Faceted grass with crystal shards, white panels between bark posts under an emerald eave, an emerald roof for a top bar | Roof emerald |
-| `morytania` | Morytania | Mort Myre's swamp. | Murky teal water and banks, dark stone panels | Moonlit lilac |
+| `morytania` | Morytania | Bare trees by moonlight. | Cold blue-green ground under tree shadows, dark stone panels | Moonlit lilac |
 | `zanaris` | Zanaris | The fairy city. | Teal ground with red and blue mushrooms, ice-blue panels on rainbow strata | Mushroom red |
 
 - `jolly` is the default unless a selfhoster sets `PUBLIC_DEFAULT_THEME` (§14). There is no `auto`
@@ -26,7 +26,7 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 - Variety between rounds comes from the round's host (§8), never from the palette. A palette that
   shifts under a question changes what the buttons mean.
 - Themes draw on the page behind the panels. `party_room` strews balloons and partyhats,
-  `jungle` fruit, `pollnivneach` desert finds, afresh each visit (`Floor.svelte`). A wall light hangs either
+  `jungle` fruit, `pollnivneach` desert finds, `morytania` swamp creatures and one Barrows brother, afresh each visit (`Floor.svelte`). A wall light hangs either
   side, level with Broav, the right one mirrored (`WallLights.svelte`): `jolly` a flickering candle
   lantern, `wilderness` the game's wall torch turned to face the page, `tzhaar` a sulphur vent whose
   small red glow rises only from its lava, `prifddinas` an elven clan's symbol, glowing and unmirrored, the same
