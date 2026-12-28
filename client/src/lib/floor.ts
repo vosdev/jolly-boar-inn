@@ -19,19 +19,25 @@ import dharok from '../assets/sprites/dharok.svg'
 import elfGuard from '../assets/sprites/elf-guard.svg'
 import ghast from '../assets/sprites/ghast.svg'
 import guthan from '../assets/sprites/guthan.svg'
+import hangingSkeleton from '../assets/sprites/hanging-skeleton.svg'
 import jungleSpider from '../assets/sprites/jungle-spider.svg'
 import karil from '../assets/sprites/karil.svg'
+import lever from '../assets/sprites/lever.svg'
 import magicCarpet from '../assets/sprites/magic-carpet.svg'
 import monkey from '../assets/sprites/monkey.svg'
 import myreSnail from '../assets/sprites/myre-snail.svg'
 import ochreSnail from '../assets/sprites/ochre-snail.svg'
 import prifddinasRabbit from '../assets/sprites/prifddinas-rabbit.svg'
+import raven from '../assets/sprites/raven.svg'
+import revenantImp from '../assets/sprites/revenant-imp.svg'
 import scorpion from '../assets/sprites/scorpion.svg'
 import swampLizard from '../assets/sprites/swamp-lizard.svg'
 import torag from '../assets/sprites/torag.svg'
 import tropicalWagtail from '../assets/sprites/tropical-wagtail.svg'
 import verac from '../assets/sprites/verac.svg'
+import web from '../assets/sprites/web.svg'
 import { type Ground, GROUNDS, stands } from './grounds'
+import { type Lurker, LURKERS } from './lurkers'
 import { mulberry32 } from './seeded'
 
 /** The side of one flagstone, matching the squares in `party-floor.svg`. */
@@ -73,6 +79,12 @@ export const SPRITES = {
   desert_goat: { url: desertGoat, width: 47, height: 56 },
   scorpion: { url: scorpion, width: 57, height: 39 },
   magic_carpet: { url: magicCarpet, width: 170, height: 100 },
+  // The Wilderness, on its wall.
+  hanging_skeleton: { url: hangingSkeleton, width: 83, height: 200 },
+  lever: { url: lever, width: 40, height: 101 },
+  web: { url: web, width: 118, height: 165 },
+  raven: { url: raven, width: 55, height: 49 },
+  revenant_imp: { url: revenantImp, width: 89, height: 84 },
   swamp_lizard: { url: swampLizard, width: 29, height: 32 },
   araxyte: { url: araxyte, width: 36, height: 26 },
   ghast: { url: ghast, width: 44, height: 29 },
@@ -107,6 +119,24 @@ export interface Floor {
   /** What lies at `x`, `y`, from that tile's generator. */
   drop?: (x: number, y: number, roll: () => number) => Drop
   visitors?: Visitors
+  /** What hangs on the wall: two sides' worth, dealt left and right afresh each visit. */
+  hung?: readonly [readonly Hung[], readonly Hung[]]
+  /** Who may loom from the window's bottom corner, one a visit, on the second `hung` side. */
+  lurkers?: readonly [Lurker, ...Lurker[]]
+}
+
+/**
+ * One of `who` on the wall, drawn for the left edge and mirrored on the right. Its top stays
+ * below `LIGHTS_END`, so nothing hangs behind a light.
+ */
+export interface Hung {
+  who: readonly [Sprite, ...Sprite[]]
+  /** Its lowest point, in px from the page's top. */
+  foot: number
+  /** How far in from the edge its middle hangs, as a share of the width; 0 is flush. */
+  inset: number
+  /** The narrowest page, in px, with wall enough for it. */
+  least?: number
 }
 
 /** Who walks a floor by the count rather than by the tile. */
@@ -227,6 +257,24 @@ export const FLOORS = {
       ],
     },
   },
+  // The stones stay the picture: a little on the wall either side, and one of the Wilderness's
+  // own looming from the corner below the lever.
+  wilderness: {
+    tile: TILE,
+    chance: 0,
+    hung: [
+      [
+        { who: ['hanging_skeleton'], foot: 550, inset: 0.07 },
+        { who: ['web'], foot: 755, inset: 0.07 },
+        { who: ['raven'], foot: 640, inset: 0.18, least: 1920 },
+      ],
+      [
+        { who: ['lever'], foot: 455, inset: 0.07 },
+        { who: ['revenant_imp'], foot: 600, inset: 0.18, least: 1920 },
+      ],
+    ],
+    lurkers: LURKERS,
+  },
 } as const satisfies Record<string, Floor>
 
 export type FloorTheme = keyof typeof FLOORS
@@ -294,10 +342,54 @@ function visit({ from, to, ground, groups }: Visitors, width: number, seed: numb
   return here
 }
 
+/** Where the wall lights end (`WallLights.svelte`), in px from the page's top. */
+export const LIGHTS_END = 325
+
+/** Narrower than this there is no wall beside the page to hang anything on. */
+const TWO_WALLS = 800
+
+/** Whether the first of the two sides hangs on the right this visit. */
+const swapped = (seed: number): boolean => mulberry32(tileSeed(seed, -3, -3))() < 0.5
+
+/** What hangs on either wall this visit, as far as a page `width` wide has room for it. */
+function hang(sides: NonNullable<Floor['hung']>, width: number, seed: number): Drop[] {
+  if (width < TWO_WALLS) return []
+  const roll = mulberry32(tileSeed(seed, -4, -4))
+  return sides.flatMap((side, index) => {
+    const mirrored = (index === 1) !== swapped(seed)
+    return side.flatMap(({ who, foot, inset, least = 0 }): Drop[] => {
+      const sprite = who[Math.floor(roll() * who.length)] ?? who[0]
+      if (width < least) return []
+      const { width: wide, height: tall } = SPRITES[sprite]
+      const x = Math.max(Math.floor(wide / 2), Math.round(width * inset))
+      const y = foot - Math.ceil(tall / 2)
+      return [{ kind: 'sprite', x: mirrored ? width - x : x, y, sprite, mirrored }]
+    })
+  })
+}
+
+/**
+ * Who looms from a bottom corner of `floor` this visit, and whether from the right. On a phone
+ * that is always the right: the one light hangs in the left corner.
+ */
+export function lurk(
+  floor: Floor,
+  width: number,
+  seed: number,
+): { lurker: Lurker; right: boolean } | null {
+  if (!floor.lurkers) return null
+  const pick = Math.floor(mulberry32(tileSeed(seed, -5, -5))() * floor.lurkers.length)
+  return {
+    lurker: floor.lurkers[pick] ?? floor.lurkers[0],
+    right: width < TWO_WALLS || !swapped(seed),
+  }
+}
+
 /** Everything lying on `floor` across `width` by `height` pixels, for this visit's `seed`. */
 export function scatter(floor: Floor, width: number, height: number, seed: number): Drop[] {
   const visitors = floor.visitors ? visit(floor.visitors, width, seed) : []
-  const drops = visitors.filter((visitor) => visitor.y < height)
+  const hung = floor.hung ? hang(floor.hung, width, seed) : []
+  const drops = [...hung, ...visitors].filter((drop) => drop.y < height)
   if (!floor.drop) return drops
   const columns = Math.ceil(width / floor.tile)
   const rows = Math.ceil(height / floor.tile)

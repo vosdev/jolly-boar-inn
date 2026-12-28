@@ -1,7 +1,7 @@
 # Game sprites
 
-The Wilderness poster's skull, what lies on the Jungle, Pollnivneach, Morytania and Prifddinas
-floors, and Minimap Guesser's compass. Each SVG is the in-game sprite from the
+What lies on the Jungle, Pollnivneach, Morytania and Prifddinas floors, what hangs on the
+Wilderness's wall, and Minimap Guesser's compass. Each SVG is the in-game sprite from the
 [OSRS Wiki](https://oldschool.runescape.wiki/), pixel for pixel: one `<path>` per colour, made
 of one-pixel-high runs, so it renders exactly as the PNG did at 1×. The sprites are © Jagex Ltd
 and used under Jagex's fan content policy, like the rest of the game art; the README's license
@@ -10,7 +10,6 @@ section covers it.
 | File | Wiki image |
 |---|---|
 | `fairy-ring.svg` | `Fairy_ring.png`, a render: cropped below its butterflies, 250px wide, 48 colours |
-| `skull.svg` | `Skull.png` |
 | `camel.svg` | `Camel.png`, a render: 74px high, 27 colours |
 | `desert-goat.svg` | `Goat_(tan).png`, a render: 56px high, 28 colours |
 | `scorpion.svg` | `Scorpion.png`, a render: 40px high, 26 colours |
@@ -19,6 +18,14 @@ section covers it.
 | `jungle-spider.svg` | `Jungle_spider.png`, a render: 79px wide |
 | `bush-snake.svg` | `Bush_snake.png`, a render: 78px wide |
 | `tropical-wagtail.svg` | `Tropical_wagtail.png`, a render: 90px wide |
+| `hanging-skeleton.svg` | `Hanging_skeleton_built.png`, a render: 200px high, 24 colours, a little darker |
+| `lever.svg` | Not on the wiki from the front: the game's own model 2108 (`Lever_(Deserted_Keep).png` shows its side), rendered 101px high, 24 colours |
+| `web.svg` | `Web.png`, a render: 165px high, see-through, with `Spider.png` in its middle, 1.9 times as bright |
+| `elder-chaos-druid.png`, `mage-of-zamorak.png`, `chaos-fanatic.png`, `crazy-archaeologist.png`, `vetion.png` | The render of that name: from the waist up, twice its shown size, 160 colours, facing right |
+| `green-dragon.png`, `king-black-dragon.png`, `callisto.png`, `venenatis.png`, `scorpia.png`, `chaos-elemental.png` | The render of that name: its front part, likewise |
+| `skull-torch.png`, `skull-torch-flames.png` | Not on the wiki from the front: the game's own model 12609 (`Skull_torches_built.png` shows its side), rendered 341px high as PNGs because the wall scales them; the flames apart, to flicker, and a little more orange |
+| `raven.svg` | `Raven.png`, a render: 50px high, 1.35 times as bright |
+| `revenant-imp.svg` | `Revenant_imp.png`, a render: 84px high, see-through |
 | `swamp-lizard.svg` | `Swamp_lizard_detail.png`, a render: 29px wide, 23 colours |
 | `araxyte.svg` | `Araxyte_(lv_96).png`, a render: 36px wide, 26 colours |
 | `ghast.svg` | `Ghast.png`, a render: 44px wide, 20 colours, 4.5 times as opaque, or it would not show |

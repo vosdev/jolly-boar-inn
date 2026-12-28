@@ -1,18 +1,13 @@
 <script lang="ts">
   /**
-   * The Wilderness's bounty poster: sooty paper inside a faded rule, a corner torn off, the
-   * game's skull faint behind the words and a nail through each top corner.
+   * The Wilderness's bounty poster: sooty paper inside a faded rule, a corner torn off and
+   * a nail through each top corner.
    */
-  import skullUrl from '../../../assets/sprites/skull.svg'
   import { ART } from '../../../lib/sheet'
   import type { SheetProps } from './index'
 
   let { children }: SheetProps = $props()
 </script>
-
-{#snippet behind()}
-  <img class="skull" src={skullUrl} alt="" width="50" height="50" draggable="false" />
-{/snippet}
 
 {#snippet over()}
   {#each ['left', 'right'] as side (side)}
@@ -23,7 +18,7 @@
   {/each}
 {/snippet}
 
-{@render children(behind, over)}
+{@render children(undefined, over)}
 
 <style>
   :global(.scroll[data-sheet='poster'] .paper) {
@@ -36,18 +31,6 @@
       inset 0 0 0 7.5px color-mix(in srgb, var(--scroll-ink) 35%, transparent),
       inset 0 0 22px 4px rgb(0 0 0 / 0.45);
     clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 20px, 100% 100%, 0 100%);
-  }
-
-  /* Darker than the paper, never lighter, so the ink keeps its contrast across it. */
-  .skull {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: calc(104px * var(--k));
-    height: auto;
-    transform: translate(-50%, -50%);
-    filter: brightness(0);
-    opacity: 0.25;
   }
 
   .fixing {

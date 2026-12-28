@@ -10,8 +10,11 @@ import {
   shade,
   SPRITES,
   VISITOR_ROOM,
+  LIGHTS_END,
+  lurk,
 } from './floor'
 import { GROUNDS, stands } from './grounds'
+import { LURKERS } from './lurkers'
 
 const THEMES = Object.keys(FLOORS) as FloorTheme[]
 
@@ -30,7 +33,10 @@ describe.each(THEMES)('scatter on the %s floor', (theme) => {
   })
 
   it('scatters differently each visit', () => {
-    expect(scatter(floor, 1280, 1280, 1)).not.toEqual(scatter(floor, 1280, 1280, 2))
+    const visits = Array.from({ length: 10 }, (_, seed) =>
+      JSON.stringify(scatter(floor, 1280, 1280, seed)),
+    )
+    expect(new Set(visits).size).toBeGreaterThan(1)
   })
 
   it('leaves what already lies there when the page grows', () => {
@@ -193,6 +199,58 @@ describe('what lies on each floor', () => {
             VISITOR_ROOM,
           )
       }
+    }
+  })
+
+  it('hangs the skeleton on one side of the Wilderness and the lever on the other', () => {
+    const lefts = new Set<string>()
+    for (let seed = 0; seed < 60; seed++) {
+      const drops = scatter(FLOORS.wilderness, 1512, 2000, seed).filter(
+        (drop) => drop.kind === 'sprite',
+      )
+      expect(drops.map((drop) => drop.sprite).sort()).toEqual(['hanging_skeleton', 'lever', 'web'])
+      const at = (sprite: string) => drops.find((drop) => drop.sprite === sprite)!.x < 756
+      expect(at('hanging_skeleton')).toBe(at('web'))
+      expect(at('hanging_skeleton')).not.toBe(at('lever'))
+      for (const drop of drops) expect(drop.mirrored).toBe(drop.x > 756)
+      lefts.add(at('lever') ? 'lever' : 'skeleton')
+    }
+    expect(lefts.size).toBe(2)
+  })
+
+  it('looms each of the Wilderness monsters in turn, on the side of the lever', () => {
+    const met = new Set<string>()
+    for (let seed = 0; seed < 300; seed++) {
+      const looming = lurk(FLOORS.wilderness, 1512, seed)
+      if (!looming) throw new Error('nobody looms')
+      const lever = scatter(FLOORS.wilderness, 1512, 2000, seed).find(
+        (drop) => drop.kind === 'sprite' && drop.sprite === 'lever',
+      )
+      expect(looming.right).toBe(lever!.x > 756)
+      expect(lurk(FLOORS.wilderness, 390, seed)?.right).toBe(true)
+      met.add(looming.lurker.name)
+    }
+    expect([...met].sort()).toEqual(LURKERS.map((lurker) => lurker.name).sort())
+    for (const theme of THEMES.filter((name) => name !== 'wilderness'))
+      expect(lurk(FLOORS[theme], 1512, 1)).toBeNull()
+  })
+
+  it('hangs nothing in the Wilderness behind a light, and nothing at all on a phone', () => {
+    expect(scatter(FLOORS.wilderness, 390, 2000, 1)).toEqual([])
+    for (const width of [800, 1024, 1512, 2560])
+      for (let seed = 0; seed < 100; seed++)
+        for (const drop of scatter(FLOORS.wilderness, width, 2000, seed)) {
+          if (drop.kind !== 'sprite') continue
+          const { height } = SPRITES[drop.sprite]
+          expect(drop.y - Math.floor(height / 2)).toBeGreaterThanOrEqual(LIGHTS_END)
+        }
+  })
+
+  it('keeps the raven and the revenant for a wall with room for them', () => {
+    const hung = (width: number) => kinds(scatter(FLOORS.wilderness, width, 2000, 3))
+    for (const extra of ['raven', 'revenant_imp']) {
+      expect(hung(1512)).not.toContain(extra)
+      expect(hung(2560)).toContain(extra)
     }
   })
 

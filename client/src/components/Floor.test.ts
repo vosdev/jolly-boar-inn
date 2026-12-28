@@ -70,8 +70,23 @@ describe('Floor', () => {
     expect(container.querySelector('[style]')).toBeNull()
   })
 
-  it('follows the theme as the player switches between floors and away', async () => {
+  it('looms one monster from a corner of the Wilderness, and on a phone only in a game', async () => {
     document.documentElement.dataset.theme = 'wilderness'
+    const { container, rerender } = render(Floor)
+    await settle()
+    const lurkers = container.querySelectorAll('[data-lurker]')
+    expect(lurkers).toHaveLength(1)
+    expect(lurkers[0]!.getAttribute('alt')).toBe('')
+    expect(lurkers[0]!.classList.contains('corner')).toBe(false)
+    await rerender({ corner: true })
+    expect(lurkers[0]!.classList.contains('corner')).toBe(true)
+    document.documentElement.dataset.theme = 'jungle'
+    await settle()
+    expect(container.querySelector('[data-lurker]')).toBeNull()
+  })
+
+  it('follows the theme as the player switches between floors and away', async () => {
+    document.documentElement.dataset.theme = 'tzhaar'
     const { container } = render(Floor)
     document.documentElement.dataset.theme = 'party_room'
     await settle()
