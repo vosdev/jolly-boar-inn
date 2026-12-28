@@ -86,26 +86,11 @@ describe('what lies on each floor', () => {
     expect(drops[2]).toMatchObject({ angle: expect.closeTo(-13.9119, 4) })
   })
 
-  it('strews the jungle with fruit, monkey nuts and the odd spider, mostly bananas and nuts', () => {
-    const drops = large('jungle')
-    expect(kinds(drops)).toEqual(
-      new Set([
-        'banana',
-        'red_banana',
-        'monkey_nuts',
-        'pineapple',
-        'coconut',
-        'half_coconut',
-        'jungle_spider',
-      ]),
-    )
-    const staples = drops.filter(
-      (drop) => drop.kind === 'sprite' && ['banana', 'monkey_nuts'].includes(drop.sprite),
-    )
-    expect(staples.length / drops.length).toBeGreaterThan(0.55)
-  })
-
   it.each<[FloorTheme, Record<string, [number, number]>]>([
+    [
+      'jungle',
+      { monkey: [1, 1], tropical_wagtail: [1, 1], bush_snake: [1, 1], jungle_spider: [1, 2] },
+    ],
     [
       'pollnivneach',
       { magic_carpet: [1, 1], camel: [1, 2], desert_goat: [1, 1], scorpion: [1, 1] },
@@ -128,7 +113,10 @@ describe('what lies on each floor', () => {
     }
   })
 
-  it.each([['pollnivneach', GROUNDS.town_roofs, 'magic_carpet']] as const)(
+  it.each([
+    ['jungle', GROUNDS.jungle_trail, 'tropical_wagtail'],
+    ['pollnivneach', GROUNDS.town_roofs, 'magic_carpet'],
+  ] as const)(
     'walks nobody in %s through a palm or a house, on any screen',
     (theme, ground, flier) => {
       for (const width of [390, 1024, 1512, 2560])

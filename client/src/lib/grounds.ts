@@ -54,6 +54,25 @@ export const GROUNDS = {
       [674, 203, 48, 46],
     ],
   },
+  jungle_trail: {
+    width: 1640,
+    height: 1240,
+    boxes: [
+      [-4, -96, 68, 174],
+      [1405, 915, 68, 174],
+      [789, 1034, 68, 174],
+      [72, 749, 68, 174],
+      [326, -116, 68, 174],
+      [1561, 436, 68, 174],
+      [1071, -111, 68, 174],
+      [1240, 716, 68, 174],
+      [561, 586, 68, 174],
+      [642, 87, 68, 174],
+      [1375, 45, 68, 174],
+      [445, 849, 68, 174],
+      [1080, 198, 68, 174],
+    ],
+  },
 } as const satisfies Record<string, Ground>
 
 /** True when `length` px from `start` meet `size` px from `from`, which come back `every` px. */

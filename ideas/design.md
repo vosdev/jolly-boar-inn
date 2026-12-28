@@ -13,7 +13,7 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 |---|---|---|---|---|
 | `jolly` | Jolly Boar Inn | Default. Oak, candlelight, spilled ale. | Warm mid-brown, cream panels | Ale amber / hearth orange |
 | `pollnivneach` | Pollnivneach | Bright desert noon. | The town's flat white roofs from above, off-white panels | Terracotta, indigo shade |
-| `jungle` | Jungle | Karamja and Ape Atoll at noon. | Sunlit grass, bark-cloth panels with bamboo trim | Palm green |
+| `jungle` | Jungle | Karamja and Ape Atoll at noon. | Sunlit clearings by a dirt trail, bark-cloth panels with bamboo trim | Palm green |
 | `party_room` | Party Room | Loud. A drop party, as in game. | Two-blue checks, balloons, white panels | Tablecloth blue |
 | `tzhaar` | Toktz | Hot. The volcano's cracked obsidian floor. | Brown-black, ember seams, near-black panels | Lava orange |
 | `wilderness` | Wilderness | Dark. Cold ash and ember. | Near-black slate | Ember red, bone white |
@@ -26,7 +26,7 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 - Variety between rounds comes from the round's host (§8), never from the palette. A palette that
   shifts under a question changes what the buttons mean.
 - Themes draw on the page behind the panels. `party_room` strews balloons and partyhats,
-  `jungle` fruit, `pollnivneach` camels, a goat, a scorpion and a magic carpet, `morytania` swamp creatures and one Barrows brother, `prifddinas` one bunny, one guard and three to five implings, afresh each visit (`Floor.svelte`). A wall light hangs either
+  `jungle` a monkey, a wagtail, a snake and spiders, `pollnivneach` camels, a goat, a scorpion and a magic carpet, `morytania` swamp creatures and one Barrows brother, `prifddinas` one bunny, one guard and three to five implings, afresh each visit (`Floor.svelte`). A wall light hangs either
   side, level with Broav, the right one mirrored (`WallLights.svelte`): `jolly` a flickering candle
   lantern, `wilderness` the game's wall torch turned to face the page, `tzhaar` a sulphur vent whose
   small red glow rises only from its lava, `prifddinas` an elven clan's symbol, glowing and unmirrored, the same

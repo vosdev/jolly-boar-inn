@@ -8,31 +8,28 @@
 
 import ahrim from '../assets/sprites/ahrim.svg'
 import araxyte from '../assets/sprites/araxyte.svg'
-import banana from '../assets/sprites/banana.svg'
 import barkSnail from '../assets/sprites/bark-snail.svg'
 import bloodSnail from '../assets/sprites/blood-snail.svg'
 import bruiseSnail from '../assets/sprites/bruise-snail.svg'
+import bushSnake from '../assets/sprites/bush-snake.svg'
 import camel from '../assets/sprites/camel.svg'
-import coconut from '../assets/sprites/coconut.svg'
 import crystalImpling from '../assets/sprites/crystal-impling.svg'
 import desertGoat from '../assets/sprites/desert-goat.svg'
 import dharok from '../assets/sprites/dharok.svg'
 import elfGuard from '../assets/sprites/elf-guard.svg'
 import ghast from '../assets/sprites/ghast.svg'
 import guthan from '../assets/sprites/guthan.svg'
-import halfCoconut from '../assets/sprites/half-coconut.svg'
 import jungleSpider from '../assets/sprites/jungle-spider.svg'
 import karil from '../assets/sprites/karil.svg'
 import magicCarpet from '../assets/sprites/magic-carpet.svg'
-import monkeyNuts from '../assets/sprites/monkey-nuts.svg'
+import monkey from '../assets/sprites/monkey.svg'
 import myreSnail from '../assets/sprites/myre-snail.svg'
 import ochreSnail from '../assets/sprites/ochre-snail.svg'
-import pineapple from '../assets/sprites/pineapple.svg'
 import prifddinasRabbit from '../assets/sprites/prifddinas-rabbit.svg'
-import redBanana from '../assets/sprites/red-banana.svg'
 import scorpion from '../assets/sprites/scorpion.svg'
 import swampLizard from '../assets/sprites/swamp-lizard.svg'
 import torag from '../assets/sprites/torag.svg'
+import tropicalWagtail from '../assets/sprites/tropical-wagtail.svg'
 import verac from '../assets/sprites/verac.svg'
 import { type Ground, GROUNDS, stands } from './grounds'
 import { mulberry32 } from './seeded'
@@ -68,13 +65,10 @@ export const ART = {
 
 /** The game's sprites lying on the other floors, at their size in pixels (`assets/sprites/`). */
 export const SPRITES = {
-  banana: { url: banana, width: 25, height: 23 },
-  red_banana: { url: redBanana, width: 25, height: 23 },
-  monkey_nuts: { url: monkeyNuts, width: 29, height: 17 },
-  pineapple: { url: pineapple, width: 24, height: 26 },
-  coconut: { url: coconut, width: 20, height: 22 },
-  half_coconut: { url: halfCoconut, width: 21, height: 19 },
-  jungle_spider: { url: jungleSpider, width: 35, height: 23 },
+  monkey: { url: monkey, width: 42, height: 76 },
+  jungle_spider: { url: jungleSpider, width: 79, height: 49 },
+  bush_snake: { url: bushSnake, width: 78, height: 49 },
+  tropical_wagtail: { url: tropicalWagtail, width: 90, height: 56 },
   camel: { url: camel, width: 67, height: 74 },
   desert_goat: { url: desertGoat, width: 47, height: 56 },
   scorpion: { url: scorpion, width: 57, height: 39 },
@@ -160,20 +154,22 @@ function strew(weights: [[Sprite, number], ...[Sprite, number][]]): NonNullable<
 export const FLOORS = {
   // Roughly one balloon to every two or three flagstones, as on the floor in game.
   party_room: { tile: TILE, chance: 0.4, drop: party },
+  // Both grounds are pictures of their own, so only a few visitors walk them.
   jungle: {
     tile: TILE,
-    chance: 0.4,
-    drop: strew([
-      ['banana', 4],
-      ['monkey_nuts', 4],
-      ['red_banana', 1],
-      ['pineapple', 1],
-      ['coconut', 1],
-      ['half_coconut', 1],
-      ['jungle_spider', 1],
-    ]),
+    chance: 0,
+    visitors: {
+      from: 110,
+      to: 720,
+      ground: GROUNDS.jungle_trail,
+      groups: [
+        { who: ['monkey'], least: 1, most: 1, reach: 0.14 },
+        { who: ['tropical_wagtail'], least: 1, most: 1, reach: 0.14, flies: true },
+        { who: ['bush_snake'], least: 1, most: 1, reach: 0.14 },
+        { who: ['jungle_spider'], least: 1, most: 2, reach: 0.14 },
+      ],
+    },
   },
-  // The ground is a picture of its own, so only a few visitors walk it.
   pollnivneach: {
     tile: TILE,
     chance: 0,

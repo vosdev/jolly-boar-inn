@@ -537,20 +537,20 @@
 }
 
 /* Karamja and Ape Atoll under a noon sun: bright grass between the palms, bark-cloth panels
-   trimmed with bamboo, and the bamboo frame as the stage's sheet. The light one of the three
-   green places, so the grass is sunlit yellow-green and the panels nearly white. Bananas,
-   monkey nuts and other fruit lie in the grass (`Floor.svelte`). */
+   trimmed with bamboo, and the bamboo frame as the stage's sheet. Sunlit clearings open in the
+   deep green shade along a dirt trail, the panels nearly white over it. A monkey, a snake, a
+   wagtail and a spider or two live there (`Floor.svelte`). */
 [data-theme='jungle'] {
-  /* The grass, and bark cloth bleached in the sun. */
-  --bg: #9cbc4a;
+  /* The grass in shade, and bark cloth bleached in the sun. */
+  --bg: #365c1b;
   --panel: #fbf9ef;
   --panel-raised: #ffffff;
   --line: #8a7a3a;
   --ink: #1f2414;
   --muted: #4d5638;
   --speaker: #800000;
-  --bg-ink: #1a2410;
-  --bg-muted: #2f3d14;
+  --bg-ink: #f7faee;
+  --bg-muted: #d3e2b4;
 
   /* A palm frond in shade. */
   --accent: #2e6a2c;
@@ -586,9 +586,9 @@
   --font-display: var(--font-body);
   --font-numeric: var(--font-display);
 
-  /* Tufts of grass and the shadow of a frond; a length of bamboo along every panel. */
+  /* Palms, ferns and flowers by a dirt trail; a length of bamboo along every panel. */
   --texture-panel: url('./assets/textures/jungle-bamboo.svg');
-  --texture-bg: url('./assets/textures/jungle-grass.svg');
+  --texture-bg: url('./assets/textures/jungle-trail.svg');
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */

@@ -45,7 +45,7 @@ describe('Floor', () => {
 
   it.each([
     ['party_room', ['balloon', 'hat'], 100],
-    ['jungle', ['banana', 'monkey_nuts'], 100],
+    ['jungle', ['monkey', 'tropical_wagtail', 'bush_snake', 'jungle_spider'], 3],
     ['pollnivneach', ['magic_carpet', 'camel', 'desert_goat', 'scorpion'], 3],
     ['morytania', ['araxyte', 'swamp_lizard', 'ghast'], 25],
     ['prifddinas', ['crystal_impling', 'prifddinas_rabbit', 'elf_guard'], 4],
@@ -79,10 +79,10 @@ describe('Floor', () => {
     document.documentElement.dataset.theme = 'jungle'
     await settle()
     expect(drops(container, 'balloon')).toBe(0)
-    expect(drops(container, 'banana')).toBeGreaterThan(0)
+    expect(drops(container, 'monkey')).toBe(1)
     document.documentElement.dataset.theme = 'pollnivneach'
     await settle()
-    expect(drops(container, 'banana')).toBe(0)
+    expect(drops(container, 'monkey')).toBe(0)
     expect(drops(container, 'camel')).toBeGreaterThan(0)
     document.documentElement.dataset.theme = 'tzhaar'
     await settle()
