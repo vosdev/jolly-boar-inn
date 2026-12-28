@@ -1,6 +1,6 @@
 # Game sprites
 
-The Wilderness poster's skull, what lies on the Jungle and Pollnivneach
+The Wilderness poster's skull, what lies on the Jungle, Pollnivneach and Morytania
 floors, and Minimap Guesser's compass. Each SVG is the in-game sprite from the
 [OSRS Wiki](https://oldschool.runescape.wiki/), pixel for pixel: one `<path>` per colour, made
 of one-pixel-high runs, so it renders exactly as the PNG did at 1×. The sprites are © Jagex Ltd
@@ -11,6 +11,20 @@ section covers it.
 |---|---|
 | `fairy-ring.svg` | `Fairy_ring.png`, a render: cropped below its butterflies, 250px wide, 48 colours |
 | `skull.svg` | `Skull.png` |
+| `swamp-lizard.svg` | `Swamp_lizard_detail.png`, a render: 29px wide, 23 colours |
+| `araxyte.svg` | `Araxyte_(lv_96).png`, a render: 36px wide, 26 colours |
+| `ghast.svg` | `Ghast.png`, a render: 44px wide, 20 colours, 4.5 times as opaque, or it would not show |
+| `ahrim.svg` | `Ahrim_the_Blighted.png`, a render: 71px high, 16 colours, 1.5 times as opaque; all six brothers so, their bodies about 56px high |
+| `dharok.svg` | `Dharok_the_Wretched.png` |
+| `guthan.svg` | `Guthan_the_Infested.png` |
+| `karil.svg` | `Karil_the_Tainted.png` |
+| `torag.svg` | `Torag_the_Corrupted.png` |
+| `verac.svg` | `Verac_the_Defiled.png` |
+| `myre-snail.svg` | `Myre_blamish_snail_(rounded).png`, a render: 26px wide, as the other four |
+| `blood-snail.svg` | `Blood_Blamish_Snail_(round).png` |
+| `ochre-snail.svg` | `Ochre_Blamish_Snail_(round).png` |
+| `bruise-snail.svg` | `Bruise_Blamish_Snail_(round).png` |
+| `bark-snail.svg` | `Bark_Blamish_Snail.png` |
 | `compass.svg` | `Compass.png`, the minimap's |
 | `minimap-ring.svg` | `Minimap.png`'s ring round the map ² Not pixel for pixel: smooth arcs, six bands thick as in game, each arc's colour the mean of
 the ring's pixels in `Minimap.png` round that angle, so the light moves round it as it does there.

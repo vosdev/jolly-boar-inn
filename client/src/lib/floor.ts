@@ -6,19 +6,33 @@
  * floor would make every drop jump whenever a panel opened.
  */
 
+import ahrim from '../assets/sprites/ahrim.svg'
 import animalSkull from '../assets/sprites/animal-skull.svg'
+import araxyte from '../assets/sprites/araxyte.svg'
 import banana from '../assets/sprites/banana.svg'
+import barkSnail from '../assets/sprites/bark-snail.svg'
+import bloodSnail from '../assets/sprites/blood-snail.svg'
+import bruiseSnail from '../assets/sprites/bruise-snail.svg'
 import cactus from '../assets/sprites/cactus.svg'
 import camel from '../assets/sprites/camel.svg'
 import coconut from '../assets/sprites/coconut.svg'
+import dharok from '../assets/sprites/dharok.svg'
+import ghast from '../assets/sprites/ghast.svg'
+import guthan from '../assets/sprites/guthan.svg'
 import halfCoconut from '../assets/sprites/half-coconut.svg'
 import jungleSpider from '../assets/sprites/jungle-spider.svg'
 import kalphiteWorker from '../assets/sprites/kalphite-worker.svg'
+import karil from '../assets/sprites/karil.svg'
 import kharidianCactus from '../assets/sprites/kharidian-cactus.svg'
 import monkeyNuts from '../assets/sprites/monkey-nuts.svg'
+import myreSnail from '../assets/sprites/myre-snail.svg'
+import ochreSnail from '../assets/sprites/ochre-snail.svg'
 import pineapple from '../assets/sprites/pineapple.svg'
 import redBanana from '../assets/sprites/red-banana.svg'
 import rocks from '../assets/sprites/rocks.svg'
+import swampLizard from '../assets/sprites/swamp-lizard.svg'
+import torag from '../assets/sprites/torag.svg'
+import verac from '../assets/sprites/verac.svg'
 import waterskin from '../assets/sprites/waterskin.svg'
 import { mulberry32 } from './seeded'
 
@@ -67,6 +81,20 @@ export const SPRITES = {
   kalphite_worker: { url: kalphiteWorker, width: 36, height: 31 },
   animal_skull: { url: animalSkull, width: 26, height: 22 },
   rocks: { url: rocks, width: 32, height: 23 },
+  swamp_lizard: { url: swampLizard, width: 29, height: 32 },
+  araxyte: { url: araxyte, width: 36, height: 26 },
+  ghast: { url: ghast, width: 44, height: 29 },
+  myre_snail: { url: myreSnail, width: 26, height: 26 },
+  blood_snail: { url: bloodSnail, width: 26, height: 26 },
+  ochre_snail: { url: ochreSnail, width: 26, height: 26 },
+  bruise_snail: { url: bruiseSnail, width: 26, height: 26 },
+  bark_snail: { url: barkSnail, width: 26, height: 26 },
+  ahrim: { url: ahrim, width: 27, height: 71 },
+  dharok: { url: dharok, width: 27, height: 71 },
+  guthan: { url: guthan, width: 23, height: 74 },
+  karil: { url: karil, width: 32, height: 56 },
+  torag: { url: torag, width: 27, height: 56 },
+  verac: { url: verac, width: 25, height: 60 },
 } as const
 
 export type Sprite = keyof typeof SPRITES
@@ -83,6 +111,8 @@ export interface Floor {
   chance: number
   /** What lies at `x`, `y`, from that tile's generator. */
   drop: (x: number, y: number, roll: () => number) => Drop
+  /** Who may walk this floor: one of them each visit. */
+  visitors?: readonly [Sprite, ...Sprite[]]
 }
 
 function party(x: number, y: number, roll: () => number): Drop {
@@ -136,6 +166,22 @@ export const FLOORS = {
       ['rocks', 1],
     ]),
   },
+  // Sparse, so the tree shadows on the ground stay the picture.
+  morytania: {
+    tile: TILE,
+    chance: 0.1,
+    drop: strew([
+      ['swamp_lizard', 8],
+      ['araxyte', 8],
+      ['ghast', 6],
+      ['myre_snail', 1],
+      ['blood_snail', 1],
+      ['ochre_snail', 1],
+      ['bruise_snail', 1],
+      ['bark_snail', 1],
+    ]),
+    visitors: ['ahrim', 'dharok', 'guthan', 'karil', 'torag', 'verac'],
+  },
 } as const satisfies Record<string, Floor>
 
 export type FloorTheme = keyof typeof FLOORS
@@ -159,9 +205,26 @@ function tileSeed(seed: number, column: number, row: number): number {
   return (seed ^ Math.imul(column + 1, 0x9e3779b1) ^ Math.imul(row + 1, 0x85ebca77)) >>> 0
 }
 
+/** How close to a visitor's middle nothing else lies. */
+export const VISITOR_ROOM = 64
+
+/**
+ * This visit's one visitor, near the left or right edge of the first screen: the middle is
+ * under the page's panels, and further down they might never be met.
+ */
+function visit(visitors: readonly [Sprite, ...Sprite[]], width: number, seed: number): Drop {
+  const roll = mulberry32(tileSeed(seed, -2, -2))
+  const sprite = visitors[Math.floor(roll() * visitors.length)] ?? visitors[0]
+  const inset = Math.max(SPRITES[sprite].width / 2, width * (0.02 + roll() * 0.06))
+  const x = Math.round(roll() < 0.5 ? inset : width - inset)
+  const y = Math.round(120 + roll() * 480)
+  return { kind: 'sprite', x, y, sprite, mirrored: roll() < 0.5 }
+}
+
 /** Everything lying on `floor` across `width` by `height` pixels, for this visit's `seed`. */
 export function scatter(floor: Floor, width: number, height: number, seed: number): Drop[] {
-  const drops: Drop[] = []
+  const visitor = floor.visitors && visit(floor.visitors, width, seed)
+  const drops: Drop[] = visitor && visitor.y < height ? [visitor] : []
   const columns = Math.ceil(width / floor.tile)
   const rows = Math.ceil(height / floor.tile)
   for (let row = 0; row < rows; row++) {
@@ -171,6 +234,7 @@ export function scatter(floor: Floor, width: number, height: number, seed: numbe
       // Kept off the edges so a drop rarely straddles two tiles' worth of floor.
       const x = (column + 0.2 + roll() * 0.6) * floor.tile
       const y = (row + 0.2 + roll() * 0.6) * floor.tile
+      if (visitor && Math.hypot(x - visitor.x, y - visitor.y) < VISITOR_ROOM) continue
       drops.push(floor.drop(x, y, roll))
     }
   }

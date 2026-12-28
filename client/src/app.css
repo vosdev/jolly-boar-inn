@@ -719,12 +719,12 @@
   color-scheme: light;
 }
 
-/* Morytania's Mort Myre: murky teal water between banks of land, and the gravestone as the
-   stage's sheet. Dark like the Wilderness, but wet and green where that is dry and grey;
-   the accent is the moonlight on the fog. */
+/* Morytania by night: cold ground under the shadows of bare trees, crawling with swamp
+   creatures, and the gravestone as the stage's sheet. Dark like the Wilderness, but moonlit and
+   blue-green where that is ashen; the accent is the moonlight. */
 [data-theme='morytania'] {
-  /* The swamp water, and wet stone. */
-  --bg: #0f3d35;
+  /* The moonlit ground, and wet stone. */
+  --bg: #36484a;
   --panel: #1b2a26;
   --panel-raised: #23352f;
   --line: #3f5f55;
@@ -734,7 +734,7 @@
   --bg-ink: #e4ece2;
   --bg-muted: #a3c2b6;
 
-  /* Moonlight through the fog. */
+  /* Moonlight. */
   --accent: #b9a3e3;
   --accent-ink: #141a16;
   --accent-hover: #cbb9ee;
@@ -746,7 +746,7 @@
   --warn: #d9ab5b;
   --warn-ink: #141a16;
 
-  /* Blue and amber: neither is a verdict, nor the fog's lilac. */
+  /* Blue and amber: neither is a verdict, nor the moonlight's lilac. */
   --more: #8ab4f0;
   --less: #e8a86a;
 
@@ -767,9 +767,9 @@
   --font-display: var(--font-body);
   --font-numeric: var(--font-display);
 
-  /* Banks, ripples and reeds. The panels stay plain stone. */
+  /* The trees' shadows on the ground. The panels stay plain stone. */
   --texture-panel: none;
-  --texture-bg: url('./assets/textures/morytania-swamp.svg');
+  --texture-bg: url('./assets/textures/morytania-trees.svg');
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */

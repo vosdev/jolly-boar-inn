@@ -47,6 +47,7 @@ describe('Floor', () => {
     ['party_room', ['balloon', 'hat'], 100],
     ['jungle', ['banana', 'monkey_nuts'], 100],
     ['pollnivneach', ['camel', 'waterskin'], 25],
+    ['morytania', ['araxyte', 'swamp_lizard', 'ghast'], 25],
   ])('strews the %s floor, hidden from screen readers', async (theme, kinds, least) => {
     document.documentElement.dataset.theme = theme
     const { container } = render(Floor)
