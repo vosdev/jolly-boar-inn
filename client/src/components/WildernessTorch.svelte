@@ -6,8 +6,8 @@
    * The view box reaches above the flames so they sit at its half height, where the light
    * comes from.
    */
-  import flames from '../assets/sprites/skull-torch-flames.png'
-  import skull from '../assets/sprites/skull-torch.png'
+  import flames from '../assets/sprites/skull-torch-flames.webp'
+  import skull from '../assets/sprites/skull-torch.webp'
 
   let { side }: { side: 'left' | 'right' } = $props()
 </script>

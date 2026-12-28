@@ -21,9 +21,9 @@ section covers it.
 | `hanging-skeleton.svg` | `Hanging_skeleton_built.png`, a render: 200px high, 24 colours, a little darker |
 | `lever.svg` | Not on the wiki from the front: the game's own model 2108 (`Lever_(Deserted_Keep).png` shows its side), rendered 101px high, 24 colours |
 | `web.svg` | `Web.png`, a render: 165px high, see-through, with `Spider.png` in its middle, 1.9 times as bright |
-| `elder-chaos-druid.png`, `mage-of-zamorak.png`, `chaos-fanatic.png`, `crazy-archaeologist.png`, `vetion.png` | The render of that name: from the waist up, twice its shown size, 160 colours, facing right |
-| `green-dragon.png`, `king-black-dragon.png`, `callisto.png`, `venenatis.png`, `scorpia.png`, `chaos-elemental.png` | The render of that name: its front part, likewise |
-| `skull-torch.png`, `skull-torch-flames.png` | Not on the wiki from the front: the game's own model 12609 (`Skull_torches_built.png` shows its side), rendered 341px high as PNGs because the wall scales them; the flames apart, to flicker, and a little more orange |
+| `elder-chaos-druid.webp`, `mage-of-zamorak.webp`, `chaos-fanatic.webp`, `crazy-archaeologist.webp`, `vetion.webp` | The render of that name: from the waist up, twice its shown size, facing right, in full colour: a palette bands the shading |
+| `green-dragon.webp`, `king-black-dragon.webp`, `callisto.webp`, `venenatis.webp`, `scorpia.webp`, `chaos-elemental.webp` | The render of that name: its front part, likewise |
+| `skull-torch.webp`, `skull-torch-flames.webp` | Not on the wiki from the front: the game's own model 12609 (`Skull_torches_built.png` shows its side), rendered 341px high, in full colour; the flames apart, to flicker, and a little more orange |
 | `raven.svg` | `Raven.png`, a render: 50px high, 1.35 times as bright |
 | `revenant-imp.svg` | `Revenant_imp.png`, a render: 84px high, see-through |
 | `swamp-lizard.svg` | `Swamp_lizard_detail.png`, a render: 29px wide, 23 colours |

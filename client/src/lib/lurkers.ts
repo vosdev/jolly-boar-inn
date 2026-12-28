@@ -4,17 +4,17 @@
  * shoulders. All face right, for the left corner.
  */
 
-import callisto from '../assets/sprites/callisto.png'
-import chaosElemental from '../assets/sprites/chaos-elemental.png'
-import chaosFanatic from '../assets/sprites/chaos-fanatic.png'
-import crazyArchaeologist from '../assets/sprites/crazy-archaeologist.png'
-import elderChaosDruid from '../assets/sprites/elder-chaos-druid.png'
-import greenDragon from '../assets/sprites/green-dragon.png'
-import kingBlackDragon from '../assets/sprites/king-black-dragon.png'
-import mageOfZamorak from '../assets/sprites/mage-of-zamorak.png'
-import scorpia from '../assets/sprites/scorpia.png'
-import venenatis from '../assets/sprites/venenatis.png'
-import vetion from '../assets/sprites/vetion.png'
+import callisto from '../assets/sprites/callisto.webp'
+import chaosElemental from '../assets/sprites/chaos-elemental.webp'
+import chaosFanatic from '../assets/sprites/chaos-fanatic.webp'
+import crazyArchaeologist from '../assets/sprites/crazy-archaeologist.webp'
+import elderChaosDruid from '../assets/sprites/elder-chaos-druid.webp'
+import greenDragon from '../assets/sprites/green-dragon.webp'
+import kingBlackDragon from '../assets/sprites/king-black-dragon.webp'
+import mageOfZamorak from '../assets/sprites/mage-of-zamorak.webp'
+import scorpia from '../assets/sprites/scorpia.webp'
+import venenatis from '../assets/sprites/venenatis.webp'
+import vetion from '../assets/sprites/vetion.webp'
 
 export interface Lurker {
   name: string
