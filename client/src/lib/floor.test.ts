@@ -6,11 +6,14 @@ import {
   FLOORS,
   type FloorTheme,
   hasFloor,
+  layRugs,
   scatter,
   shade,
   SPRITES,
   VISITOR_ROOM,
   LIGHTS_END,
+  RUG,
+  RUG_COLOURS,
   lurk,
 } from './floor'
 import { GROUNDS, stands } from './grounds'
@@ -97,10 +100,7 @@ describe('what lies on each floor', () => {
       'jungle',
       { monkey: [1, 1], tropical_wagtail: [1, 1], bush_snake: [1, 1], jungle_spider: [1, 2] },
     ],
-    [
-      'pollnivneach',
-      { magic_carpet: [1, 1], camel: [1, 2], desert_goat: [1, 1], scorpion: [1, 1] },
-    ],
+    ['pollnivneach', { camel: [2, 5] }],
   ])('sends %s its few visitors, by the count, on a laptop and a wide screen', (theme, wanted) => {
     for (const width of [1512, 2560]) {
       const met: Record<string, Set<number>> = {}
@@ -121,7 +121,7 @@ describe('what lies on each floor', () => {
 
   it.each([
     ['jungle', GROUNDS.jungle_trail, 'tropical_wagtail'],
-    ['pollnivneach', GROUNDS.town_roofs, 'magic_carpet'],
+    ['pollnivneach', GROUNDS.town_roofs, null],
   ] as const)(
     'walks nobody in %s through a palm or a house, on any screen',
     (theme, ground, flier) => {
@@ -134,6 +134,38 @@ describe('what lies on each floor', () => {
           }
     },
   )
+
+  it('lays a rug of new colours on the roofs each visit, wherever the town repeats', () => {
+    const { rugs, boxes, width } = GROUNDS.town_roofs
+    const looks = new Set<string>()
+    for (let seed = 0; seed < 50; seed++) {
+      const laid = layRugs(FLOORS.pollnivneach, 2560, 1000, seed)
+      expect(laid).toHaveLength(2 * rugs.length)
+      const [first, again] = [laid.slice(0, rugs.length), laid.slice(rugs.length)]
+      expect(first.map(({ x, y }) => [x, y])).toEqual(rugs)
+      expect(again.map(({ x, y }) => [x - width, y])).toEqual(rugs)
+      expect(new Set(first.map(({ colours }) => colours)).size).toBe(RUG_COLOURS.length)
+      looks.add(first.map(({ colours }) => colours.field).join())
+    }
+    expect(looks.size).toBeGreaterThan(40)
+    for (const [x, y] of rugs)
+      expect(
+        boxes.some(
+          ([left, top, wide, tall]) =>
+            x - RUG.width / 2 >= left &&
+            x + RUG.width / 2 <= left + wide &&
+            y - RUG.height / 2 >= top &&
+            y + RUG.height / 2 <= top + tall,
+        ),
+      ).toBe(true)
+  })
+
+  it('keeps the rugs as they lie when the page grows, and out of every other floor', () => {
+    const short = layRugs(FLOORS.pollnivneach, 1512, 900, 7)
+    expect(layRugs(FLOORS.pollnivneach, 1512, 3000, 7).slice(0, short.length)).toEqual(short)
+    for (const theme of THEMES.filter((name) => name !== 'pollnivneach'))
+      expect(layRugs(FLOORS[theme], 1512, 900, 7)).toEqual([])
+  })
 
   it('strews Morytania with swamp lizards, araxytes, ghasts and the odd Blamish snail', () => {
     const drops = large('morytania')

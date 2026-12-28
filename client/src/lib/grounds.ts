@@ -12,6 +12,8 @@ export interface Ground {
   width: number
   height: number
   boxes: readonly Box[]
+  /** The middle of each rug, which `Floor.svelte` lays so that its colours can change. */
+  rugs?: readonly (readonly [number, number])[]
 }
 
 export const GROUNDS = {
@@ -52,6 +54,16 @@ export const GROUNDS = {
       [1552, -15, 48, 46],
       [131, 577, 48, 46],
       [674, 203, 48, 46],
+    ],
+    rugs: [
+      [120, 322],
+      [1362, 251],
+      [892, 327],
+      [518, 653],
+      [144, 781],
+      [1400, 678],
+      [366, 1030],
+      [1174, 1060],
     ],
   },
   jungle_trail: {

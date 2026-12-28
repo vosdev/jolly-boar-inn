@@ -46,7 +46,7 @@ describe('Floor', () => {
   it.each([
     ['party_room', ['balloon', 'hat'], 100],
     ['jungle', ['monkey', 'tropical_wagtail', 'bush_snake', 'jungle_spider'], 3],
-    ['pollnivneach', ['magic_carpet', 'camel', 'desert_goat', 'scorpion'], 3],
+    ['pollnivneach', ['camel'], 1],
     ['morytania', ['araxyte', 'swamp_lizard', 'ghast'], 25],
     ['prifddinas', ['crystal_impling', 'prifddinas_rabbit', 'elf_guard'], 4],
   ])('strews the %s floor, hidden from screen readers', async (theme, kinds, least) => {
@@ -57,6 +57,21 @@ describe('Floor', () => {
     expect(container.querySelector('.floor')?.getAttribute('aria-hidden')).toBe('true')
     expect(container.querySelectorAll('[data-drop]').length).toBeGreaterThan(least)
     for (const kind of kinds) expect(drops(container, kind)).toBeGreaterThan(0)
+  })
+
+  it("lays the rugs on Pollnivneach's roofs under the camels, and none elsewhere", async () => {
+    document.documentElement.dataset.theme = 'pollnivneach'
+    const { container } = render(Floor)
+    await settle()
+    const rugs = [...container.querySelectorAll('[data-rug]')]
+    expect(rugs.length).toBeGreaterThan(0)
+    const camel = container.querySelector('[data-drop="camel"]')!
+    expect(
+      rugs.at(-1)!.compareDocumentPosition(camel) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    document.documentElement.dataset.theme = 'jungle'
+    await settle()
+    expect(container.querySelector('[data-rug]')).toBeNull()
   })
 
   it('draws the game sprites as images, never with styles', async () => {

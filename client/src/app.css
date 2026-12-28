@@ -188,8 +188,7 @@
 
 /* The desert town, and the whitewashed stone house style: white walls framed in light
    timber, a row of red-brown dentils under every roofline. The page looks down on the town's
-   own roofs, their rugs and awnings, with a camel or two between them and a magic carpet
-   overhead (`Floor.svelte`). The lightest, for a garden or a sunny window. */
+   own roofs, with rugs on them and camels between (`Floor.svelte`). The lightest, for a garden or a sunny window. */
 [data-theme='pollnivneach'] {
   /* The sand, and the whitewash. */
   --bg: #d0ac5e;
@@ -253,8 +252,8 @@
   --swatch: #f6f4ee;
   --panel-sides: none;
 
-  /* A paler sheet, bleached by the noon. */
-  --scroll-paper: #efe0b2;
+  /* The limewash of the wall in its doorway, warmer than the panels to stand off them. */
+  --scroll-paper: #fbf1d6;
   --scroll-edge: #9c7238;
   --scroll-ink: #2b2319;
   --scroll-muted: #5a4629;

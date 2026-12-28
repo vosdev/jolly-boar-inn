@@ -14,7 +14,6 @@ import bruiseSnail from '../assets/sprites/bruise-snail.svg'
 import bushSnake from '../assets/sprites/bush-snake.svg'
 import camel from '../assets/sprites/camel.svg'
 import crystalImpling from '../assets/sprites/crystal-impling.svg'
-import desertGoat from '../assets/sprites/desert-goat.svg'
 import dharok from '../assets/sprites/dharok.svg'
 import elfGuard from '../assets/sprites/elf-guard.svg'
 import ghast from '../assets/sprites/ghast.svg'
@@ -23,14 +22,12 @@ import hangingSkeleton from '../assets/sprites/hanging-skeleton.svg'
 import jungleSpider from '../assets/sprites/jungle-spider.svg'
 import karil from '../assets/sprites/karil.svg'
 import lever from '../assets/sprites/lever.svg'
-import magicCarpet from '../assets/sprites/magic-carpet.svg'
 import monkey from '../assets/sprites/monkey.svg'
 import myreSnail from '../assets/sprites/myre-snail.svg'
 import ochreSnail from '../assets/sprites/ochre-snail.svg'
 import prifddinasRabbit from '../assets/sprites/prifddinas-rabbit.svg'
 import raven from '../assets/sprites/raven.svg'
 import revenantImp from '../assets/sprites/revenant-imp.svg'
-import scorpion from '../assets/sprites/scorpion.svg'
 import swampLizard from '../assets/sprites/swamp-lizard.svg'
 import torag from '../assets/sprites/torag.svg'
 import tropicalWagtail from '../assets/sprites/tropical-wagtail.svg'
@@ -69,6 +66,18 @@ export const ART = {
   tie: '#8a6a38',
 } as const
 
+/** A rug's size in px, and the colours it may have: its border, its field and its diamonds. */
+export const RUG = { width: 108, height: 62 } as const
+export const RUG_COLOURS = [
+  { border: '#d8a830', edge: '#7c2c1c', field: '#a43c24', diamond: '#e4c044', heart: '#d8a830' },
+  { border: '#e0b04c', edge: '#205c58', field: '#307c78', diamond: '#e8d8a0', heart: '#e0b04c' },
+  { border: '#e4dcc8', edge: '#40307c', field: '#5c409c', diamond: '#c8b4e0', heart: '#e8e0cc' },
+  { border: '#e4dcc8', edge: '#24406c', field: '#34609c', diamond: '#a8c8e4', heart: '#e8e0cc' },
+  { border: '#d8a830', edge: '#3c5020', field: '#587830', diamond: '#e8d8a0', heart: '#c88c2c' },
+] as const
+
+export type RugColours = (typeof RUG_COLOURS)[number]
+
 /** The game's sprites lying on the other floors, at their size in pixels (`assets/sprites/`). */
 export const SPRITES = {
   monkey: { url: monkey, width: 42, height: 76 },
@@ -76,9 +85,6 @@ export const SPRITES = {
   bush_snake: { url: bushSnake, width: 78, height: 49 },
   tropical_wagtail: { url: tropicalWagtail, width: 90, height: 56 },
   camel: { url: camel, width: 67, height: 74 },
-  desert_goat: { url: desertGoat, width: 47, height: 56 },
-  scorpion: { url: scorpion, width: 57, height: 39 },
-  magic_carpet: { url: magicCarpet, width: 170, height: 100 },
   // The Wilderness, on its wall.
   hanging_skeleton: { url: hangingSkeleton, width: 83, height: 200 },
   lever: { url: lever, width: 40, height: 101 },
@@ -207,12 +213,7 @@ export const FLOORS = {
       from: 110,
       to: 720,
       ground: GROUNDS.town_roofs,
-      groups: [
-        { who: ['magic_carpet'], least: 1, most: 1, reach: 0.12, flies: true },
-        { who: ['camel'], least: 1, most: 2, reach: 0.16 },
-        { who: ['desert_goat'], least: 1, most: 1, reach: 0.16 },
-        { who: ['scorpion'], least: 1, most: 1, reach: 0.16 },
-      ],
+      groups: [{ who: ['camel'], least: 2, most: 5, reach: 0.16 }],
     },
   },
   // Sparse, so the tree shadows on the ground stay the picture.
@@ -340,6 +341,33 @@ function visit({ from, to, ground, groups }: Visitors, width: number, seed: numb
     }
   }
   return here
+}
+
+/**
+ * The rugs on `floor`'s ground this visit, by their middles. Each repeat of the ground deals the
+ * colours round afresh, so every colour shows before one comes back.
+ */
+export function layRugs(
+  floor: Floor,
+  width: number,
+  height: number,
+  seed: number,
+): { x: number; y: number; colours: RugColours }[] {
+  const ground = floor.visitors?.ground
+  if (!ground?.rugs) return []
+  const laid = []
+  for (let row = 0; row * ground.height < height; row++) {
+    for (let column = 0; column * ground.width < width; column++) {
+      const roll = mulberry32(tileSeed(seed ^ 0x5ca1ab1e, column, row))
+      let left: RugColours[] = []
+      for (const [x, y] of ground.rugs) {
+        if (left.length === 0) left = [...RUG_COLOURS]
+        const [colours = RUG_COLOURS[0]] = left.splice(Math.floor(roll() * left.length), 1)
+        laid.push({ x: x + column * ground.width, y: y + row * ground.height, colours })
+      }
+    }
+  }
+  return laid
 }
 
 /** Where the wall lights end (`WallLights.svelte`), in px from the page's top. */

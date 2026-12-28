@@ -12,7 +12,7 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 | id | Name | Mood | Base | Accent |
 |---|---|---|---|---|
 | `jolly` | Jolly Boar Inn | Default. Oak, candlelight, spilled ale. | Warm mid-brown, cream panels | Ale amber / hearth orange |
-| `pollnivneach` | Pollnivneach | Bright desert noon. | The town's flat white roofs from above, off-white panels | Terracotta, indigo shade |
+| `pollnivneach` | Pollnivneach | Bright desert noon. | The town's flat white roofs from above, off-white panels | Terracotta, curtain red |
 | `jungle` | Jungle | Karamja and Ape Atoll at noon. | Sunlit clearings by a dirt trail, bark-cloth panels with bamboo trim | Palm green |
 | `party_room` | Party Room | Loud. A drop party, as in game. | Two-blue checks, balloons, white panels | Tablecloth blue |
 | `tzhaar` | Toktz | Hot. The volcano's cracked obsidian floor. | Brown-black, ember seams, near-black panels | Lava orange |
@@ -26,7 +26,7 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 - Variety between rounds comes from the round's host (§8), never from the palette. A palette that
   shifts under a question changes what the buttons mean.
 - Themes draw on the page behind the panels. `party_room` strews balloons and partyhats,
-  `jungle` a monkey, a wagtail, a snake and spiders, `pollnivneach` camels, a goat, a scorpion and a magic carpet, `morytania` swamp creatures and one Barrows brother, `prifddinas` one bunny, one guard and three to five implings, `wilderness` a skeleton, a web and a lever on the wall, clear of the torches, and one of its monsters looming from the window's bottom corner, afresh each visit (`Floor.svelte`). A wall light hangs either
+  `jungle` a monkey, a wagtail, a snake and spiders, `pollnivneach` two to five camels and rugs in new colours on the roofs, `morytania` swamp creatures and one Barrows brother, `prifddinas` one bunny, one guard and three to five implings, `wilderness` a skeleton, a web and a lever on the wall, clear of the torches, and one of its monsters looming from the window's bottom corner, afresh each visit (`Floor.svelte`). A wall light hangs either
   side, level with Broav, the right one mirrored (`WallLights.svelte`): `jolly` a flickering candle
   lantern, `wilderness` the game's skull torch, `tzhaar` a sulphur vent whose
   small red glow rises only from its lava, `prifddinas` an elven clan's symbol, glowing and unmirrored, the same
@@ -241,8 +241,9 @@ who sends none is given one by the server, so every client draws the same pet fo
 ## 8. The stage: a host and a sheet
 
 Every round is presented by an NPC, the **host**, who stands above the theme's **sheet**
-(`lib/sheet.ts`) and speaks in the game's dialogue box. In `jolly` and `pollnivneach` it is a **clue scroll** drawn after the game's
-quest reward scroll: upright rolls with knobs, a sheet torn top and bottom. `wilderness` nails up a
+(`lib/sheet.ts`) and speaks in the game's dialogue box. In `jolly` it is a **clue scroll** drawn after the game's
+quest reward scroll: upright rolls with knobs, a sheet torn top and bottom. `pollnivneach` opens a
+doorway between tied-back red curtains, `wilderness` nails up a
 sooty bounty poster, `party_room` hangs a cream card in a
 checked border with bunting along its top, `tzhaar` carves an obsidian slab glowing at its edge, since paper would burn,
 `jungle` lashes bark cloth into a bamboo frame, `prifddinas` raises its city gate's crystal door,

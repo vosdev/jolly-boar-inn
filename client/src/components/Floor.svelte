@@ -2,7 +2,7 @@
   /**
    * What lies strewn across a theme's floor, behind everything: the Party Room's balloons
    * and red partyhats, Morytania's creatures with a Barrows brother among them, and the few
-   * visitors of the Jungle, Pollnivneach and Prifddinas. In the Wilderness it hangs on the
+   * visitors of the Jungle, Pollnivneach and Prifddinas, with the rugs on Pollnivneach's roofs. In the Wilderness it hangs on the
    * wall instead, and a monster looms from a bottom corner of the window.
    *
    * Drawn only while such a theme is the page's. A theme is nothing but `data-theme` on
@@ -17,8 +17,10 @@
     FLOORS,
     type FloorTheme,
     hasFloor,
+    layRugs,
     lighter,
     lurk,
+    RUG,
     scatter,
     SPRITES,
   } from '../lib/floor'
@@ -34,6 +36,8 @@
   const seed = Math.floor(Math.random() * 2 ** 32)
 
   const drops = $derived(theme === null ? [] : scatter(FLOORS[theme], width, height, seed))
+
+  const rugs = $derived(theme === null ? [] : layRugs(FLOORS[theme], width, height, seed))
 
   const looming = $derived(theme === null ? null : lurk(FLOORS[theme], width, seed))
   /** A wide screen has the room to show it larger. */
@@ -55,6 +59,27 @@
 {#if theme !== null}
   <div class="floor" aria-hidden="true" bind:clientWidth={width} bind:clientHeight={height}>
     <svg {width} {height} focusable="false">
+      {#each rugs as { x, y, colours }, index (index)}
+        <g transform="translate({x} {y})" shape-rendering="crispEdges" data-rug={colours.field}>
+          {#each [[0, colours.border], [5, colours.edge], [9, colours.field]] as const as [inset, colour] (inset)}
+            <rect
+              x={inset - RUG.width / 2}
+              y={inset - RUG.height / 2}
+              width={RUG.width - 2 * inset}
+              height={RUG.height - 2 * inset}
+              fill={colour}
+            />
+          {/each}
+          <path
+            d="M-43 0l14-18 14 18-14 18zM-14 0L0-18 14 0 0 18zM15 0l14-18 14 18-14 18z"
+            fill={colours.diamond}
+          />
+          <path
+            d="M-35 0l6-10 6 10-6 10zM-6 0L0-10 6 0 0 10zM23 0l6-10 6 10-6 10z"
+            fill={colours.heart}
+          />
+        </g>
+      {/each}
       {#each drops as drop, index (index)}
         {#if drop.kind === 'sprite'}
           {@const art = SPRITES[drop.sprite]}
