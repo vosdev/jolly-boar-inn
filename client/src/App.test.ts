@@ -293,7 +293,7 @@ describe('App', () => {
   })
 
   it('lights a phone’s corner under a live question, where there is no footer', async () => {
-    document.documentElement.dataset.theme = 'jolly'
+    document.documentElement.dataset.theme = 'wilderness'
     await inRoom(LIVE)
     applyServerMessage({ t: 'question_open', question: QUESTION })
     await screen.findByText('Dragon bones')
@@ -303,11 +303,24 @@ describe('App', () => {
   })
 
   it('leaves a phone’s corner bare under the lobby’s footer', async () => {
-    document.documentElement.dataset.theme = 'jolly'
+    document.documentElement.dataset.theme = 'wilderness'
     await inRoom({ ...LIVE, status: 'lobby', phase: 'idle', current_index: null, segment: null })
     await screen.findByRole('heading', { level: 1, name: 'Lobby' })
     await waitFor(() => expect(document.querySelector('.wall-lights')).not.toBeNull())
     expect(document.querySelector('.wall-lights')!.classList.contains('corner')).toBe(false)
+  })
+
+  it('is the bar under Jolly on Home and in the lobby, and the taproom while a game is played', async () => {
+    document.documentElement.dataset.theme = 'jolly'
+    const inn = () => document.querySelector<HTMLElement>('.inn')?.dataset.inn
+    at('/')
+    await waitFor(() => expect(inn()).toBe('bar'))
+    cleanup()
+    await inRoom({ ...LIVE, status: 'lobby', phase: 'idle', current_index: null, segment: null })
+    await waitFor(() => expect(inn()).toBe('bar'))
+    cleanup()
+    await inRoom(LIVE)
+    await waitFor(() => expect(inn()).toBe('taproom'))
   })
 
   it('puts the footer under the lobby, and says Lobby in the bar', async () => {

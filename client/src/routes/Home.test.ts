@@ -236,14 +236,14 @@ describe('Home', () => {
     expect(navigate).toHaveBeenCalledWith('/create')
   })
 
-  it("puts the game modes on the theme's own sheet: the clue scroll in the inn", () => {
+  it("puts the game modes on the theme's own sheet: the chalkboard in the inn", () => {
     document.documentElement.dataset.theme = 'jolly'
     try {
       const { unmount } = render(Home, { navigate })
       const sheet = () =>
         (screen.getByRole('region', { name: 'Game modes' }).closest('.scroll') as HTMLElement)
           .dataset.sheet
-      expect(sheet()).toBe('scroll')
+      expect(sheet()).toBe('chalkboard')
       unmount()
       document.documentElement.dataset.theme = 'tzhaar'
       render(Home, { navigate })

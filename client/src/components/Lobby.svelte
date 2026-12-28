@@ -531,7 +531,7 @@
     margin: 0.5rem 0 1rem;
     font-size: 1.4rem;
     font-weight: 700;
-    color: var(--accent);
+    color: var(--sheet-accent, var(--accent));
     overflow-wrap: anywhere;
   }
 

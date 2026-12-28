@@ -25,10 +25,12 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
   theme and nothing reads `prefers-color-scheme`: a phone in dark mode should still meet the inn.
 - Variety between rounds comes from the round's host (§8), never from the palette. A palette that
   shifts under a question changes what the buttons mean.
-- Themes draw on the page behind the panels. `party_room` strews balloons and partyhats,
+- Themes draw on the page behind the panels. `jolly` is the inn's bar, and its taproom, dimmed, while a
+  game is played (`Inn.svelte`), fading from one to the other, with new drinks each visit and always a beer; it hangs
+  Broav right of the page over the bartender, and a unicorn or a bass left, in one place on every page, where 186px is free. Under
+  1240px of page there is only floor, with a carpet. `party_room` strews balloons and partyhats,
   `jungle` a monkey, a wagtail, a snake and spiders, `pollnivneach` two to five camels and rugs in new colours on the roofs, `morytania` swamp creatures and one Barrows brother, `prifddinas` one bunny, one guard and three to five implings, `wilderness` a skeleton, a web and a lever on the wall, clear of the torches, and one of its monsters looming from the window's bottom corner, afresh each visit (`Floor.svelte`). A wall light hangs either
-  side, level with Broav, the right one mirrored (`WallLights.svelte`): `jolly` a flickering candle
-  lantern, `wilderness` the game's skull torch, `tzhaar` a sulphur vent whose
+  side, level with Broav, the right one mirrored (`WallLights.svelte`): `wilderness` the game's flickering skull torch, `tzhaar` a sulphur vent whose
   small red glow rises only from its lava, `prifddinas` an elven clan's symbol, glowing and unmirrored, the same
   clan either side, picked each page load. From 800px wide, shrinking as the room beside
   the sheet narrows. `zanaris` lays a fairy ring there instead, at its own size and unlit. A phone
@@ -241,15 +243,15 @@ who sends none is given one by the server, so every client draws the same pet fo
 ## 8. The stage: a host and a sheet
 
 Every round is presented by an NPC, the **host**, who stands above the theme's **sheet**
-(`lib/sheet.ts`) and speaks in the game's dialogue box. In `jolly` it is a **clue scroll** drawn after the game's
-quest reward scroll: upright rolls with knobs, a sheet torn top and bottom. `pollnivneach` opens a
+(`lib/sheet.ts`) and speaks in the game's dialogue box. In `jolly` it is a **chalkboard**
+in an oak frame, two chalks and an eraser on its ledge. `pollnivneach` opens a
 doorway between tied-back red curtains, `wilderness` nails up a
 sooty bounty poster, `party_room` hangs a cream card in a
 checked border with bunting along its top, `tzhaar` carves an obsidian slab glowing at its edge, since paper would burn,
 `jungle` lashes bark cloth into a bamboo frame, `prifddinas` raises its city gate's crystal door,
 branches curling at its top, `morytania` raises a low-arched gravestone, which a long sheet makes a pillar, and `zanaris` a teal
 stone with the Cosmic altar sign's crystal at its corners and mushrooms at its foot.
-Every sheet sets its words in by the scroll's rolls and margins, 34px top, 40px a side and 32px
+Every sheet sets its words in alike, 34px top, 40px a side and 32px
 bottom at scale 1, and draws only inside its box but for the pin, so the same words make the
 same sheet in every theme.
 The sheet carries the round on the splash and then every question, and nothing else; the
@@ -663,7 +665,7 @@ AGPL wants a source link reachable from the service, and this is it. Every link 
 **Selfhoster branding.** Four build-time env vars, which compose passes as build args:
 `PUBLIC_SITE_NAME` (default *The Jolly Boar Inn*; also the tab title), `PUBLIC_SITE_LOGO` (an image
 in `branding/`, also the tab icon; missing or unloadable, the bundled sign; a `logo-<theme>` beside it
-overrides it per theme, an `og-card.png` is a shared link's picture, a `hero` and `hero-<theme>` host
+overrides it per theme, an `og-card.png` is a shared link's picture (ours shows Jolly's bar: `make logo` after changing it), a `hero` and `hero-<theme>` host
 Home and the lobby), `PUBLIC_HERO_NAME` (the hero's name; unset, the site's) and `PUBLIC_DEFAULT_THEME`
 (a theme id for browsers that never chose; unknown, `jolly`). The GitHub and bond links are
 not configurable: a fork's should still lead to the original and its maker.

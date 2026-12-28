@@ -61,9 +61,9 @@
  * above the panel's padding, so no text ever sits on it.
  */
 
-/* The inn, as it is in game: a dark oak floor with a rug on it, cream plaster walls with
-   a wooden trim band, green lattice windows and lanterns. The page is the floor, a panel
-   is a stretch of wall, and the green is the windows. */
+/* The inn, as it is in game: dark oak, cream plaster walls with a wooden trim band and green
+   lattice windows. The page is the bar, or the taproom while a game is played, a panel is a
+   stretch of wall, and the green is the windows. */
 :root,
 [data-theme='jolly'] {
   /* The map's own black, off the tiles: no theme repaints it. */
@@ -73,7 +73,7 @@
   /* The outline of the game's compass and ring. */
   --minimap-edge: #322b19;
 
-  /* 1. Surface. --bg is the floor, --panel the plaster. */
+  /* 1. Surface. --bg is the oak, --panel the plaster. */
   --bg: #3b321d;
   --panel: #f2e5bf;
   --panel-raised: #faf2da;
@@ -125,9 +125,8 @@
   --gem-ink: #241d15;
 
   /* 6. Shape. This layer does more to make a theme feel like a different place than
-     colour does. Wooden edges, and panels lit by the lanterns on the wall
-     (`WallLights.svelte`): a dark drop and a warm glow onto the floor. --font-display is the body face; only the clue
-     scroll swaps in a pixel one. --font-numeric is the display face plus tabular figures, which are applied
+     colour does. Wooden edges, and panels lit from inside the inn: a dark drop and a warm glow onto the floor. --font-display is the body face; only the
+     sheet swaps in a pixel one. --font-numeric is the display face plus tabular figures, which are applied
      where they are used, so the timer does not twitch. */
   --radius: 6px;
   --border-width: 2px;
@@ -140,10 +139,14 @@
   --font-display: var(--font-body);
   --font-numeric: var(--font-display);
 
-  /* 7. Texture: a local url() or none. The rug's diamonds, faint, across the floor; the
-     wall's wooden trim band along the top of every panel. */
+  /* 7. Texture: a local url() or none. The bar's bare wall, shelves and counter,
+     and --texture-play its taproom's floor while a game is played, both furnished by
+     `Inn.svelte`, which lays --texture-floor and --texture-carpet under them on a long page; the wall's wooden trim band along the top of every panel. */
   --texture-panel: url('./assets/textures/inn-trim.svg');
-  --texture-bg: url('./assets/textures/inn-rug.svg');
+  --texture-bg: url('./assets/textures/inn-bar.svg');
+  --texture-play: url('./assets/textures/inn-taproom.svg');
+  --texture-floor: url('./assets/textures/inn-floor.svg');
+  --texture-carpet: url('./assets/textures/inn-carpet.svg');
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -156,20 +159,20 @@
   --swatch: #f2e5bf;
   --panel-sides: none;
 
-  /* 8. Sheet: the stage's sheet (the clue scroll, a poster, a card, a slab), its edge and
+  /* 8. Sheet: the stage's sheet (the chalkboard, a poster, a card, a slab), its edge and
      the ink on it. Checked like a panel: --scroll-ink 7:1 and --scroll-muted 4.5:1 on the
      paper, which also has to stand off --bg and --panel. --scroll-facet-light is how much
      white the creases catch. --silhouette fills a shadow on the sheet, 3:1 on the paper:
      one flat colour, so a see-through part of a render shows lighter in every theme.
      --tile-seam is the 1px seam of Pixel Hunt's grids; the puzzle box's hole is --tile-dark. */
-  --scroll-paper: #cfbb88;
-  --scroll-edge: #7a5e30;
-  --scroll-ink: #241708;
-  --scroll-muted: #4f3a1c;
-  --scroll-facet-light: 0.08;
-  --silhouette: #241708;
-  --tile-dark: #4a3519;
-  --tile-seam: #4a3519;
+  --scroll-paper: #292520;
+  --scroll-edge: #a39a88;
+  --scroll-ink: #f4f1e4;
+  --scroll-muted: #d8cfbc;
+  --scroll-facet-light: 0.04;
+  --silhouette: #f4f1e4;
+  --tile-dark: #15120f;
+  --tile-seam: #15120f;
 
   /* The rosette pinned for an answer that scores: its petals, the tails under them, the
      tails' tips and the button at its heart, each in a light and a dark shade. In

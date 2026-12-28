@@ -489,7 +489,7 @@
   .fill {
     display: block;
     height: 100%;
-    background: var(--accent);
+    background: var(--sheet-accent, var(--accent));
     transition: width 100ms linear;
   }
 
@@ -504,7 +504,7 @@
     border-radius: 50%;
     background: transparent;
     fill: none;
-    stroke: var(--accent);
+    stroke: var(--sheet-accent, var(--accent));
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;

@@ -1,8 +1,7 @@
 <script lang="ts">
   /**
    * A light on the wall either side of the page, behind everything, in the themes that
-   * hang one: the inn's candle lanterns, the Wilderness's skull torches, TzHaar's sulphur vents,
-   * and the inn's. Prifddinas hangs no light but an elven clan's symbol, the same clan either
+   * hang one: the Wilderness's skull torches and TzHaar's sulphur vents. Prifddinas hangs no light but an elven clan's symbol, the same clan either
    * side and chosen once per page load; Zanaris has no lights, only a fairy ring on the floor
    * in their place.
    *
@@ -24,14 +23,13 @@
   import { tvFit } from '../lib/tv'
   import { pickClan } from '../lib/clans'
   import ClanSymbol from './ClanSymbol.svelte'
-  import InnLantern from './InnLantern.svelte'
   import SulphurVent from './SulphurVent.svelte'
   import WildernessTorch from './WildernessTorch.svelte'
 
   /** Whether a phone shows the left light in its bottom corner: true while a game is played. */
   let { corner = false }: { corner?: boolean } = $props()
 
-  const LIT = ['jolly', 'wilderness', 'tzhaar', 'prifddinas', 'zanaris'] as const
+  const LIT = ['wilderness', 'tzhaar', 'prifddinas', 'zanaris'] as const
   type Lit = (typeof LIT)[number]
 
   let lit = $state<Lit | null>(null)
@@ -65,9 +63,7 @@
     {#each SIDES as side (side)}
       <div class="light {side}"></div>
       <div class="fitting {side}" data-light={side}>
-        {#if lit === 'jolly'}
-          <InnLantern {side} />
-        {:else if lit === 'wilderness'}
+        {#if lit === 'wilderness'}
           <WildernessTorch {side} />
         {:else if lit === 'tzhaar'}
           <SulphurVent {side} />
@@ -127,14 +123,6 @@
     :global(body:has(main .home)) .wall-lights {
       display: none;
     }
-  }
-
-  /* A candle's warm glow, flickering. */
-  [data-lights='jolly'] {
-    --light-near: rgb(255 205 110 / 0.5);
-    --light-mid: rgb(245 170 70 / 0.24);
-    --light-far: rgb(230 150 50 / 0.08);
-    --flicker: flicker;
   }
 
   /* A torch's orange, flickering. */

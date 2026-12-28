@@ -60,7 +60,7 @@ export function preloadPictures(
   })
 }
 
-function whenIdle(run: () => void): void {
+export function whenIdle(run: () => void): void {
   if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 5000 })
   else setTimeout(run, 2000)
 }

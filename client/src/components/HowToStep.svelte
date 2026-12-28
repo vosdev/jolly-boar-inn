@@ -143,6 +143,14 @@
     padding: 2em 4em;
   }
 
+  /* These stand on the panel's colours even where the trail lies on a dark sheet. */
+  .panel,
+  .input,
+  .button {
+    --ink: var(--surface-ink);
+    --muted: var(--surface-muted);
+  }
+
   .panel {
     display: grid;
     align-content: start;

@@ -4,6 +4,8 @@ import { cleanup, render } from '@testing-library/svelte'
 import { createRawSnippet, tick } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { NO_AWARD } from '../../lib/award'
+import ClueScroll from './ClueScroll.svelte'
 import StageView from './StageView.svelte'
 
 const paper = createRawSnippet(() => ({
@@ -23,11 +25,23 @@ afterEach(() => {
 })
 
 describe('the sheet', () => {
-  it('is the scroll, between its two rolls, in the inn', () => {
+  it('is a chalkboard in the inn, framed in oak, its chalks on the ledge, nothing behind its words', () => {
     const { container, sheet } = stage('jolly')
-    expect(sheet.dataset.sheet).toBe('scroll')
-    expect(sheet.querySelectorAll('.roll')).toHaveLength(2)
-    expect(container.querySelector('.stage-row')?.classList.contains('flat')).toBe(false)
+    expect(sheet.dataset.sheet).toBe('chalkboard')
+    expect(sheet.querySelectorAll('svg.rail')).toHaveLength(4)
+    expect(sheet.querySelectorAll('svg.ledge')).toHaveLength(1)
+    expect(sheet.querySelector('.paper svg')).toBeNull()
+    expect(sheet.querySelector('.roll')).toBeNull()
+    expect(container.querySelector('.stage-row')?.classList.contains('flat')).toBe(true)
+  })
+
+  it('still draws the scroll between its two rolls, though no theme hangs it', () => {
+    const { container } = render(ClueScroll, {
+      sheet: 'scroll',
+      award: NO_AWARD,
+      children: paper,
+    })
+    expect(container.querySelectorAll('.scroll .roll')).toHaveLength(2)
   })
 
   it('is a doorway in Pollnivneach, under a beam, between two curtains, with no rolls', () => {

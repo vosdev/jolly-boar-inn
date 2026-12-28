@@ -30,6 +30,7 @@
   import { siteName } from 'virtual:branding'
 
   import Footer from './components/Footer.svelte'
+  import Inn from './components/Inn.svelte'
   import LazyRoute from './components/LazyRoute.svelte'
   import WallLights from './components/WallLights.svelte'
   import Floor from './components/Floor.svelte'
@@ -146,6 +147,10 @@
       : route.name === 'daily'
         ? $roomShown === null && !($room?.daily != null && $room.status === 'playing')
         : route.name !== 'room' || (!tv && $room?.status === 'lobby'),
+  )
+  /** A game is being played on this screen, which Jolly shows as its taproom. */
+  const playing = $derived(
+    (route.name === 'room' || route.name === 'daily') && $room?.status === 'playing',
   )
   $effect(() => wearTeam(team))
 
@@ -278,6 +283,7 @@
 <!-- Inside a room the menu's You is the player the server knows; anywhere else it is the
      profile. `you` outlives the Room screen until the next one resets it, so the route
      decides which, not the store. -->
+<Inn {playing} />
 <Floor corner={!footer} />
 <WallLights corner={!footer} />
 

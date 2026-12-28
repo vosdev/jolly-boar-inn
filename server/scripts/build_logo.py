@@ -30,6 +30,7 @@ Usage (from ``server/``)::
 """
 
 import base64
+import io
 import re
 import sys
 from pathlib import Path
@@ -47,8 +48,9 @@ SKULL = SOURCES / "skull.png"
 ASSETS = REPO_ROOT / "client" / "src" / "assets"
 APP_CSS = REPO_ROOT / "client" / "src" / "app.css"
 QUILL = ASSETS / "fonts" / "RuneScape-Quill-8.ttf"
-RUG = ASSETS / "textures" / "inn-rug.svg"
-NPCS = ASSETS / "npcs"
+BAR = ASSETS / "textures" / "inn-bar.svg"
+INN = ASSETS / "inn"
+DRINKS = REPO_ROOT / "client" / "src" / "lib" / "innDrinks.ts"
 OUT = REPO_ROOT / "branding" / "boar"
 
 PNG_SIZES = (32, 64, 128, 256, 512, 1024)
@@ -57,17 +59,18 @@ PNG_SIZES = (32, 64, 128, 256, 512, 1024)
 TOUCH_ICON_SIZE = 180
 TOUCH_ICON_INSET = 0.9
 
-# The hosts along the share card, in the order they stand: a few of the faces a room meets.
-CARD_HOSTS = (
-    "examiner",
-    "gnome_child",
-    "nieve",
-    "postie_pete",
-    "dunce",
-    "ali_morrisane",
-    "death",
-    "cracked_jennys_tea_cup",
+# What the share card takes from the bar's texture: its shelves, and the counter before them.
+CARD_BAR = (0, 180, 1200, 688)
+CARD_COUNTER = (0, 713, 1200, 835)
+# The bottles on the shelves right of the card's chalkboard: per shelf where they stand, and each
+# one's name in `lib/innDrinks.ts` with its left edge.
+CARD_BOTTLES = (
+    (258, (("brandy", 802), ("chilhuac_red", 858), ("eclipse_red", 1112), ("moon_lite", 1152))),
+    (356, (("khali_brew", 802), ("bottle_of_wine", 843), ("gin", 1160))),
+    (454, (("sun_shine", 800), ("xochipaltic_rose", 1162))),
 )
+# What stands on the counter, a beer and a cocktail, by their left edges.
+CARD_DRINKS = (("beer", 500), ("short_green_guy", 672))
 # The small logo's thicker outline and fewer bands are what survive at a few pixels; the
 # large one's detail only shows from 128px.
 SMALL_UP_TO = 64
@@ -599,60 +602,81 @@ def _data_uri(png: bytes) -> str:
     return "data:image/png;base64," + base64.b64encode(png).decode()
 
 
-def share_card(logo: Logo) -> bytes | None:
-    """The 1200x630 card a shared link shows, or None without the hosts' chatheads."""
-    heads = [NPCS / f"{npc}_chathead.png" for npc in CARD_HOSTS]
-    missing = [p.name for p in heads if not p.is_file()]
-    if missing:
-        print(
-            f"no og-card.png: missing {', '.join(missing)}; run `make fetch-assets ONLY=npcs`",
-            file=sys.stderr,
-        )
-        return None
+def _png(picture: Image.Image) -> str:
+    out = io.BytesIO()
+    picture.save(out, "PNG")
+    return _data_uri(out.getvalue())
 
-    boar = resolved(logo.svg("large", "card", custom_properties("svg", DEFAULT) + "\n"), DEFAULT)
-    boar_png = bytes(resvg_py.svg_to_bytes(svg_string=boar, width=960, height=960))
-    rug = RUG.read_text(encoding="utf-8")
-    rug = rug[rug.index(">") + 1 : rug.rindex("</svg>")]
 
-    # Each host fitted to a square and stood on one line, facing the boar as the wiki draws them.
-    crowd, size, step, left, top = [], 96, 82, 520, 386
-    for i, head in enumerate(heads):
-        width, height = Image.open(head).size
-        k = size / max(width, height)
-        w, h = width * k, height * k
-        x, y = left + i * step + (size - w) / 2, top + size - h
-        crowd.append(
-            f'<image href="{_data_uri(head.read_bytes())}" x="{x:.1f}" y="{y:.1f}" '
-            f'width="{w:.1f}" height="{h:.1f}"/>'
+def _chalkboard(x: int, y: int, width: int, height: int) -> str:
+    """The stage of the default theme, as ``Chalkboard.svelte`` frames it."""
+    return (
+        f'<g transform="translate({x} {y})">'
+        f'<rect x="-6" y="8" width="{width + 12}" height="{height + 8}" fill="#000" opacity=".35"/>'
+        f'<rect width="{width}" height="{height}" fill="#8a5a2b"/>'
+        f'<rect width="{width}" height="4" fill="#b98042"/>'
+        f'<rect y="{height - 5}" width="{width}" height="5" fill="#4a2d12"/>'
+        f'<rect x="18" y="18" width="{width - 36}" height="{height - 36}" fill="url(#slate)" '
+        'stroke="#15120f" stroke-width="4"/></g>'
+    )
+
+
+def _image(picture: Image.Image, x: float, y: float, width: float, height: float) -> str:
+    return (
+        f'<image href="{_png(picture)}" x="{x:.1f}" y="{y:.1f}" '
+        f'width="{width:.1f}" height="{height:.1f}"/>'
+    )
+
+
+def _drink(name: str, x: float, foot: float, scale: float = 1) -> str:
+    """One of the bar's drinks standing at ``foot``, cut from its sheet by the app's own list."""
+    boxes = re.search(
+        rf"BAR_DRINKS.*?\['{name}', '\w+', (\d+), (\d+), (\d+), (\d+)\]",
+        DRINKS.read_text(encoding="utf-8"),
+        re.S,
+    )
+    if boxes is None:
+        raise ValueError(f"no drink {name!r} in {DRINKS.name}")
+    left, top, width, height = map(int, boxes.groups())
+    sheet = Image.open(INN / "bar-drinks.webp")
+    # The file holds twice the pixels the list counts in.
+    cut = sheet.crop((left * 2, top * 2, (left + width) * 2, (top + height) * 2))
+    return _image(cut, x, foot - height * scale, width * scale, height * scale)
+
+
+def share_card() -> bytes:
+    """The 1200x630 card a shared link shows: the default theme's bar, its chalkboard and barman."""
+    room = Image.open(
+        io.BytesIO(
+            bytes(resvg_py.svg_to_bytes(svg_string=BAR.read_text(encoding="utf-8"), width=1640))
         )
+    )
+    shelves, counter = room.crop(CARD_BAR), room.crop(CARD_COUNTER)
+    counter_top = 630 - counter.height
+    barman = Image.open(INN / "bartender.webp")
+    tall = 462
+    wide = tall * barman.width / barman.height
 
     page = (
         '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">'
         "<defs>"
-        f'<pattern id="rug" width="112" height="112" patternUnits="userSpaceOnUse">'
-        f'<g transform="scale(2)">{rug}</g></pattern>'
-        '<radialGradient id="lamp" cx="0.27" cy="0.48" r="0.55">'
-        '<stop offset="0" stop-color="#f0b450" stop-opacity="0.32"/>'
-        '<stop offset="1" stop-color="#f0b450" stop-opacity="0"/></radialGradient>'
+        '<linearGradient id="slate" x2="0" y2="1"><stop stop-color="#332e28"/>'
+        '<stop offset="1" stop-color="#211d19"/></linearGradient>'
         '<radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75">'
-        '<stop offset="0.55" stop-color="#000" stop-opacity="0"/>'
-        '<stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>'
+        '<stop offset="0.5" stop-color="#000" stop-opacity="0"/>'
+        '<stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient>'
         "</defs>"
-        '<rect width="1200" height="630" fill="#3b321d"/>'
-        '<rect width="1200" height="630" fill="url(#rug)"/>'
-        '<rect width="1200" height="630" fill="url(#lamp)"/>'
-        f'<image href="{_data_uri(boar_png)}" x="20" y="60" width="480" height="480"/>'
-        + _overhead("Think you know", 528, 175, 80, "#ffff00")
-        + _overhead("Gielinor?", 528, 265, 112, "#ffff00")
-        + _overhead("Prove it at the Jolly Boar Inn.", 530, 340, 48, "#f2e5bf")
+        + _image(shelves, 0, 0, shelves.width, shelves.height)
+        + "".join(_drink(name, x, foot) for foot, row in CARD_BOTTLES for name, x in row)
         + '<rect width="1200" height="630" fill="url(#vignette)"/>'
-        + "".join(crowd)
-        # The inn's wooden trim along the bottom edge.
-        + '<rect y="596" width="1200" height="34" fill="#5a4220"/>'
-        '<rect y="596" width="1200" height="4" fill="#8c6a34"/>'
-        '<rect y="626" width="1200" height="4" fill="#24190b"/>'
-        "</svg>"
+        + _chalkboard(36, 44, 760, 410)
+        + _overhead("Think you know", 92, 180, 80, "#ffff00")
+        + _overhead("Gielinor?", 92, 282, 112, "#ffff00")
+        + _overhead("Prove it at the Jolly Boar Inn.", 94, 372, 48, "#f4f1e4")
+        + _image(barman, 822, counter_top - tall, wide, tall)
+        + _image(counter, 0, counter_top, counter.width, counter.height)
+        + "".join(_drink(name, x, counter_top + 28, 2) for name, x in CARD_DRINKS)
+        + "</svg>"
     )
     return bytes(
         resvg_py.svg_to_bytes(svg_string=page, font_files=[str(QUILL)], skip_system_fonts=True)
@@ -746,9 +770,7 @@ def main() -> int:
         (OUT / f"hero{suffix}.svg").write_text(hero)
 
     (OUT / "apple-touch-icon.png").write_bytes(touch_icon(logo))
-    card = share_card(logo)
-    if card is not None:
-        (OUT / "og-card.png").write_bytes(card)
+    (OUT / "og-card.png").write_bytes(share_card())
     print(f"wrote {OUT.relative_to(REPO_ROOT)}/: {', '.join(THEMES)}")
     unpainted = [t for t in painted_themes(css) if t not in THEMES]
     if unpainted:

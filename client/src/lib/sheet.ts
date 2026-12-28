@@ -1,15 +1,16 @@
 /**
  * What the stage's sheet is in each theme (section 8 of ideas/design.md).
  *
- * The inn keeps the quest reward scroll; Pollnivneach opens one of its curtained doorways, the
+ * The inn hangs its chalkboard; Pollnivneach opens one of its curtained doorways, the
  * Wilderness nails up a bounty poster, the Party Room hangs a card under bunting, and the TzHaar carve an obsidian slab,
  * since paper would burn. The jungle stretches bark cloth in a bamboo frame, Prifddinas
  * raises a crystal door like its city gate's, Morytania a gravestone and Zanaris a crystal-studded stone.
  */
 
 /**
- * The colours of the sheets' fixed pieces, which no theme changes: the bunting, the
- * poster's nails, the bamboo's lashings and the doorway's curtains. They go in SVG attributes,
+ * The colours of the sheets' fixed pieces, which no theme changes: the
+ * chalkboard's frame, the bunting, the poster's nails, the bamboo's lashings and the doorway's
+ * curtains. They go in SVG attributes,
  * since a component's CSS may only name tokens.
  */
 export const ART = {
@@ -40,10 +41,27 @@ export const ART = {
   beam: '#6b4a1a',
   beamLight: '#85602a',
   beamDark: '#4a3210',
+  oak: '#8a5e2a',
+  oakLight: '#c99a56',
+  oakShade: '#6e4820',
+  oakDark: '#4a2f12',
+  chalk: '#f4f1e4',
+  chalkYellow: '#e8c65a',
+  eraser: '#7a5328',
+  eraserFelt: '#d8d2bd',
 }
 
 export type Sheet =
-  'scroll' | 'poster' | 'bunting' | 'slab' | 'bamboo' | 'gate' | 'gravestone' | 'sign' | 'doorway'
+  | 'chalkboard'
+  | 'scroll'
+  | 'poster'
+  | 'bunting'
+  | 'slab'
+  | 'bamboo'
+  | 'gate'
+  | 'gravestone'
+  | 'sign'
+  | 'doorway'
 
 /** The sheet `theme` draws. */
 export function sheetFor(theme: string): Sheet {
@@ -65,7 +83,7 @@ export function sheetFor(theme: string): Sheet {
     case 'zanaris':
       return 'sign'
     default:
-      return 'scroll'
+      return 'chalkboard'
   }
 }
 
