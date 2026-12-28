@@ -1,6 +1,6 @@
 # Game sprites
 
-The Wilderness poster's skull, what lies on the Jungle, Pollnivneach and Morytania
+The Wilderness poster's skull, what lies on the Jungle, Pollnivneach, Morytania and Prifddinas
 floors, and Minimap Guesser's compass. Each SVG is the in-game sprite from the
 [OSRS Wiki](https://oldschool.runescape.wiki/), pixel for pixel: one `<path>` per colour, made
 of one-pixel-high runs, so it renders exactly as the PNG did at 1×. The sprites are © Jagex Ltd
@@ -20,6 +20,9 @@ section covers it.
 | `karil.svg` | `Karil_the_Tainted.png` |
 | `torag.svg` | `Torag_the_Corrupted.png` |
 | `verac.svg` | `Verac_the_Defiled.png` |
+| `crystal-impling.svg` | `Crystal_impling.png`, a render: 58px high, 27 colours, 1.3 times as bright, to stand out on the grass |
+| `prifddinas-rabbit.svg` | `Rabbit_(Prifddinas).png`, a render: 54px high, 28 colours |
+| `elf-guard.svg` | `Guard_(Prifddinas,_1).png`, a render: 88px high, 27 colours |
 | `myre-snail.svg` | `Myre_blamish_snail_(rounded).png`, a render: 26px wide, as the other four |
 | `blood-snail.svg` | `Blood_Blamish_Snail_(round).png` |
 | `ochre-snail.svg` | `Ochre_Blamish_Snail_(round).png` |
