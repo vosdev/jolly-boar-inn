@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1 - 28 Dec 2026
+
+A polish and reliability update focused on mobile play, fairer ordering scores and steadier connections.
+
+- Put-in-order questions are now more generous when the majority of your answer is correct.
+- Ring of Charos received a boost, and the Phoenix necklace now always pays out.
+- Some questions were no longer correct after some in-game updates and have been fixed.
+- The footer has been cleaned up.
+- Player joins and disconnects should no longer interrupt map game modes.
+- Fixed several mobile layout issues and made reconnecting on flaky connections more forgiving.
+- Added a "Donate a bond" button to help cover hosting costs.
+
 ## 1.1.0 - 23 Dec 2026
 
 129 additional questions have been added to the game, along with some polishing for map game modes, sorting questions and the question suggestion form.
