@@ -11,6 +11,10 @@ section covers it.
 |---|---|
 | `fairy-ring.svg` | `Fairy_ring.png`, a render: cropped below its butterflies, 250px wide, 48 colours |
 | `skull.svg` | `Skull.png` |
+| `camel.svg` | `Camel.png`, a render: 74px high, 27 colours |
+| `desert-goat.svg` | `Goat_(tan).png`, a render: 56px high, 28 colours |
+| `scorpion.svg` | `Scorpion.png`, a render: 40px high, 26 colours |
+| `magic-carpet.svg` | `Rug_(magic_carpet).png`, a render: 170px wide, 26 colours, its shadow on the sand drawn in |
 | `swamp-lizard.svg` | `Swamp_lizard_detail.png`, a render: 29px wide, 23 colours |
 | `araxyte.svg` | `Araxyte_(lv_96).png`, a render: 36px wide, 26 colours |
 | `ghast.svg` | `Ghast.png`, a render: 44px wide, 20 colours, 4.5 times as opaque, or it would not show |

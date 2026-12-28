@@ -11,6 +11,7 @@ import {
   SPRITES,
   VISITOR_ROOM,
 } from './floor'
+import { GROUNDS, stands } from './grounds'
 
 const THEMES = Object.keys(FLOORS) as FloorTheme[]
 
@@ -104,19 +105,41 @@ describe('what lies on each floor', () => {
     expect(staples.length / drops.length).toBeGreaterThan(0.55)
   })
 
-  it('strews the desert with its own finds', () => {
-    expect(kinds(large('pollnivneach'))).toEqual(
-      new Set([
-        'cactus',
-        'kharidian_cactus',
-        'camel',
-        'waterskin',
-        'kalphite_worker',
-        'animal_skull',
-        'rocks',
-      ]),
-    )
+  it.each<[FloorTheme, Record<string, [number, number]>]>([
+    [
+      'pollnivneach',
+      { magic_carpet: [1, 1], camel: [1, 2], desert_goat: [1, 1], scorpion: [1, 1] },
+    ],
+  ])('sends %s its few visitors, by the count, on a laptop and a wide screen', (theme, wanted) => {
+    for (const width of [1512, 2560]) {
+      const met: Record<string, Set<number>> = {}
+      for (let seed = 0; seed < 200; seed++) {
+        const drops = scatter(FLOORS[theme], width, 2000, seed)
+        expect([...kinds(drops)].sort()).toEqual(Object.keys(wanted).sort())
+        for (const sprite of Object.keys(wanted))
+          (met[sprite] ??= new Set()).add(
+            drops.filter((drop) => drop.kind === 'sprite' && drop.sprite === sprite).length,
+          )
+      }
+      for (const [sprite, [least, most]] of Object.entries(wanted)) {
+        expect(Math.min(...(met[sprite] ?? []))).toBe(least)
+        expect(Math.max(...(met[sprite] ?? []))).toBe(most)
+      }
+    }
   })
+
+  it.each([['pollnivneach', GROUNDS.town_roofs, 'magic_carpet']] as const)(
+    'walks nobody in %s through a palm or a house, on any screen',
+    (theme, ground, flier) => {
+      for (const width of [390, 1024, 1512, 2560])
+        for (let seed = 0; seed < 100; seed++)
+          for (const drop of scatter(FLOORS[theme], width, 2000, seed)) {
+            if (drop.kind !== 'sprite' || drop.sprite === flier) continue
+            const { width: wide, height: tall } = SPRITES[drop.sprite]
+            expect(stands(ground, drop.x, drop.y, wide, tall)).toBe(false)
+          }
+    },
+  )
 
   it('strews Morytania with swamp lizards, araxytes, ghasts and the odd Blamish snail', () => {
     const drops = large('morytania')
@@ -185,14 +208,8 @@ describe('what lies on each floor', () => {
     }
   })
 
-  it('keeps the desert at about a third of the Party Room', () => {
-    const ratio = large('pollnivneach').length / large('party_room').length
-    expect(ratio).toBeGreaterThan(0.25)
-    expect(ratio).toBeLessThan(0.42)
-  })
-
   it('lays sprites on whole pixels, mirrored at random but never turned', () => {
-    const sprites = large('jungle').flatMap((drop) => (drop.kind === 'sprite' ? [drop] : []))
+    const sprites = large('morytania').flatMap((drop) => (drop.kind === 'sprite' ? [drop] : []))
     for (const drop of sprites) {
       expect(Number.isInteger(drop.x) && Number.isInteger(drop.y)).toBe(true)
       expect(drop).not.toHaveProperty('angle')

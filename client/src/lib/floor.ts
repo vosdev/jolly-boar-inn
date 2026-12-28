@@ -7,36 +7,34 @@
  */
 
 import ahrim from '../assets/sprites/ahrim.svg'
-import animalSkull from '../assets/sprites/animal-skull.svg'
 import araxyte from '../assets/sprites/araxyte.svg'
 import banana from '../assets/sprites/banana.svg'
 import barkSnail from '../assets/sprites/bark-snail.svg'
 import bloodSnail from '../assets/sprites/blood-snail.svg'
 import bruiseSnail from '../assets/sprites/bruise-snail.svg'
-import cactus from '../assets/sprites/cactus.svg'
 import camel from '../assets/sprites/camel.svg'
 import coconut from '../assets/sprites/coconut.svg'
 import crystalImpling from '../assets/sprites/crystal-impling.svg'
+import desertGoat from '../assets/sprites/desert-goat.svg'
 import dharok from '../assets/sprites/dharok.svg'
 import elfGuard from '../assets/sprites/elf-guard.svg'
 import ghast from '../assets/sprites/ghast.svg'
 import guthan from '../assets/sprites/guthan.svg'
 import halfCoconut from '../assets/sprites/half-coconut.svg'
 import jungleSpider from '../assets/sprites/jungle-spider.svg'
-import kalphiteWorker from '../assets/sprites/kalphite-worker.svg'
 import karil from '../assets/sprites/karil.svg'
-import kharidianCactus from '../assets/sprites/kharidian-cactus.svg'
+import magicCarpet from '../assets/sprites/magic-carpet.svg'
 import monkeyNuts from '../assets/sprites/monkey-nuts.svg'
 import myreSnail from '../assets/sprites/myre-snail.svg'
 import ochreSnail from '../assets/sprites/ochre-snail.svg'
 import pineapple from '../assets/sprites/pineapple.svg'
 import prifddinasRabbit from '../assets/sprites/prifddinas-rabbit.svg'
 import redBanana from '../assets/sprites/red-banana.svg'
-import rocks from '../assets/sprites/rocks.svg'
+import scorpion from '../assets/sprites/scorpion.svg'
 import swampLizard from '../assets/sprites/swamp-lizard.svg'
 import torag from '../assets/sprites/torag.svg'
 import verac from '../assets/sprites/verac.svg'
-import waterskin from '../assets/sprites/waterskin.svg'
+import { type Ground, GROUNDS, stands } from './grounds'
 import { mulberry32 } from './seeded'
 
 /** The side of one flagstone, matching the squares in `party-floor.svg`. */
@@ -77,13 +75,10 @@ export const SPRITES = {
   coconut: { url: coconut, width: 20, height: 22 },
   half_coconut: { url: halfCoconut, width: 21, height: 19 },
   jungle_spider: { url: jungleSpider, width: 35, height: 23 },
-  cactus: { url: cactus, width: 14, height: 39 },
-  kharidian_cactus: { url: kharidianCactus, width: 27, height: 34 },
-  camel: { url: camel, width: 39, height: 42 },
-  waterskin: { url: waterskin, width: 19, height: 24 },
-  kalphite_worker: { url: kalphiteWorker, width: 36, height: 31 },
-  animal_skull: { url: animalSkull, width: 26, height: 22 },
-  rocks: { url: rocks, width: 32, height: 23 },
+  camel: { url: camel, width: 67, height: 74 },
+  desert_goat: { url: desertGoat, width: 47, height: 56 },
+  scorpion: { url: scorpion, width: 57, height: 39 },
+  magic_carpet: { url: magicCarpet, width: 170, height: 100 },
   swamp_lizard: { url: swampLizard, width: 29, height: 32 },
   araxyte: { url: araxyte, width: 36, height: 26 },
   ghast: { url: ghast, width: 44, height: 29 },
@@ -125,6 +120,8 @@ export interface Visitors {
   /** The band of the page they keep to, in px from its top. */
   from: number
   to: number
+  /** What they walk round. A visitor that finds no way round it stays home. */
+  ground?: Ground
   groups: readonly Group[]
 }
 
@@ -135,6 +132,8 @@ export interface Group {
   most: number
   /** How far in from the left or right edge they come, as a share of the width. */
   reach: number
+  /** Over whatever stands on the ground, rather than round it. */
+  flies?: boolean
 }
 
 function party(x: number, y: number, roll: () => number): Drop {
@@ -174,19 +173,21 @@ export const FLOORS = {
       ['jungle_spider', 1],
     ]),
   },
-  // A third of the Party Room's: the desert is mostly sand.
+  // The ground is a picture of its own, so only a few visitors walk it.
   pollnivneach: {
     tile: TILE,
-    chance: 0.13,
-    drop: strew([
-      ['cactus', 2],
-      ['kharidian_cactus', 2],
-      ['camel', 2],
-      ['waterskin', 3],
-      ['kalphite_worker', 2],
-      ['animal_skull', 1],
-      ['rocks', 1],
-    ]),
+    chance: 0,
+    visitors: {
+      from: 110,
+      to: 720,
+      ground: GROUNDS.town_roofs,
+      groups: [
+        { who: ['magic_carpet'], least: 1, most: 1, reach: 0.12, flies: true },
+        { who: ['camel'], least: 1, most: 2, reach: 0.16 },
+        { who: ['desert_goat'], least: 1, most: 1, reach: 0.16 },
+        { who: ['scorpion'], least: 1, most: 1, reach: 0.16 },
+      ],
+    },
   },
   // Sparse, so the tree shadows on the ground stay the picture.
   morytania: {
@@ -256,20 +257,22 @@ function tileSeed(seed: number, column: number, row: number): number {
 /** How close to a visitor's middle nothing else lies. */
 export const VISITOR_ROOM = 64
 
-/** Tries at a free spot before a visitor stands where it can, on a page too narrow for all. */
-const TRIES = 40
+/** Tries at a free spot before a visitor makes do, on a page too narrow for all. */
+const TRIES = 200
 
 const near = (a: { x: number; y: number }, b: { x: number; y: number }, room: number): boolean =>
   Math.hypot(a.x - b.x, a.y - b.y) < room
+
+const size = (drop: Drop): number => (drop.kind === 'sprite' ? SPRITES[drop.sprite].width : TILE)
 
 /**
  * This visit's visitors, toward the left and right edges of the first screen: the middle is
  * under the page's panels, and further down they might never be met.
  */
-function visit({ from, to, groups }: Visitors, width: number, seed: number): Drop[] {
+function visit({ from, to, ground, groups }: Visitors, width: number, seed: number): Drop[] {
   const roll = mulberry32(tileSeed(seed, -2, -2))
   const here: Drop[] = []
-  for (const { who, least, most, reach } of groups) {
+  for (const { who, least, most, reach, flies } of groups) {
     const count = least + Math.floor(roll() * (most - least + 1))
     for (let n = 0; n < count; n++) {
       const sprite = who[Math.floor(roll() * who.length)] ?? who[0]
@@ -280,10 +283,16 @@ function visit({ from, to, groups }: Visitors, width: number, seed: number): Dro
         const y = Math.round(from + roll() * (to - from))
         return { kind: 'sprite', x, y, sprite, mirrored }
       }
+      const { width: wide, height: tall } = SPRITES[sprite]
+      const blocked = ({ x, y }: Drop): boolean =>
+        ground !== undefined && !flies && stands(ground, x, y, wide, tall)
+      const crowded = (drop: Drop): boolean =>
+        here.some((other) =>
+          near(drop, other, Math.max(VISITOR_ROOM * 1.5, (wide + size(other)) / 2)),
+        )
       let drop = spot()
-      for (let i = 0; i < TRIES && here.some((other) => near(drop, other, VISITOR_ROOM * 1.5)); i++)
-        drop = spot()
-      here.push(drop)
+      for (let i = 0; i < TRIES && (blocked(drop) || crowded(drop)); i++) drop = spot()
+      if (!blocked(drop)) here.push(drop)
     }
   }
   return here

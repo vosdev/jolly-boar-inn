@@ -46,7 +46,7 @@ describe('Floor', () => {
   it.each([
     ['party_room', ['balloon', 'hat'], 100],
     ['jungle', ['banana', 'monkey_nuts'], 100],
-    ['pollnivneach', ['camel', 'waterskin'], 25],
+    ['pollnivneach', ['magic_carpet', 'camel', 'desert_goat', 'scorpion'], 3],
     ['morytania', ['araxyte', 'swamp_lizard', 'ghast'], 25],
     ['prifddinas', ['crystal_impling', 'prifddinas_rabbit', 'elf_guard'], 4],
   ])('strews the %s floor, hidden from screen readers', async (theme, kinds, least) => {

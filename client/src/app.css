@@ -187,12 +187,12 @@
 }
 
 /* The desert town, and the whitewashed stone house style: white walls framed in light
-   timber, sand underfoot, a row of red-brown dentils under every roofline. The lightest
-   of the three, for a garden or a sunny window. Cacti, camels, waterskins and kalphite
-   workers lie about the sand, sparsely (`Floor.svelte`). */
+   timber, a row of red-brown dentils under every roofline. The page looks down on the town's
+   own roofs, their rugs and awnings, with a camel or two between them and a magic carpet
+   overhead (`Floor.svelte`). The lightest, for a garden or a sunny window. */
 [data-theme='pollnivneach'] {
   /* The sand, and the whitewash. */
-  --bg: #dcc48a;
+  --bg: #d0ac5e;
   --panel: #f6f4ee;
   --panel-raised: #ffffff;
   --line: #c99a58;
@@ -200,7 +200,7 @@
   --muted: #5e5244;
   --speaker: #800000;
   --bg-ink: #2b2319;
-  --bg-muted: #5a4a30;
+  --bg-muted: #4a3c26;
 
   /* The timber. */
   --accent: #8a5526;
@@ -238,9 +238,9 @@
   --font-display: var(--font-body);
   --font-numeric: var(--font-display);
 
-  /* Pebbles in the sand; timber and dentils along the top of every wall. */
+  /* Flat roofs in the sand; timber and dentils along the top of every wall. */
   --texture-panel: url('./assets/textures/town-dentils.svg');
-  --texture-bg: url('./assets/textures/town-sand.svg');
+  --texture-bg: url('./assets/textures/town-roofs.svg');
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
