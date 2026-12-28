@@ -31,6 +31,11 @@
 {@render children(behind, undefined)}
 
 <style>
+  :global(.scroll[data-sheet='gravestone']) {
+    /* The panels' light purple is as light as the stone. */
+    --sheet-accent: var(--rosette-petal-dark);
+  }
+
   :global(.scroll[data-sheet='gravestone'] .paper) {
     border-radius: 50% 50% 4px 4px / calc(26px * var(--k)) calc(26px * var(--k)) 4px 4px;
     background:

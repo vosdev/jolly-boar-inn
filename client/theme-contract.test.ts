@@ -63,3 +63,31 @@ describe.each(['party_room', 'tzhaar', 'jungle', 'prifddinas', 'morytania', 'zan
     })
   },
 )
+
+describe('a sheet the theme’s accent is lost on', () => {
+  const luminance = (hex: string): number => {
+    const [r, g, b] = [1, 3, 5].map((at) => {
+      const part = parseInt(hex.slice(at, at + 2), 16) / 255
+      return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4
+    }) as [number, number, number]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+
+  it.each([
+    ['jolly', 'Chalkboard'],
+    ['morytania', 'Gravestone'],
+  ])('has its own in %s, dark or light enough to read: %s', (theme, sheet) => {
+    const { body } = rules(sources['app.css'] ?? '').find(({ selector }) =>
+      selector.includes(`[data-theme='${theme}']`),
+    )!
+    const colour = (token: string): string =>
+      new RegExp(`${token}:\\s*(#[0-9a-f]{6});`).exec(body)![1]!
+    const named = /--sheet-accent:\s*var\((--[\w-]+)\)/.exec(
+      sources[`components/stage/sheets/${sheet}.svelte`] ?? '',
+    )
+    const [dark, light] = [colour(named?.[1] ?? '--accent'), colour('--scroll-paper')]
+      .map(luminance)
+      .sort((a, b) => a - b) as [number, number]
+    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5)
+  })
+})
