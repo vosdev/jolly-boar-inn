@@ -464,6 +464,13 @@ def parse_client_message(frame: Any) -> ClientMessage:
 # --- Server → client --------------------------------------------------------------
 
 
+class ClosedView(_Message):
+    """A question being revealed, as it stood while open, and the frame that closed it."""
+
+    question: OpenQuestion
+    frame: QuestionClosed
+
+
 class Welcome(_Message):
     """Reply to ``hello``: the full snapshot the client rebuilds all state from."""
 
@@ -476,6 +483,8 @@ class Welcome(_Message):
     standings: list[Standing]
     team_standings: list[TeamStanding] | None
     """Null outside a team game, here and on every frame that carries it."""
+    closed: ClosedView | None = Field(default=None, exclude_if=lambda closed: closed is None)
+    """The reveal a daily room is in, whose player may have missed it. Left out otherwise."""
     server_time: datetime
     server_version: str
     """``/VERSION`` of the running server. A client built from another version reloads itself,

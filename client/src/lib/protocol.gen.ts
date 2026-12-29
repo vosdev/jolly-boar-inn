@@ -210,6 +210,10 @@ export interface Welcome {
    * Null outside a team game, here and on every frame that carries it.
    */
   team_standings: TeamStanding[] | null
+  /**
+   * The reveal a daily room is in, whose player may have missed it. Left out otherwise.
+   */
+  closed?: ClosedView
   server_time: string
   /**
    * `/VERSION` of the running server. A client built from another version reloads itself,
@@ -581,72 +585,11 @@ export interface TeamStanding {
   previous_rank: number | null
 }
 /**
- * Join, leave, promote, kick, status change, `set_profile`, and the start of a
- * splash or of the standings, which carries `standings`. Also a ready tap, connect or
- * disconnect that moves the room itself, which on a splash is its countdown.
+ * A question being revealed, as it stood while open, and the frame that closed it.
  */
-export interface RoomUpdated {
-  t: 'room_updated'
-  room: RoomView
-  players: PlayerView[]
-  standings?: Standing[]
-  team_standings?: TeamStanding[]
-}
-/**
- * A ready tap, a team change, an `editing` change, connect or disconnect that changed
- * the players and nothing else.
- */
-export interface PlayersUpdated {
-  t: 'players_updated'
-  players: PlayerView[]
-}
-export interface QuestionOpen {
-  t: 'question_open'
+export interface ClosedView {
   question: OpenQuestion
-}
-/**
- * How the answer will be scored and where it landed, never whether it was right.
- *
- * `band` is the speed bucket (1..5) for `speed`, the step the answer arrived on for
- * `step`, and null for `accuracy`, where the clock does not count. A team game scores
- * `speed` on accuracy alone, so its band is null there too.
- */
-export interface AnswerAck {
-  t: 'answer_ack'
-  question_id: string
-  scoring: Scoring
-  band: number | null
-  /**
-   * The room's count with this answer in it: the answerer is left out of the `answer_count`
-   * broadcast, so the ack is where they hear it.
-   */
-  answered: number
-  of: number
-}
-/**
- * The wearer's item went into the open question, to them alone: everyone else sees it on
- * the reveal. A Book of Knowledge answer is followed by its `answer_ack`.
- */
-export interface ItemUsed {
-  t: 'item_used'
-  question_id: string
-  item: string
-}
-/**
- * The open question's count moved: how many have answered, of how many can, and who is
- * still to. Sent on another player's answer, connect, disconnect or kick.
- *
- * Never what: the waiting state shows "4 of 6 answered" and the TV the players still
- * thinking, nothing a player could read an answer off. `of` is every connected
- * player allowed to answer plus anyone who answered and has since dropped, so the count
- * never reads more than the total.
- */
-export interface AnswerCount {
-  t: 'answer_count'
-  question_id: string
-  answered: number
-  of: number
-  waiting: string[]
+  frame: QuestionClosed
 }
 export interface QuestionClosed {
   t: 'question_closed'
@@ -715,6 +658,74 @@ export interface PlayerResult {
 export interface SettledItem {
   item: string
   points: number
+}
+/**
+ * Join, leave, promote, kick, status change, `set_profile`, and the start of a
+ * splash or of the standings, which carries `standings`. Also a ready tap, connect or
+ * disconnect that moves the room itself, which on a splash is its countdown.
+ */
+export interface RoomUpdated {
+  t: 'room_updated'
+  room: RoomView
+  players: PlayerView[]
+  standings?: Standing[]
+  team_standings?: TeamStanding[]
+}
+/**
+ * A ready tap, a team change, an `editing` change, connect or disconnect that changed
+ * the players and nothing else.
+ */
+export interface PlayersUpdated {
+  t: 'players_updated'
+  players: PlayerView[]
+}
+export interface QuestionOpen {
+  t: 'question_open'
+  question: OpenQuestion
+}
+/**
+ * How the answer will be scored and where it landed, never whether it was right.
+ *
+ * `band` is the speed bucket (1..5) for `speed`, the step the answer arrived on for
+ * `step`, and null for `accuracy`, where the clock does not count. A team game scores
+ * `speed` on accuracy alone, so its band is null there too.
+ */
+export interface AnswerAck {
+  t: 'answer_ack'
+  question_id: string
+  scoring: Scoring
+  band: number | null
+  /**
+   * The room's count with this answer in it: the answerer is left out of the `answer_count`
+   * broadcast, so the ack is where they hear it.
+   */
+  answered: number
+  of: number
+}
+/**
+ * The wearer's item went into the open question, to them alone: everyone else sees it on
+ * the reveal. A Book of Knowledge answer is followed by its `answer_ack`.
+ */
+export interface ItemUsed {
+  t: 'item_used'
+  question_id: string
+  item: string
+}
+/**
+ * The open question's count moved: how many have answered, of how many can, and who is
+ * still to. Sent on another player's answer, connect, disconnect or kick.
+ *
+ * Never what: the waiting state shows "4 of 6 answered" and the TV the players still
+ * thinking, nothing a player could read an answer off. `of` is every connected
+ * player allowed to answer plus anyone who answered and has since dropped, so the count
+ * never reads more than the total.
+ */
+export interface AnswerCount {
+  t: 'answer_count'
+  question_id: string
+  answered: number
+  of: number
+  waiting: string[]
 }
 export interface GameFinished {
   t: 'game_finished'

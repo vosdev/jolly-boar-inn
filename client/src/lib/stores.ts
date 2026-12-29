@@ -56,9 +56,9 @@ export const standingsLive = writable(false)
  * question it closed.
  *
  * The frame is the only carrier of the correct answer and the per-player results, and
- * it never arrives twice, so it is kept until the next question opens. A client that
- * connects during a reveal never gets one — `welcome` has no reveal in it — which is
- * why the reveal screen has to work from the standings alone as well.
+ * it is kept until the next question opens. A daily room's `welcome` brings the reveal it
+ * is in; any other client that connects during a reveal never gets one, which is why the
+ * reveal screen has to work from the standings alone as well.
  *
  * `was` is the question as it stood while it was open, kept because the frame carries
  * neither the type that shaped `reveal` nor whether this player was allowed to score on
@@ -247,10 +247,16 @@ export function applyServerMessage(message: ServerMessage): void {
       teamStandings.set(message.team_standings)
       endedLive.set(false)
       standingsLive.set(false)
-      // No reveal and no ack in a snapshot: a client that arrives mid-reveal shows
-      // the scoreboard, not the answer it never saw revealed.
+      // No ack in a snapshot, and a reveal only in a daily room's: any other client that
+      // arrives mid-reveal shows the scoreboard, not the answer it never saw revealed.
       forgetQuestion()
-      yourAnswer.set(message.your_answer)
+      if (message.closed === undefined) {
+        yourAnswer.set(message.your_answer)
+      } else {
+        const { question: was, frame } = message.closed
+        yourAnswer.set(frame.results[message.you.id]?.value ?? null)
+        lastClosed.set({ ...frame, was: { ...was, picture: frame.picture } })
+      }
       itemUsed.set(message.question?.item_used === true ? (message.you.item?.id ?? null) : null)
       countFrom(message.question)
       lastError.set(null)
