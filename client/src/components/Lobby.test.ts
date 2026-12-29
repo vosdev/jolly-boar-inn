@@ -331,6 +331,18 @@ describe('Lobby', () => {
       expect(document.querySelector('.stage.tv.wide')).not.toBeNull()
     })
 
+    it('lets the TV’s code break only between its words, sized by the longest', () => {
+      lobby([HOST, WOOX, TV], { ...ROOM, code: 'PetGeneralGraardor42' }, TV)
+      const code = document.querySelector<HTMLElement>('.tv-code')!
+      expect(code.textContent!.trim()).toBe('PetGeneralGraardor42')
+      expect(code.innerHTML.match(/<wbr>\w+/g)).toEqual([
+        '<wbr>Pet',
+        '<wbr>General',
+        '<wbr>Graardor42',
+      ])
+      expect(code.style.getPropertyValue('--chars')).toBe('10')
+    })
+
     it('waits on the host once enough are ready', () => {
       lobby([{ ...HOST, ready: true }, { ...WOOX, ready: true }, TV], ROOM, TV)
       expect(screen.getByText('Waiting for the host to start…')).toBeTruthy()

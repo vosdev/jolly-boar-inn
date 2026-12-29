@@ -18,7 +18,8 @@
    * The section edits whichever one the control is showing. Both the name and the pet
    * are drafts until Save: the picker changes the menu only, and a player
    * who tries a few and closes it keeps the one they had. Outside a room Save writes the
-   * profile. Inside one it is a single `set_profile` on the room's socket: the
+   * profile, or only the pet for a browser that has no name yet and leaves it blank.
+   * Inside one it is a single `set_profile` on the room's socket: the
    * change is the room's to accept, so nothing is saved until the `room_updated` that
    * carries it comes back, and a name somebody else in the room already has is answered
    * under the field, with the old name still in place. What the room accepts becomes the
@@ -50,7 +51,7 @@
   import { dismissable, type Dismissed } from '../lib/dismissable'
   import { nameProblem } from '../lib/names'
   import { petOf, randomPet } from '../lib/pets'
-  import { profile, saveProfile } from '../lib/profile'
+  import { petBeforeName, profile, savePetBeforeName, saveProfile } from '../lib/profile'
   import type { PlayerView } from '../lib/protocol'
   import { connection, players, profileError, requestsSettled, room, roomSend } from '../lib/stores'
   import { getCalm, getTheme, setCalm, setTheme, THEME_LABELS, type Theme } from '../lib/theme'
@@ -79,6 +80,8 @@
   let draft = $state('')
   /** The pet the menu shows: picked here, and nobody else's business until Save. */
   let draftPet = $state<string | null>(null)
+  /** A pet was chosen since the menu opened, not only rolled for a browser with none. */
+  let petPicked = $state(false)
   let saved = $state<string | null>(null)
   let control = $state<HTMLButtonElement | null>(null)
   let panel = $state<HTMLElement | null>(null)
@@ -110,11 +113,17 @@
       $roomSend !== null,
   )
   const shownName = $derived(live?.display_name ?? $profile?.name ?? null)
-  const shownPet = $derived(live !== null ? petOf(live) : ($profile?.pet ?? null))
+  const shownPet = $derived(live !== null ? petOf(live) : ($profile?.pet ?? $petBeforeName))
   const currentName = $derived(live?.display_name ?? $profile?.name ?? '')
   const nameChanged = $derived(draft.trim() !== currentName)
   const petChanged = $derived(draftPet !== null && draftPet !== shownPet)
-  const ok = $derived(canRename && nameProblem(draft) === null && (nameChanged || petChanged))
+  /** A browser with no name yet may save a pet it picked and leave the name for later. */
+  const petAlone = $derived(
+    !inRoom && $profile === null && draft.trim() === '' && petPicked && petChanged,
+  )
+  const ok = $derived(
+    petAlone || (canRename && nameProblem(draft) === null && (nameChanged || petChanged)),
+  )
   /** The room's refusal, in words for the person holding the phone. */
   const refusal = $derived(
     $profileError === null
@@ -182,6 +191,7 @@
     // Somebody with no profile yet sees the pet their first save will give them, and can
     // change it before it is theirs.
     draftPet = shownPet ?? randomPet()
+    petPicked = false
     saved = null
     unanswered = false
     resting = false
@@ -223,7 +233,10 @@
     event.preventDefault()
     if (!ok || pending !== null || profileHold.held) return
     const name = draft.trim()
-    if (inRoom) {
+    if (petAlone && draftPet !== null) {
+      savePetBeforeName(draftPet)
+      saved = 'Saved.'
+    } else if (inRoom) {
       send({
         ...(nameChanged ? { display_name: name } : {}),
         ...(petChanged && draftPet !== null ? { avatar: draftPet } : {}),
@@ -258,6 +271,7 @@
     {inline}
     disabled={pending !== null}
     onchange={() => {
+      petPicked = true
       saved = null
       resting = false
     }}

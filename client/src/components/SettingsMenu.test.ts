@@ -15,7 +15,7 @@ import { get } from 'svelte/store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { LOBBY_COOLDOWN_MS } from '../lib/cooldown.svelte'
-import { profile } from '../lib/profile'
+import { petBeforeName, profile } from '../lib/profile'
 import type { ClientMessage, PlayerView, RoomView } from '../lib/protocol'
 import { applyServerMessage, connection, resetRoom, roomSend } from '../lib/stores'
 import { EMBLEMS } from '../lib/emblems'
@@ -67,6 +67,7 @@ beforeEach(() => {
 afterEach(() => {
   roomSend.set(null)
   profile.set(null)
+  petBeforeName.set(null)
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -383,6 +384,19 @@ describe('SettingsMenu, the menu', () => {
     })
     await fireEvent.submit(save().form!)
     expect(get(profile)).toEqual({ name: 'Woox', pet: drafted })
+  })
+
+  it('saves a pet picked with the name left blank, and shows it from then on', async () => {
+    await opened()
+    expect(save().matches(':disabled')).toBe(true)
+    await fireEvent.click(screen.getByRole('button', { name: 'Change pet' }))
+    await fireEvent.click(screen.getByRole('radio', { name: 'Baby Mole' }))
+    await fireEvent.submit(save().form!)
+    expect(screen.getByText('Saved.')).toBeTruthy()
+    expect(JSON.parse(localStorage.getItem('jbi:profile')!)).toEqual({ name: '', pet: 'baby_mole' })
+    expect(get(profile)).toBeNull()
+    expect(petsDrawn(control())).toEqual([{ pet: 'baby_mole', size: 32 }])
+    expect(control().getAttribute('aria-label')).toMatch(/^Set your display name/)
   })
 
   it('reaches the name, the pet, both sound switches and every theme from one panel', async () => {

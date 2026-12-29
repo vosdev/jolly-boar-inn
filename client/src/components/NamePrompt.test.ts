@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { nameProblem } from '../lib/names'
 import { isPet } from '../lib/pets'
+import { petBeforeName } from '../lib/profile'
 import NamePrompt from './NamePrompt.svelte'
 
 const onConfirm = vi.fn()
@@ -24,6 +25,7 @@ vi.mock('../lib/profile', async (original) => ({
 beforeEach(() => {
   vi.clearAllMocks()
   stored.leftover = null
+  petBeforeName.set(null)
 })
 
 function field(): HTMLInputElement {
@@ -64,6 +66,13 @@ describe('NamePrompt', () => {
     expect(field().value).toBe('Cow31337Kill')
     await fireEvent.click(screen.getByRole('button', { name: 'Join' }))
     expect(onConfirm).toHaveBeenCalledWith('Cow31337Kill', 'aggy')
+  })
+
+  it('opens on the pet picked before there was a name', async () => {
+    petBeforeName.set('baby_mole')
+    render(NamePrompt, { action: 'Join', onConfirm })
+    await fireEvent.click(screen.getByRole('button', { name: 'Join' }))
+    expect(onConfirm.mock.calls[0]![1]).toBe('baby_mole')
   })
 
   it('rolls a new name and a new pet on request', async () => {

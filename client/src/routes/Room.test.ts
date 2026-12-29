@@ -2280,7 +2280,8 @@ describe('a daily room', () => {
     expect(get(yourAnswer)).toBe(1)
     expect(get(question)).toBeNull()
     expect(screen.queryByRole('button', { name: /Next|score/ })).toBeNull()
-    expect(get(timerBar)?.action).toMatchObject({ text: 'Next ›' })
+    expect(get(timerBar)?.waits).toBe(true)
+    expect(screen.getByRole('button', { name: 'Click here to continue' })).toBeTruthy()
   })
 
   it('never says it is between questions', async () => {

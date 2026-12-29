@@ -34,7 +34,7 @@
   import type { HostQuestion } from '../lib/customQuestions'
   import { heroFor, speakerFor } from '../lib/hero'
   import { PLACEHOLDER_PET } from '../lib/pets'
-  import { profile, returningVisitor, saveProfile } from '../lib/profile'
+  import { petBeforeName, profile, returningVisitor, saveProfile } from '../lib/profile'
   import type { PlayerView } from '../lib/protocol'
   import { atRoomLimit } from '../lib/roomLimit'
   import { measureRoom, watchRoomSize } from '../lib/roomFit'
@@ -123,7 +123,7 @@
   const host = $derived<PlayerView>({
     id: 'host',
     display_name: $profile?.name ?? 'You',
-    avatar: $profile?.pet ?? PLACEHOLDER_PET,
+    avatar: $profile?.pet ?? $petBeforeName ?? PLACEHOLDER_PET,
     role: 'admin',
     team: null,
     connected: true,

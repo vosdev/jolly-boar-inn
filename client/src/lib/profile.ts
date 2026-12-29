@@ -9,6 +9,9 @@
  * The pet arrived after the name. A profile stored before it, or with a pet this build
  * does not offer, reads as that name with a fresh random pet, kept from then on.
  *
+ * A pet can be picked before there is a name. It is stored with an empty one, which is no
+ * profile yet: the player is still asked for a name, wearing that pet.
+ *
  * Like `session.ts`, every accessor tolerates localStorage throwing — Safari in private
  * mode, a browser with site data blocked. The store below is the source of truth for the
  * page, and storage is only where it is kept between visits, so a browser that cannot
@@ -72,11 +75,11 @@ function load(): Profile | null {
 /**
  * Whether this browser had a profile before this page loaded: the server counts returning
  * players by it, and stores it nowhere. Read once, so naming yourself on this visit and
- * then creating a room is still a first visit.
+ * then creating a room is still a first visit. A pet picked without a name is no profile.
  */
 export const returningVisitor: boolean = (() => {
   try {
-    return localStorage.getItem(PROFILE_KEY) !== null
+    return localStorage.getItem(PROFILE_KEY) !== null && read()?.name !== ''
   } catch {
     return false
   }
@@ -97,14 +100,31 @@ export const leftover: { name: string; pet: string | null } | null = (() => {
   return { name, pet: isPet(stored.pet) ? stored.pet : null }
 })()
 
+/** The pet picked by a browser with no name yet, or null. Its first profile wears it. */
+export const petBeforeName = writable<string | null>(
+  (() => {
+    const stored = read()
+    return stored?.name === '' && isPet(stored.pet) ? stored.pet : null
+  })(),
+)
+
+/** Remember a pet for a browser with no name yet, keeping a stored name `leftover` offers. */
+export function savePetBeforeName(pet: string): void {
+  store({ name: read()?.name ?? '', pet })
+  petBeforeName.set(pet)
+}
+
 /**
  * Remember a name and a pet, for this page at once and for every visit after it if
- * storage lets us. A pet left out keeps the one the profile has, or rolls one for a
- * profile that has none yet.
+ * storage lets us. A pet left out keeps the one the profile has or was picked before the
+ * name, or rolls one.
  */
 export function saveProfile(name: string, pet?: string): void {
   profile.update((current) => {
-    const next: Profile = { name: normalizeName(name), pet: pet ?? current?.pet ?? randomPet() }
+    const next: Profile = {
+      name: normalizeName(name),
+      pet: pet ?? current?.pet ?? get(petBeforeName) ?? randomPet(),
+    }
     store(next)
     return next
   })

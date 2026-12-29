@@ -86,6 +86,23 @@ describe('seatWords', () => {
     expect(quote.dataset.seat).toBe('wrap-left')
   })
 
+  it('makes room only in the column over the NPC, of columns side by side', () => {
+    const row = at(el('div', 'flex'), 0, 200)
+    row.dataset.seatColumns = ''
+    const over = at(el('div', 'flex'), 0, 200, 20, 160)
+    over.style.flexDirection = 'column'
+    const code = at(el('p'), 0, 60, 20, 160)
+    const foot = at(el('p'), 160, 200, 20, 160)
+    over.append(code, foot)
+    const beside = at(el('div', 'flex'), 0, 200, 170, 320)
+    row.append(over, beside)
+    seatWords(sheet(row), SEAT, 'left')
+    expect(row.dataset.seat).toBeUndefined()
+    expect(code.dataset.seat).toBeUndefined()
+    expect(foot.dataset.seat).toBe('wrap-left')
+    expect(beside.dataset.seat).toBeUndefined()
+  })
+
   it('wraps around a guest on the right', () => {
     const prompt = at(el('p'), 100, 160)
     const foot = at(el('div', 'flex'), 160, 200)

@@ -8,7 +8,8 @@
  * instead, as tall as the box down to the NPC's feet, whose shape starts at the NPC's head
  * (`shape-outside`), so the lines above still run the sheet's full width. A row, such as
  * the sheet's foot, or a control steps aside whole; a column is walked into, so each of
- * its lines wraps on its own. `StageView` draws the floats from what this marks.
+ * its lines wraps on its own. A row marked `data-seat-columns` holds columns side by side:
+ * only those over the NPC make room for it, line by line. `StageView` draws the floats from what this marks.
  */
 
 export type Side = 'left' | 'right'
@@ -85,6 +86,15 @@ function place(
   if (style.display === 'contents') return placeAll(el, seat, side, width, kept, scale)
   const box = el.getBoundingClientRect()
   if (box.height === 0 || box.bottom <= seat.top || box.top >= seat.bottom) return false
+  if ('seatColumns' in el.dataset) {
+    let changed = false
+    for (const child of el.children) {
+      const column = child.getBoundingClientRect()
+      if (column.left >= seat.right || column.right <= seat.left) continue
+      changed = place(child as HTMLElement, seat, side, width, kept, scale) || changed
+    }
+    return changed
+  }
   if (columnOf(el, style)) return placeAll(el, seat, side, width, kept, scale)
   kept.add(el)
   if (CONTROLS.has(el.tagName) || !WRAPS.has(style.display)) {
