@@ -1,29 +1,34 @@
 <script lang="ts">
   /**
    * What lies strewn across a theme's floor, behind everything: the Party Room's balloons
-   * and red partyhats, Morytania's creatures with a Barrows brother among them, and the few
+   * and what fell out of them, Morytania's creatures with a Barrows brother among them, and the few
    * visitors of the Jungle, Pollnivneach and Prifddinas, with the rugs on Pollnivneach's roofs. In the Wilderness it hangs on the
    * wall instead, and a monster looms from a bottom corner of the window.
+   *
+   * A balloon pops where it is clicked, and leaves what it held. The click is heard on the
+   * window: a room covers the whole floor, though most of it is see-through.
    *
    * Drawn only while such a theme is the page's. A theme is nothing but `data-theme` on
    * <html>, so that attribute is what this watches. Positions and colours are SVG
    * attributes rather than styles, which `style-src 'self'` would refuse.
    */
   import { onMount } from 'svelte'
+  import { SvelteMap } from 'svelte/reactivity'
 
   import {
-    ART,
-    darker,
+    type Balloon,
+    balloonAt,
     FLOORS,
     type FloorTheme,
     hasFloor,
     layRugs,
-    lighter,
     lurk,
     RUG,
     scatter,
     SPRITES,
   } from '../lib/floor'
+  import { BALLOON_COLOURS, BALLOON_POSES, BURST, LOOT, partyArt } from '../lib/party'
+  import { whenIdle } from '../lib/preload'
   import { roomShown } from '../lib/roomFit'
   import { tvFit } from '../lib/tv'
 
@@ -43,6 +48,65 @@
   /** A wide screen has the room to show it larger. */
   const size = $derived(width >= 1920 ? 1.35 : 1)
 
+  /** How long a balloon takes to burst. */
+  const BURST_MS = 180
+
+  let floor = $state<HTMLElement>()
+  /** The balloons popped this visit, by their place on the floor. */
+  const popped = new SvelteMap<string, 'bursting' | 'gone'>()
+  const place = ({ x, y }: Balloon): string => `${x},${y}`
+
+  // Drawn at once on a click, or a balloon would vanish before its burst arrived.
+  $effect(() => {
+    if (theme !== 'party_room') return
+    const names = [
+      ...BALLOON_COLOURS.map((colour) => `burst-${colour}`),
+      ...LOOT.map((l) => l.name),
+    ]
+    whenIdle(() => {
+      for (const name of names) new Image().src = partyArt(name)
+    })
+  })
+
+  /** Whether nothing but see-through layout lies between `target` and the floor. */
+  function bare(target: EventTarget | null): boolean {
+    let node = target instanceof Element ? target : null
+    if (node === null || node.closest('a, button, input, textarea, select, label, [role]'))
+      return false
+    for (
+      ;
+      node !== null && node.id !== 'app' && node !== document.body;
+      node = node.parentElement
+    ) {
+      if (floor?.contains(node)) return true
+      const { backgroundColor, backgroundImage } = getComputedStyle(node)
+      if (backgroundImage !== 'none' && backgroundImage !== '') return false
+      if (!['', 'transparent', 'rgba(0, 0, 0, 0)'].includes(backgroundColor)) return false
+    }
+    return true
+  }
+
+  /** The whole balloon under the pointer, if the floor shows there. */
+  function under({ target, clientX, clientY }: MouseEvent): Balloon | null {
+    if (theme !== 'party_room' || floor === undefined || !bare(target)) return null
+    const { left, top } = floor.getBoundingClientRect()
+    const balloon = balloonAt(FLOORS[theme], drops, clientX - left, clientY - top)
+    return balloon && !popped.has(place(balloon)) ? balloon : null
+  }
+
+  function pop(event: MouseEvent): void {
+    const balloon = under(event)
+    if (balloon === null) return
+    const at = place(balloon)
+    popped.set(at, 'bursting')
+    setTimeout(() => popped.set(at, 'gone'), BURST_MS)
+  }
+
+  /** Popping a few in a row neither selects the page's text nor takes the focus from an answer. */
+  function hold(event: MouseEvent): void {
+    if (under(event) !== null) event.preventDefault()
+  }
+
   onMount(() => {
     const root = document.documentElement
     const look = (): void => {
@@ -56,8 +120,35 @@
   })
 </script>
 
+<svelte:window onmousedown={hold} onclick={pop} />
+
+{#snippet piece(
+  name: string,
+  art: { width: number; height: number },
+  mirrored: boolean,
+  kind: string,
+)}
+  <image
+    class={kind}
+    href={partyArt(name)}
+    x={-art.width / 2}
+    y={-art.height / 2}
+    width={art.width}
+    height={art.height}
+    transform={mirrored ? 'scale(-1 1)' : null}
+    data-drop={kind}
+    data-piece={name}
+  />
+{/snippet}
+
 {#if theme !== null}
-  <div class="floor" aria-hidden="true" bind:clientWidth={width} bind:clientHeight={height}>
+  <div
+    class="floor"
+    aria-hidden="true"
+    bind:this={floor}
+    bind:clientWidth={width}
+    bind:clientHeight={height}
+  >
     <svg {width} {height} focusable="false">
       {#each rugs as { x, y, colours }, index (index)}
         <g transform="translate({x} {y})" shape-rendering="crispEdges" data-rug={colours.field}>
@@ -93,45 +184,23 @@
             transform="translate({drop.x} {drop.y}){drop.mirrored ? ' scale(-1 1)' : ''}"
             data-drop={drop.sprite}
           />
-        {:else if drop.kind === 'hat'}
-          <g
-            transform="translate({drop.x} {drop.y}) rotate({drop.angle})"
-            stroke-linejoin="round"
-            data-drop="hat"
-          >
-            <path
-              d="M-9-2-5.2-9.2-1.2 0 4.8-10 8.8 0 13.2-7.2 13.6 2z"
-              fill={ART.hatBack}
-              stroke={ART.hatOutline}
-              stroke-width="1"
-            />
-            <path
-              d="M-15.2 10.4V-1.6l4.8 5.6 4.4-12.8 5 11.2 5.2-13.2 4.6 12.4 6.4-7.2v16z"
-              fill={ART.hatFront}
-              stroke={ART.hatOutline}
-              stroke-width="1"
-            />
-            <path d="M-14.4 9.6V.4l4 4.4 3.8-10.8 2 4.8-3.2 10.8z" fill={ART.hatLight} />
-            <path d="M-1 3.2 4.2-10 5.4-6.8 1.2 9.6z" fill={ART.hatFold} />
-            <path d="M10.4 9.6h4.2V-3.8L10 1.4z" fill={ART.hatShadow} />
-            <path d="M-14.4 9.6h29V8h-29z" fill={ART.hatBack} />
-          </g>
         {:else}
-          <g transform="translate({drop.x} {drop.y}) rotate({drop.angle})" data-drop="balloon">
-            <path d="M-9.4 0H-12.4" stroke={ART.tie} stroke-width="2" />
-            <path d="M-12 0-15-2.4-14.2 0-15 2.4z" fill={drop.colour} />
-            <path d="M-12 0-14.2 0-15 2.4z" fill={darker(drop.colour, 0.25)} />
-            <path
-              d="M-10 0-6-5-1-8.6 4.5-9.4 9.6-7 12.6-2.2 12.2 3.6 8.6 8 3 9.6-2.4 8.2-6.4 4.8z"
-              fill={drop.colour}
-            />
-            <!-- The light falls from the same side whichever way a balloon lies. -->
-            <g transform="translate(3 0) rotate({-drop.angle})">
-              <path d="M1 1.6 7-.4 6.6 3.8 3.4 6.6-1 7z" fill={darker(drop.colour, 0.18)} />
-              <path d="M7-.4 7.6 2.2 6.6 3.8z" fill={darker(drop.colour, 0.3)} />
-              <path d="M-7-1-4.8-5.4-.6-7 .6-3-3 .2z" fill={lighter(drop.colour, 0.3)} />
-              <path d="M-5-3.4-3.6-5.2-2-5.6-2.6-3.6z" fill={lighter(drop.colour, 0.6)} />
-            </g>
+          <!-- Placed by a group, so that a piece's own movement starts from its middle. -->
+          <g transform="translate({drop.x} {drop.y})">
+            {#if drop.kind === 'loot'}
+              {@render piece(drop.loot.name, drop.loot, false, 'loot')}
+            {:else if popped.get(place(drop)) === 'gone'}
+              <g class="fallen">
+                {@render piece(drop.loot.name, drop.loot, false, 'loot')}
+              </g>
+            {:else if popped.has(place(drop))}
+              <g class="bursting">
+                {@render piece(`burst-${drop.colour}`, BURST, drop.mirrored, 'burst')}
+              </g>
+            {:else}
+              {@const name = `balloon-${drop.colour}-${drop.pose + 1}`}
+              {@render piece(name, BALLOON_POSES[drop.pose], drop.mirrored, 'balloon')}
+            {/if}
           </g>
         {/if}
       {/each}
@@ -166,6 +235,45 @@
 
   svg {
     display: block;
+  }
+
+  .balloon {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .bursting {
+    animation: burst 180ms ease-out both;
+  }
+
+  .fallen {
+    animation: fall 260ms ease-in both;
+  }
+
+  @keyframes burst {
+    to {
+      transform: scale(1.35);
+      opacity: 0.2;
+    }
+  }
+
+  @keyframes fall {
+    0% {
+      transform: translateY(-10px);
+    }
+    55% {
+      transform: none;
+    }
+    75% {
+      transform: translateY(-3px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bursting,
+    .fallen {
+      animation: none;
+    }
   }
 
   /* Held to the window rather than the page, so its edges always hide where the picture is cut.

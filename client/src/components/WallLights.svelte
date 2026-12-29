@@ -1,9 +1,8 @@
 <script lang="ts">
   /**
    * A light on the wall either side of the page, behind everything, in the themes that
-   * hang one: the Wilderness's skull torches and TzHaar's sulphur vents. Prifddinas hangs no light but an elven clan's symbol, the same clan either
-   * side and chosen once per page load; Zanaris has no lights, only a fairy ring on the floor
-   * in their place.
+   * hang one: the Wilderness's skull torches. Prifddinas hangs no light but an elven clan's
+   * symbol, the same clan either side and chosen once per page load.
    *
    * Drawn either side only on a window wide enough to leave them room beside the stage: on a
    * phone the sheet and its host stand where they would hang, so only the left one shows, in
@@ -17,19 +16,17 @@
    */
   import { onMount } from 'svelte'
 
-  import fairyRing from '../assets/sprites/fairy-ring.svg'
   import { roomShown } from '../lib/roomFit'
   import { watchTheme } from '../lib/theme'
   import { tvFit } from '../lib/tv'
   import { pickClan } from '../lib/clans'
   import ClanSymbol from './ClanSymbol.svelte'
-  import SulphurVent from './SulphurVent.svelte'
   import WildernessTorch from './WildernessTorch.svelte'
 
   /** Whether a phone shows the left light in its bottom corner: true while a game is played. */
   let { corner = false }: { corner?: boolean } = $props()
 
-  const LIT = ['wilderness', 'tzhaar', 'prifddinas', 'zanaris'] as const
+  const LIT = ['wilderness', 'prifddinas'] as const
   type Lit = (typeof LIT)[number]
 
   let lit = $state<Lit | null>(null)
@@ -65,10 +62,6 @@
       <div class="fitting {side}" data-light={side}>
         {#if lit === 'wilderness'}
           <WildernessTorch {side} />
-        {:else if lit === 'tzhaar'}
-          <SulphurVent {side} />
-        {:else if lit === 'zanaris'}
-          <img class="ring" src={fairyRing} alt="" width="250" height="127" draggable="false" />
         {:else}
           <ClanSymbol {clan} />
         {/if}
@@ -133,14 +126,6 @@
     --flicker: flicker;
   }
 
-  /* The lava's red, and only a little of it. */
-  [data-lights='tzhaar'] {
-    --light-near: rgb(232 54 30 / 0.42);
-    --light-mid: rgb(212 46 28 / 0.16);
-    --light-reach: calc(var(--fitting-width) * 2.6);
-    --flicker: none;
-  }
-
   .light,
   .fitting {
     position: absolute;
@@ -167,18 +152,6 @@
       transparent 70%
     );
     animation: var(--flicker) 4.1s infinite;
-  }
-
-  /* The lava lies in an open pool, so its light rises: it fades out round the pool's edge
-     rather than stopping there, and never reaches the floor below the vent. */
-  [data-lights='tzhaar'] .light {
-    background: radial-gradient(
-      ellipse 50% 34%,
-      var(--light-near) 0%,
-      var(--light-mid) 45%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(to bottom, black 38%, transparent 56%);
   }
 
   .light.left {
@@ -217,24 +190,8 @@
     transform: translate(50%, -50%);
   }
 
-  /* A fairy ring at its own size, pixel for pixel, whatever room the stage leaves: it lies on
-     the floor, half under the page, and gives off no light. */
-  [data-lights='zanaris'] {
-    --fitting-width: 250px;
-  }
-
-  [data-lights='zanaris'] .light {
-    display: none;
-  }
-
-  .ring {
-    display: block;
-    image-rendering: pixelated;
-  }
-
   /* On a phone the stage fills the window, so only the left light shows, in the page's
-     bottom corner and partly off it, behind the page, smaller and with less reach. A fairy
-     ring keeps its own size and lies flat in the corner. */
+     bottom corner and partly off it, behind the page, smaller and with less reach. */
   @media (max-width: 49.99rem) {
     .wall-lights.corner {
       display: block;
@@ -244,23 +201,8 @@
       --fitting-y: calc(100% - 5.5rem);
     }
 
-    .wall-lights.corner[data-lights='tzhaar'] {
-      --light-reach: calc(var(--fitting-width) * 2.6);
-    }
-
-    .wall-lights.corner[data-lights='zanaris'] {
-      --fitting-width: 250px;
-    }
-
     .right {
       display: none;
-    }
-
-    [data-lights='zanaris'] .fitting.left {
-      top: auto;
-      bottom: 0;
-      left: -40px;
-      transform: none;
     }
   }
 

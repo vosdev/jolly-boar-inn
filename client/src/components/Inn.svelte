@@ -11,7 +11,7 @@
    * The trophies keep one size, so they never reach down to the shelves, and stand on the wall
    * the page leaves beside it: none where that is too narrow, on a phone, or behind a TV's stage.
    */
-  import { onMount } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import { sineInOut } from 'svelte/easing'
   import { fade, type TransitionConfig } from 'svelte/transition'
 
@@ -55,9 +55,15 @@
 
   onMount(() => watchTheme((theme) => (here = theme === 'jolly')))
 
+  /** The page opened in the middle of a game, on the taproom: there is no bar to fade from. */
+  let opening = $state(untrack(() => playing))
   /** The taproom's pictures are decoded, or failed to: it never fades in half drawn. */
-  let ready = $state(false)
+  let ready = $state(untrack(() => playing))
   const taproomShown = $derived(playing && ready)
+
+  $effect(() => {
+    if (!playing) opening = false
+  })
 
   $effect(() => {
     if (!here || ready) return
@@ -123,6 +129,9 @@
     <div class="boards" style:top="{INN.height}px">
       <div class="carpet"></div>
     </div>
+    {#if opening && taproomShown}
+      <div class="cover" style:height="{INN.height}px"></div>
+    {/if}
     {#if !taproomShown}
       <div class="bar" out:under>
         {@render drinks(stockShelves(width, seed), barDrinks, BAR_SHEET)}
@@ -206,6 +215,13 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
+    background-image: var(--texture-floor);
+  }
+
+  /* Floorboards over the bar on <body>, until the taproom's own picture is there. */
+  .cover {
+    position: absolute;
+    inset: 0 0 auto;
     background-image: var(--texture-floor);
   }
 

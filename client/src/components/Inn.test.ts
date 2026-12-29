@@ -101,6 +101,32 @@ describe('Inn', () => {
     expect(inn.querySelector('.keeper')).not.toBeNull()
   })
 
+  it('opens in the taproom when a game is on already, with no bar or fade before it', async () => {
+    const undo = stubAnimations()
+    // Its pictures are still on their way.
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = ''
+        decode = (): Promise<void> => new Promise(() => {})
+      },
+    )
+    const faded = vi.spyOn(Element.prototype, 'animate')
+    try {
+      const { inn, rerender } = await shown({ playing: true })
+      expect(inn.dataset.inn).toBe('taproom')
+      expect(inn.querySelector('.bar')).toBeNull()
+      expect(inn.querySelector('.cover')).not.toBeNull()
+      expect(faded).not.toHaveBeenCalled()
+      await rerender({ playing: false })
+      expect(inn.dataset.inn).toBe('bar')
+      expect(inn.querySelector('.cover')).toBeNull()
+    } finally {
+      vi.unstubAllGlobals()
+      undo()
+    }
+  })
+
   it('fades the taproom over the bar, which stands until it is covered', async () => {
     const undo = stubAnimations()
     try {

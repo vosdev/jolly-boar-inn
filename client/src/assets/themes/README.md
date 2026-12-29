@@ -11,7 +11,7 @@ placeholder: a flat mark in its own accent colour.
 | `pollnivneach.png` | Pollnivneach | Desert shirt | A domed house and a palm |
 | `wilderness.png` | Wilderness | Skull | A skull |
 | `party_room.png` | Party Room | Red partyhat | A partyhat |
-| `tzhaar.png` | Toktz | Toktz-ket-xil | A volcano |
+| `tzhaar.png` | Inferno | Infernal cape | A volcano |
 | `jungle.png` | Jungle | Banana | A banana |
 | `prifddinas.png` | Prifddinas | Prifddinas icon detail | Three crystal shards |
 | `morytania.png` | Morytania | Ectophial | A stoppered flask |

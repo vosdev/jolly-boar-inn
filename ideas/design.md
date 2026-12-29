@@ -14,12 +14,12 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 | `jolly` | Jolly Boar Inn | Default. Oak, candlelight, spilled ale. | Warm mid-brown, cream panels | Ale amber / hearth orange |
 | `pollnivneach` | Pollnivneach | Bright desert noon. | The town's flat white roofs from above, off-white panels | Terracotta, curtain red |
 | `jungle` | Jungle | Karamja and Ape Atoll at noon. | Sunlit clearings by a dirt trail, bark-cloth panels with bamboo trim | Palm green |
-| `party_room` | Party Room | Loud. A drop party, as in game. | Two-blue checks, balloons, white panels | Tablecloth blue |
-| `tzhaar` | Toktz | Hot. The volcano's cracked obsidian floor. | Brown-black, ember seams, near-black panels | Lava orange |
+| `party_room` | Party Room | Loud. A drop party, as in game. | Two-blue checks, balloons and drops, white panels | Tablecloth blue |
+| `tzhaar` | Inferno | Hot. The arena in the lava. | Scorched brown, lava either side, near-black panels | Lava orange |
 | `wilderness` | Wilderness | Dark. Cold ash and ember. | Near-black slate | Ember red, bone white |
 | `prifddinas` | Prifddinas | The elves' crystal city. | Glowing blue-green grass, dirt paths and crystal, white panels between bark posts under an emerald eave, a jade roof for a top bar | Roof emerald |
 | `morytania` | Morytania | Bare trees by moonlight. | Cold blue-green ground under tree shadows, dark stone panels | Moonlit lilac |
-| `zanaris` | Zanaris | The fairy city. | Teal ground with red and blue mushrooms, ice-blue panels on rainbow strata | Mushroom red |
+| `zanaris` | Zanaris | The fairy city. | Teal meadow, giant mushrooms or a fairy ring, ice-blue panels on rainbow strata | Mushroom red |
 
 - `jolly` is the default unless a selfhoster sets `PUBLIC_DEFAULT_THEME` (§14). There is no `auto`
   theme and nothing reads `prefers-color-scheme`: a phone in dark mode should still meet the inn.
@@ -28,12 +28,12 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 - Themes draw on the page behind the panels. `jolly` is the inn's bar, and its taproom, dimmed, while a
   game is played (`Inn.svelte`), fading from one to the other, with new drinks each visit and always a beer; it hangs
   Broav right of the page over the bartender, and a unicorn or a bass left, in one place on every page, where 186px is free. Under
-  1240px of page there is only floor, with a carpet. `party_room` strews balloons and partyhats,
+  1240px of page there is only floor, with a carpet. `party_room` strews balloons and
+  drops, each on its own square; a clicked balloon pops and leaves a drop, mostly coins,
   `jungle` a monkey, a wagtail, a snake and spiders, `pollnivneach` two to five camels and rugs in new colours on the roofs, `morytania` swamp creatures and one Barrows brother, `prifddinas` one bunny, one guard and three to five implings, `wilderness` a skeleton, a web and a lever on the wall, clear of the torches, and one of its monsters looming from the window's bottom corner, afresh each visit (`Floor.svelte`). A wall light hangs either
-  side, level with Broav, the right one mirrored (`WallLights.svelte`): `wilderness` the game's flickering skull torch, `tzhaar` a sulphur vent whose
-  small red glow rises only from its lava, `prifddinas` an elven clan's symbol, glowing and unmirrored, the same
+  side, level with Broav, the right one mirrored (`WallLights.svelte`): `wilderness` the game's flickering skull torch, `prifddinas` an elven clan's symbol, glowing and unmirrored, the same
   clan either side, picked each page load. From 800px wide, shrinking as the room beside
-  the sheet narrows. `zanaris` lays a fairy ring there instead, at its own size and unlit. A phone
+  the sheet narrows. `zanaris` shows a grove of giant mushrooms or one great fairy ring, by chance (`Fairyland.svelte`). A phone
   keeps only the left one, smaller, in its bottom corner, and only in a game, where no footer covers it.
 
 ## 2. Colour: the token contract
@@ -49,7 +49,7 @@ and 7. Layers 3, 4 and 8 are a contract that `scripts/check_contrast.py` enforce
 | 4. Semantic | `--more` `--less` | Must pass; must differ from layer 3 by hue or shape cue |
 | 5. Gems | `--gem-sapphire` `--gem-emerald` `--gem-ruby` `--gem-red-topaz` `--gem-dragonstone` `--gem-zenyte` `--gem-ink` | Freely, within the gem checks |
 | 6. Shape | `--radius` `--border-width` `--shadow` `--font-display` `--font-body` `--font-numeric` | Freely |
-| 7. Texture | `--texture-panel` `--texture-bg` `--bar-texture` (a local `url()` or `none`); the bar's `--bar` `--bar-ink` `--bar-muted` `--bar-edge`; a panel's `--panel-edge` and `--panel-sides`; the picker tile's `--swatch` | Freely, the bar's inks within their check |
+| 7. Texture | `--texture-panel` `--texture-bg` `--bar-texture` (a local `url()` or `none`), `--texture-bg-at` (`top left` or `top center`); the bar's `--bar` `--bar-ink` `--bar-muted` `--bar-edge`; a panel's `--panel-edge` and `--panel-sides`; the picker tile's `--swatch` | Freely, the bar's inks within their check |
 | 8. Sheet | `--scroll-paper` `--scroll-edge` `--scroll-ink` `--scroll-muted` `--silhouette`; Pixel Hunt's `--tile` `--tile-light` `--tile-dark` `--tile-seam` | Must pass contrast; tiles freely |
 
 No text sits on the bare page: each screen opens with its heading and tagline on a panel, and the
@@ -247,7 +247,7 @@ Every round is presented by an NPC, the **host**, who stands above the theme's *
 in an oak frame, two chalks and an eraser on its ledge. `pollnivneach` opens a
 doorway between tied-back red curtains, `wilderness` nails up a
 sooty bounty poster, `party_room` hangs a cream card in a
-checked border with bunting along its top, `tzhaar` carves an obsidian slab glowing at its edge, since paper would burn,
+checked border with bunting along its top, `tzhaar` stands an obsidian slab in the lava, its rim red at the foot,
 `jungle` lashes bark cloth into a bamboo frame, `prifddinas` raises its city gate's crystal door,
 branches curling at its top, `morytania` raises a low-arched gravestone, which a long sheet makes a pillar, and `zanaris` a teal
 stone with the Cosmic altar sign's crystal at its corners and mushrooms at its foot.
@@ -470,7 +470,7 @@ chrome or circle around them), on in `--ok`, in lobby and splash;
   answer input (160px to 12rem, never above one image pixel per screen pixel; 12rem off a room's
   stage); the list stays inside the stage. One box open, answered and revealed, and its shadow, which fades into the render (700 ms)
   with the name under it on the reveal. One flat colour, no glow or gradient, so a see-through part shows lighter
-  in every theme: the scroll ink, Toktz's lava orange and Prifddinas's deep green.
+  in every theme: the scroll ink, the Inferno's lava orange and Prifddinas's deep green.
   An item's inventory icon, in a 72px box at whole pixels, sits under The Price is Right's question
   and above each More or Less name. Without a file, the name stands alone.
 - The `pick_from_list` combobox (behaviour in architecture §4) is full width, as tall as a choice, in the body

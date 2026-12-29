@@ -2,7 +2,7 @@
  * What the stage's sheet is in each theme (section 8 of ideas/design.md).
  *
  * The inn hangs its chalkboard; Pollnivneach opens one of its curtained doorways, the
- * Wilderness nails up a bounty poster, the Party Room hangs a card under bunting, and the TzHaar carve an obsidian slab,
+ * Wilderness nails up a bounty poster, the Party Room hangs a card under bunting, and the Inferno stands an obsidian slab in its lava,
  * since paper would burn. The jungle stretches bark cloth in a bamboo frame, Prifddinas
  * raises a crystal door like its city gate's, Morytania a gravestone and Zanaris a crystal-studded stone.
  */

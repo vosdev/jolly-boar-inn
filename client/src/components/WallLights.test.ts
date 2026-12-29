@@ -1,7 +1,7 @@
 /**
  * The wall lights hang while a theme that has them is on, and only then, following
- * `data-theme` on <html> as the menu changes it: torches under the Wilderness, sulphur vents under Toktz, a clan's symbols under Prifddinas, a
- * fairy ring in their place under Zanaris. On a phone, only the left one, in a game.
+ * `data-theme` on <html> as the menu changes it: torches under the Wilderness, a clan's symbols
+ * under Prifddinas. On a phone, only the left one, in a game.
  */
 
 import { render } from '@testing-library/svelte'
@@ -53,44 +53,18 @@ describe('WallLights', () => {
     expect(source).toMatch(/\[data-lights='wilderness'\] \{[^}]*--flicker: flicker;/)
   })
 
-  it('stands a sulphur vent either side under Toktz, its glow rising only from the lava', async () => {
-    const container = await shown('tzhaar')
-    expect(container.querySelector('.wall-lights')?.getAttribute('data-lights')).toBe('tzhaar')
-    expect(lights(container)).toEqual(['left', 'right'])
-    expect(container.querySelectorAll('[data-light] svg[viewBox="0 0 100 160"]')).toHaveLength(2)
-    const glow = /\[data-lights='tzhaar'\] \.light \{([^}]*)\}/.exec(source)?.[1] ?? ''
-    const mask = /mask-image: linear-gradient\(to bottom, black (\d+)%, transparent (\d+)%\)/.exec(
-      glow,
-    )
-    expect(mask).not.toBeNull()
-    expect(Number(mask![1])).toBeLessThan(50)
-    expect(Number(mask![2]) - Number(mask![1])).toBeGreaterThan(10)
-  })
-
-  it('lays a fairy ring at its own size either side under Zanaris, with no light', async () => {
-    const container = await shown('zanaris')
-    expect(container.querySelector('.wall-lights')?.getAttribute('data-lights')).toBe('zanaris')
-    expect(lights(container)).toEqual(['left', 'right'])
-    const rings = [...container.querySelectorAll<HTMLImageElement>('[data-light] img.ring')]
-    expect(rings.map((ring) => [ring.width, ring.height])).toEqual([
-      [250, 127],
-      [250, 127],
-    ])
-    expect(source).toMatch(/\[data-lights='zanaris'\] \.light \{\s*display: none;/)
-  })
-
   it('leaves the corner bare where a footer covers that floor', async () => {
     const container = await shown('wilderness')
     expect(container.querySelector('.wall-lights')?.classList.contains('corner')).toBe(false)
   })
 
   it('never lets the two drawings of a light share an id', async () => {
-    const container = await shown('tzhaar')
+    const container = await shown('prifddinas')
     const ids = [...container.querySelectorAll('[id]')].map((el) => el.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it.each(['jolly', 'pollnivneach', 'party_room', 'jungle', 'morytania'])(
+  it.each(['jolly', 'pollnivneach', 'party_room', 'jungle', 'morytania', 'tzhaar', 'zanaris'])(
     'draws nothing under %s',
     async (theme) => {
       const container = await shown(theme)
@@ -120,7 +94,7 @@ describe('WallLights', () => {
     const shown = [...style.matchAll(/([^{}]+)\{\s*display: block;/g)].map((rule) =>
       rule[1]!.trim(),
     )
-    expect(shown).toEqual(['.wall-lights', '.ring', '.wall-lights.corner'])
+    expect(shown).toEqual(['.wall-lights', '.wall-lights.corner'])
     expect(style).toMatch(
       /@media \(min-width: 50rem\) \{\s*\.wall-lights \{\s*display: block;\s*\}/,
     )

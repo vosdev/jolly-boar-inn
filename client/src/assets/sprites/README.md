@@ -9,7 +9,6 @@ section covers it.
 
 | File | Wiki image |
 |---|---|
-| `fairy-ring.svg` | `Fairy_ring.png`, a render: cropped below its butterflies, 250px wide, 48 colours |
 | `camel.svg` | `Camel.png`, a render: 74px high, 27 colours |
 | `monkey.svg` | `Monkey_Child.png`, a render: 76px high, 27 colours, 1.4 times as bright, as the other three of the Jungle |
 | `jungle-spider.svg` | `Jungle_spider.png`, a render: 79px wide |

@@ -29,6 +29,7 @@
   import { onMount } from 'svelte'
   import { siteName } from 'virtual:branding'
 
+  import Fairyland from './components/Fairyland.svelte'
   import Footer from './components/Footer.svelte'
   import Inn from './components/Inn.svelte'
   import LazyRoute from './components/LazyRoute.svelte'
@@ -60,6 +61,7 @@
     slugOf,
   } from './lib/seo'
   import { barPast, barWhere } from './lib/barWhere'
+  import { rememberPlaying, wasPlaying } from './lib/playing'
   import { hostMenu } from './lib/hostMenu'
   import { roomShown } from './lib/roomFit'
   import { room, you } from './lib/stores'
@@ -148,10 +150,21 @@
         ? $roomShown === null && !($room?.daily != null && $room.status === 'playing')
         : route.name !== 'room' || (!tv && $room?.status === 'lobby'),
   )
+  /** A refresh in the middle of a game: until the server answers, it is taken to go on. */
+  const resuming = wasPlaying(currentPath()) ? currentPath() : null
+  let answered = $state(false)
+  const inGame = $derived(route.name === 'room' || route.name === 'daily')
   /** A game is being played on this screen, which Jolly shows as its taproom. */
   const playing = $derived(
-    (route.name === 'room' || route.name === 'daily') && $room?.status === 'playing',
+    inGame &&
+      ($room === null
+        ? !answered && resuming !== null && resuming === currentPath()
+        : $room.status === 'playing'),
   )
+  $effect(() => {
+    if ($room !== null) answered = true
+    if ($room !== null || !inGame) rememberPlaying(playing ? currentPath() : null)
+  })
   $effect(() => wearTeam(team))
 
   const SEO_BY_PATH = new Map(seoRoutes(siteName, SHOWN).map((entry) => [entry.path, entry]))
@@ -284,6 +297,7 @@
      profile. `you` outlives the Room screen until the next one resets it, so the route
      decides which, not the store. -->
 <Inn {playing} />
+<Fairyland />
 <Floor corner={!footer} />
 <WallLights corner={!footer} />
 
