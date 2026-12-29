@@ -19,7 +19,7 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 | `wilderness` | Wilderness | Dark. Cold ash and ember. | Near-black slate | Ember red, bone white |
 | `prifddinas` | Prifddinas | The elves' crystal city. | Glowing blue-green grass, dirt paths and crystal, white panels between bark posts under an emerald eave, a jade roof for a top bar | Roof emerald |
 | `morytania` | Morytania | Bare trees by moonlight. | Cold blue-green ground under tree shadows, dark stone panels | Moonlit lilac |
-| `zanaris` | Zanaris | The fairy city. | Teal ground with red and blue mushrooms, ice-blue panels on rainbow strata | Mushroom red |
+| `zanaris` | Zanaris | The fairy city. | Teal meadow, giant mushrooms or a fairy ring, ice-blue panels on rainbow strata | Mushroom red |
 
 - `jolly` is the default unless a selfhoster sets `PUBLIC_DEFAULT_THEME` (§14). There is no `auto`
   theme and nothing reads `prefers-color-scheme`: a phone in dark mode should still meet the inn.
@@ -32,7 +32,7 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
   `jungle` a monkey, a wagtail, a snake and spiders, `pollnivneach` two to five camels and rugs in new colours on the roofs, `morytania` swamp creatures and one Barrows brother, `prifddinas` one bunny, one guard and three to five implings, `wilderness` a skeleton, a web and a lever on the wall, clear of the torches, and one of its monsters looming from the window's bottom corner, afresh each visit (`Floor.svelte`). A wall light hangs either
   side, level with Broav, the right one mirrored (`WallLights.svelte`): `wilderness` the game's flickering skull torch, `prifddinas` an elven clan's symbol, glowing and unmirrored, the same
   clan either side, picked each page load. From 800px wide, shrinking as the room beside
-  the sheet narrows. `zanaris` lays a fairy ring there instead, at its own size and unlit. A phone
+  the sheet narrows. `zanaris` shows a grove of giant mushrooms or one great fairy ring, by chance (`Fairyland.svelte`). A phone
   keeps only the left one, smaller, in its bottom corner, and only in a game, where no footer covers it.
 
 ## 2. Colour: the token contract

@@ -1,7 +1,7 @@
 /**
  * The wall lights hang while a theme that has them is on, and only then, following
- * `data-theme` on <html> as the menu changes it: torches under the Wilderness, a clan's symbols under Prifddinas, a
- * fairy ring in their place under Zanaris. On a phone, only the left one, in a game.
+ * `data-theme` on <html> as the menu changes it: torches under the Wilderness, a clan's symbols
+ * under Prifddinas. On a phone, only the left one, in a game.
  */
 
 import { render } from '@testing-library/svelte'
@@ -53,18 +53,6 @@ describe('WallLights', () => {
     expect(source).toMatch(/\[data-lights='wilderness'\] \{[^}]*--flicker: flicker;/)
   })
 
-  it('lays a fairy ring at its own size either side under Zanaris, with no light', async () => {
-    const container = await shown('zanaris')
-    expect(container.querySelector('.wall-lights')?.getAttribute('data-lights')).toBe('zanaris')
-    expect(lights(container)).toEqual(['left', 'right'])
-    const rings = [...container.querySelectorAll<HTMLImageElement>('[data-light] img.ring')]
-    expect(rings.map((ring) => [ring.width, ring.height])).toEqual([
-      [250, 127],
-      [250, 127],
-    ])
-    expect(source).toMatch(/\[data-lights='zanaris'\] \.light \{\s*display: none;/)
-  })
-
   it('leaves the corner bare where a footer covers that floor', async () => {
     const container = await shown('wilderness')
     expect(container.querySelector('.wall-lights')?.classList.contains('corner')).toBe(false)
@@ -76,7 +64,7 @@ describe('WallLights', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it.each(['jolly', 'pollnivneach', 'party_room', 'jungle', 'morytania', 'tzhaar'])(
+  it.each(['jolly', 'pollnivneach', 'party_room', 'jungle', 'morytania', 'tzhaar', 'zanaris'])(
     'draws nothing under %s',
     async (theme) => {
       const container = await shown(theme)
@@ -106,7 +94,7 @@ describe('WallLights', () => {
     const shown = [...style.matchAll(/([^{}]+)\{\s*display: block;/g)].map((rule) =>
       rule[1]!.trim(),
     )
-    expect(shown).toEqual(['.wall-lights', '.ring', '.wall-lights.corner'])
+    expect(shown).toEqual(['.wall-lights', '.wall-lights.corner'])
     expect(style).toMatch(
       /@media \(min-width: 50rem\) \{\s*\.wall-lights \{\s*display: block;\s*\}/,
     )

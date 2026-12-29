@@ -29,6 +29,7 @@
   import { onMount } from 'svelte'
   import { siteName } from 'virtual:branding'
 
+  import Fairyland from './components/Fairyland.svelte'
   import Footer from './components/Footer.svelte'
   import Inn from './components/Inn.svelte'
   import LazyRoute from './components/LazyRoute.svelte'
@@ -296,6 +297,7 @@
      profile. `you` outlives the Room screen until the next one resets it, so the route
      decides which, not the store. -->
 <Inn {playing} />
+<Fairyland />
 <Floor corner={!footer} />
 <WallLights corner={!footer} />
 

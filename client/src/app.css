@@ -864,8 +864,8 @@
   --font-numeric: var(--font-display);
 
   --texture-panel: none;
-  --texture-bg: url('./assets/textures/zanaris-ground.svg');
-  --texture-bg-at: top left;
+  --texture-bg: url('./assets/textures/zanaris-meadow.svg');
+  --texture-bg-at: top center;
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
