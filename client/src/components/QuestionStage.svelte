@@ -47,6 +47,7 @@
   import { untrack, type Snippet } from 'svelte'
   import { get } from 'svelte/store'
 
+  import type { Onward } from '../lib/onward'
   import type { OpenQuestion, PlayerResult } from '../lib/protocol'
   import { NO_AWARD, awardFor, verdictFor } from '../lib/award'
   import { QUESTION_TYPE_FROM_MS, SETTLED, interludeFor, reducedMotion } from '../lib/interlude'
@@ -81,6 +82,7 @@
     tv = false,
     hero = null,
     narrow = false,
+    onward,
     children,
   }: {
     /** The question as it was sent open, which still picks the view once it has closed. */
@@ -108,6 +110,8 @@
     hero?: string | null
     /** A preview's box, too narrow for the chip's "No answer". */
     narrow?: boolean
+    /** A daily's way on, at the foot of the speaker's box. */
+    onward?: Onward
     children?: Snippet
   } = $props()
 
@@ -191,6 +195,7 @@
       line={spoken}
       later={[askLine, waitingLine, revealLine, unheard].filter((other) => other !== spoken)}
       chip={yours && reveal !== null ? points : undefined}
+      {onward}
     />
   {/snippet}
   <Stage
@@ -296,6 +301,7 @@
     {live}
     {nextAt}
     {tv}
+    {onward}
   >
     {@render children?.()}
   </RandomEvent>
