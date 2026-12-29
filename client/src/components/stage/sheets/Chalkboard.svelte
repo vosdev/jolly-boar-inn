@@ -11,7 +11,7 @@
 </script>
 
 {#snippet rail(side: 'top' | 'bottom' | 'left' | 'right')}
-  {@const upright = side === 'left' || side === 'right'}
+  {const upright = $derived(side === 'left' || side === 'right')}
   <svg
     class="rail {side}"
     viewBox={upright ? '0 0 12 100' : '0 0 100 12'}

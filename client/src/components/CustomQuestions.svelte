@@ -245,7 +245,7 @@
     <ol class="list">
       {#each bank as entry, index (entry)}
         <li>
-          <div class="summary" class:unused={!entry.used}>
+          <div class={['summary', { unused: !entry.used }]}>
             <input
               type="checkbox"
               class="use"
@@ -371,7 +371,7 @@
   {/if}
 
   {#if deleting !== null}
-    {@const doomed = deleting}
+    {const doomed = $derived(deleting)}
     <ConfirmDialog
       message={`Delete “${bank[doomed]?.question.payload.prompt}” from your questions? It can’t be undone.`}
       confirmLabel="Delete"

@@ -48,9 +48,7 @@
   </button>
 {/if}
 <figure
-  class="chart"
-  class:card={onStage}
-  class:away={onStage && hidden}
+  class={['chart', { card: onStage, away: onStage && hidden }]}
   {@attach (card) => toStage(card, () => (onStage = true))}
 >
   <span class="frame">

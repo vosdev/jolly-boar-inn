@@ -80,14 +80,14 @@
 
 {#snippet moved(move: Movement | null)}
   {#if move !== null}
-    <span class="move" class:up={move.up} class:down={!move.up}>
+    <span class={['move', { up: move.up, down: !move.up }]}>
       <span class="sr">{move.up ? 'up ' : 'down '}</span>{move.by}
     </span>
   {/if}
 {/snippet}
 
 {#snippet gained(standing: Standing)}
-  <span class="gain" class:shown={settled}>
+  <span class={['gain', { shown: settled }]}>
     +{numbers.format(standing.points_gained)}<span class="sr">{' this round'}</span>
   </span>
 {/snippet}
@@ -96,7 +96,7 @@
   <th scope="col" class="box"><span class="sr">Mystery Box</span></th>
 {/snippet}
 
-<table class="hiscores" class:arriving class:columns>
+<table class={['hiscores', { arriving, columns }]}>
   <thead>
     <tr>
       {#if columns}
@@ -117,11 +117,10 @@
   </thead>
   <tbody>
     {#each rows as standing, i (standing.player_id)}
-      {@const you = standing.player_id === youId}
-      {@const move = settled && changes ? movement(standing) : null}
+      {const you = $derived(standing.player_id === youId)}
+      {const move = $derived(settled && changes ? movement(standing) : null)}
       <tr
-        class:you
-        class:pinned={you && pinned}
+        class={{ you, pinned: you && pinned }}
         style:animation-delay={arriving ? `${arrivalDelay(i + 1, rows.length + 1)}ms` : null}
         animate:flip={{ duration: instant ? 0 : SHUFFLE.move, easing: cubicOut }}
       >
@@ -141,7 +140,7 @@
           </span>
         </td>
         {#if drops.length > 0}
-          {@const drop = drops.findIndex((d) => d.player_id === standing.player_id)}
+          {const drop = $derived(drops.findIndex((d) => d.player_id === standing.player_id))}
           <td class="box">
             {#if drop >= 0}
               <MysteryBox

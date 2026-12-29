@@ -326,7 +326,7 @@
   {/key}
 {/if}
 
-<main id="content" tabindex="-1" class:wide class:room={$roomShown !== null}>
+<main id="content" tabindex="-1" class={{ wide, room: $roomShown !== null }}>
   <!-- Old and new screens share one grid cell so the outgoing one fades without pushing
        the incoming one down. A room keeps its screen across its own code's re-renders. -->
   {#key routeKey}
@@ -336,14 +336,14 @@
       {:else if route.name === 'create'}
         <Create {navigate} />
       {:else if route.name === 'admin'}
-        {@const tab = route.tab}
+        {const tab = $derived(route.tab)}
         <LazyRoute load={() => import('./routes/Admin.svelte')}>
           {#snippet children({ default: Admin })}
             <Admin {tab} {navigate} />
           {/snippet}
         </LazyRoute>
       {:else if route.name === 'suggest'}
-        {@const card = route.card}
+        {const card = $derived(route.card)}
         <LazyRoute load={() => import('./routes/Suggest.svelte')}>
           {#snippet children({ default: Suggest })}
             <Suggest {card} {navigate} />
@@ -368,7 +368,7 @@
           </LazyRoute>
         {/if}
       {:else if route.name === 'history'}
-        {@const { code, stamp } = route}
+        {const { code, stamp } = $derived(route)}
         {#key `${code}/${stamp}`}
           <LazyRoute load={() => import('./routes/History.svelte')}>
             {#snippet children({ default: History })}

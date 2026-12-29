@@ -121,7 +121,7 @@
           type="button"
           role="tab"
           aria-selected={status === each.value}
-          class:on={status === each.value}
+          class={{ on: status === each.value }}
           onclick={() => (status = each.value)}
         >
           {each.label}
@@ -142,7 +142,7 @@
   {:else}
     <ul class="list">
       {#each rows as row (row.id)}
-        {@const kept = inPack(row)}
+        {const kept = $derived(inPack(row))}
         <li>
           <button
             type="button"
@@ -153,7 +153,7 @@
             <img src={npcArt(reportHost(row.mode)).url} alt="" />
             <span class="chip">{reportModeName(row.mode)}</span>
             {#if row.snapshot !== null && !isItem(row.snapshot)}
-              {@const shot = screenshotFile(row.snapshot.payload)}
+              {const shot = $derived(screenshotFile(row.snapshot.payload))}
               {#if shot !== null}<img class="shot" src={pictureUrl(shot)} alt="" />{/if}
             {/if}
             <span class="text">{reportSummary(row)}</span>
@@ -162,7 +162,7 @@
           </button>
 
           {#if opened === row.id}
-            {@const snapshot = row.snapshot}
+            {const snapshot = $derived(row.snapshot)}
             <div class="detail">
               <div>
                 <h3>What is wrong</h3>
@@ -194,7 +194,7 @@
                       Item {snapshot.id} on the wiki ↗
                     </a>
                   </p>
-                  {@const questions = asking(row, snapshot.id)}
+                  {const questions = $derived(asking(row, snapshot.id))}
                   {#if questions.length === 0}
                     <p class="note">No question in this build asks about it.</p>
                   {:else}

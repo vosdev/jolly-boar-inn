@@ -70,29 +70,23 @@
 
 {#snippet moved(move: Movement | null)}
   {#if move !== null}
-    <span class="move" class:up={move.up} class:down={!move.up}>
+    <span class={['move', { up: move.up, down: !move.up }]}>
       <span class="sr">{move.up ? 'up ' : 'down '}</span>{move.by}
     </span>
   {/if}
 {/snippet}
 
 {#snippet gained(row: TeamStanding)}
-  <span class="gain" class:shown={settled}>
+  <span class={['gain', { shown: settled }]}>
     +{numbers.format(row.points_gained)}<span class="sr">{' this round'}</span>
   </span>
 {/snippet}
 
-<ol
-  class="team-hiscores"
-  class:arriving
-  class:columns
-  class:totals={!changes}
-  aria-label="Team hiscores"
->
+<ol class={['team-hiscores', { arriving, columns, totals: !changes }]} aria-label="Team hiscores">
   {#each teams as row, i (row.team)}
-    {@const god = team(row.team)}
-    {@const members = membersOf(row.team, standings, teamOf)}
-    {@const move = settled && changes ? movement(row) : null}
+    {const god = $derived(team(row.team))}
+    {const members = $derived(membersOf(row.team, standings, teamOf))}
+    {const move = $derived(settled && changes ? movement(row) : null)}
     <li
       class="team"
       data-team={row.team}
@@ -123,8 +117,8 @@
       {#if members.length > 0}
         <ul class="members" aria-label="{god.name}’s players">
           {#each members as standing (standing.player_id)}
-            {@const you = standing.player_id === youId}
-            <li class:you>
+            {const you = $derived(standing.player_id === youId)}
+            <li class={{ you }}>
               <span class="who">
                 <Pet pet={petFor(standing)} size={24} label="" />
                 <span>

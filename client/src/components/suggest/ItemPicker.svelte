@@ -81,7 +81,7 @@
         id={box.optionId(index)}
         role="option"
         aria-selected={index === box.active}
-        class:active={index === box.active}
+        class={{ active: index === box.active }}
         onpointerdown={(event) => event.preventDefault()}
         onmousedown={(event) => event.preventDefault()}
         onclick={() => select(entry)}

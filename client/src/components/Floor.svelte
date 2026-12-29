@@ -164,7 +164,7 @@
       {/each}
       {#each drops as drop, index (index)}
         {#if drop.kind === 'sprite'}
-          {@const art = SPRITES[drop.sprite]}
+          {const art = $derived(SPRITES[drop.sprite])}
           <!-- Whole pixels either way round, so the sprite stays as sharp as in game. -->
           <image
             href={art.url}
@@ -189,7 +189,7 @@
                 {@render piece(`burst-${drop.colour}`, BURST, drop.mirrored, 'burst')}
               </g>
             {:else}
-              {@const name = `balloon-${drop.colour}-${drop.pose + 1}`}
+              {const name = $derived(`balloon-${drop.colour}-${drop.pose + 1}`)}
               {@render piece(name, BALLOON_POSES[drop.pose], drop.mirrored, 'balloon')}
             {/if}
           </g>

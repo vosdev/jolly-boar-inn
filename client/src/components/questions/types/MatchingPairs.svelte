@@ -130,10 +130,10 @@
 {#if revealed && answer.length > 0}
   <ol class="fields">
     {#each q.fields as field, index (index)}
-      {@const right = answer[index] ?? 0}
-      {@const had = sent[index]}
-      {@const hit = had === undefined || had === right}
-      {@const detail = q.options[right]?.detail}
+      {const right = $derived(answer[index] ?? 0)}
+      {const had = $derived(sent[index])}
+      {const hit = $derived(had === undefined || had === right)}
+      {const detail = $derived(q.options[right]?.detail)}
       <li class="field">
         {@render label(field, index)}
         <div class="slot">
@@ -141,12 +141,14 @@
             tag="div"
             gem={gemAt(right)}
             status={hit ? 'correct' : 'faded'}
-            said={hit ? '' : `, you had ${textOf(had)}`}
+            said={hit || had === undefined ? '' : `, you had ${textOf(had)}`}
           >
             <span class="text">{textOf(right)}</span>
             {#if detail}<span class="detail">{detail}</span>{/if}
           </GemButton>
-          {#if !hit}<p class="had" aria-hidden="true">you: {textOf(had)}</p>{/if}
+          {#if !hit && had !== undefined}<p class="had" aria-hidden="true">
+              you: {textOf(had)}
+            </p>{/if}
         </div>
       </li>
     {/each}
@@ -166,8 +168,8 @@
         <div class="board" bind:this={area}>
           <ol class="fields">
             {#each q.fields as field, index (index)}
-              {@const shown = board[index] ?? null}
-              <li class="field" data-place={index} class:over={dragging.over === index}>
+              {const shown = $derived(board[index] ?? null)}
+              <li class={['field', { over: dragging.over === index }]} data-place={index}>
                 {@render label(field, index)}
                 <div class="slot">
                   {#if shown === null}
@@ -179,7 +181,7 @@
               </li>
             {/each}
           </ol>
-          <ul class="tray" data-tray class:over={dragging.over === 'tray'}>
+          <ul class={['tray', { over: dragging.over === 'tray' }]} data-tray>
             {#each tray as shown (shown)}
               <li>{@render option(shown, undefined)}</li>
             {/each}
@@ -214,7 +216,7 @@
 {/if}
 
 {#snippet label(field: Field, index: number)}
-  {@const src = pictureUrl(field.picture)}
+  {const src = $derived(pictureUrl(field.picture))}
   <div class="label">
     {#if src !== null}
       <img {src} alt={field.text === undefined ? `Picture ${index + 1}` : ''} />

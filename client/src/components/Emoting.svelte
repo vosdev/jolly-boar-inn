@@ -21,10 +21,14 @@
   {#key shown?.key}
     {#if shown !== null}
       <span
-        class="say {shown.emote.colour}"
-        class:wave={shown.emote.effect === 'wave'}
-        class:shake={shown.emote.effect === 'shake'}
-        class:sinks={shown.emote.effect === 'sinks'}
+        class={[
+          `say ${shown.emote.colour}`,
+          {
+            wave: shown.emote.effect === 'wave',
+            shake: shown.emote.effect === 'shake',
+            sinks: shown.emote.effect === 'sinks',
+          },
+        ]}
       >
         <span class="sr">says</span>
         {#each [...shown.line] as letter, index (index)}

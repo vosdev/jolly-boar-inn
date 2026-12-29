@@ -398,7 +398,7 @@
   <p>{howToMode?.blurb}</p>
 {/snippet}
 
-<div class="home" class:fading>
+<div class={['home', { fading }]}>
   {#if trying !== null && trying in SAMPLES}
     {#key trying}
       <TryQuestion
@@ -527,15 +527,19 @@
 
   {#if hosted.length > 0 || past.length > 0 || showDaily}
     <div
-      class="yours"
-      class:three={hosted.length > 0 && past.length > 0 && showDaily}
-      class:under-past={hosted.length >= pastRows}
+      class={[
+        'yours',
+        {
+          three: hosted.length > 0 && past.length > 0 && showDaily,
+          'under-past': hosted.length >= pastRows,
+        },
+      ]}
     >
       {#if hosted.length > 0}
         <section class="panel created">
           <h2>Your rooms</h2>
           {#if notice !== null}
-            <div class="banner" class:bad={notice.bad}>
+            <div class={['banner', { bad: notice.bad }]}>
               {notice.text}
               <button type="button" class="link" onclick={() => (notice = null)}>dismiss</button>
             </div>
@@ -570,7 +574,7 @@
           <h2>Past party games</h2>
           <ul class="players">
             {#each pastShown as game (historyPath(game))}
-              {@const place = winnerIn(game) ?? placeIn(game)}
+              {const place = $derived(winnerIn(game) ?? placeIn(game))}
               <li>
                 <span class="name">
                   <span class="code-small">{game.code}</span>
@@ -675,7 +679,7 @@
 {/snippet}
 
 {#if confirming !== null}
-  {@const room = confirming}
+  {const room = $derived(confirming)}
   <ConfirmDialog
     message={`Remove room ${room}? Anyone still inside will be disconnected. This can't be undone.`}
     confirmLabel="Remove"
@@ -685,7 +689,7 @@
 {/if}
 
 {#if confirmingPast !== null}
-  {@const game = confirmingPast}
+  {const game = $derived(confirmingPast)}
   <ConfirmDialog
     message={`Remove ${game.code} from your past party games? Its hiscores are only saved in this browser, so you won't be able to get them back.`}
     confirmLabel="Remove"

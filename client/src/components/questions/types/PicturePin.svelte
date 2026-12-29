@@ -173,8 +173,7 @@
   <!-- An application takes its own keys: the arrows move the pin and Enter locks it in. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
   <div
-    class="frame"
-    class:movable
+    class={['frame', { movable }]}
     bind:this={frame}
     role="application"
     aria-label={label}
@@ -226,8 +225,7 @@
             y2={one.line.to.y * height}
           />
           <line
-            class="miss"
-            class:faint={!one.you}
+            class={['miss', { faint: !one.you }]}
             x1={one.at.x * width}
             y1={one.at.y * height}
             x2={one.line.to.x * width}
@@ -238,8 +236,7 @@
     </svg>
     {#each markers as one (one.id)}
       <span
-        class="pin"
-        class:you={one.you}
+        class={['pin', { you: one.you }]}
         style:left="{one.at.x * 100}%"
         style:top="{one.at.y * 100}%"
         data-x={one.at.x}

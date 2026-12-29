@@ -73,9 +73,7 @@
   </button>
 {/if}
 <figure
-  class="recon"
-  class:card={onStage}
-  class:away={onStage && hidden}
+  class={['recon', { card: onStage, away: onStage && hidden }]}
   {@attach (card) => toStage(card, () => (onStage = true))}
 >
   <button

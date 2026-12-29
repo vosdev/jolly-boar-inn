@@ -44,7 +44,7 @@
 <div class="toast" {@attach toBody}>
   <img class={art.cut} src={art.url} alt="" draggable="false" />
   <p class="what">
-    {modeLabel(mode)} <span class:added>{added ? 'added' : 'removed'}</span>
+    {modeLabel(mode)} <span class={{ added }}>{added ? 'added' : 'removed'}</span>
   </p>
   {#if hint}<p class="hint">{hint}</p>{/if}
   <button type="button" class="link undo" onclick={onundo}>Undo</button>

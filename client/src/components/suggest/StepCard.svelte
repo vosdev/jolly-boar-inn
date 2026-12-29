@@ -20,10 +20,7 @@
 </script>
 
 <div
-  class="step-card"
-  class:done={step.done}
-  class:missing={step.missing}
-  class:optional={step.optional}
+  class={['step-card', { done: step.done, missing: step.missing, optional: step.optional }]}
   role="group"
   aria-labelledby="{id}-title"
 >

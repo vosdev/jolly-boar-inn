@@ -15,7 +15,7 @@
   } = $props()
 </script>
 
-<span class="ring" class:small aria-hidden="true">
+<span class={['ring', { small }]} aria-hidden="true">
   <svg viewBox="0 0 48 48">
     <circle class="track" cx="24" cy="24" r="20" />
     {#if correct > 0}

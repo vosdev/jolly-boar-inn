@@ -75,13 +75,15 @@
         <h3 id="{id}-{row.id}">{row.label} <span class="count">· {note(row)}</span></h3>
         <ul class="faces">
           {#each row.faces as face (face.id)}
-            {@const art = npcArt(hostOf(face.id).host.id)}
-            {@const on = picked.includes(face.id)}
+            {const art = $derived(npcArt(hostOf(face.id).host.id))}
+            {const on = $derived(picked.includes(face.id))}
             <li
-              class:on
-              class:soon={face.soon}
-              class:shown={face.id === shown}
-              class:dim={lit !== null && !tagsOf(face.id).includes(lit)}
+              class={{
+                on,
+                soon: face.soon,
+                shown: face.id === shown,
+                dim: lit !== null && !tagsOf(face.id).includes(lit),
+              }}
               onmouseenter={() => onshow(face.id)}
             >
               {#if face.soon}

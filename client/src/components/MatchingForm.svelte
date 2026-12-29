@@ -356,7 +356,7 @@
     <fieldset class="field">
       <legend>Left over: answers that go on no field</legend>
       {#each draft.decoys as decoy, index (index)}
-        {@const at = draft.pairs.length + index}
+        {const at = $derived(draft.pairs.length + index)}
         <div class="pair">
           <div class="inputs">
             <input

@@ -89,12 +89,16 @@
 </script>
 
 <div
-  class="gems"
-  class:settled
-  class:stacked
-  class:pairs={options.length === 2 || options.length === 4}
-  class:five={options.length === 5}
-  class:odd={options.length % 2 === 1}
+  class={[
+    'gems',
+    {
+      settled,
+      stacked,
+      pairs: options.length === 2 || options.length === 4,
+      five: options.length === 5,
+      odd: options.length % 2 === 1,
+    },
+  ]}
   style:--columns={columns}
 >
   {#each options as option, index (index)}

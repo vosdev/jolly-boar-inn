@@ -35,9 +35,7 @@
 </script>
 
 <div
-  class="frame"
-  class:fitted={fit !== null}
-  class:compact={fit?.compact === true}
+  class={['frame', { fitted: fit !== null, compact: fit?.compact === true }]}
   style:--room-scale={fit?.scale ?? null}
   style:--room-width={fit === null ? null : `${fit.width}px`}
   style:--room-height={fit === null ? null : `${fit.height}px`}
@@ -52,7 +50,7 @@
     ? null
     : `${fit.height - padding.top - padding.bottom}px`}
 >
-  <div class="play" class:revealing class:final>
+  <div class={['play', { revealing, final }]}>
     <div class="stage-side" data-fit-stage>
       <div class="stage-in">
         {@render children()}
@@ -131,7 +129,7 @@
   /* While the scroll changes hands the old screen's parts fade over the new one's, held
      unseen under the old sheet's size, and together they run past the stage for a second:
      no scrollbar for that. */
-  .fitted .stage-side:has(:global(.scroll.morphing)) {
+  .fitted .stage-side:has(:global(.scroll[data-morphing])) {
     overflow-y: hidden;
   }
 

@@ -226,13 +226,11 @@
 </script>
 
 {#snippet face(slide: Slide)}
-  {@const art = npcArt(slide.host.id)}
-  {@const i = SLIDES.indexOf(slide)}
+  {const art = $derived(npcArt(slide.host.id))}
+  {const i = $derived(SLIDES.indexOf(slide))}
   <button
     type="button"
-    class="pick"
-    class:on={i === index}
-    class:soon={slide.soon}
+    class={['pick', { on: i === index, soon: slide.soon }]}
     aria-label={slide.soon ? `${slide.label}, coming soon` : slide.label}
     aria-pressed={i === index}
     title={slide.label}
@@ -252,8 +250,8 @@
   <div class="featured">
     <div class="stack">
       {#each SLIDES as slide, i (slide.id)}
-        {@const art = npcArt(slide.host.id)}
-        <div class="slide" class:on={i === index} inert={i !== index} data-mode={slide.id}>
+        {const art = $derived(npcArt(slide.host.id))}
+        <div class={['slide', { on: i === index }]} inert={i !== index} data-mode={slide.id}>
           <div class="who">
             <img class="face {art.cut}" src={art.url} alt="" draggable="false" />
             <div>

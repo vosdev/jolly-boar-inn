@@ -58,13 +58,13 @@
   const Drawn = $derived(SHEETS[sheet])
 </script>
 
-<div class="scroll" class:fill class:edge data-sheet={sheet}>
+<div class={['scroll', { fill, edge }]} data-sheet={sheet}>
   <Drawn>
     {#snippet children(behind, over)}
       <div class="reveal">
         <div class="paper">
           {@render behind?.()}
-          <div class="content" class:hidden={hideWords} bind:this={content}>
+          <div class={['content', { hidden: hideWords }]} bind:this={content}>
             {@render words()}
           </div>
         </div>
@@ -178,15 +178,15 @@
 
   /* A hand-over holds the scroll at a size while what is on it changes: the sheet fills
      it, whatever its words would make it. */
-  .scroll:global(.morphing) {
+  .scroll:global([data-morphing]) {
     box-sizing: border-box;
   }
 
-  .scroll:global(.morphing) .reveal {
+  .scroll:global([data-morphing]) .reveal {
     height: 100%;
   }
 
-  .scroll:global(.morphing) .paper {
+  .scroll:global([data-morphing]) .paper {
     height: 100%;
     min-height: 0;
     overflow: hidden;

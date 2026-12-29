@@ -264,7 +264,7 @@
         >
           {#each { length: rows } as _, row (row)}
             {#each { length: cols } as _, col (col)}
-              {@const on = onGrid.some((cell) => cell.col === col && cell.row === row)}
+              {const on = $derived(onGrid.some((cell) => cell.col === col && cell.row === row))}
               <button
                 type="button"
                 class={['cell', on && 'on']}

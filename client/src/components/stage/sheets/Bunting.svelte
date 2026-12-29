@@ -23,10 +23,9 @@
         <path class="swag" {d} fill="none" stroke={ART.string} stroke-width="1.5" />
       {/each}
       {#each bunting.flags as flag (flag.d)}
-        {@const colour = FLAG_COLOURS[flag.colour % FLAG_COLOURS.length]}
+        {const colour = $derived(FLAG_COLOURS[flag.colour % FLAG_COLOURS.length])}
         <path
-          class="flag"
-          class:blue={!colour}
+          class={['flag', { blue: !colour }]}
           d={flag.d}
           transform={flag.transform}
           fill={colour}

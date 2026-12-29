@@ -19,6 +19,7 @@
    * Skip, and no panel under the table.
    */
   import type { Snippet } from 'svelte'
+  import { fromAction } from 'svelte/attachments'
   import { untrack } from 'svelte'
   import { cubicOut } from 'svelte/easing'
 
@@ -210,7 +211,7 @@
     <span class="prize">
       {#if presenting !== null}
         {#key presenting.rank}
-          <span class="trophy" class:leaving={phase === 'leaving'} data-tier={presenting.tier}>
+          <span class={['trophy', { leaving: phase === 'leaving' }]} data-tier={presenting.tier}>
             <img src={trophyArt(presenting.tier).url} alt="" draggable="false" />
             {#if place?.rank === 1}<Confetti />{/if}
           </span>
@@ -239,7 +240,7 @@
     <div class="board" bind:clientHeight={boardHeight}>
       {#if phase === 'table'}
         <div
-          use:crawl={tv}
+          {@attach fromAction(crawl, () => tv)}
           in:unroll={{
             from: unrollFrom,
             duration: unrollMs(standings.length + (teamStandings?.length ?? 0) + 1),
@@ -268,7 +269,7 @@
           {/if}
         </div>
       {:else}
-        <div class="place" class:leaving={phase === 'leaving'}>
+        <div class={['place', { leaving: phase === 'leaving' }]}>
           {#if place !== null}
             {#key place.rank}
               <div class="placed">
@@ -324,7 +325,7 @@
   {#if tv}
     <!-- The TV offers nothing. -->
   {:else if phase === 'table'}
-    <div class="panel after" class:arriving={playing}>
+    <div class={['panel after', { arriving: playing }]}>
       <!-- Rank is dense (section 6), so level scores genuinely share a place; what the
            sort settles is the order they are listed in, not the rank. -->
       <p class="note">

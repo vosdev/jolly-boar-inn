@@ -28,7 +28,7 @@
   })
 </script>
 
-<section class="panel tv-panel" class:answers={reveal}>
+<section class={['panel tv-panel', { answers: reveal }]}>
   <div class="room" bind:this={room}>
     <div class="words" bind:this={words} style:--shrink={shrink}>
       {@render children()}

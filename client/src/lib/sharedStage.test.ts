@@ -58,6 +58,21 @@ describe('a hand-over', () => {
     const faded = vi.mocked(HTMLElement.prototype.animate).mock.contexts
     expect(faded).toContain(card)
   })
+
+  it('holds the scroll until it is done, though a new look rewrites its classes', async () => {
+    const stage = new SharedStage()
+    stage.attach(root)
+    stage.enter(stage.begin({ host: 'sphinx', scene: 'q1' }), parts())
+    const scroll = root.querySelector('.scroll')!
+
+    stage.enter(stage.begin({ host: 'sphinx', scene: 'q2' }), parts())
+    // What Svelte does to an element whose `class` holds an object that changed.
+    scroll.className = 'scroll fill'
+    expect(scroll.hasAttribute('data-morphing')).toBe(true)
+
+    await vi.runAllTimersAsync()
+    expect(scroll.hasAttribute('data-morphing')).toBe(false)
+  })
 })
 
 describe('an event that no host stands under', () => {

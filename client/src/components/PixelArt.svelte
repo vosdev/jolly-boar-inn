@@ -33,7 +33,7 @@
   {src}
   alt=""
   draggable="false"
-  class:crisp={fit?.crisp}
+  class={{ crisp: fit?.crisp }}
   style:width={fit === null ? undefined : `${fit.w}px`}
   style:height={fit === null ? undefined : `${fit.h}px`}
   onload={loaded}

@@ -67,7 +67,7 @@
 </script>
 
 {#snippet line(id: string, small: string, points: number)}
-  <li class="pinned" class:you={id === youId}>
+  <li class={['pinned', { you: id === youId }]}>
     <span class="pet"><Pet pet={petFor(id)} size={32} label="" /></span>
     <span class="who">
       {id === youId ? 'You' : (nameOf(id) ?? '?')}

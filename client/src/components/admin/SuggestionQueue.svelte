@@ -205,7 +205,7 @@
           type="button"
           role="tab"
           aria-selected={status === each}
-          class:on={status === each}
+          class={{ on: status === each }}
           onclick={() => (status = each)}
         >
           {STATUS_LABELS[each]}
@@ -269,8 +269,8 @@
   {:else}
     <ul class="list">
       {#each rows as row (row.id)}
-        {@const choice = choiceOf(row.kind, row.content)}
-        <li class:open={opened === row.id}>
+        {const choice = $derived(choiceOf(row.kind, row.content))}
+        <li class={{ open: opened === row.id }}>
           <button
             type="button"
             class="summary"
@@ -294,12 +294,13 @@
           {#if opened === row.id}
             <div class="detail">
               {#if editing === row.id && choice !== undefined}
-                {@const placed = choiceOf(row.kind, editedAs(row).content)}
+                {const placed = $derived(choiceOf(row.kind, editedAs(row).content))}
                 <div class="editing">
                   {#if row.kind === 'question'}
-                    {@const type = (row.content as QuestionContent).type}
-                    {@const pictured =
-                      (row.content as QuestionContent).payload.screenshot !== undefined}
+                    {const type = $derived((row.content as QuestionContent).type)}
+                    {const pictured = $derived(
+                      (row.content as QuestionContent).payload.screenshot !== undefined,
+                    )}
                     <div class="field round">
                       <label for="round-{row.id}">Round</label>
                       <select id="round-{row.id}" bind:value={round}>
@@ -329,7 +330,7 @@
               {:else}
                 <div class="preview" aria-label="As players will see it">
                   {#if row.kind === 'question'}
-                    {@const content = row.content as QuestionContent}
+                    {const content = $derived(row.content as QuestionContent)}
                     <TryPreview
                       {content}
                       question={questionPreview(content, pictures[row.id])}

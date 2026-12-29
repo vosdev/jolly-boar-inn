@@ -75,7 +75,7 @@
     {#if src !== null}
       <img class="baked" {src} alt="" width={MINIMAP_SIDE} height={MINIMAP_SIDE} />
     {:else if spot !== null}
-      {@const { x, y } = spot}
+      {const { x, y } = $derived(spot)}
       <canvas
         class="drawn"
         width={TURNABLE}

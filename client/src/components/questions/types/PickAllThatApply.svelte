@@ -127,7 +127,7 @@
     {#snippet list()}
       <div bind:this={area}>
         {#if q.picks === undefined}
-          <ul class="basket" data-place="0" class:over={dragging.over === 0}>
+          <ul class={['basket', { over: dragging.over === 0 }]} data-place="0">
             {#each basket as shown (shown)}
               <li>{@render option(shown, true)}</li>
             {/each}
@@ -138,7 +138,7 @@
         {:else}
           <ul class="basket">
             {#each slots as shown, index (shown ?? `empty ${index}`)}
-              <li data-place={index} class:over={dragging.over === index}>
+              <li data-place={index} class={{ over: dragging.over === index }}>
                 {#if shown === null}
                   <div class="empty">Drop one here</div>
                 {:else}
@@ -149,7 +149,7 @@
           </ul>
         {/if}
         <p class="rest">the rest</p>
-        <ul class="tray" data-tray class:over={dragging.over === 'tray'}>
+        <ul class={['tray', { over: dragging.over === 'tray' }]} data-tray>
           {#each tray as shown (shown)}
             <li>{@render option(shown, false)}</li>
           {/each}

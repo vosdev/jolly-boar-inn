@@ -27,8 +27,7 @@
   role="switch"
   aria-checked={checked}
   aria-describedby={describedby}
-  class="switch {tone}"
-  class:large
+  class={[`switch ${tone}`, { large }]}
   {disabled}
   {onclick}
 >

@@ -34,7 +34,7 @@
   <ul class="photos">
     {#each choices.slice(0, shown) as choice, index (choice.id)}
       <li>
-        <label class:on={picked !== 'other' && picked?.id === choice.id}>
+        <label class={{ on: picked !== 'other' && picked?.id === choice.id }}>
           <input
             type="radio"
             name="{uid}-pick"

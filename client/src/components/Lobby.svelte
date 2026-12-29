@@ -255,9 +255,9 @@
 {#snippet roster(list: PlayerView[], label: string)}
   <ul class="pets" aria-label={label}>
     {#each list as player (player.id)}
-      {@const status = statusOf(player, $you?.id ?? null)}
-      {@const menu = menuOf(player)}
-      <li class:editing={player.editing === true}>
+      {const status = $derived(statusOf(player, $you?.id ?? null))}
+      {const menu = $derived(menuOf(player))}
+      <li class={{ editing: player.editing === true }}>
         {#if menu !== null}
           <button
             type="button"
@@ -305,7 +305,7 @@
             <h2>At the table · {counted.length}</h2>
             {#if teamGame}
               {#each roomTeams as god (god.id)}
-                {@const members = $players.filter((p) => p.team === god.id)}
+                {const members = $derived($players.filter((p) => p.team === god.id))}
                 <section class="team" data-team={god.id}>
                   <h3 class="team-head">
                     <span class="logo"><TeamLogo team={god.id} /></span>
@@ -449,8 +449,7 @@
               <p class="hint" id="start-blocked">{startBlock}</p>
             {/if}
             <button
-              class="start"
-              class:primary={enoughReady}
+              class={['start', { primary: enoughReady }]}
               type="button"
               disabled={!canStart}
               aria-describedby={startBlock !== null ? 'start-blocked' : undefined}

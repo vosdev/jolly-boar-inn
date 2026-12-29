@@ -11,7 +11,7 @@
 </script>
 
 <TvPanel reveal>
-  <div class="in" class:closing>
+  <div class={['in', { closing }]}>
     {@render children()}
   </div>
 </TvPanel>
