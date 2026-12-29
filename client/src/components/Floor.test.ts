@@ -3,9 +3,9 @@
  * on <html> as the menu changes it.
  */
 
-import { render } from '@testing-library/svelte'
+import { fireEvent, render } from '@testing-library/svelte'
 import { tick } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Floor from './Floor.svelte'
 
@@ -44,7 +44,7 @@ describe('Floor', () => {
   })
 
   it.each([
-    ['party_room', ['balloon', 'hat'], 100],
+    ['party_room', ['balloon', 'loot'], 80],
     ['jungle', ['monkey', 'tropical_wagtail', 'bush_snake', 'jungle_spider'], 3],
     ['pollnivneach', ['camel'], 1],
     ['morytania', ['araxyte', 'swamp_lizard', 'ghast'], 25],
@@ -98,6 +98,80 @@ describe('Floor', () => {
     document.documentElement.dataset.theme = 'jungle'
     await settle()
     expect(container.querySelector('[data-lurker]')).toBeNull()
+  })
+
+  describe('popping', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+      for (const extra of document.querySelectorAll('.extra')) extra.remove()
+    })
+
+    const placeOf = (piece: Element): { clientX: number; clientY: number } => {
+      const at = piece.closest('g[transform^="translate"]')!.getAttribute('transform')!
+      const [clientX = 0, clientY = 0] = at.match(/[\d.]+/g)!.map(Number)
+      return { clientX, clientY }
+    }
+
+    /** The Party Room, and its first balloon. */
+    async function party() {
+      vi.useFakeTimers()
+      document.documentElement.dataset.theme = 'party_room'
+      const { container } = render(Floor)
+      await tick()
+      await tick()
+      const balloon = container.querySelector('[data-drop="balloon"]')!
+      return { container, balloon, at: placeOf(balloon) }
+    }
+
+    it('bursts a clicked balloon and leaves what it held in its place', async () => {
+      const { container, balloon, at } = await party()
+      const balloons = drops(container, 'balloon')
+      const loot = drops(container, 'loot')
+      await fireEvent.click(balloon, at)
+      expect(drops(container, 'burst')).toBe(1)
+      expect(drops(container, 'balloon')).toBe(balloons - 1)
+      await vi.advanceTimersByTimeAsync(200)
+      expect(drops(container, 'burst')).toBe(0)
+      expect(drops(container, 'loot')).toBe(loot + 1)
+      expect(placeOf(container.querySelector('.fallen')!)).toEqual(at)
+      await fireEvent.click(document.body, at)
+      expect(drops(container, 'burst')).toBe(0)
+      expect(drops(container, 'loot')).toBe(loot + 1)
+    })
+
+    it('lays every drop the same way round, on the floor or out of a mirrored balloon', async () => {
+      const { container } = await party()
+      for (const balloon of [...container.querySelectorAll('[data-drop="balloon"]')])
+        await fireEvent.click(balloon, placeOf(balloon))
+      await vi.advanceTimersByTimeAsync(200)
+      expect(drops(container, 'balloon')).toBe(0)
+      const loot = container.querySelectorAll('[data-drop="loot"]')
+      expect(loot.length).toBeGreaterThan(80)
+      for (const drop of loot) expect(drop.hasAttribute('transform')).toBe(false)
+    })
+
+    it('pops through see-through layout, but never through a panel or a control', async () => {
+      const { container, at } = await party()
+      const panel = document.createElement('section')
+      panel.style.backgroundColor = 'rgb(255, 255, 255)'
+      const layout = document.createElement('div')
+      const button = document.createElement('button')
+      layout.append(button)
+      for (const extra of [panel, layout]) extra.className = 'extra'
+      document.body.append(panel, layout)
+      await fireEvent.click(panel, at)
+      await fireEvent.click(button, at)
+      expect(drops(container, 'burst')).toBe(0)
+      await fireEvent.click(layout, at)
+      expect(drops(container, 'burst')).toBe(1)
+    })
+
+    it('keeps the focus and the selection where a balloon is pressed, and only there', async () => {
+      const { container, balloon, at } = await party()
+      expect(await fireEvent.mouseDown(balloon, at)).toBe(false)
+      const loot = placeOf(container.querySelector('[data-drop="loot"]')!)
+      expect(await fireEvent.mouseDown(document.body, loot)).toBe(true)
+    })
   })
 
   it('follows the theme as the player switches between floors and away', async () => {

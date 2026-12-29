@@ -14,7 +14,7 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 | `jolly` | Jolly Boar Inn | Default. Oak, candlelight, spilled ale. | Warm mid-brown, cream panels | Ale amber / hearth orange |
 | `pollnivneach` | Pollnivneach | Bright desert noon. | The town's flat white roofs from above, off-white panels | Terracotta, curtain red |
 | `jungle` | Jungle | Karamja and Ape Atoll at noon. | Sunlit clearings by a dirt trail, bark-cloth panels with bamboo trim | Palm green |
-| `party_room` | Party Room | Loud. A drop party, as in game. | Two-blue checks, balloons, white panels | Tablecloth blue |
+| `party_room` | Party Room | Loud. A drop party, as in game. | Two-blue checks, balloons and drops, white panels | Tablecloth blue |
 | `tzhaar` | Inferno | Hot. The arena in the lava. | Scorched brown, lava either side, near-black panels | Lava orange |
 | `wilderness` | Wilderness | Dark. Cold ash and ember. | Near-black slate | Ember red, bone white |
 | `prifddinas` | Prifddinas | The elves' crystal city. | Glowing blue-green grass, dirt paths and crystal, white panels between bark posts under an emerald eave, a jade roof for a top bar | Roof emerald |
@@ -28,7 +28,8 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
 - Themes draw on the page behind the panels. `jolly` is the inn's bar, and its taproom, dimmed, while a
   game is played (`Inn.svelte`), fading from one to the other, with new drinks each visit and always a beer; it hangs
   Broav right of the page over the bartender, and a unicorn or a bass left, in one place on every page, where 186px is free. Under
-  1240px of page there is only floor, with a carpet. `party_room` strews balloons and partyhats,
+  1240px of page there is only floor, with a carpet. `party_room` strews balloons and
+  drops, each on its own square; a clicked balloon pops and leaves a drop, mostly coins,
   `jungle` a monkey, a wagtail, a snake and spiders, `pollnivneach` two to five camels and rugs in new colours on the roofs, `morytania` swamp creatures and one Barrows brother, `prifddinas` one bunny, one guard and three to five implings, `wilderness` a skeleton, a web and a lever on the wall, clear of the torches, and one of its monsters looming from the window's bottom corner, afresh each visit (`Floor.svelte`). A wall light hangs either
   side, level with Broav, the right one mirrored (`WallLights.svelte`): `wilderness` the game's flickering skull torch, `prifddinas` an elven clan's symbol, glowing and unmirrored, the same
   clan either side, picked each page load. From 800px wide, shrinking as the room beside

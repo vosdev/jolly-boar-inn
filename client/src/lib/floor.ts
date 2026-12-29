@@ -35,36 +35,14 @@ import verac from '../assets/sprites/verac.svg'
 import web from '../assets/sprites/web.svg'
 import { type Ground, GROUNDS, stands } from './grounds'
 import { type Lurker, LURKERS } from './lurkers'
+import { BALLOON_COLOURS, type BalloonColour, LOOT, type Loot, lootFrom } from './party'
 import { mulberry32 } from './seeded'
 
 /** The side of one flagstone, matching the squares in `party-floor.svg`. */
 export const TILE = 64
 
-/** Of what lies on the Party Room's floor, about one in six is Party Pete's red partyhat. */
-export const HAT_CHANCE = 1 / 6
-
-/** The balloon colours of the drop party, sampled from the game. */
-export const BALLOON_COLOURS = [
-  '#e8513f',
-  '#3ddd3a',
-  '#86c45a',
-  '#3aa6dd',
-  '#353cd6',
-  '#e2df3a',
-  '#d464ea',
-  '#efeee8',
-] as const
-
-/** The partyhat and the balloons' ties: fixed art, the same under any palette. */
-export const ART = {
-  hatBack: '#7f1b0e',
-  hatFront: '#a52714',
-  hatLight: '#c23a20',
-  hatFold: '#b8301a',
-  hatShadow: '#8a1e10',
-  hatOutline: '#4a0d07',
-  tie: '#8a6a38',
-} as const
+/** Of what lies on the Party Room's floor, about one in five fell out of a balloon already. */
+export const LOOT_CHANCE = 1 / 5
 
 /** A rug's size in px, and the colours it may have: its border, its field and its diamonds. */
 export const RUG = { width: 108, height: 62 } as const
@@ -112,9 +90,21 @@ export const SPRITES = {
 
 export type Sprite = keyof typeof SPRITES
 
+/** A balloon, and what lies there once it is popped. */
+export interface Balloon {
+  kind: 'balloon'
+  x: number
+  y: number
+  colour: BalloonColour
+  /** Which of `BALLOON_POSES` it lies in. */
+  pose: 0 | 1
+  mirrored: boolean
+  loot: Loot
+}
+
 export type Drop =
-  | { kind: 'balloon'; x: number; y: number; angle: number; colour: string }
-  | { kind: 'hat'; x: number; y: number; angle: number }
+  | Balloon
+  | { kind: 'loot'; x: number; y: number; loot: Loot }
   | { kind: 'sprite'; x: number; y: number; sprite: Sprite; mirrored: boolean }
 
 /** One theme's floor: how big a tile is, how often one holds something, and what. */
@@ -122,6 +112,8 @@ export interface Floor {
   tile: number
   /** The share of tiles with something on them; 0 where only visitors walk. */
   chance: number
+  /** Everything lies on the middle of its tile, not anywhere on it. */
+  centred?: boolean
   /** What lies at `x`, `y`, from that tile's generator. */
   drop?: (x: number, y: number, roll: () => number) => Drop
   visitors?: Visitors
@@ -167,9 +159,12 @@ export interface Group {
 }
 
 function party(x: number, y: number, roll: () => number): Drop {
-  if (roll() < HAT_CHANCE) return { kind: 'hat', x, y, angle: roll() * 50 - 25 }
-  const colour = BALLOON_COLOURS[Math.floor(roll() * BALLOON_COLOURS.length)] ?? '#e8513f'
-  return { kind: 'balloon', x, y, angle: roll() * 360, colour }
+  if (roll() < LOOT_CHANCE)
+    return { kind: 'loot', x, y, loot: LOOT[Math.floor(roll() * LOOT.length)] ?? LOOT[0] }
+  const colour = BALLOON_COLOURS[Math.floor(roll() * BALLOON_COLOURS.length)] ?? 'red'
+  const pose = roll() < 0.5 ? 0 : 1
+  const mirrored = roll() < 0.5
+  return { kind: 'balloon', x, y, colour, pose, mirrored, loot: lootFrom(roll) }
 }
 
 /**
@@ -188,8 +183,7 @@ function strew(weights: [[Sprite, number], ...[Sprite, number][]]): NonNullable<
 
 /** The themes that strew their floor, and what lies on each. */
 export const FLOORS = {
-  // Roughly one balloon to every two or three flagstones, as on the floor in game.
-  party_room: { tile: TILE, chance: 0.4, drop: party },
+  party_room: { tile: TILE, chance: 0.22, centred: true, drop: party },
   // Both grounds are pictures of their own, so only a few visitors walk them.
   jungle: {
     tile: TILE,
@@ -283,16 +277,6 @@ export type FloorTheme = keyof typeof FLOORS
 /** True for a theme that strews its floor. */
 export function hasFloor(theme: string | undefined): theme is FloorTheme {
   return theme !== undefined && Object.hasOwn(FLOORS, theme)
-}
-
-/** `colour` in shadow, for the facets turned from the light. */
-export function darker(colour: string, share: number): string {
-  return shade(colour, '#000000', share)
-}
-
-/** `colour` in the light. */
-export function lighter(colour: string, share: number): string {
-  return shade(colour, '#ffffff', share)
 }
 
 function tileSeed(seed: number, column: number, row: number): number {
@@ -426,8 +410,9 @@ export function scatter(floor: Floor, width: number, height: number, seed: numbe
       const roll = mulberry32(tileSeed(seed, column, row))
       if (roll() >= floor.chance) continue
       // Kept off the edges so a drop rarely straddles two tiles' worth of floor.
-      const x = (column + 0.2 + roll() * 0.6) * floor.tile
-      const y = (row + 0.2 + roll() * 0.6) * floor.tile
+      const place = (): number => (floor.centred ? 0.5 : 0.2 + roll() * 0.6)
+      const x = (column + place()) * floor.tile
+      const y = (row + place()) * floor.tile
       if (visitors.some((visitor) => near({ x, y }, visitor, VISITOR_ROOM))) continue
       drops.push(floor.drop(x, y, roll))
     }
@@ -435,14 +420,11 @@ export function scatter(floor: Floor, width: number, height: number, seed: numbe
   return drops
 }
 
-/** `hex` moved `share` of the way to `toward`, both `#rrggbb`. */
-export function shade(hex: string, toward: string, share: number): string {
-  const channel = (value: string, at: number): number => parseInt(value.slice(at, at + 2), 16)
-  return (
-    '#' +
-    [1, 3, 5]
-      .map((at) => Math.round(channel(hex, at) + (channel(toward, at) - channel(hex, at)) * share))
-      .map((value) => value.toString(16).padStart(2, '0'))
-      .join('')
+/** The balloon at `x`, `y` of the floor: it takes the whole of its tile. */
+export function balloonAt(floor: Floor, drops: readonly Drop[], x: number, y: number) {
+  const reach = floor.tile / 2
+  return drops.find(
+    (drop): drop is Balloon =>
+      drop.kind === 'balloon' && Math.abs(drop.x - x) < reach && Math.abs(drop.y - y) < reach,
   )
 }

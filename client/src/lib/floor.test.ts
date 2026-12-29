@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  BALLOON_COLOURS,
+  balloonAt,
   type Drop,
   FLOORS,
   type FloorTheme,
   hasFloor,
   layRugs,
   scatter,
-  shade,
   SPRITES,
+  TILE,
   VISITOR_ROOM,
   LIGHTS_END,
   RUG,
@@ -18,6 +18,7 @@ import {
 } from './floor'
 import { GROUNDS, stands } from './grounds'
 import { LURKERS } from './lurkers'
+import { BALLOON_COLOURS, BALLOON_POSES, BURST, LOOT } from './party'
 
 const THEMES = Object.keys(FLOORS) as FloorTheme[]
 
@@ -73,26 +74,41 @@ describe.each(THEMES)('scatter on the %s floor', (theme) => {
 describe('what lies on each floor', () => {
   const large = (theme: FloorTheme): Drop[] => scatter(FLOORS[theme], 2560, 5120, 99)
 
-  it('strews the Party Room with balloons in the game colours and about one partyhat in six', () => {
+  it('strews the Party Room with balloons of every colour, and about one drop in five', () => {
     const drops = large('party_room')
-    expect(kinds(drops)).toEqual(new Set(['balloon', 'hat']))
-    const hats = drops.filter((drop) => drop.kind === 'hat').length
-    expect(hats / drops.length).toBeGreaterThan(0.12)
-    expect(hats / drops.length).toBeLessThan(0.22)
+    expect(kinds(drops)).toEqual(new Set(['balloon', 'loot']))
+    const loot = drops.filter((drop) => drop.kind === 'loot')
+    expect(loot.length / drops.length).toBeGreaterThan(0.15)
+    expect(loot.length / drops.length).toBeLessThan(0.25)
     const colours = new Set(drops.flatMap((drop) => (drop.kind === 'balloon' ? [drop.colour] : [])))
     expect([...colours].sort()).toEqual([...BALLOON_COLOURS].sort())
   })
 
-  it('lays the Party Room exactly as before the other floors came', () => {
-    const drops = scatter(FLOORS.party_room, 320, 192, 2024)
-    expect(drops.map((drop) => [drop.kind, Math.round(drop.x), Math.round(drop.y)])).toEqual([
-      ['balloon', 77, 37],
-      ['balloon', 44, 88],
-      ['hat', 282, 83],
-      ['balloon', 207, 150],
-    ])
-    expect(drops[0]).toMatchObject({ colour: '#3ddd3a' })
-    expect(drops[2]).toMatchObject({ angle: expect.closeTo(-13.9119, 4) })
+  it('strews every kind of drop in time', () => {
+    const met = new Set<string>()
+    for (let seed = 0; seed < 20; seed++)
+      for (const drop of scatter(FLOORS.party_room, 2560, 5120, seed))
+        if (drop.kind === 'loot') met.add(drop.loot.name)
+    expect(met.size).toBe(LOOT.length)
+  })
+
+  it('lands everything in the Party Room on the middle of a square, and inside it', () => {
+    for (const drop of large('party_room'))
+      expect([drop.x % TILE, drop.y % TILE]).toEqual([TILE / 2, TILE / 2])
+    for (const { width, height } of [...LOOT, ...BALLOON_POSES, BURST])
+      expect(Math.max(width, height)).toBeLessThan(TILE)
+  })
+
+  it('finds the balloon under a click anywhere on its square, and nothing else', () => {
+    const floor = FLOORS.party_room
+    const drops = large('party_room')
+    const balloon = drops.find((drop) => drop.kind === 'balloon')!
+    const reach = TILE / 2 - 1
+    expect(balloonAt(floor, drops, balloon.x, balloon.y)).toBe(balloon)
+    expect(balloonAt(floor, drops, balloon.x - reach, balloon.y + reach)).toBe(balloon)
+    expect(balloonAt(floor, drops, balloon.x - TILE, balloon.y)).not.toBe(balloon)
+    const loot = drops.find((drop) => drop.kind === 'loot')!
+    expect(balloonAt(floor, drops, loot.x, loot.y)).toBeUndefined()
   })
 
   it.each<[FloorTheme, Record<string, [number, number]>]>([
@@ -321,13 +337,5 @@ describe('hasFloor', () => {
     expect(hasFloor('jolly')).toBe(false)
     expect(hasFloor('toString')).toBe(false)
     expect(hasFloor(undefined)).toBe(false)
-  })
-})
-
-describe('shade', () => {
-  it('moves a colour toward another by a share', () => {
-    expect(shade('#e8513f', '#ffffff', 0)).toBe('#e8513f')
-    expect(shade('#e8513f', '#000000', 1)).toBe('#000000')
-    expect(shade('#000000', '#ffffff', 0.5)).toBe('#808080')
   })
 })
