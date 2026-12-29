@@ -16,6 +16,7 @@ import source from './WallLights.svelte?raw'
 describe('WallLights', () => {
   afterEach(() => {
     delete document.documentElement.dataset.theme
+    delete document.documentElement.dataset.calm
   })
 
   const lights = (container: HTMLElement): string[] =>
@@ -51,6 +52,12 @@ describe('WallLights', () => {
     expect(container.querySelectorAll('[data-light] image[href*="skull-torch"]')).toHaveLength(4)
     expect(container.querySelectorAll('[data-light] image.flames')).toHaveLength(2)
     expect(source).toMatch(/\[data-lights='wilderness'\] \{[^}]*--flicker: flicker;/)
+  })
+
+  it("keeps the Wilderness's torches on a calm background, and not Prifddinas's symbols", async () => {
+    document.documentElement.dataset.calm = ''
+    expect(lights(await shown('wilderness'))).toEqual(['left', 'right'])
+    expect(lights(await shown('prifddinas'))).toEqual([])
   })
 
   it('leaves the corner bare where a footer covers that floor', async () => {

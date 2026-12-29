@@ -4,7 +4,7 @@
    * one great fairy ring from above, with the page inside it.
    *
    * Either is drawn once, at the top; a longer page goes on over the meadow, which is the
-   * theme's own texture on <body>.
+   * theme's own texture on <body>, and all there is of a calm background.
    */
   import { onMount } from 'svelte'
 
@@ -15,7 +15,7 @@
 
   let here = $state(false)
 
-  onMount(() => watchTheme((theme) => (here = theme === 'zanaris')))
+  onMount(() => watchTheme((theme, calm) => (here = theme === 'zanaris' && !calm)))
 </script>
 
 {#if here}

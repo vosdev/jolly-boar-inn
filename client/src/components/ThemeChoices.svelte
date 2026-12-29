@@ -19,16 +19,33 @@
    * themes with the arrow keys and see each on the real screen behind it. Nothing but
    * `data-theme` on <html> changes, so nothing remounts: a question stays open and its
    * timer keeps running on the server's clock.
+   *
+   * Under them, one choice for all of them: the theme's ground as it is, or calm, with
+   * nothing standing on it.
    */
   import { EMBLEMS, isBuilt, UNBUILT_THEMES, type EmblemId } from '../lib/emblems'
   import { THEME_LABELS, type Theme } from '../lib/theme'
   import Emblem from './Emblem.svelte'
+  import Segmented from './Segmented.svelte'
 
   let {
     current,
     onpick,
+    calm,
+    oncalm,
     wide = false,
-  }: { current: Theme; onpick: (theme: Theme) => void; wide?: boolean } = $props()
+  }: {
+    current: Theme
+    onpick: (theme: Theme) => void
+    calm: boolean
+    oncalm: (calm: boolean) => void
+    wide?: boolean
+  } = $props()
+
+  const BACKGROUNDS = [
+    { value: false, label: 'Standard' },
+    { value: true, label: 'Calm' },
+  ]
 
   function nameOf(theme: EmblemId): string {
     return isBuilt(theme) ? THEME_LABELS[theme].name : UNBUILT_THEMES[theme]
@@ -54,6 +71,9 @@
       </label>
     {/each}
   </div>
+  <div class="calm">
+    <Segmented legend="Background" heading options={BACKGROUNDS} bind:value={() => calm, oncalm} />
+  </div>
 </fieldset>
 
 <style>
@@ -71,6 +91,15 @@
 
   .grid.wide {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .calm {
+    margin-top: 0.6rem;
+  }
+
+  /* Beside its control, not above it as the sheet's other headings are. */
+  .calm :global(legend.section-title) {
+    margin: 0;
   }
 
   .option {

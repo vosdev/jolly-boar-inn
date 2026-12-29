@@ -54,6 +54,7 @@ export function pickDefault(configured: string): Theme {
 export const DEFAULT_THEME: Theme = pickDefault(defaultTheme)
 
 const THEME_KEY = 'jbi:theme'
+const CALM_KEY = 'jbi:calm'
 
 function isTheme(value: string | null): value is Theme {
   return value !== null && (THEMES as readonly string[]).includes(value)
@@ -96,17 +97,41 @@ export function applyTheme(theme: Theme): void {
   }
 }
 
+/** Whether this browser asked for a calm background: every theme's ground, with nothing on it. */
+export function getCalm(): boolean {
+  try {
+    return localStorage.getItem(CALM_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** Clear the background or furnish it again, and remember. */
+export function setCalm(calm: boolean): void {
+  applyCalm(calm)
+  try {
+    if (calm) localStorage.setItem(CALM_KEY, '1')
+    else localStorage.removeItem(CALM_KEY)
+  } catch {
+    // As for the theme: the choice lasts for this page only.
+  }
+}
+
+function applyCalm(calm: boolean): void {
+  document.documentElement.toggleAttribute('data-calm', calm)
+}
+
 /**
- * Call `look` with the page's theme now and on every change, for a part that draws per
- * theme; returns what stops it. A theme is nothing but `data-theme` on <html>, so that
- * attribute is what this watches.
+ * Call `look` with the page's theme, and whether its background is calm, now and on every
+ * change, for a part that draws per theme; returns what stops it. Both are nothing but
+ * attributes on <html>, so those are what this watches.
  */
-export function watchTheme(look: (theme: string) => void): () => void {
+export function watchTheme(look: (theme: string, calm: boolean) => void): () => void {
   const root = document.documentElement
-  const read = (): void => look(root.dataset.theme ?? '')
+  const read = (): void => look(root.dataset.theme ?? '', root.hasAttribute('data-calm'))
   read()
   const watcher = new MutationObserver(read)
-  watcher.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+  watcher.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-calm'] })
   return () => watcher.disconnect()
 }
 
@@ -120,4 +145,5 @@ export function watchTheme(look: (theme: string) => void): () => void {
  */
 export function applyStoredTheme(): void {
   applyTheme(getTheme())
+  applyCalm(getCalm())
 }

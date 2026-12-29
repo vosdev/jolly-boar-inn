@@ -64,6 +64,15 @@ describe.each(['party_room', 'tzhaar', 'jungle', 'prifddinas', 'morytania', 'zan
   },
 )
 
+it('swaps in the calm ground after every theme’s block, which is as specific', () => {
+  const all = rules(sources['app.css'] ?? '')
+  const calm = all.findIndex(({ selector }) => selector === '[data-calm]')
+  expect(all[calm]?.body).toContain('--texture-bg: var(--texture-calm)')
+  expect(calm).toBeGreaterThan(
+    all.findLastIndex(({ selector }) => selector.includes('[data-theme')),
+  )
+})
+
 describe('a sheet the theme’s accent is lost on', () => {
   const luminance = (hex: string): number => {
     const [r, g, b] = [1, 3, 5].map((at) => {

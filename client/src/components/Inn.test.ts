@@ -32,6 +32,7 @@ describe('Inn', () => {
     delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth
     delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
     delete document.documentElement.dataset.theme
+    delete document.documentElement.dataset.calm
     roomShown.set(null)
     tvFit.set(null)
   })
@@ -64,6 +65,12 @@ describe('Inn', () => {
     expect(hung('left').sort()).toEqual(['mounted-bass', 'mounted-unicorn'])
     expect(hung('right')).toEqual(['mounted-broav', 'bartender'])
     for (const img of inn.querySelectorAll('img')) expect(img.alt).toBe('')
+  })
+
+  it.each([false, true])('is no room at all on a calm background: playing %s', async (playing) => {
+    document.documentElement.dataset.calm = ''
+    const { inn } = await shown({ playing })
+    expect(inn).toBeNull()
   })
 
   it.each([
