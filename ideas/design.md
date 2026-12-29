@@ -216,8 +216,8 @@ bug, but it reads like one.
 Pets must reach other players, so the server stores them. `players.avatar` is a pet id, and a player
 who sends none is given one by the server, so every client draws the same pet for good.
 
-- A pet is pickable when `data/assets.json` has both its chathead and its inventory icon, 204 of
-  236 today. The chathead is drawn large, the icon small. The pet's id is the contract, not its
+- A pet is pickable when `data/assets.json` has both its chathead and its inventory icon, 277 of
+  303 today. The chathead is drawn large, the icon small. The pet's id is the contract, not its
   position in `pets.json`.
 - **The picker** is in the name prompt and the You panel. It shows the pet as its chathead with its
   name, a Random button for those who cannot decide, and Change pet, a search box over a scrolling

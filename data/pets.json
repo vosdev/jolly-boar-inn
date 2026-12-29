@@ -204,6 +204,10 @@
     "name": "Flying Vespina"
   },
   {
+    "id": "orion",
+    "name": "Orion"
+  },
+  {
     "id": "pet_chaos_elemental",
     "name": "Pet chaos elemental"
   },
@@ -816,6 +820,30 @@
     "name": "Pet cat (overgrown, grey and blue)"
   },
   {
+    "id": "wily_cat_grey_and_black",
+    "name": "Wily cat (grey and black)"
+  },
+  {
+    "id": "wily_cat_white",
+    "name": "Wily cat (white)"
+  },
+  {
+    "id": "wily_cat_brown",
+    "name": "Wily cat (brown)"
+  },
+  {
+    "id": "wily_cat_black",
+    "name": "Wily cat (black)"
+  },
+  {
+    "id": "wily_cat_grey_and_brown",
+    "name": "Wily cat (grey and brown)"
+  },
+  {
+    "id": "wily_cat_grey_and_blue",
+    "name": "Wily cat (grey and blue)"
+  },
+  {
     "id": "fishbowl_blue",
     "name": "Fishbowl"
   },
@@ -942,5 +970,245 @@
   {
     "id": "greyhound_puppy_tan",
     "name": "Greyhound puppy (tan)"
+  },
+  {
+    "id": "bernese_mountain_dog_toasted",
+    "name": "Bernese Mountain Dog (toasted)"
+  },
+  {
+    "id": "bernese_mountain_dog_merle",
+    "name": "Bernese Mountain Dog (merle)"
+  },
+  {
+    "id": "bernese_mountain_dog_chocolate",
+    "name": "Bernese Mountain Dog (chocolate)"
+  },
+  {
+    "id": "border_collie_black_and_white",
+    "name": "Border Collie (black & white)"
+  },
+  {
+    "id": "border_collie_chocolate",
+    "name": "Border Collie (chocolate)"
+  },
+  {
+    "id": "border_collie_merle",
+    "name": "Border Collie (merle)"
+  },
+  {
+    "id": "chihuahua_tan",
+    "name": "Chihuahua (tan)"
+  },
+  {
+    "id": "chihuahua_toasted",
+    "name": "Chihuahua (toasted)"
+  },
+  {
+    "id": "chihuahua_white",
+    "name": "Chihuahua (white)"
+  },
+  {
+    "id": "corgi_tan",
+    "name": "Corgi (tan)"
+  },
+  {
+    "id": "corgi_toasted",
+    "name": "Corgi (toasted)"
+  },
+  {
+    "id": "corgi_fawn",
+    "name": "Corgi (fawn)"
+  },
+  {
+    "id": "husky_black_and_white",
+    "name": "Husky (black & white)"
+  },
+  {
+    "id": "husky_chocolate",
+    "name": "Husky (chocolate)"
+  },
+  {
+    "id": "husky_grey",
+    "name": "Husky (grey)"
+  },
+  {
+    "id": "pug_fawn",
+    "name": "Pug (fawn)"
+  },
+  {
+    "id": "pug_black",
+    "name": "Pug (black)"
+  },
+  {
+    "id": "pug_brown",
+    "name": "Pug (brown)"
+  },
+  {
+    "id": "samoyed_white",
+    "name": "Samoyed (white)"
+  },
+  {
+    "id": "samoyed_golden",
+    "name": "Samoyed (golden)"
+  },
+  {
+    "id": "samoyed_black",
+    "name": "Samoyed (black)"
+  },
+  {
+    "id": "shiba_tan",
+    "name": "Shiba (tan)"
+  },
+  {
+    "id": "shiba_toasted",
+    "name": "Shiba (toasted)"
+  },
+  {
+    "id": "shiba_white",
+    "name": "Shiba (white)"
+  },
+  {
+    "id": "spaniel_red",
+    "name": "Spaniel (red)"
+  },
+  {
+    "id": "spaniel_white",
+    "name": "Spaniel (white)"
+  },
+  {
+    "id": "spaniel_black",
+    "name": "Spaniel (black)"
+  },
+  {
+    "id": "yorkie_brown",
+    "name": "Yorkie (brown)"
+  },
+  {
+    "id": "yorkie_white",
+    "name": "Yorkie (white)"
+  },
+  {
+    "id": "yorkie_golden",
+    "name": "Yorkie (golden)"
+  },
+  {
+    "id": "bernese_mountain_dog_puppy_toasted",
+    "name": "Bernese Mountain Dog puppy (toasted)"
+  },
+  {
+    "id": "bernese_mountain_dog_puppy_merle",
+    "name": "Bernese Mountain Dog puppy (merle)"
+  },
+  {
+    "id": "bernese_mountain_dog_puppy_chocolate",
+    "name": "Bernese Mountain Dog puppy (chocolate)"
+  },
+  {
+    "id": "border_collie_puppy_black_and_white",
+    "name": "Border Collie puppy (black & white)"
+  },
+  {
+    "id": "border_collie_puppy_chocolate",
+    "name": "Border Collie puppy (chocolate)"
+  },
+  {
+    "id": "border_collie_puppy_merle",
+    "name": "Border Collie puppy (merle)"
+  },
+  {
+    "id": "chihuahua_puppy_tan",
+    "name": "Chihuahua puppy (tan)"
+  },
+  {
+    "id": "chihuahua_puppy_toasted",
+    "name": "Chihuahua puppy (toasted)"
+  },
+  {
+    "id": "chihuahua_puppy_white",
+    "name": "Chihuahua puppy (white)"
+  },
+  {
+    "id": "corgi_puppy_tan",
+    "name": "Corgi puppy (tan)"
+  },
+  {
+    "id": "corgi_puppy_toasted",
+    "name": "Corgi puppy (toasted)"
+  },
+  {
+    "id": "corgi_puppy_fawn",
+    "name": "Corgi puppy (fawn)"
+  },
+  {
+    "id": "husky_puppy_black_and_white",
+    "name": "Husky puppy (black & white)"
+  },
+  {
+    "id": "husky_puppy_chocolate",
+    "name": "Husky puppy (chocolate)"
+  },
+  {
+    "id": "husky_puppy_grey",
+    "name": "Husky puppy (grey)"
+  },
+  {
+    "id": "pug_puppy_fawn",
+    "name": "Pug puppy (fawn)"
+  },
+  {
+    "id": "pug_puppy_black",
+    "name": "Pug puppy (black)"
+  },
+  {
+    "id": "pug_puppy_brown",
+    "name": "Pug puppy (brown)"
+  },
+  {
+    "id": "samoyed_puppy_white",
+    "name": "Samoyed puppy (white)"
+  },
+  {
+    "id": "samoyed_puppy_golden",
+    "name": "Samoyed puppy (golden)"
+  },
+  {
+    "id": "samoyed_puppy_black",
+    "name": "Samoyed puppy (black)"
+  },
+  {
+    "id": "shiba_puppy_tan",
+    "name": "Shiba puppy (tan)"
+  },
+  {
+    "id": "shiba_puppy_toasted",
+    "name": "Shiba puppy (toasted)"
+  },
+  {
+    "id": "shiba_puppy_white",
+    "name": "Shiba puppy (white)"
+  },
+  {
+    "id": "spaniel_puppy_red",
+    "name": "Spaniel puppy (red)"
+  },
+  {
+    "id": "spaniel_puppy_white",
+    "name": "Spaniel puppy (white)"
+  },
+  {
+    "id": "spaniel_puppy_black",
+    "name": "Spaniel puppy (black)"
+  },
+  {
+    "id": "yorkie_puppy_brown",
+    "name": "Yorkie puppy (brown)"
+  },
+  {
+    "id": "yorkie_puppy_white",
+    "name": "Yorkie puppy (white)"
+  },
+  {
+    "id": "yorkie_puppy_golden",
+    "name": "Yorkie puppy (golden)"
   }
 ]
