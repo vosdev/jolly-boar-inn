@@ -19,7 +19,7 @@
 
   import { generateName, nameProblem } from '../lib/names'
   import { randomPet } from '../lib/pets'
-  import { leftover } from '../lib/profile'
+  import { leftover, petBeforeName } from '../lib/profile'
   import NameField from './NameField.svelte'
   import PetPicker from './PetPicker.svelte'
 
@@ -40,7 +40,7 @@
   // Rolled once: a later change of `avoid` must not swap the name under somebody typing.
   // A stored name the rules have since cut is offered back, cut, rather than a new one.
   let name = $state(untrack(() => leftover?.name ?? generateName(avoid)))
-  let pet = $state(leftover?.pet ?? randomPet())
+  let pet = $state($petBeforeName ?? leftover?.pet ?? randomPet())
 
   const ok = $derived(nameProblem(name) === null)
 

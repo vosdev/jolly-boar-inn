@@ -61,6 +61,28 @@ describe('profile', () => {
     expect(next.leftover).toBeNull()
   })
 
+  it('keeps a pet picked before a name, which is no profile until there is one', async () => {
+    const first = await visit()
+    first.savePetBeforeName('baby_mole')
+    expect(get(first.profile)).toBeNull()
+    const next = await visit()
+    expect(get(next.profile)).toBeNull()
+    expect(next.leftover).toBeNull()
+    expect(next.returningVisitor).toBe(false)
+    expect(get(next.petBeforeName)).toBe('baby_mole')
+    next.saveProfile('Zezima')
+    expect(get((await visit()).profile)).toEqual({ name: 'Zezima', pet: 'baby_mole' })
+  })
+
+  it('keeps a stored name over 12 to offer back when only the pet changes', async () => {
+    localStorage.setItem(
+      'jbi:profile',
+      JSON.stringify({ name: 'Cow31337Killer42Fore', pet: 'aggy' }),
+    )
+    ;(await visit()).savePetBeforeName('baby_mole')
+    expect((await visit()).leftover).toEqual({ name: 'Cow31337Kill', pet: 'baby_mole' })
+  })
+
   it('with storage throwing, starts empty on every visit and keeps a name for the page', async () => {
     storageThrows()
     const first = await visit()
