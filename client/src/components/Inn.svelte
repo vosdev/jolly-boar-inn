@@ -10,6 +10,8 @@
    *
    * The trophies keep one size, so they never reach down to the shelves, and stand on the wall
    * the page leaves beside it: none where that is too narrow, on a phone, or behind a TV's stage.
+   *
+   * A calm background is neither room, only the floorboards (`--texture-calm`).
    */
   import { onMount, untrack } from 'svelte'
   import { sineInOut } from 'svelte/easing'
@@ -53,7 +55,7 @@
   /** The room's edge the trophies hang by; null for their own place, which a centred stage leaves free. */
   const edge = $derived($roomShown?.centred === true ? null : floor)
 
-  onMount(() => watchTheme((theme) => (here = theme === 'jolly')))
+  onMount(() => watchTheme((theme, calm) => (here = theme === 'jolly' && !calm)))
 
   /** The page opened in the middle of a game, on the taproom: there is no bar to fade from. */
   let opening = $state(untrack(() => playing))

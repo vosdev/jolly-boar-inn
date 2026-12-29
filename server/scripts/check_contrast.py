@@ -89,7 +89,7 @@ SHAPE = (
     "--font-body",
     "--font-numeric",
 )
-TEXTURE = ("--texture-panel", "--texture-bg", "--bar-texture")
+TEXTURE = ("--texture-panel", "--texture-bg", "--texture-calm", "--bar-texture")
 # Where --texture-bg starts: at the page's left edge, or in its middle.
 TEXTURE_AT = ("--texture-bg-at",)
 # The top bar, which a theme may paint apart from its panels.

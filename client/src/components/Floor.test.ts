@@ -26,6 +26,7 @@ describe('Floor', () => {
     delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth
     delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
     delete document.documentElement.dataset.theme
+    delete document.documentElement.dataset.calm
   })
 
   const drops = (container: HTMLElement, kind: string): number =>
@@ -58,6 +59,22 @@ describe('Floor', () => {
     expect(container.querySelectorAll('[data-drop]').length).toBeGreaterThan(least)
     for (const kind of kinds) expect(drops(container, kind)).toBeGreaterThan(0)
   })
+
+  it.each(['party_room', 'jungle', 'pollnivneach', 'morytania', 'prifddinas', 'wilderness'])(
+    'clears the %s floor on a calm background, and strews it again after',
+    async (theme) => {
+      document.documentElement.dataset.theme = theme
+      const { container } = render(Floor)
+      await settle()
+      expect(container.querySelector('.floor')).not.toBeNull()
+      document.documentElement.dataset.calm = ''
+      await settle()
+      expect(container.querySelector('.floor')).toBeNull()
+      delete document.documentElement.dataset.calm
+      await settle()
+      expect(container.querySelector('.floor')).not.toBeNull()
+    },
+  )
 
   it("lays the rugs on Pollnivneach's roofs under the camels, and none elsewhere", async () => {
     document.documentElement.dataset.theme = 'pollnivneach'

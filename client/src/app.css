@@ -58,7 +58,8 @@
  * and sits under text, so it stays dark-on-dark or light-on-light and close to `--bg`:
  * the contrast check measures the flat colour, not the drawing. `--texture-panel` is a
  * band along a panel's top edge — a trim, a row of dentils — repeated across and kept
- * above the panel's padding, so no text ever sits on it.
+ * above the panel's padding, so no text ever sits on it. `--texture-calm` is the same ground
+ * with nothing standing on it, for a player who asked for a calm background (`data-calm`).
  */
 
 /* The inn, as it is in game: dark oak, cream plaster walls with a wooden trim band and green
@@ -146,6 +147,7 @@
   --texture-panel: url('./assets/textures/inn-trim.svg');
   --texture-bg: url('./assets/textures/inn-bar.svg');
   --texture-bg-at: top left;
+  --texture-calm: url('./assets/textures/inn-floor.svg');
   --texture-play: url('./assets/textures/inn-taproom.svg');
   --texture-floor: url('./assets/textures/inn-floor.svg');
   --texture-carpet: url('./assets/textures/inn-carpet.svg');
@@ -247,6 +249,7 @@
   --texture-panel: url('./assets/textures/town-dentils.svg');
   --texture-bg: url('./assets/textures/town-roofs.svg');
   --texture-bg-at: top left;
+  --texture-calm: url('./assets/textures/town-calm.svg');
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -333,6 +336,7 @@
   --texture-panel: none;
   --texture-bg: url('./assets/textures/wild-wall.svg');
   --texture-bg-at: top left;
+  --texture-calm: url('./assets/textures/wild-wall.svg');
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -423,6 +427,7 @@
   --texture-panel: none;
   --texture-bg: url('./assets/textures/party-floor.svg');
   --texture-bg-at: top left;
+  --texture-calm: url('./assets/textures/party-floor.svg');
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -513,6 +518,19 @@
   --texture-panel: none;
   --texture-bg: url('./assets/textures/inferno.svg');
   --texture-bg-at: top center;
+  --texture-calm: url('./assets/textures/inferno-calm.svg');
+  /* What is left of the lava on a calm page: its glow, where the page leaves room beside its column. */
+  --calm-glow:
+    radial-gradient(
+      ellipse max(0px, min(22vw, (100vw - 42rem) / 2)) 75vh at 0 60vh,
+      rgb(255 84 20 / 0.42),
+      transparent
+    ),
+    radial-gradient(
+      ellipse max(0px, min(22vw, (100vw - 42rem) / 2)) 75vh at 100% 60vh,
+      rgb(255 84 20 / 0.42),
+      transparent
+    );
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -602,6 +620,7 @@
   --texture-panel: url('./assets/textures/jungle-bamboo.svg');
   --texture-bg: url('./assets/textures/jungle-trail.svg');
   --texture-bg-at: top left;
+  --texture-calm: url('./assets/textures/jungle-calm.svg');
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -692,6 +711,7 @@
   --texture-panel: url('./assets/textures/prifddinas-eave.svg');
   --texture-bg: url('./assets/textures/prifddinas-glade.svg');
   --texture-bg-at: top left;
+  --texture-calm: url('./assets/textures/prifddinas-calm.svg');
 
   /* A roof of jade leaves on a beam of bark over the top bar, the glade for its tile in the
      picker, and bark posts up a panel's sides only: the eave runs over their tops, and the
@@ -787,6 +807,7 @@
   --texture-panel: none;
   --texture-bg: url('./assets/textures/morytania-trees.svg');
   --texture-bg-at: top left;
+  --texture-calm: url('./assets/textures/morytania-calm.svg');
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -875,6 +896,7 @@
   --texture-panel: none;
   --texture-bg: url('./assets/textures/zanaris-meadow.svg');
   --texture-bg-at: top center;
+  --texture-calm: url('./assets/textures/zanaris-meadow.svg');
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -995,6 +1017,11 @@ html[data-team] body::after {
   pointer-events: none;
 }
 
+/* After every theme's block, which it has to win from. */
+[data-calm] {
+  --texture-bg: var(--texture-calm);
+}
+
 :root {
   /* The reading column, and the wide page that Home, Create and Admin take. The bar and
      footer follow whichever the screen under them uses. */
@@ -1079,6 +1106,10 @@ body {
   background-position: var(--texture-bg-at);
   color: var(--ink);
   line-height: 1.5;
+}
+
+[data-calm] body {
+  background-image: var(--calm-glow, none), var(--texture-bg);
 }
 
 /* A short screen still puts the footer at the bottom of the window. */

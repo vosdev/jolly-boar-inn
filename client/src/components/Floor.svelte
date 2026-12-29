@@ -8,9 +8,9 @@
    * A balloon pops where it is clicked, and leaves what it held. The click is heard on the
    * window: a room covers the whole floor, though most of it is see-through.
    *
-   * Drawn only while such a theme is the page's. A theme is nothing but `data-theme` on
-   * <html>, so that attribute is what this watches. Positions and colours are SVG
-   * attributes rather than styles, which `style-src 'self'` would refuse.
+   * Drawn only while such a theme is the page's, and never on a calm background. Positions
+   * and colours are SVG attributes rather than styles, which `style-src 'self'` would
+   * refuse.
    */
   import { onMount } from 'svelte'
   import { SvelteMap } from 'svelte/reactivity'
@@ -30,6 +30,7 @@
   import { BALLOON_COLOURS, BALLOON_POSES, BURST, LOOT, partyArt } from '../lib/party'
   import { whenIdle } from '../lib/preload'
   import { roomShown } from '../lib/roomFit'
+  import { watchTheme } from '../lib/theme'
   import { tvFit } from '../lib/tv'
 
   /** Whether a phone shows the monster in its corner: true while a game is played. */
@@ -107,17 +108,7 @@
     if (under(event) !== null) event.preventDefault()
   }
 
-  onMount(() => {
-    const root = document.documentElement
-    const look = (): void => {
-      const name = root.dataset.theme
-      theme = hasFloor(name) ? name : null
-    }
-    look()
-    const watcher = new MutationObserver(look)
-    watcher.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
-    return () => watcher.disconnect()
-  })
+  onMount(() => watchTheme((name, calm) => (theme = !calm && hasFloor(name) ? name : null)))
 </script>
 
 <svelte:window onmousedown={hold} onclick={pop} />

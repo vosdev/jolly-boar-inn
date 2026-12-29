@@ -19,16 +19,27 @@
    * themes with the arrow keys and see each on the real screen behind it. Nothing but
    * `data-theme` on <html> changes, so nothing remounts: a question stays open and its
    * timer keeps running on the server's clock.
+   *
+   * Under them, one switch for all of them clears what stands on the theme's ground.
    */
   import { EMBLEMS, isBuilt, UNBUILT_THEMES, type EmblemId } from '../lib/emblems'
   import { THEME_LABELS, type Theme } from '../lib/theme'
   import Emblem from './Emblem.svelte'
+  import Switch from './Switch.svelte'
 
   let {
     current,
     onpick,
+    calm,
+    oncalm,
     wide = false,
-  }: { current: Theme; onpick: (theme: Theme) => void; wide?: boolean } = $props()
+  }: {
+    current: Theme
+    onpick: (theme: Theme) => void
+    calm: boolean
+    oncalm: (calm: boolean) => void
+    wide?: boolean
+  } = $props()
 
   function nameOf(theme: EmblemId): string {
     return isBuilt(theme) ? THEME_LABELS[theme].name : UNBUILT_THEMES[theme]
@@ -54,6 +65,9 @@
       </label>
     {/each}
   </div>
+  <div class="calm">
+    <Switch label="Calm background" checked={calm} onclick={() => oncalm(!calm)} />
+  </div>
 </fieldset>
 
 <style>
@@ -71,6 +85,10 @@
 
   .grid.wide {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .calm {
+    margin-top: 0.6rem;
   }
 
   .option {

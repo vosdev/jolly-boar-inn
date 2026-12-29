@@ -35,6 +35,9 @@ A theme is a palette the player picks, kept in `localStorage["jbi:theme"]`, neve
   clan either side, picked each page load. From 800px wide, shrinking as the room beside
   the sheet narrows. `zanaris` shows a grove of giant mushrooms or one great fairy ring, by chance (`Fairyland.svelte`). A phone
   keeps only the left one, smaller, in its bottom corner, and only in a game, where no footer covers it.
+- **Calm background**, off at first, clears every theme's ground of what stands on it, the
+  Wilderness's torches aside: Jolly is floorboards everywhere, the Inferno's lava a glow at the window's
+  edges, Morytania's shadows fainter. `localStorage["jbi:calm"]`, `data-calm` on `<html>`.
 
 ## 2. Colour: the token contract
 
@@ -49,7 +52,7 @@ and 7. Layers 3, 4 and 8 are a contract that `scripts/check_contrast.py` enforce
 | 4. Semantic | `--more` `--less` | Must pass; must differ from layer 3 by hue or shape cue |
 | 5. Gems | `--gem-sapphire` `--gem-emerald` `--gem-ruby` `--gem-red-topaz` `--gem-dragonstone` `--gem-zenyte` `--gem-ink` | Freely, within the gem checks |
 | 6. Shape | `--radius` `--border-width` `--shadow` `--font-display` `--font-body` `--font-numeric` | Freely |
-| 7. Texture | `--texture-panel` `--texture-bg` `--bar-texture` (a local `url()` or `none`), `--texture-bg-at` (`top left` or `top center`); the bar's `--bar` `--bar-ink` `--bar-muted` `--bar-edge`; a panel's `--panel-edge` and `--panel-sides`; the picker tile's `--swatch` | Freely, the bar's inks within their check |
+| 7. Texture | `--texture-panel` `--texture-bg` `--texture-calm` `--bar-texture` (a local `url()` or `none`), `--texture-bg-at` (`top left` or `top center`); the bar's `--bar` `--bar-ink` `--bar-muted` `--bar-edge`; a panel's `--panel-edge` and `--panel-sides`; the picker tile's `--swatch` | Freely, the bar's inks within their check |
 | 8. Sheet | `--scroll-paper` `--scroll-edge` `--scroll-ink` `--scroll-muted` `--silhouette`; Pixel Hunt's `--tile` `--tile-light` `--tile-dark` `--tile-seam` | Must pass contrast; tiles freely |
 
 No text sits on the bare page: each screen opens with its heading and tagline on a panel, and the
@@ -181,7 +184,7 @@ learns the position, which is worth more than variety.
 
 The control, with a ⌄ that turns over while open, drops a sheet from the bar over the dimmed page,
 64rem or the window less 2rem: **You** (name and pet; the local profile outside a room, the live
-player via `set_profile` inside one), **Theme**, each emblem on its own theme's panel, and
+player via `set_profile` inside one), **Theme**, each emblem on its own theme's panel over the Calm background switch, and
 **Sound** (§7). From 46rem it is two halves: name, Theme (five abreast, every name written) and
 Sound on the left, the pet search and grid always open on the right, level with the name. Narrower
 it stacks You, Sound and Theme (four abreast, the chosen one named), the pets behind "Change pet".

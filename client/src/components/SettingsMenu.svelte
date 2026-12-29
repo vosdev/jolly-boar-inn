@@ -53,7 +53,7 @@
   import { profile, saveProfile } from '../lib/profile'
   import type { PlayerView } from '../lib/protocol'
   import { connection, players, profileError, requestsSettled, room, roomSend } from '../lib/stores'
-  import { getTheme, setTheme, THEME_LABELS, type Theme } from '../lib/theme'
+  import { getCalm, getTheme, setCalm, setTheme, THEME_LABELS, type Theme } from '../lib/theme'
   import Emblem from './Emblem.svelte'
   import NameField from './NameField.svelte'
   import Pet from './Pet.svelte'
@@ -83,6 +83,7 @@
   let control = $state<HTMLButtonElement | null>(null)
   let panel = $state<HTMLElement | null>(null)
   let theme = $state<Theme>(getTheme())
+  let calm = $state(getCalm())
   /** What was sent in `set_profile` and has not come back in a `room_updated` yet. */
   let pending = $state<{ name?: string; pet?: string } | null>(null)
   /** `$requestsSettled` when it was sent: once that moves, the reply is not coming. */
@@ -201,6 +202,11 @@
   function pickTheme(picked: Theme): void {
     theme = picked
     setTheme(picked)
+  }
+
+  function pickCalm(picked: boolean): void {
+    calm = picked
+    setCalm(picked)
   }
 
   function send(change: { display_name?: string; avatar?: string }): void {
@@ -341,7 +347,7 @@
               <p class="note">You can't change your name once the game has started.</p>
             {/if}
           </section>
-          <ThemeChoices current={theme} onpick={pickTheme} wide />
+          <ThemeChoices current={theme} onpick={pickTheme} {calm} oncalm={pickCalm} wide />
           <SoundSettings />
         </div>
         <fieldset class="you pets" disabled={!canRename}>
@@ -365,7 +371,7 @@
           </section>
         {/if}
         <SoundSettings />
-        <ThemeChoices current={theme} onpick={pickTheme} />
+        <ThemeChoices current={theme} onpick={pickTheme} {calm} oncalm={pickCalm} />
       {/if}
     </div>
   {/if}

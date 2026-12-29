@@ -2,7 +2,8 @@
   /**
    * A light on the wall either side of the page, behind everything, in the themes that
    * hang one: the Wilderness's skull torches. Prifddinas hangs no light but an elven clan's
-   * symbol, the same clan either side and chosen once per page load.
+   * symbol, the same clan either side and chosen once per page load. A calm background keeps the
+   * torches, the wall's only light, and not the symbols.
    *
    * Drawn either side only on a window wide enough to leave them room beside the stage: on a
    * phone the sheet and its host stand where they would hang, so only the left one shows, in
@@ -34,8 +35,9 @@
   const clan = pickClan()
 
   onMount(() =>
-    watchTheme((theme) => {
-      lit = (LIT as readonly string[]).includes(theme) ? (theme as Lit) : null
+    watchTheme((theme, calm) => {
+      const hangs = (LIT as readonly string[]).includes(theme) && !(calm && theme === 'prifddinas')
+      lit = hangs ? (theme as Lit) : null
     }),
   )
 

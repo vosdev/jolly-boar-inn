@@ -574,6 +574,29 @@ describe('SettingsMenu, the themes', () => {
     expect(radios()[1]!.checked).toBe(true)
   })
 
+  it('clears every theme’s background with one switch, off at first, and stays open', async () => {
+    await opened()
+    const calm = () => screen.getByRole('switch', { name: 'Calm background' })
+    const cleared = () => document.documentElement.hasAttribute('data-calm')
+    expect(calm().getAttribute('aria-checked')).toBe('false')
+    await fireEvent.click(calm())
+    expect(calm().getAttribute('aria-checked')).toBe('true')
+    expect(cleared()).toBe(true)
+    await fireEvent.click(radios()[1]!)
+    expect(cleared()).toBe(true)
+    expect(menu()).toBeTruthy()
+    await fireEvent.click(calm())
+    expect(cleared()).toBe(false)
+  })
+
+  it('shows the switch on to a browser that turned it on before', async () => {
+    localStorage.setItem('jbi:calm', '1')
+    await opened()
+    expect(
+      screen.getByRole('switch', { name: 'Calm background' }).getAttribute('aria-checked'),
+    ).toBe('true')
+  })
+
   it('still repaints with storage throwing, and starts on jolly', async () => {
     const denied = (): never => {
       throw new DOMException('The operation is insecure.', 'SecurityError')
@@ -641,5 +664,6 @@ describe('SettingsMenu, the wide sheet', () => {
     expect(pets()).toBeNull()
     expect(within(menu()!).queryByRole('textbox')).toBeNull()
     expect(within(menu()!).getByRole('group', { name: 'Theme' })).toBeTruthy()
+    expect(within(menu()!).getByRole('switch', { name: 'Calm background' })).toBeTruthy()
   })
 })

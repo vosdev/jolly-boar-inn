@@ -10,6 +10,7 @@ describe('Fairyland', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     delete document.documentElement.dataset.theme
+    delete document.documentElement.dataset.calm
   })
 
   const scene = (container: HTMLElement): string | undefined =>
@@ -27,6 +28,14 @@ describe('Fairyland', () => {
     await tick()
     expect(scene(container)).toBe(wanted)
     expect(container.querySelector('[data-scene]')?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('shows neither scene on a calm background', async () => {
+    document.documentElement.dataset.theme = 'zanaris'
+    document.documentElement.dataset.calm = ''
+    const { container } = render(Fairyland)
+    await tick()
+    expect(scene(container)).toBeUndefined()
   })
 
   it('keeps its scene as the player switches away and back, and shows none elsewhere', async () => {
