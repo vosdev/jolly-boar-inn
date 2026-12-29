@@ -9,8 +9,10 @@
    * browser that has never chosen is on `jolly`, and the grid says so.
    *
    * A list of rows grew a full row per theme and pushed the menu past a phone's height, so
-   * the tiles sit in a grid, each with its name under it: three abreast on a phone, five on
-   * the wide sheet (`wide`), so nobody has to tap a theme to learn what it is called.
+   * the tiles sit in a grid, each with its name under it, so nobody has to tap a theme to
+   * learn what it is called: three abreast, or five on the wide sheet (`wide`) where the
+   * longest name fits its tile. On the narrowest phones a name too long for three abreast
+   * gives way to its short one.
    *
    * Each emblem sits on a tile carrying its own `data-theme`, so the tile is that theme's
    * panel and the mark is in that theme's accent, whatever the page is painted in.
@@ -47,16 +49,17 @@
     { value: true, label: 'Calm' },
   ]
 
-  function nameOf(theme: EmblemId): string {
-    return isBuilt(theme) ? THEME_LABELS[theme].name : UNBUILT_THEMES[theme]
+  function labelOf(theme: EmblemId): { name: string; short?: string } {
+    return isBuilt(theme) ? THEME_LABELS[theme] : { name: UNBUILT_THEMES[theme] }
   }
 </script>
 
-<fieldset>
+<fieldset class="themes">
   <legend class="section-title">Theme</legend>
   <div class="grid" class:wide>
     {#each EMBLEMS as theme (theme)}
       {@const built = isBuilt(theme)}
+      {@const { name, short } = labelOf(theme)}
       <label class="option" class:selected={theme === current} class:unbuilt={!built}>
         <input
           type="radio"
@@ -67,7 +70,7 @@
           onchange={() => isBuilt(theme) && onpick(theme)}
         />
         <span class="tile" data-theme={theme} aria-hidden="true"><Emblem {theme} /></span>
-        <span class="name">{nameOf(theme)}</span>
+        <span class="name" data-short={short}>{name}</span>
       </label>
     {/each}
   </div>
@@ -83,14 +86,20 @@
     border: none;
   }
 
+  .themes {
+    container-type: inline-size;
+  }
+
   .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.3rem;
   }
 
-  .grid.wide {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+  @container (min-width: 28.75rem) {
+    .grid.wide {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
   }
 
   .calm {
@@ -170,5 +179,17 @@
 
   .selected .name {
     font-weight: 600;
+  }
+
+  @container (max-width: 17.5rem) {
+    .name[data-short] {
+      font-size: 0;
+    }
+
+    .name[data-short]::after {
+      content: attr(data-short);
+      font-size: 0.8rem;
+      line-height: 1.2;
+    }
   }
 </style>

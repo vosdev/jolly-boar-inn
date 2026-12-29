@@ -34,9 +34,9 @@ export const THEMES = [
 export type Theme = (typeof THEMES)[number]
 
 /** What the menu calls each theme. */
-export const THEME_LABELS: Record<Theme, { name: string }> = {
+export const THEME_LABELS: Record<Theme, { name: string; short?: string }> = {
   jolly: { name: 'Jolly Boar Inn' },
-  pollnivneach: { name: 'Pollnivneach' },
+  pollnivneach: { name: 'Pollnivneach', short: 'Desert' },
   jungle: { name: 'Jungle' },
   party_room: { name: 'Party Room' },
   zanaris: { name: 'Zanaris' },
