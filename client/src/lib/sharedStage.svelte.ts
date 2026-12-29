@@ -22,9 +22,9 @@ import type { Award } from './award'
 import {
   CUT,
   WORDS_IN_MS,
-  boxMoves,
   castOf,
   handoffFor,
+  leavesFirst,
   type Cast,
   type Handoff,
 } from './stageMoves'
@@ -49,7 +49,7 @@ export interface Look {
   map?: 'open' | 'reveal' | null
   /** Whoever speaks stands above the sheet with a bubble; null or none, beside it. */
   bubble?: Bubble | null
-  /** A random event whose host stands elsewhere before and after it: on a map round's map. */
+  /** A random event with no host's box under its own: in a map round, or a round of its own. */
   hostElsewhere?: boolean
 }
 
@@ -84,6 +84,7 @@ export class Scene {
       map: (this.look.map ?? null) !== null,
       scene: this.look.scene ?? null,
       entering: this.look.entering ?? false,
+      hostElsewhere: this.look.hostElsewhere ?? false,
     })
   }
 }
@@ -213,8 +214,8 @@ export class SharedStage {
     if (stays.length > 0) from.parts?.under?.remove()
     this.#ghosts = from.parts === null ? [] : ghostsOf(root, from.parts, handoff.out, stays)
     this.#place(to, true, stays)
-    // The host's box leaves its place on the map before an event's NPC comes on elsewhere.
-    const leaves = handoff.kind === 'swap' || (enter && boxMoves(from.cast, to.cast))
+    // A host's box that is not under the event's leaves before its NPC comes on.
+    const leaves = handoff.kind === 'swap' || (enter && leavesFirst(from.cast, to.cast))
     if (leaves) {
       this.pace = { out: handoff.out, in: handoff.in }
       this.presence = 'leaving'

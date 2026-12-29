@@ -162,6 +162,20 @@ describe('RandomEvent', () => {
     expect(container.querySelector('.bubble.shell')).toBeNull()
   })
 
+  it('leaves the house’s boar out from under an NPC whose event is a round of its own, as in a daily', () => {
+    const { container } = render(RandomEvent, {
+      question: event({
+        segment: { mode: 'random_event', index: 5, total: 10, start: 5, count: 1 },
+        answerable_at: new Date(NOW + 3500).toISOString(),
+      }),
+      yourValue: null,
+      onAnswer: () => {},
+      live: true,
+    })
+    expect(container.querySelector('.speaker.entering .npc.guest')).not.toBeNull()
+    expect(container.querySelector('.npc.host')).toBeNull()
+  })
+
   it('stands the NPC on the right above the sheet, the host gone, its question on the sheet', () => {
     const { container } = render(RandomEvent, {
       question: event(),
