@@ -1,7 +1,6 @@
 /**
  * The wall lights hang while a theme that has them is on, and only then, following
- * `data-theme` on <html> as the menu changes it: the inn's lanterns under Jolly, torches
- * under the Wilderness, sulphur vents under Toktz, a clan's symbols under Prifddinas, a
+ * `data-theme` on <html> as the menu changes it: torches under the Wilderness, sulphur vents under Toktz, a clan's symbols under Prifddinas, a
  * fairy ring in their place under Zanaris. On a phone, only the left one, in a game.
  */
 
@@ -29,14 +28,6 @@ describe('WallLights', () => {
     return container
   }
 
-  it('hangs a lantern either side under jolly, hidden from screen readers', async () => {
-    const container = await shown('jolly')
-    const wall = container.querySelector('.wall-lights')
-    expect(wall?.getAttribute('aria-hidden')).toBe('true')
-    expect(wall?.getAttribute('data-lights')).toBe('jolly')
-    expect(lights(container)).toEqual(['left', 'right'])
-  })
-
   it('hangs the same clan symbol either side under Prifddinas, unmirrored and unlit', async () => {
     const container = await shown('prifddinas')
     expect(container.querySelector('.wall-lights')?.getAttribute('data-lights')).toBe('prifddinas')
@@ -53,7 +44,9 @@ describe('WallLights', () => {
 
   it('hangs a skull torch either side under the Wilderness, flickering', async () => {
     const container = await shown('wilderness')
-    expect(container.querySelector('.wall-lights')?.getAttribute('data-lights')).toBe('wilderness')
+    const wall = container.querySelector('.wall-lights')
+    expect(wall?.getAttribute('aria-hidden')).toBe('true')
+    expect(wall?.getAttribute('data-lights')).toBe('wilderness')
     expect(lights(container)).toEqual(['left', 'right'])
     expect(container.querySelectorAll('[data-light] image[href*="skull-torch"]')).toHaveLength(4)
     expect(container.querySelectorAll('[data-light] image.flames')).toHaveLength(2)
@@ -87,17 +80,17 @@ describe('WallLights', () => {
   })
 
   it('leaves the corner bare where a footer covers that floor', async () => {
-    const container = await shown('jolly')
+    const container = await shown('wilderness')
     expect(container.querySelector('.wall-lights')?.classList.contains('corner')).toBe(false)
   })
 
-  it('gives each lantern its own glass, so the two drawings never share an id', async () => {
-    const container = await shown('jolly')
+  it('never lets the two drawings of a light share an id', async () => {
+    const container = await shown('tzhaar')
     const ids = [...container.querySelectorAll('[id]')].map((el) => el.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it.each(['pollnivneach', 'party_room', 'jungle', 'morytania'])(
+  it.each(['jolly', 'pollnivneach', 'party_room', 'jungle', 'morytania'])(
     'draws nothing under %s',
     async (theme) => {
       const container = await shown(theme)
@@ -107,7 +100,7 @@ describe('WallLights', () => {
 
   it('follows the theme as the player switches to it and away', async () => {
     const container = await shown('pollnivneach')
-    document.documentElement.dataset.theme = 'jolly'
+    document.documentElement.dataset.theme = 'wilderness'
     await new Promise((settle) => setTimeout(settle))
     await tick()
     expect(lights(container)).toHaveLength(2)
@@ -144,7 +137,7 @@ describe('WallLights', () => {
 
     it('stands on the floor the room leaves, measured from the room’s edge', async () => {
       roomShown.set({ fit: { scale: 1.5, width: 1700, height: 920, left: 440, compact: false } })
-      const wall = (await shown('jolly')).querySelector<HTMLElement>('.wall-lights')!
+      const wall = (await shown('wilderness')).querySelector<HTMLElement>('.wall-lights')!
       expect(wall.classList.contains('beside-room')).toBe(true)
       expect(wall.classList.contains('no-floor')).toBe(false)
       expect(wall.style.getPropertyValue('--room-floor')).toBe('440px')
@@ -152,7 +145,7 @@ describe('WallLights', () => {
 
     it('has no floor to stand on where the room fills the window', async () => {
       roomShown.set({ fit: { scale: 1, width: 1440, height: 844, left: 0, compact: true } })
-      const wall = (await shown('jolly')).querySelector('.wall-lights')!
+      const wall = (await shown('wilderness')).querySelector('.wall-lights')!
       expect(wall.classList.contains('no-floor')).toBe(true)
     })
   })

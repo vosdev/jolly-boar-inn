@@ -6,7 +6,7 @@ import { BUNTING_HEIGHT, buntingLayout, buntingSwags, hasRolls, sheetFor } from 
 
 describe('sheetFor', () => {
   it('gives each theme its own sheet', () => {
-    expect(sheetFor('jolly')).toBe('scroll')
+    expect(sheetFor('jolly')).toBe('chalkboard')
     expect(sheetFor('pollnivneach')).toBe('doorway')
     expect(sheetFor('wilderness')).toBe('poster')
     expect(sheetFor('party_room')).toBe('bunting')
@@ -18,14 +18,15 @@ describe('sheetFor', () => {
   })
 
   it("falls back to the inn's for a theme it does not know", () => {
-    expect(sheetFor('')).toBe('scroll')
-    expect(sheetFor('from_a_newer_build')).toBe('scroll')
+    expect(sheetFor('')).toBe('chalkboard')
+    expect(sheetFor('from_a_newer_build')).toBe('chalkboard')
   })
 })
 
 describe('hasRolls', () => {
   it('is the scroll alone', () => {
     const sheets = [
+      'chalkboard',
       'scroll',
       'poster',
       'bunting',
