@@ -623,14 +623,14 @@
   color-scheme: light;
 }
 
-/* Prifddinas, the elves' crystal city: a faceted meadow with the city's crystal growing out
-   of it, white crystal walls between posts of bark, an emerald roof over every panel and over
-   the top bar, the gate's crystal door for a stage, and a clan's symbol on the wall either side, the same
+/* Prifddinas, the elves' crystal city: the glade under it, its grass glowing blue-green round
+   the city's crystal, white crystal walls between posts of bark, an emerald eave over every
+   panel, a jade roof for the top bar, the gate's crystal door for a stage, and a clan's symbol on the wall either side, the same
    clan on both, chosen
    at random each time the page loads. The light one of the crystal places. */
 [data-theme='prifddinas'] {
-  /* The meadow, and the city's white crystal. */
-  --bg: #37541b;
+  /* The glade, and the city's white crystal. */
+  --bg: #1d6043;
   --panel: #f5f7f7;
   --panel-raised: #ffffff;
   --line: #6b492c;
@@ -674,20 +674,20 @@
   --font-display: var(--font-body);
   --font-numeric: var(--font-display);
 
-  /* Faceted grass with crystal shards in it; a scalloped emerald eave along every panel. */
+  /* Glowing grass, dirt paths and crystal; a scalloped emerald eave along every panel. */
   --texture-panel: url('./assets/textures/prifddinas-eave.svg');
-  --texture-bg: url('./assets/textures/prifddinas-grass.svg');
+  --texture-bg: url('./assets/textures/prifddinas-glade.svg');
 
-  /* The roof over the top bar, the meadow for its tile in the picker, and bark posts up a
-     panel's sides only: the eave runs over their tops, and the foot stands bare on the
-     grass. */
-  --bar: #225c46;
-  --bar-ink: #f4faf7;
-  --bar-muted: #c6e8da;
-  --bar-edge: #153c2d;
+  /* A roof of jade leaves on a beam of bark over the top bar, the glade for its tile in the
+     picker, and bark posts up a panel's sides only: the eave runs over their tops, and the
+     foot stands bare on the grass. */
+  --bar: #2c624d;
+  --bar-ink: #ffffff;
+  --bar-muted: #d3eee2;
+  --bar-edge: #33241a;
   --bar-texture: url('./assets/textures/prifddinas-roof.svg');
   --panel-edge: transparent;
-  --swatch: #37541b;
+  --swatch: #1d6043;
   --panel-sides: linear-gradient(
     to right,
     #4e3420 0 2px,

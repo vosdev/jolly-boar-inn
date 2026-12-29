@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * What lies strewn across a theme's floor, behind everything: the Party Room's balloons
-   * and red partyhats, the jungle's fruit, the desert's finds, and Morytania's creatures with
-   * a Barrows brother among them.
+   * and red partyhats, the jungle's fruit, the desert's finds, Morytania's creatures with a
+   * Barrows brother among them, and Prifddinas's few visitors.
    *
    * Drawn only while such a theme is the page's. A theme is nothing but `data-theme` on
    * <html>, so that attribute is what this watches. Positions and colours are SVG

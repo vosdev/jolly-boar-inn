@@ -36,7 +36,8 @@ describe.each(THEMES)('scatter on the %s floor', (theme) => {
     const short = scatter(floor, 1280, 1280, 77)
     const tall = scatter(floor, 1280, 2560, 77)
     expect(tall.slice(0, short.length)).toEqual(short)
-    expect(tall.length).toBeGreaterThan(short.length)
+    if (floor.chance > 0) expect(tall.length).toBeGreaterThan(short.length)
+    else expect(tall).toEqual(short)
   })
 
   it('keeps everything on the floor', () => {
@@ -153,6 +154,35 @@ describe('what lies on each floor', () => {
   it('keeps the brothers out of every other floor', () => {
     for (const theme of THEMES.filter((name) => name !== 'morytania'))
       expect(large(theme).some(isBrother)).toBe(false)
+  })
+
+  it('sends one bunny, one guard and three to five implings to Prifddinas each visit', () => {
+    const counts = new Set<number>()
+    for (let seed = 0; seed < 200; seed++) {
+      const drops = scatter(FLOORS.prifddinas, 1512, 2000, seed)
+      const count = (sprite: string): number =>
+        drops.filter((drop) => drop.kind === 'sprite' && drop.sprite === sprite).length
+      expect(count('prifddinas_rabbit')).toBe(1)
+      expect(count('elf_guard')).toBe(1)
+      counts.add(count('crystal_impling'))
+      expect(drops).toHaveLength(2 + count('crystal_impling'))
+    }
+    expect([...counts].sort()).toEqual([3, 4, 5])
+  })
+
+  it.each([1512, 2560])('keeps them apart, toward the edges, under the symbols at %i', (width) => {
+    for (let seed = 0; seed < 200; seed++) {
+      const drops = scatter(FLOORS.prifddinas, width, 2000, seed)
+      for (const [at, drop] of drops.entries()) {
+        expect(Math.min(drop.x, width - drop.x)).toBeLessThanOrEqual(Math.ceil(width * 0.14))
+        expect(drop.y).toBeGreaterThanOrEqual(380)
+        expect(drop.y).toBeLessThanOrEqual(720)
+        for (const other of drops.slice(at + 1))
+          expect(Math.hypot(drop.x - other.x, drop.y - other.y)).toBeGreaterThanOrEqual(
+            VISITOR_ROOM,
+          )
+      }
+    }
   })
 
   it('keeps the desert at about a third of the Party Room', () => {

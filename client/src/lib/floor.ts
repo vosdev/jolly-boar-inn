@@ -16,7 +16,9 @@ import bruiseSnail from '../assets/sprites/bruise-snail.svg'
 import cactus from '../assets/sprites/cactus.svg'
 import camel from '../assets/sprites/camel.svg'
 import coconut from '../assets/sprites/coconut.svg'
+import crystalImpling from '../assets/sprites/crystal-impling.svg'
 import dharok from '../assets/sprites/dharok.svg'
+import elfGuard from '../assets/sprites/elf-guard.svg'
 import ghast from '../assets/sprites/ghast.svg'
 import guthan from '../assets/sprites/guthan.svg'
 import halfCoconut from '../assets/sprites/half-coconut.svg'
@@ -28,6 +30,7 @@ import monkeyNuts from '../assets/sprites/monkey-nuts.svg'
 import myreSnail from '../assets/sprites/myre-snail.svg'
 import ochreSnail from '../assets/sprites/ochre-snail.svg'
 import pineapple from '../assets/sprites/pineapple.svg'
+import prifddinasRabbit from '../assets/sprites/prifddinas-rabbit.svg'
 import redBanana from '../assets/sprites/red-banana.svg'
 import rocks from '../assets/sprites/rocks.svg'
 import swampLizard from '../assets/sprites/swamp-lizard.svg'
@@ -95,6 +98,9 @@ export const SPRITES = {
   karil: { url: karil, width: 32, height: 56 },
   torag: { url: torag, width: 27, height: 56 },
   verac: { url: verac, width: 25, height: 60 },
+  crystal_impling: { url: crystalImpling, width: 45, height: 57 },
+  prifddinas_rabbit: { url: prifddinasRabbit, width: 36, height: 54 },
+  elf_guard: { url: elfGuard, width: 38, height: 87 },
 } as const
 
 export type Sprite = keyof typeof SPRITES
@@ -107,12 +113,28 @@ export type Drop =
 /** One theme's floor: how big a tile is, how often one holds something, and what. */
 export interface Floor {
   tile: number
-  /** The share of tiles with something on them. */
+  /** The share of tiles with something on them; 0 where only visitors walk. */
   chance: number
   /** What lies at `x`, `y`, from that tile's generator. */
-  drop: (x: number, y: number, roll: () => number) => Drop
-  /** Who may walk this floor: one of them each visit. */
-  visitors?: readonly [Sprite, ...Sprite[]]
+  drop?: (x: number, y: number, roll: () => number) => Drop
+  visitors?: Visitors
+}
+
+/** Who walks a floor by the count rather than by the tile. */
+export interface Visitors {
+  /** The band of the page they keep to, in px from its top. */
+  from: number
+  to: number
+  groups: readonly Group[]
+}
+
+/** Between `least` and `most` visitors, each one of `who`. */
+export interface Group {
+  who: readonly [Sprite, ...Sprite[]]
+  least: number
+  most: number
+  /** How far in from the left or right edge they come, as a share of the width. */
+  reach: number
 }
 
 function party(x: number, y: number, roll: () => number): Drop {
@@ -125,7 +147,7 @@ function party(x: number, y: number, roll: () => number): Drop {
  * Sprites picked by weight, mirrored at random but never turned: pixel art turned off the
  * grid blurs. Whole pixels keep them sharp.
  */
-function strew(weights: [[Sprite, number], ...[Sprite, number][]]): Floor['drop'] {
+function strew(weights: [[Sprite, number], ...[Sprite, number][]]): NonNullable<Floor['drop']> {
   const total = weights.reduce((sum, [, weight]) => sum + weight, 0)
   return (x, y, roll) => {
     let pick = roll() * total
@@ -180,7 +202,33 @@ export const FLOORS = {
       ['bruise_snail', 1],
       ['bark_snail', 1],
     ]),
-    visitors: ['ahrim', 'dharok', 'guthan', 'karil', 'torag', 'verac'],
+    visitors: {
+      from: 120,
+      to: 600,
+      groups: [
+        {
+          who: ['ahrim', 'dharok', 'guthan', 'karil', 'torag', 'verac'],
+          least: 1,
+          most: 1,
+          reach: 0.08,
+        },
+      ],
+    },
+  },
+  // The glade is busy enough with its own grass and crystal, so nothing is strewn on it. They
+  // keep below the clan symbols.
+  prifddinas: {
+    tile: TILE,
+    chance: 0,
+    visitors: {
+      from: 380,
+      to: 720,
+      groups: [
+        { who: ['elf_guard'], least: 1, most: 1, reach: 0.08 },
+        { who: ['prifddinas_rabbit'], least: 1, most: 1, reach: 0.08 },
+        { who: ['crystal_impling'], least: 3, most: 5, reach: 0.14 },
+      ],
+    },
   },
 } as const satisfies Record<string, Floor>
 
@@ -208,23 +256,44 @@ function tileSeed(seed: number, column: number, row: number): number {
 /** How close to a visitor's middle nothing else lies. */
 export const VISITOR_ROOM = 64
 
+/** Tries at a free spot before a visitor stands where it can, on a page too narrow for all. */
+const TRIES = 40
+
+const near = (a: { x: number; y: number }, b: { x: number; y: number }, room: number): boolean =>
+  Math.hypot(a.x - b.x, a.y - b.y) < room
+
 /**
- * This visit's one visitor, near the left or right edge of the first screen: the middle is
+ * This visit's visitors, toward the left and right edges of the first screen: the middle is
  * under the page's panels, and further down they might never be met.
  */
-function visit(visitors: readonly [Sprite, ...Sprite[]], width: number, seed: number): Drop {
+function visit({ from, to, groups }: Visitors, width: number, seed: number): Drop[] {
   const roll = mulberry32(tileSeed(seed, -2, -2))
-  const sprite = visitors[Math.floor(roll() * visitors.length)] ?? visitors[0]
-  const inset = Math.max(SPRITES[sprite].width / 2, width * (0.02 + roll() * 0.06))
-  const x = Math.round(roll() < 0.5 ? inset : width - inset)
-  const y = Math.round(120 + roll() * 480)
-  return { kind: 'sprite', x, y, sprite, mirrored: roll() < 0.5 }
+  const here: Drop[] = []
+  for (const { who, least, most, reach } of groups) {
+    const count = least + Math.floor(roll() * (most - least + 1))
+    for (let n = 0; n < count; n++) {
+      const sprite = who[Math.floor(roll() * who.length)] ?? who[0]
+      const mirrored = roll() < 0.5
+      const spot = (): Drop => {
+        const inset = Math.max(SPRITES[sprite].width / 2, width * (0.02 + roll() * (reach - 0.02)))
+        const x = Math.round(roll() < 0.5 ? inset : width - inset)
+        const y = Math.round(from + roll() * (to - from))
+        return { kind: 'sprite', x, y, sprite, mirrored }
+      }
+      let drop = spot()
+      for (let i = 0; i < TRIES && here.some((other) => near(drop, other, VISITOR_ROOM * 1.5)); i++)
+        drop = spot()
+      here.push(drop)
+    }
+  }
+  return here
 }
 
 /** Everything lying on `floor` across `width` by `height` pixels, for this visit's `seed`. */
 export function scatter(floor: Floor, width: number, height: number, seed: number): Drop[] {
-  const visitor = floor.visitors && visit(floor.visitors, width, seed)
-  const drops: Drop[] = visitor && visitor.y < height ? [visitor] : []
+  const visitors = floor.visitors ? visit(floor.visitors, width, seed) : []
+  const drops = visitors.filter((visitor) => visitor.y < height)
+  if (!floor.drop) return drops
   const columns = Math.ceil(width / floor.tile)
   const rows = Math.ceil(height / floor.tile)
   for (let row = 0; row < rows; row++) {
@@ -234,7 +303,7 @@ export function scatter(floor: Floor, width: number, height: number, seed: numbe
       // Kept off the edges so a drop rarely straddles two tiles' worth of floor.
       const x = (column + 0.2 + roll() * 0.6) * floor.tile
       const y = (row + 0.2 + roll() * 0.6) * floor.tile
-      if (visitor && Math.hypot(x - visitor.x, y - visitor.y) < VISITOR_ROOM) continue
+      if (visitors.some((visitor) => near({ x, y }, visitor, VISITOR_ROOM))) continue
       drops.push(floor.drop(x, y, roll))
     }
   }
