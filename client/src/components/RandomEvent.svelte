@@ -49,6 +49,7 @@
   import { RETURN_MS, SETTLED, interludeFor, reducedMotion } from '../lib/interlude'
   import { isMapRound } from '../lib/modeRules'
   import { hostOf } from '../lib/modes'
+  import type { Onward } from '../lib/onward'
   import type { OpenQuestion, PlayerResult } from '../lib/protocol'
   import { randomEventFor } from '../lib/randomEvents'
   import { serverOffsetMs } from '../lib/stores'
@@ -75,6 +76,7 @@
     live = false,
     nextAt = null,
     tv = false,
+    onward,
     children,
   }: {
     /** An open question whose `random_event` is set, or the one being revealed. */
@@ -96,6 +98,8 @@
     nextAt?: string | null
     /** This browser is the room's TV. */
     tv?: boolean
+    /** A daily's way on, at the foot of the NPC's box. */
+    onward?: Onward
     /** In the panel under the answers: the reveal's tally. */
     children?: Snippet
   } = $props()
@@ -195,6 +199,7 @@
       line={reveal === null ? introLine : reactionLine}
       later={reveal === null ? reactionLine : introLine}
       chip={reveal !== null && question.you_can_answer ? points : undefined}
+      {onward}
     />
   {/snippet}
   <Stage

@@ -77,6 +77,7 @@
   import { historyPath, latestPastGame } from '../lib/history'
   import { answersOnly } from '../lib/tv'
   import { measureRoom, watchRoomSize } from '../lib/roomFit'
+  import type { Onward } from '../lib/onward'
   import { petOf } from '../lib/pets'
   import { RevealPickers, sharePickers } from '../lib/pickers.svelte'
   import { RoomTable, shareTable } from '../lib/roomTable.svelte'
@@ -191,7 +192,7 @@
   )
 
   const isAdmin = $derived($you?.role === 'admin')
-  /** A daily attempt: one player, a Next tab on the timer bar for a reveal, and a result for an end. */
+  /** A daily attempt: one player, a reveal that waits on them, and a result for an end. */
   const daily = $derived($room?.daily ?? null)
   /** The position, 0-based. `index` is it while open; `current_index` survives a close. */
   const position = $derived($question?.index ?? $room?.current_index ?? 0)
@@ -271,15 +272,11 @@
         ...(daily === null ? { progress: `${number}/${total}` } : { stage: true }),
       })
     } else if (current.phase === 'reveal' && daily !== null) {
-      const last = current.current_index !== null && current.current_index + 1 >= current.total
       timerBar.set({
         endsAt: current.next_at ?? new Date().toISOString(),
         totalSeconds: 0,
         label: '',
-        stage: true,
-        action: last
-          ? { text: 'Score ›', name: 'See your score', press: skip }
-          : { text: 'Next ›', name: 'Next question', press: skip },
+        waits: true,
       })
     } else if (
       (current.phase === 'reveal' || current.phase === 'standings') &&
@@ -521,6 +518,13 @@
     return socket?.send({ t: 'emote', emote }) ?? false
   }
 
+  /** The way on from a daily's question, in the host's box; pressed only once it is revealed. */
+  const onward = $derived.by((): Onward | undefined => {
+    if (daily === null) return undefined
+    const text = position + 1 >= total ? 'Click here to see your score' : 'Click here to continue'
+    return $room?.phase === 'reveal' ? { text, press: skip } : { text }
+  })
+
   /** Enter is a daily reveal's Next, unless it is already pressing something focused. */
   function nextOnEnter(event: KeyboardEvent): void {
     if (event.key !== 'Enter' || event.repeat || event.altKey || event.ctrlKey || event.metaKey)
@@ -706,6 +710,7 @@
             onAnswer={answer}
             live={$questionLive}
             answersOnly={phone}
+            {onward}
             tv={$you?.role === 'tv'}
           />
         {:else if $lastClosed !== null && $lastClosed.was !== null}
@@ -719,6 +724,7 @@
             onAnswer={() => {}}
             nextAt={$room.next_at}
             answersOnly={phone}
+            {onward}
             tv={$you?.role === 'tv'}
           >
             {#if $you?.role === 'tv'}

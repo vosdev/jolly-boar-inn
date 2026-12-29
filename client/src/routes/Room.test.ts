@@ -2064,20 +2064,12 @@ describe('a daily room', () => {
     localStorage.clear()
   })
 
-  it('waits on a Next tab on the timer bar instead of a countdown, and Next skips the reveal', async () => {
+  it('waits on its player with a full bar and no countdown', async () => {
     await arrive(welcome(dailyReveal(2)))
     const bar = get(timerBar)
-    expect(bar?.action).toMatchObject({ text: 'Next ›', name: 'Next question' })
-    expect(bar?.stage).toBe(true)
+    expect(bar?.waits).toBe(true)
     expect(bar?.next).toBeUndefined()
     expect(hostLabels()).toBeNull()
-    bar?.action?.press()
-    expect(sent).toEqual([{ t: 'skip', phase: 'reveal', index: 2 }])
-  })
-
-  it('goes to the score from the last reveal', async () => {
-    await arrive(welcome(dailyReveal(9)))
-    expect(get(timerBar)?.action).toMatchObject({ text: 'Score ›', name: 'See your score' })
   })
 
   it('takes Enter as Next on a reveal', async () => {
@@ -2173,7 +2165,7 @@ describe('a daily room', () => {
     expect(document.querySelector('.table')!.childElementCount).toBe(0)
     closeDaily(open)
     await tick()
-    expect(get(timerBar)?.action).toBeDefined()
+    expect(get(timerBar)?.waits).toBe(true)
     expect(document.querySelector('.table')!.childElementCount).toBe(0)
   })
 
@@ -2185,6 +2177,46 @@ describe('a daily room', () => {
     expect(get(barWhere)?.lead).toBe('Question 3 of 10:')
     expect(document.title).toContain('Question 3 of 10')
     expect(screen.getByRole('heading', { level: 1 }).textContent?.trim()).toBe('Question 3 of 10')
+  })
+
+  it('moves on from the foot of the host’s box, whose row is kept while the question is open', async () => {
+    const open = await dailyOpen(2)
+    await screen.findByText('Dragon bones')
+    const kept = document.querySelector('.bubble .onward')!
+    expect(kept.textContent).toBe('Click here to continue')
+    expect(kept.getAttribute('aria-hidden')).toBe('true')
+    expect(screen.queryByRole('button', { name: 'Click here to continue' })).toBeNull()
+    closeDaily(open)
+    const onward = await screen.findByRole('button', { name: 'Click here to continue' })
+    expect(onward.closest('.bubble')).not.toBeNull()
+    sent.length = 0
+    await fireEvent.click(onward)
+    expect(sent).toEqual([{ t: 'skip', phase: 'reveal', index: 2 }])
+  })
+
+  it('goes to the score from the last reveal', async () => {
+    const open = await dailyOpen(9)
+    closeDaily(open)
+    expect(await screen.findByRole('button', { name: 'Click here to see your score' })).toBeTruthy()
+  })
+
+  it('gives a random event’s NPC the way on too', async () => {
+    const open = { ...dailyQuestion(2), random_event: 'genie' }
+    await arrive(welcome(roomView({ phase: 'idle', current_index: 2, total: 10, daily: DAILY })))
+    applyServerMessage({ t: 'question_open', question: open })
+    await tick()
+    closeDaily(open)
+    expect(await screen.findByRole('button', { name: 'Click here to continue' })).toBeTruthy()
+  })
+
+  it('has no way on in a party game’s box', async () => {
+    const open = dailyQuestion(2)
+    await arrive(welcome(roomView({ phase: 'idle', current_index: 2, total: 10 })))
+    applyServerMessage({ t: 'question_open', question: open })
+    await tick()
+    closeDaily(open)
+    await tick()
+    expect(document.querySelector('.onward')).toBeNull()
   })
 
   it('keeps the question’s credit in the answer panel, with no Next under it', async () => {
@@ -2199,7 +2231,7 @@ describe('a daily room', () => {
     const open = await dailyOpen(2)
     closeDaily(open)
     await tick()
-    expect(get(timerBar)?.action).toBeDefined()
+    expect(get(timerBar)?.waits).toBe(true)
     expect(screen.queryByText(/Question by/)).toBeNull()
   })
 

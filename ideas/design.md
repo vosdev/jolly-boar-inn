@@ -43,7 +43,7 @@ and 7. Layers 3, 4 and 8 are a contract that `scripts/check_contrast.py` enforce
 
 | Layer | Tokens | Theme may change? |
 |---|---|---|
-| 1. Surface | `--bg` `--panel` `--panel-raised` `--line` `--ink` `--muted` `--speaker` | Freely, `--speaker` within its check |
+| 1. Surface | `--bg` `--panel` `--panel-raised` `--line` `--ink` `--muted` `--speaker` `--onward` | Freely, the last two within their check |
 | 2. Brand | `--accent` `--accent-ink` `--accent-hover` | Freely |
 | 3. Verdict | `--ok` `--ok-ink` `--bad` `--bad-ink` `--warn` `--warn-ink` | Must pass contrast + hue check |
 | 4. Semantic | `--more` `--less` | Must pass; must differ from layer 3 by hue or shape cue |
@@ -61,8 +61,8 @@ a theme is the same place, so it keeps its original's shape.
 The script asserts, per `[data-theme]` block:
 
 - `--ink` at 7:1 against `--bg` and `--panel`; `--muted`, `--ok` and `--bad` at 4.5:1 against
-  `--panel`; `--speaker`, the dialogue box's name, at 4.5:1 on `--panel-raised`: the game's dark
-  red on a light panel, a light red on a dark one.
+  `--panel`; `--speaker`, the dialogue box's name, and `--onward`, its way on, at 4.5:1 on
+  `--panel-raised`: the game's dark red and blue on a light panel, light ones on a dark one.
 - `--ok` and `--bad` at least 60° apart in hue. About 8% of players will not see green and red,
   which is also why the points slot's verdict is a number as well as a colour.
 - `--gem-ink` at 4.5:1 on every gem, lit and faded. Faded is the gem mixed 25% into `--panel`.
@@ -452,7 +452,9 @@ chrome or circle around them), on in `--ok`, in lobby and splash;
 - The timer is a thin bar under the top bar, with the seconds in a tab at the stage's right edge
   and the question's number (`2/3`) in one at its left. In a reveal it counts to what follows,
   the tab naming it, "Next in 6s", "Standings in 6s" or "Final in 6s", and the fill in `--muted`,
-  never turning urgent. A Daily reveal's track is full in the accent and the tab is its Next button, "Next ›".
+  never turning urgent. A Daily reveal's track is full in the accent, with no tab: the way on is the
+  game's blue "Click here to continue" at the foot of the speaker's box ("… to see your score" on the last), its row
+  kept while the question is open. A click anywhere on the box takes it, on a map only the line, and so does Enter.
 - **The answers take the size the question needs**, laid out by the stage's width, so a preview
   matches the room. Choices are two abreast and 56px tall on a phone, an odd last one across the
   row. Under 448px by 760px, an iPhone in Safari, everything a thumb answers with is 46px, pictures are 9rem

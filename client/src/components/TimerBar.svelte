@@ -18,15 +18,14 @@
    * On the room's TV the stage is scaled to the window (`tvFit`), and the tabs with it: at
    * the scaled stage's edges, at its scale, readable across the room.
    *
-   * A daily's reveal counts nothing and waits on its player: the track fills in the accent
-   * and a Next button takes the seconds' tab, so it is in one place whatever the stage's height.
+   * A daily's reveal counts nothing and waits on its player: the track fills in the accent,
+   * with no tab.
    *
    * The clock is `Timer`'s, `lib/clock.ts`, so a phone that was locked for twenty seconds
    * wakes onto the right width, not twenty seconds behind.
    */
   import { msUntil, serverNow } from '../lib/clock'
   import type { TeamId } from '../lib/teams'
-  import type { TimerBarAction } from '../lib/timerbar'
   import { roomShown, stageEdges } from '../lib/roomFit'
   import { tvFit } from '../lib/tv'
   import TeamBadge from './TeamBadge.svelte'
@@ -41,7 +40,7 @@
     quiet = false,
     team = null,
     flush = false,
-    action,
+    waits = false,
   }: {
     endsAt: string
     totalSeconds: number
@@ -57,8 +56,8 @@
     team?: TeamId | null
     /** At the window's top, with no top bar above it: the room's TV. */
     flush?: boolean
-    /** A button in the seconds' place over a full track. */
-    action?: TimerBarAction
+    /** A full track and no seconds, since nothing is counting. */
+    waits?: boolean
   } = $props()
 
   /** Where the bar turns urgent, in seconds. */
@@ -70,14 +69,10 @@
   // then the bar sits full on the question's own length rather than counting the hold.
   const seconds = $derived(Math.ceil(Math.min(remainingMs, totalSeconds * 1000) / 1000))
   const fraction = $derived(
-    action !== undefined
-      ? 1
-      : totalSeconds > 0
-        ? Math.min(1, remainingMs / (totalSeconds * 1000))
-        : 0,
+    waits ? 1 : totalSeconds > 0 ? Math.min(1, remainingMs / (totalSeconds * 1000)) : 0,
   )
   const urgent = $derived(
-    next === undefined && !quiet && action === undefined && remainingMs > 0 && seconds <= URGENT_S,
+    next === undefined && !quiet && !waits && remainingMs > 0 && seconds <= URGENT_S,
   )
   const edges = $derived(
     $roomShown === null ? null : stageEdges($roomShown.fit, $roomShown.centred),
@@ -91,7 +86,7 @@
   class:next={next !== undefined || quiet}
   class:framed={team !== null}
   class:flush
-  aria-label={action === undefined ? `${seconds} seconds ${label}` : undefined}
+  aria-label={waits ? undefined : `${seconds} seconds ${label}`}
 >
   <div class="track" aria-hidden="true">
     <div class="fill" style:width="{fraction * 100}%"></div>
@@ -114,16 +109,7 @@
     {#if team !== null}
       <span class="team" aria-hidden="true"><TeamBadge {team} /></span>
     {/if}
-    {#if action !== undefined}
-      <button
-        type="button"
-        class="tab seconds action"
-        aria-label={action.name}
-        onclick={action.press}
-      >
-        {action.text}
-      </button>
-    {:else}
+    {#if !waits}
       <span class="tab seconds" aria-hidden="true">
         {next === undefined ? `${seconds}s` : `${next} in ${seconds}s`}
       </span>
@@ -227,27 +213,6 @@
     font-weight: 700;
     line-height: 1.5;
     white-space: nowrap;
-  }
-
-  /* A button, so in the accent like a primary one and wider than the read-only tabs, but
-     no taller: the stage's speech bubble starts a few pixels under the bar, with the
-     points chip in its corner. A finger gets a larger target than it can see. */
-  .action {
-    position: relative;
-    padding: 0 0.9rem;
-    background: var(--accent);
-    color: var(--accent-ink);
-    border-color: var(--accent);
-    font-family: var(--font-display);
-    cursor: pointer;
-  }
-
-  @media (pointer: coarse) {
-    .action::after {
-      content: '';
-      position: absolute;
-      inset: -0.5rem -0.5rem -1rem;
-    }
   }
 
   .urgent .seconds {

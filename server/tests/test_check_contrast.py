@@ -116,6 +116,13 @@ def test_a_speaker_name_that_cannot_be_read_fails(css: str) -> None:
     assert any("--speaker" in line and "--panel-raised" in line for line in problems)
 
 
+def test_a_way_on_that_cannot_be_read_fails(css: str) -> None:
+    """A dark theme with a light one's blue."""
+    broken = _swap(css, "tzhaar", "--onward", "#1a2fd0")
+    problems = check.check(broken)
+    assert any("--onward" in line and "--panel-raised" in line for line in problems)
+
+
 def test_scroll_muted_that_cannot_be_read_fails(css: str) -> None:
     broken = _swap(css, "wilderness", "--scroll-muted", "#b09c6c")
     problems = check.check(broken)

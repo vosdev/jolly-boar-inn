@@ -8,8 +8,14 @@
    *
    * `centred` centres the line under the name, as the game's own dialogue does, for a screen
    * whose short line would otherwise leave the name over an empty half of the box.
+   *
+   * `onward` is the game's "Click here to continue" at the box's foot: a daily's way on. The
+   * whole box presses it, except on a map, where the box lies over what a player drags.
+   * Until it has a `press` it only keeps its row, so the reveal moves nothing.
    */
   import type { Snippet } from 'svelte'
+
+  import type { Onward } from '../../lib/onward'
 
   let {
     name,
@@ -18,6 +24,7 @@
     heading = false,
     chip,
     centred = false,
+    onward,
   }: {
     name: string
     line?: Snippet
@@ -26,6 +33,7 @@
     heading?: boolean
     chip?: Snippet
     centred?: boolean
+    onward?: Onward
   } = $props()
 
   const unseen = $derived(later === undefined ? [] : Array.isArray(later) ? later : [later])
@@ -49,6 +57,11 @@
     <div class="line later" aria-hidden="true">{@render other()}</div>
   {/each}
 </div>
+{#if onward?.press !== undefined}
+  <button type="button" class="onward" onclick={onward.press}>{onward.text}</button>
+{:else if onward !== undefined}
+  <p class="onward later" aria-hidden="true">{onward.text}</p>
+{/if}
 
 <style>
   /* The name stays centred over the box while the chip has room; short of it, the name
@@ -128,5 +141,46 @@
 
   .later {
     visibility: hidden;
+  }
+
+  .onward {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    color: var(--onward);
+    font: inherit;
+    font-size: 1.15em;
+    text-align: center;
+  }
+
+  button.onward {
+    cursor: pointer;
+  }
+
+  /* Over the whole of `StageView`'s box, its nearest positioned ancestor, the chathead too. */
+  button.onward::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+  }
+
+  button.onward:hover {
+    background: none;
+    text-decoration: underline;
+  }
+
+  /* On a map the box lets a drag through to the map under it, all but the line itself. */
+  :global(.stage.map) button.onward {
+    pointer-events: auto;
+  }
+
+  :global(.stage.map) button.onward::after {
+    content: none;
   }
 </style>
