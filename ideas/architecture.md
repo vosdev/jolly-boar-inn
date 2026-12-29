@@ -400,7 +400,7 @@ what the schema inlines (`Phase`, `ErrorCode`) and renames `Error` to `ProtocolE
 
 | Server `t` | Fields | When |
 |---|---|---|
-| `welcome` | `room`, `you`, `players`, `question`, `your_answer`, `standings`, `team_standings`, `server_time`, `server_version` | Reply to `hello`. The full state. |
+| `welcome` | `room`, `you`, `players`, `question`, `your_answer`, `standings`, `team_standings`, `server_time`, `server_version`, `closed`? | Reply to `hello`. The full state. `closed` `{question, frame}` is a daily room's reveal in progress: its `OpenQuestion` and `question_closed`. |
 | `room_updated` | `room`, `players`, `standings`?, `team_standings`? | Join, leave, promote, `set_tv`, kick, rename, `set_teams`, `set_settings`, status change, a splash or standings starting (with the drop) or a rematch (with both standings), a ready change that moves `next_at`. |
 | `players_updated` | `players` | A ready, team, editing, connect or disconnect that changed players only, or a close that spent or broke a worn item. One frame, queued behind the room lock's waiters, covers every change before it; a `room_updated` or `welcome` already did. |
 | `question_open` | `question` | A question opens. |
@@ -759,9 +759,9 @@ Rehydrate (`get` on a room not in memory):
    that could matter.
 2. A question shown and not closed was open at the crash. Void it, score nobody and, if it was its
    round's last, settle the items. A crash costs at most that question.
-3. Resume in `reveal` for that question's reveal, then advance. A question that never opened is still
-   owed, so that reveal opens it. A round's last question breaks and deals its items there, unseen;
-   a drop already written deals the same again.
+3. Resume in `reveal` for that question's reveal, then advance; a daily room advances at once. A
+   question that never opened is still owed, so that reveal opens it. A round's last question breaks
+   and deals its items there, unseen; a drop already written deals the same again.
 4. Any lookup loads the room, but only an authenticated socket resumes it, so a link preview never
    plays a room nobody is in.
 

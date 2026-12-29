@@ -210,6 +210,24 @@
         }
       ]
     },
+    "ClosedView": {
+      "additionalProperties": false,
+      "description": "A question being revealed, as it stood while open, and the frame that closed it.",
+      "properties": {
+        "question": {
+          "$ref": "#/$defs/OpenQuestion"
+        },
+        "frame": {
+          "$ref": "#/$defs/QuestionClosed"
+        }
+      },
+      "required": [
+        "question",
+        "frame"
+      ],
+      "title": "ClosedView",
+      "type": "object"
+    },
     "Daily": {
       "additionalProperties": false,
       "description": "The day's set a daily room plays: one player, alone, once.",
@@ -1931,6 +1949,10 @@
             }
           ],
           "description": "Null outside a team game, here and on every frame that carries it."
+        },
+        "closed": {
+          "$ref": "#/$defs/ClosedView",
+          "description": "The reveal a daily room is in, whose player may have missed it. Left out otherwise."
         },
         "server_time": {
           "format": "date-time",

@@ -22,7 +22,14 @@ import { MODES, modeLabel } from '../lib/modes'
 import { npcArt } from '../lib/npcs'
 import { ENTER_MOVE_MS, HOST_IN_MS, HOST_OUT_MS, MOVE_MS, WORDS_OUT_MS } from '../lib/stageMoves'
 import { setSession } from '../lib/session'
-import { applyServerMessage, connection, resetRoom, roomSend } from '../lib/stores'
+import {
+  applyServerMessage,
+  connection,
+  question,
+  resetRoom,
+  roomSend,
+  yourAnswer,
+} from '../lib/stores'
 import { barWhere } from '../lib/barWhere'
 import { hostMenu } from '../lib/hostMenu'
 import { roomShown } from '../lib/roomFit'
@@ -2203,10 +2210,51 @@ describe('a daily room', () => {
     expect(screen.queryByText(/Question by/)).toBeNull()
   })
 
-  it('has no Next in the panel for a reveal it arrived into', async () => {
-    await arrive(welcome(dailyReveal(2)))
-    expect(screen.getByText('Between questions.')).toBeTruthy()
+  it('shows the reveal it reconnected into, with our answer and points', async () => {
+    const open = dailyQuestion(2)
+    await arrive({
+      ...welcome(dailyReveal(2)),
+      closed: {
+        question: open,
+        frame: {
+          t: 'question_closed',
+          unanswered: [],
+          settled: {},
+          question_id: open.question_id,
+          reveal: { ...open.view, answer_index: 0, values: [1, 2] },
+          results: {
+            a: {
+              value: 1,
+              correct: false,
+              credit: 0,
+              points: 0,
+              item_points: 0,
+              item: null,
+              by_book: false,
+            },
+          },
+          standings: STANDINGS,
+          team_standings: null,
+          next_at: inSeconds(300),
+          reveal_seconds: null,
+          picture: null,
+          suggested_by: 'RunecraftRuth45',
+        },
+      },
+    })
+    expect(await screen.findByText('Dragon bones')).toBeTruthy()
+    expect(screen.getByText('Question by RunecraftRuth45')).toBeTruthy()
+    expect(screen.queryByText(/Between questions/)).toBeNull()
+    expect(get(yourAnswer)).toBe(1)
+    expect(get(question)).toBeNull()
     expect(screen.queryByRole('button', { name: /Next|score/ })).toBeNull()
+    expect(get(timerBar)?.action).toMatchObject({ text: 'Next ›' })
+  })
+
+  it('never says it is between questions', async () => {
+    await arrive(welcome(dailyReveal(2)))
+    expect(screen.queryByText(/Between questions/)).toBeNull()
+    expect(screen.getByText('Waiting for the next question…')).toBeTruthy()
   })
 
   it('keeps the daily’s address', async () => {

@@ -106,7 +106,15 @@ from app.rooms.queries import (
 from app.rooms.settings import RoomSettings
 from app.stats import Metric, bump, peak, round_key
 from app.ws.outbox import Frame, Outbox
-from app.ws.protocol import AnswerCount, Daily, PlayersUpdated, RoomUpdated, RoomView, Welcome
+from app.ws.protocol import (
+    AnswerCount,
+    ClosedView,
+    Daily,
+    PlayersUpdated,
+    RoomUpdated,
+    RoomView,
+    Welcome,
+)
 
 log = logging.getLogger("app.rooms")
 # Close codes the manager itself uses (the handler owns the handshake codes).
@@ -364,9 +372,11 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
 
         The room then resumes in ``reveal`` for its question's reveal whether or not anything
         was voided, so the players reconnecting into a room that has just come back are
-        not answering a question a moment later. A room that died during a splash is this
-        same case -- its question has no ``shown_at`` -- and the splash replays when the
-        reveal ends, which is the right thing for players who have just reconnected.
+        not answering a question a moment later. A daily room, whose one player has just
+        connected, goes straight to its next question instead. A room that died during a
+        splash is this same case -- its question has no ``shown_at`` -- and the splash
+        replays when the reveal ends, which is the right thing for players who have just
+        reconnected.
 
         ``resume_from`` is the index the timer task advances *out of* when that reveal
         ends. Normally it is ``current_index``, whose question is behind us either way,
@@ -412,6 +422,10 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
             log.warning(
                 "room %s: question %d was open at the restart, voided", room.code, question.position
             )
+        if room.daily is not None:
+            # The reveal went with the memory, and nobody else needs time to come back.
+            self._start_timer(room, resume_from, resume_at=self.clock())
+            return
         hold, shown = self._reveal_hold(room, question)
         room.enter(
             "reveal", seconds=hold, reveal_seconds=shown, now=self.clock(), wall=datetime.now(UTC)
@@ -752,6 +766,25 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
             and room.find_by_session(session) is not None
         )
 
+    def _closed_view(self, room: Room, player: Player) -> ClosedView | None:
+        """The reveal a daily room is in, for the player reconnecting into it."""
+        question, segment = room.current, room.current_segment
+        if room.closed is None or question is None or segment is None:
+            return None
+        if room.closed.question_id != str(question.id):
+            # Already advancing: the next question is about to open.
+            return None
+        view = question.view(
+            room.total,
+            room.can_answer(question, player.id),
+            segment,
+            _answer_count(room, question),
+            self._open_picture(question),
+            self._pictures(question),
+            [],
+        )
+        return ClosedView(question=view, frame=room.closed)
+
     async def connect(
         self, code: str, session: str, ws: WebSocket, address: str | None = None
     ) -> tuple[Player, Outbox]:
@@ -829,6 +862,7 @@ class RoomManager(Joins, Lobby, Loop, DailyRooms, Emotes):
                 your_answer=answered.value if answered is not None else None,
                 standings=room.standings(),
                 team_standings=room.team_standings(),
+                closed=self._closed_view(room, player),
                 server_time=datetime.now(UTC),
                 server_version=APP_VERSION,
             ).model_dump(mode="json")

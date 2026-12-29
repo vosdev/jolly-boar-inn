@@ -741,10 +741,8 @@
                  everyone stands waits for the round's end. -->
           <section class="panel">
             <p class="note">
-              {$room.phase === 'reveal'
-                ? daily !== null
-                  ? 'Between questions.'
-                  : 'Between questions — the next one opens shortly.'
+              {$room.phase === 'reveal' && daily === null
+                ? 'Between questions — the next one opens shortly.'
                 : 'Waiting for the next question…'}
             </p>
           </section>

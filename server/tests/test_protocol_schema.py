@@ -56,6 +56,12 @@ def test_the_next_round_is_left_out_rather_than_null() -> None:
     assert room["properties"]["next_segment"]["$ref"] == "#/$defs/Segment"
 
 
+def test_a_welcome_leaves_out_a_reveal_rather_than_null() -> None:
+    welcome = DEFS["Welcome"]
+    assert "closed" not in welcome["required"]
+    assert welcome["properties"]["closed"]["$ref"] == "#/$defs/ClosedView"
+
+
 def test_client_defaults_are_optional() -> None:
     assert DEFS["SetProfile"]["required"] == ["t"]
 

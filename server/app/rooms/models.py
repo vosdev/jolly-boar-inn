@@ -37,6 +37,7 @@ from app.ws.protocol import (
     JoinRequestView,
     OpenQuestion,
     PlayerView,
+    QuestionClosed,
     RoomView,
     Segment,
     Standing,
@@ -425,6 +426,8 @@ class Room:
     due: tuple[float, datetime] | None = None
     # How long the reveal in progress holds, for the clients' countdown: its question's own.
     reveal_seconds: int | None = None
+    # A daily room's latest close, while its reveal lasts: its one player may reconnect into it.
+    closed: QuestionClosed | None = field(default=None, repr=False)
     # The one task driving open → closed → reveal → next.
     timer: asyncio.Task[None] | None = field(default=None, repr=False)
     # A ``playing`` room rehydrated but not yet resumed: it waits for a player to come
@@ -483,6 +486,7 @@ class Room:
         drops it. A skip aimed at the phase before is spent, so ``advance`` starts clear.
         """
         self.phase = phase
+        self.closed = None
         self.reveal_seconds = reveal_seconds if phase == "reveal" else None
         if seconds is None:
             self.clear_deadline()

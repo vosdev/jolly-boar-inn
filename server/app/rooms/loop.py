@@ -972,6 +972,8 @@ class Loop(RoomHost):
                 reveal_seconds=room.reveal_seconds,
                 suggested_by=question.suggested_by,
             )
+            if room.daily is not None:
+                room.closed = message
             closed = Broadcast.to_all(room, message.model_dump(mode="json"))
             if slots:
                 # A spent charge or a broken item changes the worn slots everyone sees, and

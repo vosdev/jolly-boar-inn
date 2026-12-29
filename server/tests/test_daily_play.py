@@ -196,6 +196,69 @@ def test_a_resume_after_a_restart_picks_up_the_owed_question(
     assert start(client).json()["result"]["results"] == ["missed"] * 10
 
 
+def test_a_reconnect_in_the_reveal_gets_the_reveal_again(
+    quick: FastAPI, client: TestClient
+) -> None:
+    code, session = started(client)
+    room = room_of(client, code)
+    with seat(client, code, session) as ws:
+        opened = next_of(ws, "question_open", 30)["question"]
+        value = answer_for(room, 0, "right")
+        ws.send_json({"t": "answer", "question_id": opened["question_id"], "value": value})
+        closed = next_of(ws, "question_closed", 30)
+    _, fresh = started(client)
+    with client.websocket_connect(f"/ws/{code}") as ws:
+        welcome = hello(ws, fresh)
+        assert welcome["question"] is None
+        assert welcome["closed"]["frame"] == closed
+        again = welcome["closed"]["question"]
+        for field in ("question_id", "index", "type", "mode", "view", "you_can_answer"):
+            assert again[field] == opened[field], field
+        ws.send_json({"t": "skip", "phase": "reveal", "index": 0})
+        next_of(ws, "question_open", 30)
+    with client.websocket_connect(f"/ws/{code}") as ws:
+        assert "closed" not in hello(ws, fresh)
+
+
+def test_a_question_that_closed_while_away_shows_its_reveal(
+    quick: FastAPI, client: TestClient
+) -> None:
+    code, session = started(client)
+    room = room_of(client, code)
+    with seat(client, code, session) as ws:
+        opened = next_of(ws, "question_open", 30)["question"]
+    deadline = time.monotonic() + 30
+    while room.phase != "reveal":
+        assert time.monotonic() < deadline
+        time.sleep(0.02)
+    with client.websocket_connect(f"/ws/{code}") as ws:
+        closed = hello(ws, session)["closed"]
+        assert closed["frame"]["question_id"] == opened["question_id"]
+        assert closed["frame"]["reveal"]
+        assert closed["frame"]["results"] == {}
+
+
+@pytest.mark.parametrize("answered", [True, False], ids=["in the reveal", "while open"])
+def test_a_restart_goes_straight_to_the_next_question(
+    quick: FastAPI, client: TestClient, evict: Callable[[str], bool], answered: bool
+) -> None:
+    quick.state.rooms.answer_seconds = 30
+    code, session = started(client)
+    room = room_of(client, code)
+    with seat(client, code, session) as ws:
+        opened = next_of(ws, "question_open", 30)["question"]
+        if answered:
+            value = answer_for(room, 0, "right")
+            ws.send_json({"t": "answer", "question_id": opened["question_id"], "value": value})
+            next_of(ws, "question_closed", 30)
+    assert evict(code)
+    with client.websocket_connect(f"/ws/{code}") as ws:
+        welcome = hello(ws, session)
+        assert welcome["room"]["phase"] == "idle"
+        assert "closed" not in welcome
+        assert next_of(ws, "question_open", 5)["question"]["index"] == 1
+
+
 def test_a_question_open_at_a_restart_counts_as_missed(
     quick: FastAPI, client: TestClient, evict: Callable[[str], bool], db
 ) -> None:
