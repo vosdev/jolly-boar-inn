@@ -20,12 +20,13 @@
    * `data-theme` on <html> changes, so nothing remounts: a question stays open and its
    * timer keeps running on the server's clock.
    *
-   * Under them, one switch for all of them clears what stands on the theme's ground.
+   * Under them, one choice for all of them: the theme's ground as it is, or calm, with
+   * nothing standing on it.
    */
   import { EMBLEMS, isBuilt, UNBUILT_THEMES, type EmblemId } from '../lib/emblems'
   import { THEME_LABELS, type Theme } from '../lib/theme'
   import Emblem from './Emblem.svelte'
-  import Switch from './Switch.svelte'
+  import Segmented from './Segmented.svelte'
 
   let {
     current,
@@ -40,6 +41,11 @@
     oncalm: (calm: boolean) => void
     wide?: boolean
   } = $props()
+
+  const BACKGROUNDS = [
+    { value: false, label: 'Standard' },
+    { value: true, label: 'Calm' },
+  ]
 
   function nameOf(theme: EmblemId): string {
     return isBuilt(theme) ? THEME_LABELS[theme].name : UNBUILT_THEMES[theme]
@@ -66,7 +72,7 @@
     {/each}
   </div>
   <div class="calm">
-    <Switch label="Calm background" checked={calm} onclick={() => oncalm(!calm)} />
+    <Segmented legend="Background" heading options={BACKGROUNDS} bind:value={() => calm, oncalm} />
   </div>
 </fieldset>
 
@@ -89,6 +95,11 @@
 
   .calm {
     margin-top: 0.6rem;
+  }
+
+  /* Beside its control, not above it as the sheet's other headings are. */
+  .calm :global(legend.section-title) {
+    margin: 0;
   }
 
   .option {

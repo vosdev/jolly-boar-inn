@@ -513,9 +513,11 @@
     margin-top: 0.9rem;
   }
 
+  /* No height of its own: the left half sets the sheet's, and the pet grid scrolls within it. */
   .pets {
     display: flex;
     flex-direction: column;
+    contain: size;
   }
 
   .panel-menu:focus {

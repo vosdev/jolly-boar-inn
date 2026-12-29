@@ -337,7 +337,14 @@ describe('SettingsMenu, picking a name', () => {
 
 const control = () => screen.getByRole('button', { name: /Open settings$/ })
 const menu = () => screen.queryByRole('dialog', { name: 'Settings' })
-const radios = () => screen.getAllByRole('radio') as HTMLInputElement[]
+const radios = () =>
+  (screen.getAllByRole('radio') as HTMLInputElement[]).filter((radio) => radio.name === 'theme')
+const pets = () => within(menu()!).queryByRole('radiogroup', { name: 'Pets' })
+/** The background's two choices, under the theme tiles. */
+const background = (name: 'Standard' | 'Calm') =>
+  within(screen.getByRole('group', { name: 'Background' })).getByRole<HTMLInputElement>('radio', {
+    name,
+  })
 const barEmblem = () =>
   control().querySelector<SVGElement>('[data-placeholder]')?.dataset.placeholder
 
@@ -368,7 +375,9 @@ describe('SettingsMenu, the menu', () => {
   it('shows somebody with no profile yet the pet their first save gives them', async () => {
     await opened()
     await fireEvent.click(screen.getByRole('button', { name: 'Change pet' }))
-    const drafted = radios().find((radio) => radio.checked && radio.name !== 'theme')!.value
+    const drafted = within(pets()!)
+      .getAllByRole<HTMLInputElement>('radio')
+      .find((radio) => radio.checked)!.value
     await fireEvent.input(screen.getByRole('textbox', { name: 'Your display name' }), {
       target: { value: 'Woox' },
     })
@@ -389,7 +398,8 @@ describe('SettingsMenu, the menu', () => {
     expect(panel.getByRole('button', { name: 'Music & effects' })).toBeTruthy()
     expect(panel.getByRole('button', { name: 'Question audio' })).toBeTruthy()
     expect(panel.getByRole('group', { name: 'Theme' })).toBeTruthy()
-    expect(panel.getAllByRole('radio')).toHaveLength(EMBLEMS.length)
+    expect(radios()).toHaveLength(EMBLEMS.length)
+    expect(background('Standard').checked).toBe(true)
   })
 
   it('saves the local profile outside a room, from the panel', async () => {
@@ -574,27 +584,24 @@ describe('SettingsMenu, the themes', () => {
     expect(radios()[1]!.checked).toBe(true)
   })
 
-  it('clears every theme’s background with one switch, off at first, and stays open', async () => {
+  it('calms every theme’s background with one choice, standard at first, and stays open', async () => {
     await opened()
-    const calm = () => screen.getByRole('switch', { name: 'Calm background' })
     const cleared = () => document.documentElement.hasAttribute('data-calm')
-    expect(calm().getAttribute('aria-checked')).toBe('false')
-    await fireEvent.click(calm())
-    expect(calm().getAttribute('aria-checked')).toBe('true')
+    expect(background('Standard').checked).toBe(true)
+    await fireEvent.click(background('Calm'))
+    expect(background('Calm').checked).toBe(true)
     expect(cleared()).toBe(true)
     await fireEvent.click(radios()[1]!)
     expect(cleared()).toBe(true)
     expect(menu()).toBeTruthy()
-    await fireEvent.click(calm())
+    await fireEvent.click(background('Standard'))
     expect(cleared()).toBe(false)
   })
 
-  it('shows the switch on to a browser that turned it on before', async () => {
+  it('shows calm chosen to a browser that chose it before', async () => {
     localStorage.setItem('jbi:calm', '1')
     await opened()
-    expect(
-      screen.getByRole('switch', { name: 'Calm background' }).getAttribute('aria-checked'),
-    ).toBe('true')
+    expect(background('Calm').checked).toBe(true)
   })
 
   it('still repaints with storage throwing, and starts on jolly', async () => {
@@ -621,8 +628,6 @@ describe('SettingsMenu, the wide sheet', () => {
       removeEventListener: () => {},
     }))
   })
-
-  const pets = () => within(menu()!).queryByRole('radiogroup', { name: 'Pets' })
 
   it('puts the name, every named theme and sound beside a pet grid that is always open', async () => {
     profile.set({ name: 'Zezima', pet: 'aggy' })
@@ -664,6 +669,6 @@ describe('SettingsMenu, the wide sheet', () => {
     expect(pets()).toBeNull()
     expect(within(menu()!).queryByRole('textbox')).toBeNull()
     expect(within(menu()!).getByRole('group', { name: 'Theme' })).toBeTruthy()
-    expect(within(menu()!).getByRole('switch', { name: 'Calm background' })).toBeTruthy()
+    expect(background('Calm')).toBeTruthy()
   })
 })

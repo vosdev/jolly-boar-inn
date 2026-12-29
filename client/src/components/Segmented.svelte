@@ -1,17 +1,19 @@
 <script lang="ts" generics="T extends string | boolean">
   /**
    * One choice of a few, as joined buttons: radios underneath, so arrow keys move
-   * between them.
+   * between them. `heading` gives the legend the look of the settings sheet's headings.
    */
   let {
     legend,
     hideLegend = false,
+    heading = false,
     options,
     value = $bindable(),
     disabled = false,
   }: {
     legend: string
     hideLegend?: boolean
+    heading?: boolean
     options: { value: T; label: string }[]
     value: T | undefined
     disabled?: boolean
@@ -27,7 +29,7 @@
   aria-label={hideLegend ? legend : undefined}
 >
   {#if !hideLegend}
-    <legend>{legend}</legend>
+    <legend class={{ 'section-title': heading }}>{legend}</legend>
   {/if}
   <span class="segments">
     {#each options as option (option.value)}

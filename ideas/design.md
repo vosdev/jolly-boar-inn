@@ -184,7 +184,7 @@ learns the position, which is worth more than variety.
 
 The control, with a ⌄ that turns over while open, drops a sheet from the bar over the dimmed page,
 64rem or the window less 2rem: **You** (name and pet; the local profile outside a room, the live
-player via `set_profile` inside one), **Theme**, each emblem on its own theme's panel over the Calm background switch, and
+player via `set_profile` inside one), **Theme**, each emblem on its own theme's panel over a Standard or Calm background, and
 **Sound** (§7). From 46rem it is two halves: name, Theme (five abreast, every name written) and
 Sound on the left, the pet search and grid always open on the right, level with the name. Narrower
 it stacks You, Sound and Theme (four abreast, the chosen one named), the pets behind "Change pet".

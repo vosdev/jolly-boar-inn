@@ -271,10 +271,10 @@
     border-radius: min(var(--radius), 8px);
   }
 
-  /* Beside the name, theme and sound there is room for more rows; a search that leaves a
-     few pets shrinks it to them. */
+  /* Beside the name, theme and sound it is as tall as they are; a search that leaves a few
+     pets shrinks it to them. */
   .pets.tall {
-    max-height: 24rem;
+    max-height: none;
   }
 
   .cell {
