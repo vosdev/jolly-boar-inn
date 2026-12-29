@@ -278,7 +278,7 @@
 <!-- Inside a room the menu's You is the player the server knows; anywhere else it is the
      profile. `you` outlives the Room screen until the next one resets it, so the route
      decides which, not the store. -->
-<Floor />
+<Floor corner={!footer} />
 <WallLights corner={!footer} />
 
 <TopBar

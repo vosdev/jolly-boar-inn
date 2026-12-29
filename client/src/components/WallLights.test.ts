@@ -51,11 +51,12 @@ describe('WallLights', () => {
     )
   })
 
-  it('hangs a torch either side under the Wilderness, flickering', async () => {
+  it('hangs a skull torch either side under the Wilderness, flickering', async () => {
     const container = await shown('wilderness')
     expect(container.querySelector('.wall-lights')?.getAttribute('data-lights')).toBe('wilderness')
     expect(lights(container)).toEqual(['left', 'right'])
-    expect(container.querySelectorAll('[data-light] svg[viewBox="0 -34 100 194"]')).toHaveLength(2)
+    expect(container.querySelectorAll('[data-light] image[href*="skull-torch"]')).toHaveLength(4)
+    expect(container.querySelectorAll('[data-light] image.flames')).toHaveLength(2)
     expect(source).toMatch(/\[data-lights='wilderness'\] \{[^}]*--flicker: flicker;/)
   })
 

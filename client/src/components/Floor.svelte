@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
    * What lies strewn across a theme's floor, behind everything: the Party Room's balloons
-   * and red partyhats, the jungle's fruit, the desert's finds, Morytania's creatures with a
-   * Barrows brother among them, and Prifddinas's few visitors.
+   * and red partyhats, Morytania's creatures with a Barrows brother among them, and the few
+   * visitors of the Jungle, Pollnivneach and Prifddinas, with the rugs on Pollnivneach's roofs. In the Wilderness it hangs on the
+   * wall instead, and a monster looms from a bottom corner of the window.
    *
    * Drawn only while such a theme is the page's. A theme is nothing but `data-theme` on
    * <html>, so that attribute is what this watches. Positions and colours are SVG
@@ -16,10 +17,18 @@
     FLOORS,
     type FloorTheme,
     hasFloor,
+    layRugs,
     lighter,
+    lurk,
+    RUG,
     scatter,
     SPRITES,
   } from '../lib/floor'
+  import { roomShown } from '../lib/roomFit'
+  import { tvFit } from '../lib/tv'
+
+  /** Whether a phone shows the monster in its corner: true while a game is played. */
+  let { corner = false }: { corner?: boolean } = $props()
 
   let theme = $state<FloorTheme | null>(null)
   let width = $state(0)
@@ -27,6 +36,12 @@
   const seed = Math.floor(Math.random() * 2 ** 32)
 
   const drops = $derived(theme === null ? [] : scatter(FLOORS[theme], width, height, seed))
+
+  const rugs = $derived(theme === null ? [] : layRugs(FLOORS[theme], width, height, seed))
+
+  const looming = $derived(theme === null ? null : lurk(FLOORS[theme], width, seed))
+  /** A wide screen has the room to show it larger. */
+  const size = $derived(width >= 1920 ? 1.35 : 1)
 
   onMount(() => {
     const root = document.documentElement
@@ -44,6 +59,27 @@
 {#if theme !== null}
   <div class="floor" aria-hidden="true" bind:clientWidth={width} bind:clientHeight={height}>
     <svg {width} {height} focusable="false">
+      {#each rugs as { x, y, colours }, index (index)}
+        <g transform="translate({x} {y})" shape-rendering="crispEdges" data-rug={colours.field}>
+          {#each [[0, colours.border], [5, colours.edge], [9, colours.field]] as const as [inset, colour] (inset)}
+            <rect
+              x={inset - RUG.width / 2}
+              y={inset - RUG.height / 2}
+              width={RUG.width - 2 * inset}
+              height={RUG.height - 2 * inset}
+              fill={colour}
+            />
+          {/each}
+          <path
+            d="M-43 0l14-18 14 18-14 18zM-14 0L0-18 14 0 0 18zM15 0l14-18 14 18-14 18z"
+            fill={colours.diamond}
+          />
+          <path
+            d="M-35 0l6-10 6 10-6 10zM-6 0L0-10 6 0 0 10zM23 0l6-10 6 10-6 10z"
+            fill={colours.heart}
+          />
+        </g>
+      {/each}
       {#each drops as drop, index (index)}
         {#if drop.kind === 'sprite'}
           {@const art = SPRITES[drop.sprite]}
@@ -100,6 +136,20 @@
         {/if}
       {/each}
     </svg>
+    {#if looming}
+      <img
+        class={[
+          'lurker',
+          { right: looming.right, corner, 'beside-room': $roomShown !== null, tv: $tvFit !== null },
+        ]}
+        src={looming.lurker.url}
+        alt=""
+        width={Math.round(looming.lurker.width * size)}
+        height={Math.round(looming.lurker.height * size)}
+        draggable="false"
+        data-lurker={looming.lurker.name}
+      />
+    {/if}
   </div>
 {/if}
 
@@ -116,5 +166,53 @@
 
   svg {
     display: block;
+  }
+
+  /* Held to the window rather than the page, so its edges always hide where the picture is cut.
+     It keeps below the lever, and shrinks to the gap beside the page's column so that its face
+     is never behind a panel. */
+  .lurker {
+    --beside-stage: calc((100vw - var(--page-width)) / 2);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    max-width: calc(var(--beside-stage) - 0.5rem);
+    max-height: calc(100vh - 29.5rem);
+    object-fit: contain;
+    object-position: left bottom;
+  }
+
+  .right {
+    left: auto;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  :global(body:has(main .home)) .lurker {
+    --beside-stage: calc((100vw - var(--home-width)) / 2);
+  }
+
+  /* A room leaves the wall under its panels free. */
+  .lurker.beside-room {
+    max-width: none;
+  }
+
+  /* The gap beside a TV's stage (`tvFit`). */
+  .lurker.tv {
+    max-width: 10vw;
+  }
+
+  @media (width < 67rem) {
+    .lurker:not(.beside-room, .tv) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 49.99rem) {
+    .lurker.corner {
+      display: block;
+      max-width: 60vw;
+      max-height: 36vh;
+    }
   }
 </style>

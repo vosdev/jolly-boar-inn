@@ -13,6 +13,7 @@ import type { Component, Snippet } from 'svelte'
 import type { Sheet } from '../../../lib/sheet'
 import Bamboo from './Bamboo.svelte'
 import Bunting from './Bunting.svelte'
+import Doorway from './Doorway.svelte'
 import Gate from './Gate.svelte'
 import Gravestone from './Gravestone.svelte'
 import Poster from './Poster.svelte'
@@ -34,4 +35,5 @@ export const SHEETS: Record<Sheet, Component<SheetProps>> = {
   gate: Gate,
   gravestone: Gravestone,
   sign: Sign,
+  doorway: Doorway,
 }

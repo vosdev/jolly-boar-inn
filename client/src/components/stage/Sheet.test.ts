@@ -4,7 +4,6 @@ import { cleanup, render } from '@testing-library/svelte'
 import { createRawSnippet, tick } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import skull from '../../assets/sprites/skull.svg'
 import StageView from './StageView.svelte'
 
 const paper = createRawSnippet(() => ({
@@ -24,21 +23,28 @@ afterEach(() => {
 })
 
 describe('the sheet', () => {
-  it('is the scroll, between its two rolls, in the inn and in Pollnivneach', () => {
-    for (const theme of ['jolly', 'pollnivneach']) {
-      const { container, sheet } = stage(theme)
-      expect(sheet.dataset.sheet).toBe('scroll')
-      expect(sheet.querySelectorAll('.roll')).toHaveLength(2)
-      expect(container.querySelector('.stage-row')?.classList.contains('flat')).toBe(false)
-      cleanup()
-    }
+  it('is the scroll, between its two rolls, in the inn', () => {
+    const { container, sheet } = stage('jolly')
+    expect(sheet.dataset.sheet).toBe('scroll')
+    expect(sheet.querySelectorAll('.roll')).toHaveLength(2)
+    expect(container.querySelector('.stage-row')?.classList.contains('flat')).toBe(false)
   })
 
-  it("is a bounty poster in the Wilderness, the game's skull behind its words, with no rolls", () => {
+  it('is a doorway in Pollnivneach, under a beam, between two curtains, with no rolls', () => {
+    const { container, sheet } = stage('pollnivneach')
+    expect(sheet.dataset.sheet).toBe('doorway')
+    expect(sheet.querySelectorAll('svg.beam')).toHaveLength(1)
+    expect(sheet.querySelectorAll('.curtain svg.tie')).toHaveLength(2)
+    expect(sheet.querySelector('.paper svg.sill')).not.toBeNull()
+    expect(sheet.querySelector('.roll')).toBeNull()
+    expect(container.querySelector('.stage-row')?.classList.contains('flat')).toBe(true)
+  })
+
+  it('is a bounty poster in the Wilderness, nothing behind its words, with no rolls', () => {
     const { container, sheet } = stage('wilderness')
     expect(sheet.dataset.sheet).toBe('poster')
     expect(sheet.querySelector('.roll')).toBeNull()
-    expect(sheet.querySelector('.paper img.skull')?.getAttribute('src')).toBe(skull)
+    expect(sheet.querySelector('.paper img')).toBeNull()
     expect(sheet.querySelectorAll('.fixing')).toHaveLength(2)
     expect(container.querySelector('.stage-row')?.classList.contains('flat')).toBe(true)
   })

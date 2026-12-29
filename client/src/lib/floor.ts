@@ -7,36 +7,34 @@
  */
 
 import ahrim from '../assets/sprites/ahrim.svg'
-import animalSkull from '../assets/sprites/animal-skull.svg'
 import araxyte from '../assets/sprites/araxyte.svg'
-import banana from '../assets/sprites/banana.svg'
 import barkSnail from '../assets/sprites/bark-snail.svg'
 import bloodSnail from '../assets/sprites/blood-snail.svg'
 import bruiseSnail from '../assets/sprites/bruise-snail.svg'
-import cactus from '../assets/sprites/cactus.svg'
+import bushSnake from '../assets/sprites/bush-snake.svg'
 import camel from '../assets/sprites/camel.svg'
-import coconut from '../assets/sprites/coconut.svg'
 import crystalImpling from '../assets/sprites/crystal-impling.svg'
 import dharok from '../assets/sprites/dharok.svg'
 import elfGuard from '../assets/sprites/elf-guard.svg'
 import ghast from '../assets/sprites/ghast.svg'
 import guthan from '../assets/sprites/guthan.svg'
-import halfCoconut from '../assets/sprites/half-coconut.svg'
+import hangingSkeleton from '../assets/sprites/hanging-skeleton.svg'
 import jungleSpider from '../assets/sprites/jungle-spider.svg'
-import kalphiteWorker from '../assets/sprites/kalphite-worker.svg'
 import karil from '../assets/sprites/karil.svg'
-import kharidianCactus from '../assets/sprites/kharidian-cactus.svg'
-import monkeyNuts from '../assets/sprites/monkey-nuts.svg'
+import lever from '../assets/sprites/lever.svg'
+import monkey from '../assets/sprites/monkey.svg'
 import myreSnail from '../assets/sprites/myre-snail.svg'
 import ochreSnail from '../assets/sprites/ochre-snail.svg'
-import pineapple from '../assets/sprites/pineapple.svg'
 import prifddinasRabbit from '../assets/sprites/prifddinas-rabbit.svg'
-import redBanana from '../assets/sprites/red-banana.svg'
-import rocks from '../assets/sprites/rocks.svg'
+import raven from '../assets/sprites/raven.svg'
+import revenantImp from '../assets/sprites/revenant-imp.svg'
 import swampLizard from '../assets/sprites/swamp-lizard.svg'
 import torag from '../assets/sprites/torag.svg'
+import tropicalWagtail from '../assets/sprites/tropical-wagtail.svg'
 import verac from '../assets/sprites/verac.svg'
-import waterskin from '../assets/sprites/waterskin.svg'
+import web from '../assets/sprites/web.svg'
+import { type Ground, GROUNDS, stands } from './grounds'
+import { type Lurker, LURKERS } from './lurkers'
 import { mulberry32 } from './seeded'
 
 /** The side of one flagstone, matching the squares in `party-floor.svg`. */
@@ -68,22 +66,31 @@ export const ART = {
   tie: '#8a6a38',
 } as const
 
+/** A rug's size in px, and the colours it may have: its border, its field and its diamonds. */
+export const RUG = { width: 108, height: 62 } as const
+export const RUG_COLOURS = [
+  { border: '#d8a830', edge: '#7c2c1c', field: '#a43c24', diamond: '#e4c044', heart: '#d8a830' },
+  { border: '#e0b04c', edge: '#205c58', field: '#307c78', diamond: '#e8d8a0', heart: '#e0b04c' },
+  { border: '#e4dcc8', edge: '#40307c', field: '#5c409c', diamond: '#c8b4e0', heart: '#e8e0cc' },
+  { border: '#e4dcc8', edge: '#24406c', field: '#34609c', diamond: '#a8c8e4', heart: '#e8e0cc' },
+  { border: '#d8a830', edge: '#3c5020', field: '#587830', diamond: '#e8d8a0', heart: '#c88c2c' },
+] as const
+
+export type RugColours = (typeof RUG_COLOURS)[number]
+
 /** The game's sprites lying on the other floors, at their size in pixels (`assets/sprites/`). */
 export const SPRITES = {
-  banana: { url: banana, width: 25, height: 23 },
-  red_banana: { url: redBanana, width: 25, height: 23 },
-  monkey_nuts: { url: monkeyNuts, width: 29, height: 17 },
-  pineapple: { url: pineapple, width: 24, height: 26 },
-  coconut: { url: coconut, width: 20, height: 22 },
-  half_coconut: { url: halfCoconut, width: 21, height: 19 },
-  jungle_spider: { url: jungleSpider, width: 35, height: 23 },
-  cactus: { url: cactus, width: 14, height: 39 },
-  kharidian_cactus: { url: kharidianCactus, width: 27, height: 34 },
-  camel: { url: camel, width: 39, height: 42 },
-  waterskin: { url: waterskin, width: 19, height: 24 },
-  kalphite_worker: { url: kalphiteWorker, width: 36, height: 31 },
-  animal_skull: { url: animalSkull, width: 26, height: 22 },
-  rocks: { url: rocks, width: 32, height: 23 },
+  monkey: { url: monkey, width: 42, height: 76 },
+  jungle_spider: { url: jungleSpider, width: 79, height: 49 },
+  bush_snake: { url: bushSnake, width: 78, height: 49 },
+  tropical_wagtail: { url: tropicalWagtail, width: 90, height: 56 },
+  camel: { url: camel, width: 67, height: 74 },
+  // The Wilderness, on its wall.
+  hanging_skeleton: { url: hangingSkeleton, width: 83, height: 200 },
+  lever: { url: lever, width: 40, height: 101 },
+  web: { url: web, width: 118, height: 165 },
+  raven: { url: raven, width: 55, height: 49 },
+  revenant_imp: { url: revenantImp, width: 89, height: 84 },
   swamp_lizard: { url: swampLizard, width: 29, height: 32 },
   araxyte: { url: araxyte, width: 36, height: 26 },
   ghast: { url: ghast, width: 44, height: 29 },
@@ -118,6 +125,24 @@ export interface Floor {
   /** What lies at `x`, `y`, from that tile's generator. */
   drop?: (x: number, y: number, roll: () => number) => Drop
   visitors?: Visitors
+  /** What hangs on the wall: two sides' worth, dealt left and right afresh each visit. */
+  hung?: readonly [readonly Hung[], readonly Hung[]]
+  /** Who may loom from the window's bottom corner, one a visit, on the second `hung` side. */
+  lurkers?: readonly [Lurker, ...Lurker[]]
+}
+
+/**
+ * One of `who` on the wall, drawn for the left edge and mirrored on the right. Its top stays
+ * below `LIGHTS_END`, so nothing hangs behind a light.
+ */
+export interface Hung {
+  who: readonly [Sprite, ...Sprite[]]
+  /** Its lowest point, in px from the page's top. */
+  foot: number
+  /** How far in from the edge its middle hangs, as a share of the width; 0 is flush. */
+  inset: number
+  /** The narrowest page, in px, with wall enough for it. */
+  least?: number
 }
 
 /** Who walks a floor by the count rather than by the tile. */
@@ -125,6 +150,8 @@ export interface Visitors {
   /** The band of the page they keep to, in px from its top. */
   from: number
   to: number
+  /** What they walk round. A visitor that finds no way round it stays home. */
+  ground?: Ground
   groups: readonly Group[]
 }
 
@@ -135,6 +162,8 @@ export interface Group {
   most: number
   /** How far in from the left or right edge they come, as a share of the width. */
   reach: number
+  /** Over whatever stands on the ground, rather than round it. */
+  flies?: boolean
 }
 
 function party(x: number, y: number, roll: () => number): Drop {
@@ -161,32 +190,31 @@ function strew(weights: [[Sprite, number], ...[Sprite, number][]]): NonNullable<
 export const FLOORS = {
   // Roughly one balloon to every two or three flagstones, as on the floor in game.
   party_room: { tile: TILE, chance: 0.4, drop: party },
+  // Both grounds are pictures of their own, so only a few visitors walk them.
   jungle: {
     tile: TILE,
-    chance: 0.4,
-    drop: strew([
-      ['banana', 4],
-      ['monkey_nuts', 4],
-      ['red_banana', 1],
-      ['pineapple', 1],
-      ['coconut', 1],
-      ['half_coconut', 1],
-      ['jungle_spider', 1],
-    ]),
+    chance: 0,
+    visitors: {
+      from: 110,
+      to: 720,
+      ground: GROUNDS.jungle_trail,
+      groups: [
+        { who: ['monkey'], least: 1, most: 1, reach: 0.14 },
+        { who: ['tropical_wagtail'], least: 1, most: 1, reach: 0.14, flies: true },
+        { who: ['bush_snake'], least: 1, most: 1, reach: 0.14 },
+        { who: ['jungle_spider'], least: 1, most: 2, reach: 0.14 },
+      ],
+    },
   },
-  // A third of the Party Room's: the desert is mostly sand.
   pollnivneach: {
     tile: TILE,
-    chance: 0.13,
-    drop: strew([
-      ['cactus', 2],
-      ['kharidian_cactus', 2],
-      ['camel', 2],
-      ['waterskin', 3],
-      ['kalphite_worker', 2],
-      ['animal_skull', 1],
-      ['rocks', 1],
-    ]),
+    chance: 0,
+    visitors: {
+      from: 110,
+      to: 720,
+      ground: GROUNDS.town_roofs,
+      groups: [{ who: ['camel'], least: 2, most: 5, reach: 0.16 }],
+    },
   },
   // Sparse, so the tree shadows on the ground stay the picture.
   morytania: {
@@ -230,6 +258,24 @@ export const FLOORS = {
       ],
     },
   },
+  // The stones stay the picture: a little on the wall either side, and one of the Wilderness's
+  // own looming from the corner below the lever.
+  wilderness: {
+    tile: TILE,
+    chance: 0,
+    hung: [
+      [
+        { who: ['hanging_skeleton'], foot: 550, inset: 0.07 },
+        { who: ['web'], foot: 755, inset: 0.07 },
+        { who: ['raven'], foot: 640, inset: 0.18, least: 1920 },
+      ],
+      [
+        { who: ['lever'], foot: 455, inset: 0.07 },
+        { who: ['revenant_imp'], foot: 600, inset: 0.18, least: 1920 },
+      ],
+    ],
+    lurkers: LURKERS,
+  },
 } as const satisfies Record<string, Floor>
 
 export type FloorTheme = keyof typeof FLOORS
@@ -256,20 +302,22 @@ function tileSeed(seed: number, column: number, row: number): number {
 /** How close to a visitor's middle nothing else lies. */
 export const VISITOR_ROOM = 64
 
-/** Tries at a free spot before a visitor stands where it can, on a page too narrow for all. */
-const TRIES = 40
+/** Tries at a free spot before a visitor makes do, on a page too narrow for all. */
+const TRIES = 200
 
 const near = (a: { x: number; y: number }, b: { x: number; y: number }, room: number): boolean =>
   Math.hypot(a.x - b.x, a.y - b.y) < room
+
+const size = (drop: Drop): number => (drop.kind === 'sprite' ? SPRITES[drop.sprite].width : TILE)
 
 /**
  * This visit's visitors, toward the left and right edges of the first screen: the middle is
  * under the page's panels, and further down they might never be met.
  */
-function visit({ from, to, groups }: Visitors, width: number, seed: number): Drop[] {
+function visit({ from, to, ground, groups }: Visitors, width: number, seed: number): Drop[] {
   const roll = mulberry32(tileSeed(seed, -2, -2))
   const here: Drop[] = []
-  for (const { who, least, most, reach } of groups) {
+  for (const { who, least, most, reach, flies } of groups) {
     const count = least + Math.floor(roll() * (most - least + 1))
     for (let n = 0; n < count; n++) {
       const sprite = who[Math.floor(roll() * who.length)] ?? who[0]
@@ -280,19 +328,96 @@ function visit({ from, to, groups }: Visitors, width: number, seed: number): Dro
         const y = Math.round(from + roll() * (to - from))
         return { kind: 'sprite', x, y, sprite, mirrored }
       }
+      const { width: wide, height: tall } = SPRITES[sprite]
+      const blocked = ({ x, y }: Drop): boolean =>
+        ground !== undefined && !flies && stands(ground, x, y, wide, tall)
+      const crowded = (drop: Drop): boolean =>
+        here.some((other) =>
+          near(drop, other, Math.max(VISITOR_ROOM * 1.5, (wide + size(other)) / 2)),
+        )
       let drop = spot()
-      for (let i = 0; i < TRIES && here.some((other) => near(drop, other, VISITOR_ROOM * 1.5)); i++)
-        drop = spot()
-      here.push(drop)
+      for (let i = 0; i < TRIES && (blocked(drop) || crowded(drop)); i++) drop = spot()
+      if (!blocked(drop)) here.push(drop)
     }
   }
   return here
 }
 
+/**
+ * The rugs on `floor`'s ground this visit, by their middles. Each repeat of the ground deals the
+ * colours round afresh, so every colour shows before one comes back.
+ */
+export function layRugs(
+  floor: Floor,
+  width: number,
+  height: number,
+  seed: number,
+): { x: number; y: number; colours: RugColours }[] {
+  const ground = floor.visitors?.ground
+  if (!ground?.rugs) return []
+  const laid = []
+  for (let row = 0; row * ground.height < height; row++) {
+    for (let column = 0; column * ground.width < width; column++) {
+      const roll = mulberry32(tileSeed(seed ^ 0x5ca1ab1e, column, row))
+      let left: RugColours[] = []
+      for (const [x, y] of ground.rugs) {
+        if (left.length === 0) left = [...RUG_COLOURS]
+        const [colours = RUG_COLOURS[0]] = left.splice(Math.floor(roll() * left.length), 1)
+        laid.push({ x: x + column * ground.width, y: y + row * ground.height, colours })
+      }
+    }
+  }
+  return laid
+}
+
+/** Where the wall lights end (`WallLights.svelte`), in px from the page's top. */
+export const LIGHTS_END = 325
+
+/** Narrower than this there is no wall beside the page to hang anything on. */
+const TWO_WALLS = 800
+
+/** Whether the first of the two sides hangs on the right this visit. */
+const swapped = (seed: number): boolean => mulberry32(tileSeed(seed, -3, -3))() < 0.5
+
+/** What hangs on either wall this visit, as far as a page `width` wide has room for it. */
+function hang(sides: NonNullable<Floor['hung']>, width: number, seed: number): Drop[] {
+  if (width < TWO_WALLS) return []
+  const roll = mulberry32(tileSeed(seed, -4, -4))
+  return sides.flatMap((side, index) => {
+    const mirrored = (index === 1) !== swapped(seed)
+    return side.flatMap(({ who, foot, inset, least = 0 }): Drop[] => {
+      const sprite = who[Math.floor(roll() * who.length)] ?? who[0]
+      if (width < least) return []
+      const { width: wide, height: tall } = SPRITES[sprite]
+      const x = Math.max(Math.floor(wide / 2), Math.round(width * inset))
+      const y = foot - Math.ceil(tall / 2)
+      return [{ kind: 'sprite', x: mirrored ? width - x : x, y, sprite, mirrored }]
+    })
+  })
+}
+
+/**
+ * Who looms from a bottom corner of `floor` this visit, and whether from the right. On a phone
+ * that is always the right: the one light hangs in the left corner.
+ */
+export function lurk(
+  floor: Floor,
+  width: number,
+  seed: number,
+): { lurker: Lurker; right: boolean } | null {
+  if (!floor.lurkers) return null
+  const pick = Math.floor(mulberry32(tileSeed(seed, -5, -5))() * floor.lurkers.length)
+  return {
+    lurker: floor.lurkers[pick] ?? floor.lurkers[0],
+    right: width < TWO_WALLS || !swapped(seed),
+  }
+}
+
 /** Everything lying on `floor` across `width` by `height` pixels, for this visit's `seed`. */
 export function scatter(floor: Floor, width: number, height: number, seed: number): Drop[] {
   const visitors = floor.visitors ? visit(floor.visitors, width, seed) : []
-  const drops = visitors.filter((visitor) => visitor.y < height)
+  const hung = floor.hung ? hang(floor.hung, width, seed) : []
+  const drops = [...hung, ...visitors].filter((drop) => drop.y < height)
   if (!floor.drop) return drops
   const columns = Math.ceil(width / floor.tile)
   const rows = Math.ceil(height / floor.tile)

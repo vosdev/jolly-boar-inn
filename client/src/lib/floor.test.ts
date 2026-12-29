@@ -6,11 +6,18 @@ import {
   FLOORS,
   type FloorTheme,
   hasFloor,
+  layRugs,
   scatter,
   shade,
   SPRITES,
   VISITOR_ROOM,
+  LIGHTS_END,
+  RUG,
+  RUG_COLOURS,
+  lurk,
 } from './floor'
+import { GROUNDS, stands } from './grounds'
+import { LURKERS } from './lurkers'
 
 const THEMES = Object.keys(FLOORS) as FloorTheme[]
 
@@ -29,7 +36,10 @@ describe.each(THEMES)('scatter on the %s floor', (theme) => {
   })
 
   it('scatters differently each visit', () => {
-    expect(scatter(floor, 1280, 1280, 1)).not.toEqual(scatter(floor, 1280, 1280, 2))
+    const visits = Array.from({ length: 10 }, (_, seed) =>
+      JSON.stringify(scatter(floor, 1280, 1280, seed)),
+    )
+    expect(new Set(visits).size).toBeGreaterThan(1)
   })
 
   it('leaves what already lies there when the page grows', () => {
@@ -85,37 +95,76 @@ describe('what lies on each floor', () => {
     expect(drops[2]).toMatchObject({ angle: expect.closeTo(-13.9119, 4) })
   })
 
-  it('strews the jungle with fruit, monkey nuts and the odd spider, mostly bananas and nuts', () => {
-    const drops = large('jungle')
-    expect(kinds(drops)).toEqual(
-      new Set([
-        'banana',
-        'red_banana',
-        'monkey_nuts',
-        'pineapple',
-        'coconut',
-        'half_coconut',
-        'jungle_spider',
-      ]),
-    )
-    const staples = drops.filter(
-      (drop) => drop.kind === 'sprite' && ['banana', 'monkey_nuts'].includes(drop.sprite),
-    )
-    expect(staples.length / drops.length).toBeGreaterThan(0.55)
+  it.each<[FloorTheme, Record<string, [number, number]>]>([
+    [
+      'jungle',
+      { monkey: [1, 1], tropical_wagtail: [1, 1], bush_snake: [1, 1], jungle_spider: [1, 2] },
+    ],
+    ['pollnivneach', { camel: [2, 5] }],
+  ])('sends %s its few visitors, by the count, on a laptop and a wide screen', (theme, wanted) => {
+    for (const width of [1512, 2560]) {
+      const met: Record<string, Set<number>> = {}
+      for (let seed = 0; seed < 200; seed++) {
+        const drops = scatter(FLOORS[theme], width, 2000, seed)
+        expect([...kinds(drops)].sort()).toEqual(Object.keys(wanted).sort())
+        for (const sprite of Object.keys(wanted))
+          (met[sprite] ??= new Set()).add(
+            drops.filter((drop) => drop.kind === 'sprite' && drop.sprite === sprite).length,
+          )
+      }
+      for (const [sprite, [least, most]] of Object.entries(wanted)) {
+        expect(Math.min(...(met[sprite] ?? []))).toBe(least)
+        expect(Math.max(...(met[sprite] ?? []))).toBe(most)
+      }
+    }
   })
 
-  it('strews the desert with its own finds', () => {
-    expect(kinds(large('pollnivneach'))).toEqual(
-      new Set([
-        'cactus',
-        'kharidian_cactus',
-        'camel',
-        'waterskin',
-        'kalphite_worker',
-        'animal_skull',
-        'rocks',
-      ]),
-    )
+  it.each([
+    ['jungle', GROUNDS.jungle_trail, 'tropical_wagtail'],
+    ['pollnivneach', GROUNDS.town_roofs, null],
+  ] as const)(
+    'walks nobody in %s through a palm or a house, on any screen',
+    (theme, ground, flier) => {
+      for (const width of [390, 1024, 1512, 2560])
+        for (let seed = 0; seed < 100; seed++)
+          for (const drop of scatter(FLOORS[theme], width, 2000, seed)) {
+            if (drop.kind !== 'sprite' || drop.sprite === flier) continue
+            const { width: wide, height: tall } = SPRITES[drop.sprite]
+            expect(stands(ground, drop.x, drop.y, wide, tall)).toBe(false)
+          }
+    },
+  )
+
+  it('lays a rug of new colours on the roofs each visit, wherever the town repeats', () => {
+    const { rugs, boxes, width } = GROUNDS.town_roofs
+    const looks = new Set<string>()
+    for (let seed = 0; seed < 50; seed++) {
+      const laid = layRugs(FLOORS.pollnivneach, 2560, 1000, seed)
+      expect(laid).toHaveLength(2 * rugs.length)
+      const [first, again] = [laid.slice(0, rugs.length), laid.slice(rugs.length)]
+      expect(first.map(({ x, y }) => [x, y])).toEqual(rugs)
+      expect(again.map(({ x, y }) => [x - width, y])).toEqual(rugs)
+      expect(new Set(first.map(({ colours }) => colours)).size).toBe(RUG_COLOURS.length)
+      looks.add(first.map(({ colours }) => colours.field).join())
+    }
+    expect(looks.size).toBeGreaterThan(40)
+    for (const [x, y] of rugs)
+      expect(
+        boxes.some(
+          ([left, top, wide, tall]) =>
+            x - RUG.width / 2 >= left &&
+            x + RUG.width / 2 <= left + wide &&
+            y - RUG.height / 2 >= top &&
+            y + RUG.height / 2 <= top + tall,
+        ),
+      ).toBe(true)
+  })
+
+  it('keeps the rugs as they lie when the page grows, and out of every other floor', () => {
+    const short = layRugs(FLOORS.pollnivneach, 1512, 900, 7)
+    expect(layRugs(FLOORS.pollnivneach, 1512, 3000, 7).slice(0, short.length)).toEqual(short)
+    for (const theme of THEMES.filter((name) => name !== 'pollnivneach'))
+      expect(layRugs(FLOORS[theme], 1512, 900, 7)).toEqual([])
   })
 
   it('strews Morytania with swamp lizards, araxytes, ghasts and the odd Blamish snail', () => {
@@ -185,14 +234,60 @@ describe('what lies on each floor', () => {
     }
   })
 
-  it('keeps the desert at about a third of the Party Room', () => {
-    const ratio = large('pollnivneach').length / large('party_room').length
-    expect(ratio).toBeGreaterThan(0.25)
-    expect(ratio).toBeLessThan(0.42)
+  it('hangs the skeleton on one side of the Wilderness and the lever on the other', () => {
+    const lefts = new Set<string>()
+    for (let seed = 0; seed < 60; seed++) {
+      const drops = scatter(FLOORS.wilderness, 1512, 2000, seed).filter(
+        (drop) => drop.kind === 'sprite',
+      )
+      expect(drops.map((drop) => drop.sprite).sort()).toEqual(['hanging_skeleton', 'lever', 'web'])
+      const at = (sprite: string) => drops.find((drop) => drop.sprite === sprite)!.x < 756
+      expect(at('hanging_skeleton')).toBe(at('web'))
+      expect(at('hanging_skeleton')).not.toBe(at('lever'))
+      for (const drop of drops) expect(drop.mirrored).toBe(drop.x > 756)
+      lefts.add(at('lever') ? 'lever' : 'skeleton')
+    }
+    expect(lefts.size).toBe(2)
+  })
+
+  it('looms each of the Wilderness monsters in turn, on the side of the lever', () => {
+    const met = new Set<string>()
+    for (let seed = 0; seed < 300; seed++) {
+      const looming = lurk(FLOORS.wilderness, 1512, seed)
+      if (!looming) throw new Error('nobody looms')
+      const lever = scatter(FLOORS.wilderness, 1512, 2000, seed).find(
+        (drop) => drop.kind === 'sprite' && drop.sprite === 'lever',
+      )
+      expect(looming.right).toBe(lever!.x > 756)
+      expect(lurk(FLOORS.wilderness, 390, seed)?.right).toBe(true)
+      met.add(looming.lurker.name)
+    }
+    expect([...met].sort()).toEqual(LURKERS.map((lurker) => lurker.name).sort())
+    for (const theme of THEMES.filter((name) => name !== 'wilderness'))
+      expect(lurk(FLOORS[theme], 1512, 1)).toBeNull()
+  })
+
+  it('hangs nothing in the Wilderness behind a light, and nothing at all on a phone', () => {
+    expect(scatter(FLOORS.wilderness, 390, 2000, 1)).toEqual([])
+    for (const width of [800, 1024, 1512, 2560])
+      for (let seed = 0; seed < 100; seed++)
+        for (const drop of scatter(FLOORS.wilderness, width, 2000, seed)) {
+          if (drop.kind !== 'sprite') continue
+          const { height } = SPRITES[drop.sprite]
+          expect(drop.y - Math.floor(height / 2)).toBeGreaterThanOrEqual(LIGHTS_END)
+        }
+  })
+
+  it('keeps the raven and the revenant for a wall with room for them', () => {
+    const hung = (width: number) => kinds(scatter(FLOORS.wilderness, width, 2000, 3))
+    for (const extra of ['raven', 'revenant_imp']) {
+      expect(hung(1512)).not.toContain(extra)
+      expect(hung(2560)).toContain(extra)
+    }
   })
 
   it('lays sprites on whole pixels, mirrored at random but never turned', () => {
-    const sprites = large('jungle').flatMap((drop) => (drop.kind === 'sprite' ? [drop] : []))
+    const sprites = large('morytania').flatMap((drop) => (drop.kind === 'sprite' ? [drop] : []))
     for (const drop of sprites) {
       expect(Number.isInteger(drop.x) && Number.isInteger(drop.y)).toBe(true)
       expect(drop).not.toHaveProperty('angle')

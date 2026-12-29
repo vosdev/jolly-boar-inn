@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * A light on the wall either side of the page, behind everything, in the themes that
-   * hang one: the inn's candle lanterns, the Wilderness's torches, TzHaar's sulphur vents,
+   * hang one: the inn's candle lanterns, the Wilderness's skull torches, TzHaar's sulphur vents,
    * and the inn's. Prifddinas hangs no light but an elven clan's symbol, the same clan either
    * side and chosen once per page load; Zanaris has no lights, only a fairy ring on the floor
    * in their place.
