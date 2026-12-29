@@ -14,7 +14,7 @@ import { savePastGame } from './lib/history'
 import { LICENSE_URL, REPO_URL, VERSION_LABEL } from './lib/links'
 import { profile } from './lib/profile'
 import type { OpenQuestion, RoomView } from './lib/protocol'
-import { applyServerMessage } from './lib/stores'
+import { applyServerMessage, resetRoom, room } from './lib/stores'
 import { setSession } from './lib/session'
 import type { RoomSocketHandlers } from './lib/ws'
 import { stubAnimations } from './test-animate'
@@ -763,5 +763,62 @@ describe('App, between screens', () => {
     } finally {
       window.matchMedia = real
     }
+  })
+})
+
+describe("Jolly's room behind a refreshed page", () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    document.documentElement.dataset.theme = 'jolly'
+    setSession('ABYSSAL', 'token')
+  })
+
+  afterEach(() => {
+    sessionStorage.clear()
+    delete document.documentElement.dataset.theme
+  })
+
+  /** The page goes, and what it knew of the room with it. */
+  const leave = (): void => {
+    cleanup()
+    resetRoom()
+  }
+
+  const behind = (): string | undefined =>
+    document.querySelector<HTMLElement>('[data-inn]')?.dataset.inn
+
+  const status = (playing: boolean): void => {
+    room.set(playing ? LIVE : { ...LIVE, status: 'lobby', phase: 'idle' })
+  }
+
+  it('is the taproom at once in the middle of a game, before the server has answered', async () => {
+    at('/r/ABYSSAL')
+    await tick()
+    status(true)
+    await tick()
+    leave()
+    at('/r/ABYSSAL')
+    await tick()
+    expect(behind()).toBe('taproom')
+  })
+
+  it('is the bar on another page, or once the game is over', async () => {
+    at('/r/ABYSSAL')
+    await tick()
+    status(true)
+    await tick()
+    leave()
+    at('/')
+    await tick()
+    expect(behind()).toBe('bar')
+    leave()
+    at('/r/ABYSSAL')
+    await tick()
+    status(false)
+    await tick()
+    leave()
+    at('/r/ABYSSAL')
+    await tick()
+    expect(behind()).toBe('bar')
   })
 })
