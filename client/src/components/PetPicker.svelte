@@ -18,6 +18,7 @@
    * draw beside the name.
    */
   import { tick } from 'svelte'
+  import { fromAction } from 'svelte/attachments'
 
   import { dismissable } from '../lib/dismissable'
   import { PICKABLE, petName, randomPet } from '../lib/pets'
@@ -114,7 +115,7 @@
 {/snippet}
 
 {#snippet petGrid()}
-  <div class="pets" class:tall={inline} role="radiogroup" aria-label="Pets" bind:this={grid}>
+  <div class={['pets', { tall: inline }]} role="radiogroup" aria-label="Pets" bind:this={grid}>
     {#each matches as pet (pet.id)}
       <label class="cell" title={pet.name}>
         <input
@@ -134,9 +135,13 @@
 {/snippet}
 
 <div
-  class="picker"
-  class:inline
-  use:dismissable={{ open, close: dismissed, outside: false, nested: true }}
+  class={['picker', { inline }]}
+  {@attach fromAction(dismissable, () => ({
+    open,
+    close: dismissed,
+    outside: false,
+    nested: true,
+  }))}
 >
   {#if inline}
     <label for="{id}-search">Pet: <strong class="pet-name">{petName(value)}</strong></label>

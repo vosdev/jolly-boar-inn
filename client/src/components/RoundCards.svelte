@@ -11,6 +11,7 @@
    * positioned box, the lobby's board.
    */
   import { tick } from 'svelte'
+  import { fromAction } from 'svelte/attachments'
 
   import { dismissable, type Dismissed } from '../lib/dismissable'
   import { hostOf, modeLabel } from '../lib/modes'
@@ -87,7 +88,11 @@
     class="all"
     role="dialog"
     aria-label="All rounds"
-    use:dismissable={{ open: showAll, close: dismissed, inside: [foldButton] }}
+    {@attach fromAction(dismissable, () => ({
+      open: showAll,
+      close: dismissed,
+      inside: [foldButton],
+    }))}
   >
     <ul class="rounds">
       {#each cards as card (card.key)}

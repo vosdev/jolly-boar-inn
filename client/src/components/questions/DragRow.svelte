@@ -41,11 +41,8 @@
 </script>
 
 <div
-  class="row"
+  class={['row', { movable, lifted: dragging.lifted?.shown === shown, dragged: drag !== null }]}
   role="presentation"
-  class:movable
-  class:lifted={dragging.lifted?.shown === shown}
-  class:dragged={drag !== null}
   style:translate={drag === null ? undefined : `${free ? drag.dx : 0}px ${drag.dy}px`}
   onpointerdown={(event) => dragging.grab(event, shown)}
   onpointermove={(event) => dragging.follow(event)}

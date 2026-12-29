@@ -646,7 +646,7 @@
       />
     {:else}
       <!-- playing. A question's screen is the stage and nothing to read past it. -->
-      <div class:column={$room.phase !== 'standings'}>
+      <div class={{ column: $room.phase !== 'standings' }}>
         {#if $room.phase === 'standings'}
           <h1 class="sr">
             {#if segment !== null}

@@ -81,11 +81,7 @@
 </script>
 
 <div
-  class="timerbar"
-  class:urgent
-  class:next={next !== undefined || quiet}
-  class:framed={team !== null}
-  class:flush
+  class={['timerbar', { urgent, next: next !== undefined || quiet, framed: team !== null, flush }]}
   aria-label={waits ? undefined : `${seconds} seconds ${label}`}
 >
   <div class="track" aria-hidden="true">
@@ -94,10 +90,14 @@
   <!-- A question's screen is the stage's 30rem column, so its tabs hang at the stage's
        edges. The question's number is the heading's to say to a screen reader. -->
   <div
-    class="column"
-    class:stage={stage || progress !== undefined}
-    class:tv={$tvFit !== null}
-    class:room={$tvFit === null && edges !== null}
+    class={[
+      'column',
+      {
+        stage: stage || progress !== undefined,
+        tv: $tvFit !== null,
+        room: $tvFit === null && edges !== null,
+      },
+    ]}
     style:--tv-width={$tvFit === null ? null : `${$tvFit.width}px`}
     style:--stage-left={edges === null ? null : `${edges.left}px`}
     style:--stage-width={edges === null ? null : `${edges.width}px`}

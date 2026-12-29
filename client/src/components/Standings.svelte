@@ -22,6 +22,7 @@
    * where the finders are, before the boxes open, and stays until they have.
    */
   import { untrack, type Snippet } from 'svelte'
+  import { fromAction } from 'svelte/attachments'
   import { get } from 'svelte/store'
 
   import {
@@ -161,7 +162,7 @@
     {#if tv}
       <HiscoresHead title="Hiscores"><TypeIn {line} from={open} /></HiscoresHead>
     {/if}
-    <div use:crawl={tv && atFoot ? 'foot' : tv}>
+    <div {@attach fromAction(crawl, () => (tv && atFoot ? 'foot' : tv))}>
       {#if teamRows !== null}
         <TeamHiscores
           teams={teamRows}
@@ -202,7 +203,7 @@
     <NextUp segment={next} {endsAt} {stacked} afterEmotes={emotes !== undefined} />
     {@render emotes?.(stacked)}
     {#if found && yourFind !== null}
-      <div class:found-sheet={stacked}>
+      <div class={{ 'found-sheet': stacked }}>
         <ItemSlot
           held={yourFind}
           last={goneAfter(modeLabel(next.mode))}

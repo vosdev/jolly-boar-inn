@@ -117,13 +117,9 @@
 {/snippet}
 
 {#if autohide}<div class="peek" aria-hidden="true"></div>{/if}
-<header class="bar" class:framed={team !== null} class:autohide>
+<header class={['bar', { framed: team !== null, autohide }]}>
   <div
-    class="inner"
-    class:wide
-    class:full
-    class:placed={where !== null || past !== null}
-    class:past={past !== null}
+    class={['inner', { wide, full, placed: where !== null || past !== null, past: past !== null }]}
   >
     <a class="skip" href="#content">Skip to the game</a>
 

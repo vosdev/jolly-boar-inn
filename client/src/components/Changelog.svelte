@@ -22,7 +22,7 @@
 </script>
 
 {#snippet head(entry: ChangelogEntry)}
-  {@const iso = parseChangelogDate(entry.date)}
+  {const iso = $derived(parseChangelogDate(entry.date))}
   <span class="version">{versionLabel(entry.version)}</span>
   {#if iso !== null}
     <time datetime={iso}>{entry.date}</time>

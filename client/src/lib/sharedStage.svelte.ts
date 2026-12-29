@@ -402,13 +402,14 @@ function unscaled(root: HTMLElement, rect: DOMRect): DOMRect {
 
 /** Holds the scroll, or the bubble, at `rect` while what is on it changes. */
 function lock(box: HTMLElement, rect: DOMRect): void {
-  box.classList.add('morphing')
+  // Not a class: Svelte rewrites the whole class attribute when one of its own changes.
+  box.setAttribute('data-morphing', '')
   box.style.width = `${rect.width}px`
   box.style.height = `${rect.height}px`
 }
 
 function unlock(box: HTMLElement): void {
-  box.classList.remove('morphing')
+  box.removeAttribute('data-morphing')
   box.style.width = ''
   box.style.height = ''
 }

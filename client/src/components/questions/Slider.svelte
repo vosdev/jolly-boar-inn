@@ -67,8 +67,7 @@
 </script>
 
 <div
-  class="track"
-  class:disabled
+  class={['track', { disabled }]}
   bind:this={track}
   role="slider"
   tabindex={disabled ? -1 : 0}

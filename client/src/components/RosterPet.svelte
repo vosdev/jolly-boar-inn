@@ -23,10 +23,7 @@
 </script>
 
 <span
-  class="roster-pet"
-  class:lit={ready}
-  class:away={!player.connected}
-  class:editing={player.editing === true}
+  class={['roster-pet', { lit: ready, away: !player.connected, editing: player.editing === true }]}
 >
   <span class="face">
     <Emoting playerId={player.id}><Pet pet={petOf(player)} size={48} label="" /></Emoting>

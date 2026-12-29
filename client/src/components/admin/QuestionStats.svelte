@@ -146,14 +146,14 @@
       </thead>
       <tbody>
         {#each rows as row (row.question.id)}
-          {@const question = row.question}
-          {@const fits = band(question)}
-          {@const share = scored(row)}
-          {@const late = ranOut(row)}
-          {@const tier = suggestion(row)}
-          {@const change = changes.get(question.id)}
-          {@const queued = queuedTier(question)}
-          <tr class:dim={!enough(row)}>
+          {const question = $derived(row.question)}
+          {const fits = $derived(band(question))}
+          {const share = $derived(scored(row))}
+          {const late = $derived(ranOut(row))}
+          {const tier = $derived(suggestion(row))}
+          {const change = $derived(changes.get(question.id))}
+          {const queued = $derived(queuedTier(question))}
+          <tr class={{ dim: !enough(row) }}>
             <td class="question">
               <div class="prompt">{questionLine(question)}</div>
               <div class="answer">{packAnswer(question)} · {typeLabel(question.type)}</div>
@@ -194,7 +194,7 @@
               {#if late === null}
                 <span class="muted">—</span>
               {:else}
-                <span class:warn={late >= RAN_OUT_FLAG}>{late}%</span>
+                <span class={{ warn: late >= RAN_OUT_FLAG }}>{late}%</span>
               {/if}
             </td>
             <td>

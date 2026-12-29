@@ -123,7 +123,7 @@
       {/each}
       {#if kind === 'stacked'}
         {#each stacks as stack, i (days[i])}
-          <g class:partial={partial && i === days.length - 1}>
+          <g class={{ partial: partial && i === days.length - 1 }}>
             <title>
               {shortDate(days[i] ?? '')}: {series
                 .map((s) => `${s.values[i] ?? 0} ${s.label}`)

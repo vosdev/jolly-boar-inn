@@ -23,7 +23,7 @@
   const held = $derived($shownItems.get(player.id) ?? player.item ?? null)
 </script>
 
-<span class="table-pet" class:you class:away={!player.connected}>
+<span class={['table-pet', { you, away: !player.connected }]}>
   <span class="face">
     <Emoting playerId={player.id}><Pet pet={petOf(player)} size={48} label="" /></Emoting>
     {#if player.role === 'tv'}
@@ -35,7 +35,7 @@
     {#if held !== null}<WornItem {held} />{/if}
   </span>
   <span class="pet-name" title={player.display_name}>{player.display_name}</span>
-  {#if status !== ''}<span class="status" class:editing={player.editing === true}>
+  {#if status !== ''}<span class={['status', { editing: player.editing === true }]}>
       {status}
     </span>{/if}
 </span>

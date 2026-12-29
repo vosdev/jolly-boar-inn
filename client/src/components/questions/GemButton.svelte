@@ -182,7 +182,7 @@
         class="pickers"
         aria-hidden="true"
       >
-        {#each pickers.shown as picker (picker.id)}<span class="picker" class:me={picker.you}>
+        {#each pickers.shown as picker (picker.id)}<span class={['picker', { me: picker.you }]}>
             <Pet pet={picker.pet} size={24} label="" />{picker.name}
           </span>{/each}{#if pickers.more > 0}<span class="picker more">
             and {pickers.more} more
@@ -190,9 +190,9 @@
       </span>{/if}
   </span>
   {#if checked !== null}
-    <span class="tick" class:checked aria-hidden="true">{checked ? '✓' : ''}</span>
+    <span class={['tick', { checked }]} aria-hidden="true">{checked ? '✓' : ''}</span>
   {:else if place !== undefined}
-    <span class="tick" class:checked={place !== null} aria-hidden="true">{place ?? ''}</span>
+    <span class={['tick', { checked: place !== null }]} aria-hidden="true">{place ?? ''}</span>
   {/if}
   {#if yours && pickers === null}
     <span class="you" aria-hidden="true">you</span>
@@ -214,10 +214,14 @@
 {#if tag === 'button'}
   <button
     type="button"
-    class="gem {gem ?? 'plain'} {status} {size}"
-    class:ticks={checked !== null || place !== undefined || end !== undefined}
-    class:ended={end !== undefined}
-    class:counted={votes !== null}
+    class={[
+      `gem ${gem ?? 'plain'} ${status} ${size}`,
+      {
+        ticks: checked !== null || place !== undefined || end !== undefined,
+        ended: end !== undefined,
+        counted: votes !== null,
+      },
+    ]}
     aria-pressed={checked ?? (place === undefined ? yours : place !== null)}
     {disabled}
     {onclick}
@@ -226,10 +230,14 @@
   </button>
 {:else}
   <div
-    class="gem {gem ?? 'plain'} {status} {size}"
-    class:ticks={checked !== null || place !== undefined || end !== undefined}
-    class:ended={end !== undefined}
-    class:counted={votes !== null}
+    class={[
+      `gem ${gem ?? 'plain'} ${status} ${size}`,
+      {
+        ticks: checked !== null || place !== undefined || end !== undefined,
+        ended: end !== undefined,
+        counted: votes !== null,
+      },
+    ]}
   >
     {@render inside()}
   </div>

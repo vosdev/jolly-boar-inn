@@ -59,10 +59,7 @@
 
 <dialog
   bind:this={dialog}
-  class="sheet"
-  class:full
-  class:wide
-  class:footed={footer !== undefined}
+  class={['sheet', { full, wide, footed: footer !== undefined }]}
   aria-labelledby={labelledby}
   aria-label={label}
   oncancel={escape}

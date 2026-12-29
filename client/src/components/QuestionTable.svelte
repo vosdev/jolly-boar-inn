@@ -181,9 +181,7 @@
   {#if held !== null}
     <button
       type="button"
-      class="item-square"
-      class:ready={useLabel !== null}
-      class:spent={used === held.id}
+      class={['item-square', { ready: useLabel !== null, spent: used === held.id }]}
       aria-haspopup="dialog"
       aria-expanded={itemOpen}
       aria-label="{itemName(held.id, held.charges)}: {useLabel === null
@@ -209,16 +207,14 @@
   {@render emotes?.(true)}
   <button
     type="button"
-    class="strip"
-    class:beside={held !== null}
-    class:after={emotes !== undefined}
+    class={['strip', { beside: held !== null, after: emotes !== undefined }]}
     aria-haspopup="dialog"
     aria-expanded={open}
     onclick={() => (openedOn = questionId)}
   >
     <span class="faces" aria-hidden="true">
       {#each revealing ? rightFaces : faces as { player, dim } (player.id)}
-        <span class="face" class:dim>
+        <span class={['face', { dim }]}>
           <Emoting playerId={player.id}><Pet pet={petOf(player)} size={30} label="" /></Emoting>
         </span>
       {/each}

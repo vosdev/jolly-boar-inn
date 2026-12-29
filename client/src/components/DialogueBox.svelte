@@ -25,7 +25,7 @@
   const art = $derived(npcArt(npc))
 </script>
 
-<div class="box surface" class:right={side === 'right'}>
+<div class={['box surface', { right: side === 'right' }]}>
   <img class="face {art.cut}" src={art.url} alt="" draggable="false" />
   <div class="speech">
     <p class="name">{name}</p>

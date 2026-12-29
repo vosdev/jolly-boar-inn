@@ -10,7 +10,7 @@
 </script>
 
 {#snippet pole(side: 'top' | 'bottom' | 'left' | 'right')}
-  {@const upright = side === 'left' || side === 'right'}
+  {const upright = $derived(side === 'left' || side === 'right')}
   <svg
     class="pole {side}"
     viewBox={upright ? '0 0 10 100' : '0 0 100 10'}

@@ -55,7 +55,7 @@
 {#snippet pets(list: PlayerView[], label: string, state: string)}
   <ul class="pets" aria-label={label}>
     {#each list as player (player.id)}
-      {@const status = statusOf(player)}
+      {const status = $derived(statusOf(player))}
       <li>
         {#if manage !== null && manage.can(player)}
           <button
@@ -79,7 +79,7 @@
 {/snippet}
 
 {#snippet half(label: string, list: PlayerView[], rows: TeamRow[], later: boolean)}
-  <section class="group" class:later>
+  <section class={['group', { later }]}>
     <h3>
       <span>{label}</span>
       <span class="count">{list.length}</span>

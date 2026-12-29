@@ -136,7 +136,7 @@
     <ul class="list">
       {#each changes as change (change.item_id)}
         <li class="row-item">
-          <span class="chip" class:bad={change.action === 'remove'}>
+          <span class={['chip', { bad: change.action === 'remove' }]}>
             {change.action === 'rename' ? 'Rename' : 'Remove'}
           </span>
           <span class="text">
@@ -162,7 +162,12 @@
             Mark {exported} as applied
           </button>
         {/if}
-        <button type="button" class:primary={exported === 0} disabled={busy} onclick={download}>
+        <button
+          type="button"
+          class={{ primary: exported === 0 }}
+          disabled={busy}
+          onclick={download}
+        >
           Download {changes.length} change{changes.length === 1 ? '' : 's'}
         </button>
       </div>
@@ -185,7 +190,7 @@
     <p class="note">{found.length} of {items.length}</p>
     <ul class="list">
       {#each found as item (item.id)}
-        {@const change = byId.get(item.id)}
+        {const change = $derived(byId.get(item.id))}
         <li>
           <button
             type="button"
@@ -196,7 +201,7 @@
             <span class="text">{item.name}</span>
             <span class="note">{item.id}</span>
             {#if change !== undefined}
-              <span class="chip" class:bad={change.action === 'remove'}>
+              <span class={['chip', { bad: change.action === 'remove' }]}>
                 {change.action === 'rename' ? `Renamed to ${change.name}` : 'To remove'}
               </span>
             {/if}

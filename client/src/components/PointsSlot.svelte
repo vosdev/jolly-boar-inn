@@ -90,7 +90,7 @@
   const spoken = $derived(verdictSentence(result, canAnswer, total, item))
 </script>
 
-<div class="slot {outcome}" class:surface={!chip} class:plaque={!chip} class:chip class:narrow>
+<div class={[`slot ${outcome}`, { surface: !chip, plaque: !chip, chip, narrow }]}>
   <span class="sr">{spoken}</span>
   <p class="earned" aria-hidden="true">
     {#if outcome === 'none' && narrow}

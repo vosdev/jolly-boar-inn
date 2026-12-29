@@ -239,9 +239,9 @@
   <p class="end">{q.ends[0]}</p>
   <ol class="entries">
     {#each shownAnswer as shown, index (shown)}
-      {@const entry = q.entries[shown]}
-      {@const right = placedRight(shown)}
-      {@const had = ours.get(shown)}
+      {const entry = $derived(q.entries[shown])}
+      {const right = $derived(placedRight(shown))}
+      {const had = $derived(ours.get(shown))}
       <li>
         <GemButton
           gem={gemAt(shown)}
@@ -274,7 +274,7 @@
         <div bind:this={area}>
           <ol class="entries">
             {#each board as shown, index (shown ?? `empty ${index}`)}
-              <li data-place={index} class:over={dragging.over === index}>
+              <li data-place={index} class={{ over: dragging.over === index }}>
                 {#if shown === null}
                   <div class="empty">
                     <span class="sr">Place </span>{index + 1}<span class="sr">, empty</span>
@@ -289,7 +289,7 @@
             <p class="end">{q.ends[1]}</p>
           {:else}
             <p class="rest">the rest</p>
-            <ul class="entries tray" data-tray class:over={dragging.over === 'tray'}>
+            <ul class={['entries tray', { over: dragging.over === 'tray' }]} data-tray>
               {#each tray as shown (shown)}
                 <li>{@render row(shown, undefined)}</li>
               {/each}

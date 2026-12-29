@@ -12,17 +12,11 @@
   {#each steps as step, index (step.title)}
     {#if index > 0}
       <li
-        class="connector"
-        class:done={steps[index - 1]?.done && (step.done || step.optional)}
+        class={['connector', { done: steps[index - 1]?.done && (step.done || step.optional) }]}
         aria-hidden="true"
       ></li>
     {/if}
-    <li
-      class="node"
-      class:done={step.done}
-      class:missing={step.missing}
-      class:optional={step.optional}
-    >
+    <li class={['node', { done: step.done, missing: step.missing, optional: step.optional }]}>
       <span class="dot" aria-hidden="true">
         {step.done ? '✓' : step.missing ? '!' : index + 1}
       </span>

@@ -124,11 +124,10 @@
   {:else}
     <ol class="list">
       {#each rounds as round, index (round.mode)}
-        {@const label = modeLabel(round.mode)}
-        {@const art = npcArt(hostOf(round.mode).host.id)}
+        {const label = $derived(modeLabel(round.mode))}
+        {const art = $derived(npcArt(hostOf(round.mode).host.id))}
         <li
-          class="round"
-          class:lifted={drag?.mode === round.mode}
+          class={['round', { lifted: drag?.mode === round.mode }]}
           bind:this={rows[round.mode]}
           style:transform={drag?.mode === round.mode ? `translateY(${drag.dy}px)` : undefined}
         >

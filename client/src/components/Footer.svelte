@@ -91,7 +91,7 @@
 </script>
 
 <footer class="footer">
-  <div class="inner" class:wide>
+  <div class={['inner', { wide }]}>
     <nav aria-label="Footer">
       <div>
         <h2>Play</h2>

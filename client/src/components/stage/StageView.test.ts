@@ -41,7 +41,10 @@ describe('the sheet inside the stage', () => {
       ...[...markup.matchAll(/class="([^"]+)"/g)].flatMap((m) =>
         m[1]!.split(/\s+/).filter((name) => /^[\w-]+$/.test(name)),
       ),
-      ...[...markup.matchAll(/class:([\w-]+)/g)].map((m) => m[1]!),
+      ...[...markup.matchAll(/class=\{(.+?)\}(?=[\s>])/gs)].flatMap(([, value]) => [
+        ...[...value!.matchAll(/'([^']+)'/g)].flatMap((m) => m[1]!.split(/\s+/)),
+        ...[...value!.matchAll(/[{,]\s*([\w-]+)(?=\s*[:,}])/g)].map((m) => m[1]!),
+      ]),
     ])
     inside.delete('scroll')
     const reached = [...source.matchAll(/:global\(([^)]*)\)/g)].flatMap((m) =>
