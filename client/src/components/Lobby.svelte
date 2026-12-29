@@ -115,6 +115,8 @@
   const code = $derived($room?.code ?? '')
   /** Only the browser that made the room holds the question bank it was made with. */
   const creator = $derived(createdRooms().includes(code))
+  /** The words the code runs together, by their capitals: the TV may break between them. */
+  const codeWords = $derived(code.match(/[A-Z]+[^A-Z]*|[^A-Z]+/g) ?? [code])
   const link = $derived(inviteLink(location.origin, code, $room?.key))
   /** Only a host is sent the key, so only a host's lobby knows the room is invite-only. */
   const inviteOnly = $derived($room?.key !== undefined)
@@ -285,10 +287,12 @@
   <section class="lobby">
     <Stage host="wise_old_man" hero={heroArt} tv wide>
       {#snippet paper()}
-        <div class="tv-lobby">
+        <div class="tv-lobby" data-seat-columns>
           <div class="tv-join">
             <h1>Join on your phone</h1>
-            <p class="tv-code">{code}</p>
+            <p class="tv-code" style:--chars={Math.max(...codeWords.map((word) => word.length))}>
+              {#each codeWords as word, i (i)}<wbr />{word}{/each}
+            </p>
             <p class="tv-link">{link.replace(/^https?:\/\//, '')}</p>
             {#if settings !== null}<p class="count">{length}</p>{/if}
             <p class="foot">
@@ -503,7 +507,9 @@
   }
 
   .tv-join {
-    flex: 0 0 19rem;
+    /* Any wider and the pets beside it no longer sit three abreast. */
+    flex: 0 0 20rem;
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
   }
@@ -522,7 +528,8 @@
   .tv-code {
     margin: 0.25rem 0 0;
     font-family: var(--font-display);
-    font-size: 4.5rem;
+    /* Its longest word fills the column at most: a letter is under 0.75em wide. */
+    font-size: min(4.5rem, 100cqi / (0.75 * var(--chars, 12)));
     line-height: 1;
     letter-spacing: 0.06em;
   }

@@ -721,8 +721,9 @@ from a sofa across the room on a 1080p screen, in every theme.
   It fades off 200 ms before the next screen, or an event's return.
 - **Wide screens.** The lobby, splash and standings have no panel: the sheet takes the stage's
   width, and narrows (400 ms) for the panel when the question opens. Nothing on them is offered.
-- **Lobby:** "Join on your phone", the code large and the link, the night's count and "Waiting for
-  2 more to be ready." (then the host's wait); "At the table" and the pets on the right, by team.
+- **Lobby:** "Join on your phone", the code large, broken only between its words, the link, the
+  night's count and "Waiting for 2 more to be ready." (then the host's wait), the one line that
+  makes room for the host; "At the table" and the pets on the right, by team.
 - **Splash:** the round's count, the pets and "Waiting for…" or the countdown at the sheet's foot.
 - **Standings:** no row is yours. Past 12 rows the table scrolls slowly to its foot, holds, and
   starts again; with Mystery Boxes it goes to the foot first and holds while they open, with no
