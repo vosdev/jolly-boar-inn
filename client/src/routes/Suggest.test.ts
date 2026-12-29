@@ -288,19 +288,18 @@ describe('Suggest', () => {
     expect(api.sendSuggestion).not.toHaveBeenCalled()
   })
 
-  it('shows each question card’s pack questions beside the editor, searchable', async () => {
+  it.each(
+    CHOICES.filter(
+      ({ kind, id }) =>
+        kind === 'question' && !['no_round', 'random_event', 'prop_hunt'].includes(id),
+    ),
+  )('shows the pack questions of $label beside the editor, searchable', async (card) => {
     played()
     renderSuggest(null, navigate)
-    const cards = CHOICES.filter((choice) => choice.kind === 'question' && choice.id !== 'no_round')
-    for (const card of cards.filter((c) => !['random_event', 'prop_hunt'].includes(c.id))) {
-      await fireEvent.click(await screen.findByRole('button', { name: new RegExp(card.label) }))
-      await waitFor(() => expect(existingRows()).toEqual([`A ${card.id} question`]))
-      expect(screen.getByLabelText('Search the questions already in the game')).toBeTruthy()
-      await fireEvent.click(screen.getByRole('button', { name: /All suggestion types/ }))
-    }
-    expect(vi.mocked(api.getReportChoices).mock.calls.map(([mode]) => mode)).toEqual(
-      cards.map((c) => c.id).filter((id) => !['random_event', 'prop_hunt'].includes(id)),
-    )
+    await fireEvent.click(await screen.findByRole('button', { name: new RegExp(card.label) }))
+    await waitFor(() => expect(existingRows()).toEqual([`A ${card.id} question`]))
+    expect(screen.getByLabelText('Search the questions already in the game')).toBeTruthy()
+    expect(vi.mocked(api.getReportChoices).mock.calls.map(([mode]) => mode)).toEqual([card.id])
   })
 
   it('narrows the pack questions to the ones like the quote being typed', async () => {
