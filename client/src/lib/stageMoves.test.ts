@@ -106,6 +106,24 @@ describe('handoffFor', () => {
     })
   })
 
+  it('takes the last question’s host off before an event that no host stands under', () => {
+    const last = castOf({ host: 'nieve', speaks: true, scene: 'q5' })
+    const event = castOf({
+      host: 'boar',
+      guest: 'fairy_queen',
+      speaks: true,
+      entering: true,
+      hostElsewhere: true,
+    })
+    expect(handoffFor(last, event, true)).toEqual({
+      kind: 'enter',
+      out: HOST_OUT_MS,
+      move: ENTER_MOVE_MS,
+      in: 0,
+      arrival: HOST_OUT_MS + ENTER_MOVE_MS,
+    })
+  })
+
   it('swaps the box for an event’s return to a map round', () => {
     const back = castOf({ host: 'hans', speaks: true, scene: 'q2' })
     const onMap = castOf({ host: 'hans', speaks: true, map: true, scene: 'q3' })

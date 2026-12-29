@@ -60,6 +60,40 @@ describe('a hand-over', () => {
   })
 })
 
+describe('an event that no host stands under', () => {
+  it('walks the last host off before the NPC comes on', async () => {
+    vi.useFakeTimers()
+    HTMLElement.prototype.animate = vi.fn(
+      () => ({ cancel: () => {} }) as unknown as Animation,
+    ) as unknown as typeof HTMLElement.prototype.animate
+    const root = stageRoot()
+    try {
+      const stage = new SharedStage()
+      stage.attach(root)
+      stage.enter(stage.begin({ host: 'nieve', bubble: 'on', scene: 'q5' }), parts())
+      const event = stage.begin({
+        host: 'boar',
+        guest: 'fairy_queen',
+        bubble: 'on',
+        entering: true,
+        hostElsewhere: true,
+        scene: 'q6',
+      })
+      stage.enter(event, parts())
+      expect(stage.presence).toBe('leaving')
+      expect(stage.shown?.look.host).toBe('nieve')
+
+      await vi.runAllTimersAsync()
+      expect(stage.presence).toBe('here')
+      expect(stage.shown).toBe(event)
+    } finally {
+      root.remove()
+      vi.useRealTimers()
+      delete (HTMLElement.prototype as Partial<HTMLElement>).animate
+    }
+  })
+})
+
 describe('a sheet drawn anew under the words', () => {
   let root: HTMLElement
 

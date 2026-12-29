@@ -29,6 +29,8 @@ export interface Cast {
   scene: string | null
   /** A random event playing its own entrance (section 12). */
   entering: boolean
+  /** No host's box under the event's NPC: whoever stood before it leaves first. */
+  hostElsewhere: boolean
   /** How long the new screen can wait before its words must be up, in ms. */
   within: number
 }
@@ -85,8 +87,8 @@ const OFF_MAP: Handoff = {
   in: OFF_MAP_IN_MS,
   arrival: OFF_MAP_OUT_MS + OFF_MAP_MOVE_MS + OFF_MAP_IN_MS,
 }
-/** An entrance from a map: the host's box leaves its place at the map's foot first. */
-const ENTER_FROM_MAP: Handoff = {
+/** An entrance where the box standing before the event's leaves first (`leavesFirst`). */
+const ENTER_AFTER_HOST: Handoff = {
   ...ENTER,
   out: HOST_OUT_MS,
   arrival: HOST_OUT_MS + ENTER_MOVE_MS,
@@ -102,6 +104,7 @@ export function castOf(parts: Partial<Cast> & { host: string }): Cast {
     map: false,
     scene: null,
     entering: false,
+    hostElsewhere: false,
     within: Infinity,
     ...parts,
   }
@@ -119,6 +122,14 @@ export function boxMoves(from: Cast, to: Cast): boolean {
 }
 
 /**
+ * Whether the box on `from` walks off before an event's NPC comes on: it stands elsewhere,
+ * on a map, or the event has no host's box under its own to fade out in its place.
+ */
+export function leavesFirst(from: Cast, to: Cast): boolean {
+  return boxMoves(from, to) || (from.speaks && to.speaks && to.hostElsewhere)
+}
+
+/**
  * How `to` takes the stage over from `from`, which is null when nothing was on it.
  *
  * A random event playing its entrance clears the sheet before the scroll slides. A first
@@ -133,8 +144,8 @@ export function handoffFor(from: Cast | null, to: Cast, motion = !reducedMotion(
   if (to.scene !== null && to.scene === from.scene) return CUT
   if (!to.entering && to.guest !== null) return CUT
   const handoff = to.entering
-    ? boxMoves(from, to)
-      ? ENTER_FROM_MAP
+    ? leavesFirst(from, to)
+      ? ENTER_AFTER_HOST
       : ENTER
     : standing(from) === standing(to)
       ? SAME

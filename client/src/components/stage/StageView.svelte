@@ -122,7 +122,7 @@
     wide?: boolean
     /** Under the line is the whole stage, with the sheet and the speaker on top of it. */
     map?: 'open' | 'reveal' | null
-    /** No host's panel under the guest's: the host stands on a map before and after. */
+    /** No host's panel under the guest's: the host is on a map, or the event is its own round. */
     hostElsewhere?: boolean
     root?: HTMLElement | null
     /** The element the sheet's words are written in: another one once the sheet changes. */
