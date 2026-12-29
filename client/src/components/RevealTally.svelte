@@ -466,7 +466,7 @@
     {/if}
     {#if type !== 'map_pin'}<ul class="rows">
         {#each panelRows as row (row.key)}
-          <li class="row" class:quiet={row.quiet} class:right={row.right}>
+          <li class={['row', { quiet: row.quiet, right: row.right }]}>
             <span class="chip {row.gem ?? 'none'}" aria-hidden="true"></span>
             <span class="label">{row.label}</span>
             <span class="number">{row.players.length}</span>
@@ -474,8 +474,7 @@
             {#if row.named.length > 0 && petOf !== null}
               <span class="names pets">
                 {#each row.named as player, index (player.id)}<span
-                    class="who"
-                    class:you={player.you}
+                    class={['who', { you: player.you }]}
                   >
                     <Emoting playerId={player.id}>
                       <Pet pet={petOf(player.id)} size={28} label="" />
@@ -489,8 +488,7 @@
             {:else if row.named.length > 0}
               <span class="names">
                 {#each row.named as player, index (player.id)}{index > 0 ? ', ' : ''}<span
-                    class="who"
-                    class:you={player.you}
+                    class={['who', { you: player.you }]}
                   >
                     {player.you ? 'You' : player.name}
                   </span>{#if player.guess !== null}{' '}<span class="guess">
@@ -522,7 +520,7 @@
               <ItemIcon id={row.item} charges={row.charges} size={24} label="" />
             </span>
             <span class="label">
-              <span class="who" class:you={row.you}>{row.name}{row.you ? ' (you)' : ''}</span>
+              <span class={['who', { you: row.you }]}>{row.name}{row.you ? ' (you)' : ''}</span>
               {itemName(row.item, row.charges)}
             </span>
             <span class="number points">{signed(row.points)}</span>
@@ -555,14 +553,14 @@
         <p class="head">Got it wrong</p>
         <ul class="groups">
           {#each shown as group (group.key)}
-            <li class="group" class:quiet={group.quiet}>
+            <li class={['group', { quiet: group.quiet }]}>
               {#if group.gem !== null}<span class="chip {group.gem}" aria-hidden="true"></span>{/if}
               <span class="label">{group.label}</span>
               <span class="number">
                 ({group.players.length})
               </span>{#if showNames}:{' '}{#each group.named as player, index (player.id)}{index > 0
                     ? group.sep
-                    : ''}<span class="who" class:you={player.you}>
+                    : ''}<span class={['who', { you: player.you }]}>
                     {player.name}{player.you ? ' (you)' : ''}
                   </span>{#if player.guess !== null}{' '}<span class="guess">
                       {player.guess}
@@ -593,7 +591,7 @@
               <ItemIcon id={row.item} charges={row.charges} size={24} label="" />
             </span>
             <span class="label">
-              <span class="who" class:you={row.you}>{row.name}{row.you ? ' (you)' : ''}</span>
+              <span class={['who', { you: row.you }]}>{row.name}{row.you ? ' (you)' : ''}</span>
               {itemName(row.item, row.charges)}
             </span>
             <span class="number points">{signed(row.points)}</span>

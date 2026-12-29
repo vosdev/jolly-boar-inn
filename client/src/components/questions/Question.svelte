@@ -175,9 +175,7 @@
 {#snippet answers()}
   {#if View !== null && held !== undefined}
     <div
-      class="gate"
-      class:held
-      class:backdrop={question.type === 'map_pin'}
+      class={['gate', { held, backdrop: question.type === 'map_pin' }]}
       inert={held}
       aria-hidden={held ? 'true' : undefined}
     >

@@ -23,8 +23,7 @@
 </script>
 
 <fieldset
-  class="segmented"
-  class:left={hideLegend}
+  class={['segmented', { left: hideLegend }]}
   {disabled}
   aria-label={hideLegend ? legend : undefined}
 >

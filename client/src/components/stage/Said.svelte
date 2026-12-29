@@ -51,7 +51,7 @@
     <div class="chip">{@render chip()}</div>
   </div>
 {/if}
-<div class="stack" class:centred>
+<div class={['stack', { centred }]}>
   <div class="line">{@render line?.()}</div>
   {#each unseen as other, i (i)}
     <div class="line later" aria-hidden="true">{@render other()}</div>

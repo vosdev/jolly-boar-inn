@@ -35,14 +35,13 @@
 </script>
 
 <section
-  class="item-slot"
-  class:panel={!bare}
+  class={['item-slot', { panel: !bare }]}
   aria-labelledby={title === null ? undefined : `${id}-title`}
   aria-label={title === null ? 'Your item' : undefined}
 >
   {#if title !== null}<h2 id="{id}-title">{title}</h2>{/if}
   <div class="held">
-    <span class="square" class:big={box !== null} class:spent={used}>
+    <span class={['square', { big: box !== null, spent: used }]}>
       {#if box !== null}
         <MysteryBox
           item={held.id}
@@ -55,13 +54,11 @@
         <ItemIcon id={held.id} charges={held.charges} size={36} label="" />
       {/if}
       {#if held.charges !== null && (box === null || !late || box.opening)}
-        <span class="charges" class:late aria-hidden="true">{held.charges}</span>
+        <span class={['charges', { late }]} aria-hidden="true">{held.charges}</span>
       {/if}
     </span>
     <div
-      class="words"
-      class:late
-      class:waiting={box !== null && !box.opening && !box.instant}
+      class={['words', { late, waiting: box !== null && !box.opening && !box.instant }]}
       style:--after="{BOX_OPEN_MS}ms"
     >
       <p class="name">{itemName(held.id, held.charges)}</p>

@@ -35,8 +35,7 @@
 
 {#if opening || instant}
   <span
-    class="mystery-box"
-    class:instant
+    class={['mystery-box', { instant }]}
     style:--delay="{delay}ms"
     style:--size="{size}px"
     data-opened={instant ? 'instant' : 'animated'}

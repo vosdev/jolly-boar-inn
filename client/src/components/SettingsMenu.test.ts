@@ -387,6 +387,9 @@ describe('SettingsMenu, the menu', () => {
   })
 
   it('saves a pet picked with the name left blank, and shows it from then on', async () => {
+    // The menu opens on a random pet. Were it the Baby Mole, clicking it would change nothing.
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    expect(PICKABLE[0]!.id).not.toBe('baby_mole')
     await opened()
     expect(save().matches(':disabled')).toBe(true)
     await fireEvent.click(screen.getByRole('button', { name: 'Change pet' }))

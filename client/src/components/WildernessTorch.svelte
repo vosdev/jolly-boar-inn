@@ -14,7 +14,7 @@
 
 <svg viewBox="-20 -171 192 512" focusable="false">
   <image href={skull} width="152" height="341" />
-  <image class="flames" class:late={side === 'right'} href={flames} width="152" height="341" />
+  <image class={['flames', { late: side === 'right' }]} href={flames} width="152" height="341" />
 </svg>
 
 <style>

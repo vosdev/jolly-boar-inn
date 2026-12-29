@@ -204,10 +204,11 @@
         <h2>What would you like to suggest?</h2>
         <ul class="choices">
           {#each offered as option (option.id)}
-            {@const art =
+            {const art = $derived(
               option.host === HOUSE.id && heroArt !== null
                 ? { url: heroArt, cut: 'hero' }
-                : npcArt(option.host)}
+                : npcArt(option.host),
+            )}
             <li>
               <button type="button" class="choice" onclick={() => pick(option)}>
                 <img src={art.url} alt="" class={art.cut} />
@@ -221,7 +222,7 @@
         </ul>
       </section>
     {:else}
-      <div class="writing" class:aside={listed} in:routeIn out:routeOut>
+      <div class={['writing', { aside: listed }]} in:routeIn out:routeOut>
         <section class="panel">
           <p class="back">
             <button type="button" class="link" onclick={toCards}> ← All suggestion types </button>

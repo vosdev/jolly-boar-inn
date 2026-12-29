@@ -120,7 +120,7 @@
     {@render closest()}
     <ul class="photos" aria-labelledby="{uid}-title">
       {#each found.slice(0, photos) as row, index (row.id)}
-        {@const subject = subjectOf(row)}
+        {const subject = $derived(subjectOf(row))}
         <li>
           <img
             src={pictureUrl(row.picture)}
@@ -155,7 +155,7 @@
     {:else}
       <ul aria-labelledby="{uid}-title">
         {#each found.slice(0, SHOWN_MAX) as row (row.id)}
-          {@const heading = headingOf(row)}
+          {const heading = $derived(headingOf(row))}
           <li>
             {#if row.random_event !== undefined}
               <span class="face"><NpcFace npc={row.random_event} /></span>

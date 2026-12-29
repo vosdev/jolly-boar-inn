@@ -171,7 +171,7 @@
 {#snippet rows(list: PackQuestion[])}
   <ul class="list">
     {#each list as question (question.id)}
-      {@const change = byId.get(question.id)}
+      {const change = $derived(byId.get(question.id))}
       <li>
         <button
           type="button"
@@ -184,7 +184,7 @@
         >
           <span class="text">{questionLine(question)}</span>
           {#if change !== undefined}
-            <span class="chip" class:bad={change.action === 'delete'}>
+            <span class={['chip', { bad: change.action === 'delete' }]}>
               {change.action === 'edit' ? 'Edited' : 'To delete'}
             </span>
           {/if}
@@ -248,7 +248,7 @@
               (openedChange = openedChange === change.question_id ? null : change.question_id)}
           >
             <img src={npcArt(questionHost(change.before)).url} alt="" />
-            <span class="chip" class:bad={change.action === 'delete'}>{actionLabel(change)}</span>
+            <span class={['chip', { bad: change.action === 'delete' }]}>{actionLabel(change)}</span>
             <span class="chip">{reportModeName(change.mode)}</span>
             <span class="text">{questionLine(change.before)}</span>
             {#if !change.in_packs}<span class="chip warn">No longer in the packs</span>{/if}
@@ -292,7 +292,12 @@
             Mark {exported} as applied
           </button>
         {/if}
-        <button type="button" class:primary={exported === 0} disabled={busy} onclick={download}>
+        <button
+          type="button"
+          class={{ primary: exported === 0 }}
+          disabled={busy}
+          onclick={download}
+        >
           Download {changes.length} change{changes.length === 1 ? '' : 's'}
         </button>
       </div>

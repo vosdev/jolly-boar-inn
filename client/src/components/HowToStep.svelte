@@ -26,7 +26,7 @@
 {/snippet}
 
 <div class="mini" role="img" aria-label={label}>
-  <div class="inside" class:two={stop !== 'create'}>
+  <div class={['inside', { two: stop !== 'create' }]}>
     {#if stop === 'create'}
       <div class="paper wide">
         <div class="row">

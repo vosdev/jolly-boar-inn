@@ -56,11 +56,11 @@
 
 <fieldset class="themes">
   <legend class="section-title">Theme</legend>
-  <div class="grid" class:wide>
+  <div class={['grid', { wide }]}>
     {#each EMBLEMS as theme (theme)}
-      {@const built = isBuilt(theme)}
-      {@const { name, short } = labelOf(theme)}
-      <label class="option" class:selected={theme === current} class:unbuilt={!built}>
+      {const built = $derived(isBuilt(theme))}
+      {const { name, short } = $derived(labelOf(theme))}
+      <label class={['option', { selected: theme === current, unbuilt: !built }]}>
         <input
           type="radio"
           name="theme"

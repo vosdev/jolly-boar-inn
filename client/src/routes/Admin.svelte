@@ -448,9 +448,10 @@
             </dd>
             {#if figures.compared}
               <dd
-                class="change"
-                class:up={(tile.figure.change ?? 0) > 0}
-                class:down={(tile.figure.change ?? 0) < 0}
+                class={[
+                  'change',
+                  { up: (tile.figure.change ?? 0) > 0, down: (tile.figure.change ?? 0) < 0 },
+                ]}
               >
                 {changeText(tile.figure, tile.rate)}
               </dd>

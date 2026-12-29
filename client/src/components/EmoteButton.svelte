@@ -14,6 +14,8 @@
    *
    * `strip` pins it to the left end of a phone's strip, with the tab over the strip.
    */
+  import { fromAction } from 'svelte/attachments'
+
   import { dismissable } from '../lib/dismissable'
   import { EMOTE_MS, EMOTES, emoteIcon, yourEmoteAt, type EmoteId } from '../lib/emotes'
 
@@ -57,24 +59,24 @@
   }
 </script>
 
-<div class="emotes" class:strip>
+<div class={['emotes', { strip }]}>
   {#if open}
     <div
       class="tab"
       role="dialog"
       aria-label="Emotes"
-      use:dismissable={{
+      {@attach fromAction(dismissable, () => ({
         open,
         close: (by) => {
           open = false
           if (by === 'escape') button?.focus()
         },
         inside: [button],
-      }}
+      }))}
     >
       <ul class="grid">
         {#each EMOTES as emote (emote.id)}
-          {@const icon = emoteIcon(emote.id)}
+          {const icon = $derived(emoteIcon(emote.id))}
           <li>
             <button
               type="button"

@@ -709,7 +709,7 @@ describe('the room’s frame', () => {
     // jsdom has no layout: the old screen's ghosts and the new one's hidden parts stand
     // together only for the hand-over, so the rule that stops the stage scrolling is checked.
     expect(frameSource).toMatch(
-      /\.fitted \.stage-side:has\(:global\(\.scroll\.morphing\)\) \{\s*overflow-y: hidden;/,
+      /\.fitted \.stage-side:has\(:global\(\.scroll\[data-morphing\]\)\) \{\s*overflow-y: hidden;/,
     )
   })
 

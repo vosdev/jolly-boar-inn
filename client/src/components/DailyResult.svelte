@@ -58,7 +58,7 @@
       </li>
     {/each}
   </ol>
-  <div class="tiles" class:alone={share === null}>
+  <div class={['tiles', { alone: share === null }]}>
     {#if share !== null}
       <p class="tile">
         <strong>{share}%</strong>

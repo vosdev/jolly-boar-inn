@@ -80,13 +80,11 @@
         />
       </svg>
       {#each NIGHT_STOPS as entry, i (entry.id)}
-        {@const stamp = stampOf(entry)}
-        <li class:low={i % 2 === 1}>
+        {const stamp = $derived(stampOf(entry))}
+        <li class={{ low: i % 2 === 1 }}>
           <button
             type="button"
-            class="stop"
-            class:on={i === index}
-            class:past={i < index}
+            class={['stop', { on: i === index, past: i < index }]}
             aria-current={i === index ? 'step' : undefined}
             onclick={() => (index = i)}
           >

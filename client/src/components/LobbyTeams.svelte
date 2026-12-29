@@ -79,7 +79,7 @@
 
 <div class="teams" role="group" aria-label="Teams">
   {#each roomTeams as god (god.id)}
-    {@const members = $players.filter((p) => p.team === god.id)}
+    {const members = $derived($players.filter((p) => p.team === god.id))}
     <div class="team-head" data-team={god.id}>
       <button
         type="button"

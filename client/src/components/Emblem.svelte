@@ -21,8 +21,7 @@
 
 {#if file !== null}
   <img
-    class="emblem"
-    class:detail={large === file}
+    class={['emblem', { detail: large === file }]}
     src={file}
     alt=""
     onload={(event) => {

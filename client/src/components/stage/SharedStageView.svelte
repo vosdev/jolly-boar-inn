@@ -70,7 +70,7 @@
   onMount(() => () => tvFit.set(null))
 </script>
 
-<div class="shared" class:empty={stage.shown === null} class:tv>
+<div class={['shared', { empty: stage.shown === null, tv }]}>
   <div
     class="fit"
     bind:this={box}

@@ -9,6 +9,7 @@
    * it too, so a dialog the action opens is the one thing on top.
    */
   import { tick } from 'svelte'
+  import { fromAction } from 'svelte/attachments'
 
   import { dismissable, type Dismissed } from '../lib/dismissable'
   import type { HostAction } from '../lib/hostMenu'
@@ -44,7 +45,7 @@
   }
 </script>
 
-<div class="menu" use:dismissable={{ open, close: dismissed, tab: true }}>
+<div class="menu" {@attach fromAction(dismissable, () => ({ open, close: dismissed, tab: true }))}>
   <button
     type="button"
     class="control host"

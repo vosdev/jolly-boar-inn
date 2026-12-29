@@ -149,7 +149,7 @@
 </script>
 
 {#if revealed && answer.length > 0}
-  <ol class="bins" class:four={q.options.length === 4}>
+  <ol class={['bins', { four: q.options.length === 4 }]}>
     {#each q.options as bin, index (index)}
       <li class="bin">
         <GemButton tag="div" gem={null} status="correct">
@@ -158,9 +158,9 @@
         </GemButton>
         <ul class="held">
           {#each belongs(index) as entry (entry)}
-            {@const had = sent[entry]}
-            {@const hit = had === undefined || had === index}
-            <li class="chip gem {gemAt(index)}" class:faded={!hit}>
+            {const had = $derived(sent[entry])}
+            {const hit = $derived(had === undefined || had === index)}
+            <li class={[`chip gem ${gemAt(index)}`, { faded: !hit }]}>
               {@render label(entry)}
               {#if !hit}
                 <span class="had" aria-hidden="true">you: {binName(had)}</span>
@@ -183,9 +183,9 @@
     {/snippet}
     {#snippet list()}
       <div bind:this={area}>
-        <ol class="bins" class:four={q.options.length === 4}>
+        <ol class={['bins', { four: q.options.length === 4 }]}>
           {#each q.options as bin, index (index)}
-            <li class="bin" data-place={index} class:over={dragging.over === index}>
+            <li class={['bin', { over: dragging.over === index }]} data-place={index}>
               {#if movable}
                 <GemButton
                   gem={gemAt(index)}
@@ -208,7 +208,7 @@
           {/each}
         </ol>
         {#if pool.length > 0 || movable}
-          <ul class="pool" data-tray class:over={dragging.over === 'tray'}>
+          <ul class={['pool', { over: dragging.over === 'tray' }]} data-tray>
             {#each pool as entry (entry)}
               <li>{@render chip(entry, null)}</li>
             {/each}
@@ -225,8 +225,8 @@
 {/if}
 
 {#snippet label(entry: number)}
-  {@const field = q.fields[entry] ?? {}}
-  {@const src = pictureUrl(field.picture)}
+  {const field = $derived(q.fields[entry] ?? {})}
+  {const src = $derived(pictureUrl(field.picture))}
   <span class="label">
     {#if src !== null}
       <img {src} alt={field.text === undefined ? `Picture ${entry + 1}` : ''} />
@@ -240,14 +240,18 @@
 {/snippet}
 
 {#snippet chip(entry: number, bin: number | null)}
-  {@const drag = dragging.drag?.shown === entry ? dragging.drag : null}
+  {const drag = $derived(dragging.drag?.shown === entry ? dragging.drag : null)}
   <div
-    class="chip"
+    class={[
+      'chip',
+      {
+        movable,
+        picked: picked === entry,
+        lifted: dragging.lifted?.shown === entry,
+        dragged: drag !== null,
+      },
+    ]}
     role="presentation"
-    class:movable
-    class:picked={picked === entry}
-    class:lifted={dragging.lifted?.shown === entry}
-    class:dragged={drag !== null}
     style:translate={drag === null ? undefined : `${drag.dx}px ${drag.dy}px`}
     onpointerdown={(event) => dragging.grab(event, entry)}
     onpointermove={(event) => dragging.follow(event)}

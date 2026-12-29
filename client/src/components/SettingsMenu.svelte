@@ -45,6 +45,7 @@
    * nothing focusable, so a tap on an answer button keeps its focus.
    */
   import { tick } from 'svelte'
+  import { fromAction } from 'svelte/attachments'
   import { MediaQuery } from 'svelte/reactivity'
 
   import { Cooldown } from '../lib/cooldown.svelte'
@@ -307,11 +308,10 @@
   </form>
 {/snippet}
 
-<div class="menu" use:dismissable={{ open, close: dismissed, tab: true }}>
+<div class="menu" {@attach fromAction(dismissable, () => ({ open, close: dismissed, tab: true }))}>
   <button
     type="button"
-    class="control chip"
-    class:unset={shownName === null}
+    class={['control chip', { unset: shownName === null }]}
     aria-haspopup="dialog"
     aria-expanded={open}
     aria-label="{shownName === null
@@ -340,8 +340,7 @@
   {#if open}
     <div class="backdrop" aria-hidden="true"></div>
     <div
-      class="panel-menu"
-      class:halves
+      class={['panel-menu', { halves }]}
       role="dialog"
       aria-label="Settings"
       tabindex="-1"

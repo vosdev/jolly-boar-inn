@@ -33,7 +33,7 @@
 </script>
 
 {#if stacked}
-  <section class="strip surface" class:after={afterEmotes} aria-label="Next up">
+  <section class={['strip surface', { after: afterEmotes }]} aria-label="Next up">
     <span class="face" aria-hidden="true"><NpcFace npc={host} /></span>
     <span class="summary"><span class="muted">Next up:</span> {label}</span>
     {#if startsIn !== null}<strong class="count">{startsIn}</strong>{/if}

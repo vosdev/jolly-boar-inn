@@ -193,7 +193,7 @@
       <h2>Which round was it in?</h2>
       <ul class="choices">
         {#each modes as each (each)}
-          {@const art = npcArt(reportHost(each))}
+          {const art = $derived(npcArt(reportHost(each)))}
           <li>
             <button type="button" class="choice" onclick={() => void pick(each)}>
               <img src={art.url} alt="" class={art.cut} />
@@ -237,7 +237,7 @@
           <div class="field">
             <label for="report-text">What is wrong with it?</label>
             <textarea id="report-text" rows="5" bind:value={text}></textarea>
-            <p class="note count" class:over={length > REPORT_TEXT_MAX}>
+            <p class={['note count', { over: length > REPORT_TEXT_MAX }]}>
               {length} / {REPORT_TEXT_MAX}
             </p>
             {#if attempted && textError !== null}<p class="error">{textError}</p>{/if}

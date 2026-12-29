@@ -75,7 +75,7 @@
 </script>
 
 {#snippet face(id: string)}
-  {@const art = npcArt(id)}
+  {const art = $derived(npcArt(id))}
   <img class="face {art.cut}" src={art.url} alt="" draggable="false" />
 {/snippet}
 

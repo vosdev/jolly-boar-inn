@@ -122,13 +122,12 @@
 
 {#if src !== null || large}
   <div
-    class="picture"
-    class:large
+    class={['picture', { large }]}
     bind:this={box}
     style:--picture-height={fitted === null ? null : `${fitted}px`}
   >
     {#if src !== null}
-      <div class="frame" class:shadow class:building class:lifted={shadow && lifted}>
+      <div class={['frame', { shadow, building, lifted: shadow && lifted }]}>
         <img {src} alt="" bind:this={img} onload={loaded} />
         {#if shadow}
           <span class="fill" style:--outline="url('{src}')"></span>

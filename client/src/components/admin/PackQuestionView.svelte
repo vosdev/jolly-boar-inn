@@ -58,9 +58,9 @@
   {#if question.type === 'matching'}
     <ul class="options">
       {#each p.fields as { text?: string; icon?: string }[] as entry, index (index)}
-        {@const option = (p.options as { text: string; detail?: string }[])[
-          (p.answer as number[])[index] ?? -1
-        ]}
+        {const option = $derived(
+          (p.options as { text: string; detail?: string }[])[(p.answer as number[])[index] ?? -1],
+        )}
         <li>
           {entry.text ?? ''}{#if entry.icon}{' '}<code>{entry.icon}</code>{/if} →
           <strong>{option?.text}</strong>{#if option?.detail}{' '}<span class="note">
@@ -72,14 +72,14 @@
   {:else if question.type === 'ordering'}
     <ol>
       {#each p.answer as number[] as index (index)}
-        {@const entry = (p.entries as { text: string; rank: number }[])[index]}
+        {const entry = $derived((p.entries as { text: string; rank: number }[])[index])}
         <li>{entry?.text} <span class="note">rank {entry?.rank}</span></li>
       {/each}
     </ol>
   {:else if Array.isArray(p.options)}
     <ul class="options">
       {#each p.options as option, index (index)}
-        <li class:right={right.has(index)}>
+        <li class={{ right: right.has(index) }}>
           {optionText(option)}{#if right.has(index)}<span class="mark"> ✓</span>{/if}
         </li>
       {/each}

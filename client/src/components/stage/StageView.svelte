@@ -169,22 +169,21 @@
 {/snippet}
 
 <div
-  class="stage"
-  class:with-hero={hero !== null}
-  class:tv
-  class:wide={tv && wide}
-  class:speaks
-  class:map={map !== null}
+  class={['stage', { 'with-hero': hero !== null, tv, wide: tv && wide, speaks, map: map !== null }]}
   bind:this={root}
 >
   {#if speaks}
     <div
-      class="speaker presence-{presence}"
-      class:event
-      class:entering={guestArt !== null && entering && !returning}
-      class:returning={guestArt !== null && returning}
+      class={[
+        `speaker presence-${presence}`,
+        {
+          event,
+          entering: guestArt !== null && entering && !returning,
+          returning: guestArt !== null && returning,
+        },
+      ]}
     >
-      <div class="bubble surface {bubble}" class:right={guestArt !== null}>
+      <div class={[`bubble surface ${bubble}`, { right: guestArt !== null }]}>
         {#if guestArt !== null}{@render guestHead()}{:else}{@render hostHead()}{/if}
         <div class="speech">{@render said?.()}</div>
       </div>
@@ -202,12 +201,16 @@
   {/if}
   {#if paper !== undefined || slots}
     <div
-      class="stage-row presence-{presence}"
-      class:flat={!hasRolls(sheet)}
-      class:tall
-      class:event={event && !speaks}
-      class:entering={guestArt !== null && entering && !returning && !speaks}
-      class:returning={guestArt !== null && returning && !speaks}
+      class={[
+        `stage-row presence-${presence}`,
+        {
+          flat: !hasRolls(sheet),
+          tall,
+          event: event && !speaks,
+          entering: guestArt !== null && entering && !returning && !speaks,
+          returning: guestArt !== null && returning && !speaks,
+        },
+      ]}
     >
       {#if !speaks}{@render hostHead()}{/if}
       <ClueScroll
@@ -425,7 +428,7 @@
   }
 
   /* A hand-over sets the scroll's width itself while it moves. */
-  .stage-row > :global(.scroll.morphing) {
+  .stage-row > :global(.scroll[data-morphing]) {
     flex: none;
   }
 

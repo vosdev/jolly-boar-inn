@@ -63,7 +63,7 @@
       <div class="heading">
         <h2 id="daily-heading">Daily challenge</h2>
         {#if run > 0}
-          <span class="streak" class:kept={score !== null}>{inARow(run)}</span>
+          <span class={['streak', { kept: score !== null }]}>{inARow(run)}</span>
         {/if}
       </div>
       {#if today === null && opensAt !== null}

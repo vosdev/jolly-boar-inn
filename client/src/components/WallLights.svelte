@@ -51,10 +51,10 @@
 
 {#if lit && $tvFit === null}
   <div
-    class="wall-lights"
-    class:beside-room={floor !== null}
-    class:no-floor={floor !== null && floor < LEAST_FLOOR}
-    class:corner
+    class={[
+      'wall-lights',
+      { 'beside-room': floor !== null, 'no-floor': floor !== null && floor < LEAST_FLOOR, corner },
+    ]}
     style:--room-floor={floor === null ? null : `${floor}px`}
     data-lights={lit}
     aria-hidden="true"

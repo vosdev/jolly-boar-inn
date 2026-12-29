@@ -285,8 +285,8 @@
     <fieldset class="field">
       <legend>{optionName}s · tick the right one</legend>
       {#each draft.options as _, index (index)}
-        {@const right = draft.answerIndex === index}
-        <div class="option answer" class:right style={gem(index)}>
+        {const right = $derived(draft.answerIndex === index)}
+        <div class={['option answer', { right }]} style={gem(index)}>
           <input
             type="radio"
             name="{id}-correct"
@@ -335,8 +335,8 @@
     <fieldset class="field">
       <legend>Answers · tick every right one</legend>
       {#each draft.options as _, index (index)}
-        {@const right = draft.answerIndices.includes(index)}
-        <div class="option answer" class:right style={gem(index)}>
+        {const right = $derived(draft.answerIndices.includes(index))}
+        <div class={['option answer', { right }]} style={gem(index)}>
           <input
             type="checkbox"
             aria-label="Answer {index + 1} is right"

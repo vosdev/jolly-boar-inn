@@ -15,7 +15,7 @@
 
 {#snippet submit(label = 'Submit')}<span class="submit">{label}</span>{/snippet}
 
-<ul class="rows" class:columns>
+<ul class={['rows', { columns }]}>
   {#each rows as row (row.title)}
     <li>
       <div class="drawing {row.drawing}" aria-hidden="true">

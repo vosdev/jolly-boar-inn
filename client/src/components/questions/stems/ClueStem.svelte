@@ -43,8 +43,8 @@
 
 <ol class="ladder" aria-label="Clues">
   {#each clues as clue, index (index)}
-    {@const rung = index + 1}
-    <li class:now={!revealed && rung === current}>
+    {const rung = $derived(index + 1)}
+    <li class={{ now: !revealed && rung === current }}>
       {#if revealed || rung <= current}
         <span class="clue">{clue}</span>
       {:else}
