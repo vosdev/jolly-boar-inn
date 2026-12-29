@@ -173,27 +173,3 @@ def test_tzhaar_keeps_wrong_apart_from_lava_with_colour_blindness_simulated() ->
 
 
 # --- jungle, prifddinas, morytania ----------------------------------------------------
-
-
-def test_the_crack_texture_tiles_on_all_four_edges() -> None:
-    """A crack that leaves the tile on one side comes back in on the other."""
-    svg = read(APP_CSS.parent / "assets" / "textures" / "tzhaar-cracks.svg")
-    size = int(re.search(r'viewBox="0 0 (\d+) \1"', svg).group(1))  # type: ignore[union-attr]
-    for d in re.findall(r' d="([^"]+)"', svg):
-        paths = {
-            tuple(tuple(int(n) for n in point.split()) for point in sub.split("L"))
-            for sub in d.split("M")
-            if sub
-        }
-        for path in paths:
-            xs = [x for x, _ in path]
-            ys = [y for _, y in path]
-            for dx, dy, out in (
-                (size, 0, min(xs) < 0),
-                (-size, 0, max(xs) > size),
-                (0, size, min(ys) < 0),
-                (0, -size, max(ys) > size),
-            ):
-                if out:
-                    twin = tuple((x + dx, y + dy) for x, y in path)
-                    assert twin in paths, f"a crack leaves the tile and never comes back: {path[0]}"

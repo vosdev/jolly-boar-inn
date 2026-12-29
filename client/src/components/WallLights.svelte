@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * A light on the wall either side of the page, behind everything, in the themes that
-   * hang one: the Wilderness's skull torches and TzHaar's sulphur vents. Prifddinas hangs no light but an elven clan's symbol, the same clan either
+   * hang one: the Wilderness's skull torches. Prifddinas hangs no light but an elven clan's symbol, the same clan either
    * side and chosen once per page load; Zanaris has no lights, only a fairy ring on the floor
    * in their place.
    *
@@ -23,13 +23,12 @@
   import { tvFit } from '../lib/tv'
   import { pickClan } from '../lib/clans'
   import ClanSymbol from './ClanSymbol.svelte'
-  import SulphurVent from './SulphurVent.svelte'
   import WildernessTorch from './WildernessTorch.svelte'
 
   /** Whether a phone shows the left light in its bottom corner: true while a game is played. */
   let { corner = false }: { corner?: boolean } = $props()
 
-  const LIT = ['wilderness', 'tzhaar', 'prifddinas', 'zanaris'] as const
+  const LIT = ['wilderness', 'prifddinas', 'zanaris'] as const
   type Lit = (typeof LIT)[number]
 
   let lit = $state<Lit | null>(null)
@@ -65,8 +64,6 @@
       <div class="fitting {side}" data-light={side}>
         {#if lit === 'wilderness'}
           <WildernessTorch {side} />
-        {:else if lit === 'tzhaar'}
-          <SulphurVent {side} />
         {:else if lit === 'zanaris'}
           <img class="ring" src={fairyRing} alt="" width="250" height="127" draggable="false" />
         {:else}
@@ -133,14 +130,6 @@
     --flicker: flicker;
   }
 
-  /* The lava's red, and only a little of it. */
-  [data-lights='tzhaar'] {
-    --light-near: rgb(232 54 30 / 0.42);
-    --light-mid: rgb(212 46 28 / 0.16);
-    --light-reach: calc(var(--fitting-width) * 2.6);
-    --flicker: none;
-  }
-
   .light,
   .fitting {
     position: absolute;
@@ -167,18 +156,6 @@
       transparent 70%
     );
     animation: var(--flicker) 4.1s infinite;
-  }
-
-  /* The lava lies in an open pool, so its light rises: it fades out round the pool's edge
-     rather than stopping there, and never reaches the floor below the vent. */
-  [data-lights='tzhaar'] .light {
-    background: radial-gradient(
-      ellipse 50% 34%,
-      var(--light-near) 0%,
-      var(--light-mid) 45%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(to bottom, black 38%, transparent 56%);
   }
 
   .light.left {
@@ -242,10 +219,6 @@
       --light-reach: calc(var(--fitting-width) * 5);
       --fitting-x: 2.75rem;
       --fitting-y: calc(100% - 5.5rem);
-    }
-
-    .wall-lights.corner[data-lights='tzhaar'] {
-      --light-reach: calc(var(--fitting-width) * 2.6);
     }
 
     .wall-lights.corner[data-lights='zanaris'] {

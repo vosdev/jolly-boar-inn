@@ -1,6 +1,6 @@
 /**
  * The wall lights hang while a theme that has them is on, and only then, following
- * `data-theme` on <html> as the menu changes it: torches under the Wilderness, sulphur vents under Toktz, a clan's symbols under Prifddinas, a
+ * `data-theme` on <html> as the menu changes it: torches under the Wilderness, a clan's symbols under Prifddinas, a
  * fairy ring in their place under Zanaris. On a phone, only the left one, in a game.
  */
 
@@ -53,20 +53,6 @@ describe('WallLights', () => {
     expect(source).toMatch(/\[data-lights='wilderness'\] \{[^}]*--flicker: flicker;/)
   })
 
-  it('stands a sulphur vent either side under Toktz, its glow rising only from the lava', async () => {
-    const container = await shown('tzhaar')
-    expect(container.querySelector('.wall-lights')?.getAttribute('data-lights')).toBe('tzhaar')
-    expect(lights(container)).toEqual(['left', 'right'])
-    expect(container.querySelectorAll('[data-light] svg[viewBox="0 0 100 160"]')).toHaveLength(2)
-    const glow = /\[data-lights='tzhaar'\] \.light \{([^}]*)\}/.exec(source)?.[1] ?? ''
-    const mask = /mask-image: linear-gradient\(to bottom, black (\d+)%, transparent (\d+)%\)/.exec(
-      glow,
-    )
-    expect(mask).not.toBeNull()
-    expect(Number(mask![1])).toBeLessThan(50)
-    expect(Number(mask![2]) - Number(mask![1])).toBeGreaterThan(10)
-  })
-
   it('lays a fairy ring at its own size either side under Zanaris, with no light', async () => {
     const container = await shown('zanaris')
     expect(container.querySelector('.wall-lights')?.getAttribute('data-lights')).toBe('zanaris')
@@ -85,12 +71,12 @@ describe('WallLights', () => {
   })
 
   it('never lets the two drawings of a light share an id', async () => {
-    const container = await shown('tzhaar')
+    const container = await shown('prifddinas')
     const ids = [...container.querySelectorAll('[id]')].map((el) => el.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it.each(['jolly', 'pollnivneach', 'party_room', 'jungle', 'morytania'])(
+  it.each(['jolly', 'pollnivneach', 'party_room', 'jungle', 'morytania', 'tzhaar'])(
     'draws nothing under %s',
     async (theme) => {
       const container = await shown(theme)

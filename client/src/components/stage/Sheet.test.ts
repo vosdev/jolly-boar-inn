@@ -63,7 +63,7 @@ describe('the sheet', () => {
     expect(container.querySelector('.stage-row')?.classList.contains('flat')).toBe(true)
   })
 
-  it('is a card under bunting in the Party Room, and an obsidian slab in the TzHaar city', () => {
+  it('is a card under bunting in the Party Room, and an obsidian slab in the Inferno', () => {
     const party = stage('party_room').sheet
     expect(party.dataset.sheet).toBe('bunting')
     expect(party.querySelectorAll('.bunting .swag')).toHaveLength(2)
@@ -74,7 +74,9 @@ describe('the sheet', () => {
 
     const slab = stage('tzhaar').sheet
     expect(slab.dataset.sheet).toBe('slab')
-    expect(slab.querySelector('.facets')).not.toBeNull()
+    expect(slab.querySelector('.paper .facets')).not.toBeNull()
+    expect(slab.querySelectorAll('.reveal > .rock')).toHaveLength(2)
+    expect(slab.querySelector('.paper .rock')).toBeNull()
     expect(slab.querySelector('.roll')).toBeNull()
   })
 

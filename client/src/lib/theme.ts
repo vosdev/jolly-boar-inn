@@ -41,7 +41,7 @@ export const THEME_LABELS: Record<Theme, { name: string }> = {
   party_room: { name: 'Party Room' },
   zanaris: { name: 'Zanaris' },
   prifddinas: { name: 'Prifddinas' },
-  tzhaar: { name: 'Toktz' },
+  tzhaar: { name: 'Inferno' },
   wilderness: { name: 'Wilderness' },
   morytania: { name: 'Morytania' },
 }

@@ -1,5 +1,10 @@
 <script lang="ts">
-  /** The TzHaar's obsidian slab, chipped at the edges and lit from within by the lava. */
+  /**
+   * The Inferno's obsidian slab: polished black glass in a thin rim of chipped rock, which
+   * stands in the lava, so the rim glows red at the foot and is cold black at the top. The rim
+   * is a nine-slice drawn twice, face for face the same, and the lit one fades in down the
+   * sheet, so any height of slab is lit alike.
+   */
   import Facets from './Facets.svelte'
   import type { SheetProps } from './index'
 
@@ -8,49 +13,69 @@
 
 {#snippet behind()}
   <Facets />
+  <div class="sheen" aria-hidden="true"></div>
 {/snippet}
 
-{@render children(behind, undefined)}
+{#snippet over()}
+  <div class="rock cold" aria-hidden="true"></div>
+  <div class="rock lit" aria-hidden="true"></div>
+{/snippet}
+
+{@render children(behind, over)}
 
 <style>
   :global(.scroll[data-sheet='slab']) {
-    filter: drop-shadow(0 0 1.5px var(--scroll-edge))
-      drop-shadow(0 0 9px color-mix(in srgb, var(--scroll-edge) 35%, transparent))
-      drop-shadow(0 3px 0 rgb(0 0 0 / 0.4));
+    --rock: calc(14px * var(--k));
+    filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.55));
   }
 
+  /* The rock's own edge is ragged, so the glass stops short of it. */
   :global(.scroll[data-sheet='slab'] .paper) {
     --facet-shade: black;
-    --facet-shade-opacity: 0.16;
+    --facet-shade-opacity: 0.13;
     background: linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--scroll-paper), white 8%),
-      var(--scroll-paper) 40%,
-      color-mix(in srgb, var(--scroll-paper), black 25%)
+      155deg,
+      var(--scroll-paper),
+      color-mix(in srgb, var(--scroll-paper), black 45%) 50%,
+      color-mix(in srgb, var(--scroll-paper), black 55%)
     );
-    clip-path: polygon(
-      0 10px,
-      4% 2px,
-      18% 0,
-      30% 5px,
-      44% 1px,
-      61% 3px,
-      70% 0,
-      86% 4px,
-      97% 0,
-      100% 12px,
-      99% 40%,
-      100% 72%,
-      98% calc(100% - 8px),
-      88% 100%,
-      71% calc(100% - 4px),
-      58% 100%,
-      40% calc(100% - 5px),
-      24% 100%,
-      9% calc(100% - 3px),
-      0 calc(100% - 12px),
-      1% 60%,
-      0 30%
+    clip-path: inset(calc(var(--rock) / 3));
+  }
+
+  .sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      155deg,
+      transparent 16%,
+      rgb(255 255 255 / 0.05) 25%,
+      transparent 32%,
+      rgb(255 255 255 / 0.03) 35%,
+      transparent 38%,
+      transparent 74%,
+      rgb(255 255 255 / 0.02) 82%,
+      transparent 90%
     );
+    pointer-events: none;
+  }
+
+  .rock {
+    position: absolute;
+    inset: 0;
+    border: var(--rock) solid transparent;
+    border-image: url('../../../assets/textures/slab-rim-cold.svg') 16 round;
+    pointer-events: none;
+  }
+
+  .rock.lit {
+    border-image-source: url('../../../assets/textures/slab-rim-hot.svg');
+    mask-image: linear-gradient(to bottom, transparent 45%, black 95%);
+  }
+
+  /* A phone's words sit closer to the sheet's edge. */
+  @media (max-width: 447.98px) {
+    :global(.scroll[data-sheet='slab']) {
+      --rock: 9px;
+    }
   }
 </style>

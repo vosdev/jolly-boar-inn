@@ -126,7 +126,7 @@
     border-radius: var(--radius);
   }
 
-  /* Toktz's obsidian emblem is as dark as its tile, so it glows in its lava accent. */
+  /* The Infernal cape is nearly as dark as its tile, so it glows in its lava accent. */
   .tile[data-theme='tzhaar'] :global(.emblem) {
     filter: drop-shadow(0 0 3px var(--accent));
   }

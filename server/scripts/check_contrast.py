@@ -88,6 +88,8 @@ SHAPE = (
     "--font-numeric",
 )
 TEXTURE = ("--texture-panel", "--texture-bg", "--bar-texture")
+# Where --texture-bg starts: at the page's left edge, or in its middle.
+TEXTURE_AT = ("--texture-bg-at",)
 # The top bar, which a theme may paint apart from its panels.
 BAR = ("--bar", "--bar-ink", "--bar-muted", "--bar-edge")
 # A panel's border colour, which may be transparent, and the image up its sides, or none.
@@ -105,7 +107,9 @@ ROSETTE = tuple(
 COLOUR_TOKENS = (
     SURFACE + BRAND + VERDICT + SEMANTIC + GEMS + GEM_INK + SCROLL + TILE + ROSETTE + BAR + SWATCH
 )
-REQUIRED_TOKENS = COLOUR_TOKENS + SHAPE + TEXTURE + PANEL_EDGE + ("--scroll-facet-light",)
+REQUIRED_TOKENS = (
+    COLOUR_TOKENS + SHAPE + TEXTURE + TEXTURE_AT + PANEL_EDGE + ("--scroll-facet-light",)
+)
 
 TEXT_RATIO = 4.5
 # WCAG's floor for a shape that carries meaning.

@@ -144,6 +144,7 @@
      `Inn.svelte`, which lays --texture-floor and --texture-carpet under them on a long page; the wall's wooden trim band along the top of every panel. */
   --texture-panel: url('./assets/textures/inn-trim.svg');
   --texture-bg: url('./assets/textures/inn-bar.svg');
+  --texture-bg-at: top left;
   --texture-play: url('./assets/textures/inn-taproom.svg');
   --texture-floor: url('./assets/textures/inn-floor.svg');
   --texture-carpet: url('./assets/textures/inn-carpet.svg');
@@ -243,6 +244,7 @@
   /* Flat roofs in the sand; timber and dentils along the top of every wall. */
   --texture-panel: url('./assets/textures/town-dentils.svg');
   --texture-bg: url('./assets/textures/town-roofs.svg');
+  --texture-bg-at: top left;
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -327,6 +329,7 @@
   /* The wall: irregular blocks, a shade off the mortar. The panels stay plain stone. */
   --texture-panel: none;
   --texture-bg: url('./assets/textures/wild-wall.svg');
+  --texture-bg-at: top left;
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -415,6 +418,7 @@
   /* The checkered floor. The walls are plain. */
   --texture-panel: none;
   --texture-bg: url('./assets/textures/party-floor.svg');
+  --texture-bg-at: top left;
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -449,12 +453,12 @@
   color-scheme: light;
 }
 
-/* The TzHaar volcano: an obsidian floor split by cooling lava. Warm where the Wilderness is
+/* The Inferno, under the TzHaar's city: a scorched arena in a lake of lava. Warm where the Wilderness is
    cold: brown-black, not slate, and warm rock where it has grey stone.
    The accent is molten orange, far enough from the red of a wrong answer that the two stay
    apart with any of the three colour blindnesses simulated. */
 [data-theme='tzhaar'] {
-  /* The obsidian floor, and the near-black rock of the city walls. */
+  /* The arena's rim, and the near-black rock of the city walls. */
   --bg: #140c0a;
   --panel: #1c1210;
   --panel-raised: #2a1914;
@@ -499,10 +503,11 @@
   --font-display: var(--font-body);
   --font-numeric: var(--font-display);
 
-  /* Large obsidian slabs between seams of dull ember, drawn at twice the tile's size to hide
-     its repeat. The panels stay plain rock. */
+  /* The Inferno: the page stands on its scorched arena, with lava either side whose rocks cool
+     from bright red to obsidian. The panels stay plain rock. */
   --texture-panel: none;
-  --texture-bg: url('./assets/textures/tzhaar-cracks.svg');
+  --texture-bg: url('./assets/textures/inferno.svg');
+  --texture-bg-at: top center;
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -515,13 +520,12 @@
   --swatch: #1c1210;
   --panel-sides: none;
 
-  /* Parchment lit by the lava, on rolls scorched red. */
-  /* Paper would burn: an obsidian slab, its edge the lava's glow. */
-  --scroll-paper: #3a302c;
+  /* Paper would burn: an obsidian slab, lit at its top corner and black below. */
+  --scroll-paper: #262529;
   --scroll-edge: #ff6a1a;
   --scroll-ink: #fbeee2;
   --scroll-muted: #d6b9a4;
-  --scroll-facet-light: 0.05;
+  --scroll-facet-light: 0.02;
   --silhouette: #ff8a1e;
   --tile-dark: #0c0605;
   --tile-seam: #ff6a1a;
@@ -591,6 +595,7 @@
   /* Palms, ferns and flowers by a dirt trail; a length of bamboo along every panel. */
   --texture-panel: url('./assets/textures/jungle-bamboo.svg');
   --texture-bg: url('./assets/textures/jungle-trail.svg');
+  --texture-bg-at: top left;
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -679,6 +684,7 @@
   /* Glowing grass, dirt paths and crystal; a scalloped emerald eave along every panel. */
   --texture-panel: url('./assets/textures/prifddinas-eave.svg');
   --texture-bg: url('./assets/textures/prifddinas-glade.svg');
+  --texture-bg-at: top left;
 
   /* A roof of jade leaves on a beam of bark over the top bar, the glade for its tile in the
      picker, and bark posts up a panel's sides only: the eave runs over their tops, and the
@@ -772,6 +778,7 @@
   /* The trees' shadows on the ground. The panels stay plain stone. */
   --texture-panel: none;
   --texture-bg: url('./assets/textures/morytania-trees.svg');
+  --texture-bg-at: top left;
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -858,6 +865,7 @@
 
   --texture-panel: none;
   --texture-bg: url('./assets/textures/zanaris-ground.svg');
+  --texture-bg-at: top left;
 
   /* The top bar is a stretch of panel, as is its tile in the picker; a panel's edge is its
      line all round. */
@@ -1058,6 +1066,8 @@ body {
   min-height: 100dvh;
   background-color: var(--bg);
   background-image: var(--texture-bg);
+  /* A picture drawn round the page's column keeps its middle under it at any width. */
+  background-position: var(--texture-bg-at);
   color: var(--ink);
   line-height: 1.5;
 }
