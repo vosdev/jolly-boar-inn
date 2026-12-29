@@ -9,7 +9,7 @@
    *
    * The grid is a native radio group, so the keyboard and a screen reader get what they
    * expect for free: one tab stop, the arrow keys move through the pets and choose as they
-   * go, and each is announced by name and place ("Aggy, 3 of 204"). The choice is a draft
+   * go, and each is announced by name and place ("Aggy, 3 of 277"). The choice is a draft
    * in the caller, which says when it counts.
    *
    * The grid stays shut until asked for, so the name prompt, which is answered with one
