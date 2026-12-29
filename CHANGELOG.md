@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 - 29 Dec 2026
+
+- All nine themes have received a new background, adding more variety and personality.
+- 73 new pets have been added (Orion, Wily cats and all dog breeds and their puppies).
+- An option has been added to calm down the backgrounds.
+- Daily Challenge's next button has been replaced with a "Click here to continue" in the chatbox.
+
 ## 1.1.1 - 28 Dec 2026
 
 A polish and reliability update focused on mobile play, fairer ordering scores and steadier connections.
