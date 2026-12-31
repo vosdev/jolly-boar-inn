@@ -186,7 +186,7 @@
     {:else}
       <p class="missing">
         {data.awaited === true
-          ? 'Your screenshot shows here.'
+          ? 'Your screenshot will appear here.'
           : 'This picture is missing on this server.'}
       </p>
     {/if}

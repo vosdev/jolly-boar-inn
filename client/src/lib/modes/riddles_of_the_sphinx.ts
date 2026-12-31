@@ -114,5 +114,5 @@ export const sample: Sample = {
 
 export const card: SuggestCard = {
   place: 19,
-  hint: 'Five clues, starting vague, for the Sphinx to ask.',
+  hint: 'Five clues for the Sphinx, from vague to giveaway.',
 }

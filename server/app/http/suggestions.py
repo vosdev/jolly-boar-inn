@@ -41,6 +41,8 @@ class Suggestion(Body):
     credit_shown: bool = Field(strict=True)
     # Base64, for the rounds in ``suggestions.PICTURE_MODES`` and only them.
     picture: str | None = Field(default=None, max_length=suggestion_pictures.MAX_ENCODED)
+    # The part of a photo players see; without one it is the whole picture.
+    crop: suggestion_pictures.Crop | None = None
 
 
 def _host(request: Request) -> str:
@@ -66,7 +68,7 @@ async def suggest(body: Suggestion, request: Request) -> dict[str, Any]:
         request.app.state.suggestions.check(
             client_key(_host(request)), "too many suggestions from this address, try again later"
         )
-    content, picture = await suggestions.with_picture(body.kind, content, body.picture)
+    content, picture = await suggestions.with_picture(body.kind, content, body.picture, body.crop)
     content = suggestions.check(body.kind, content, body.credit_shown)
     pool = await request.app.state.database()
     suggestion = await suggestions.add(pool, body.kind, content, credit, body.credit_shown, picture)
@@ -85,7 +87,8 @@ async def similar(body: Draft, request: Request) -> dict[str, Any]:
         request.app.state.similar.check(
             client_key(_host(request)), "too many checks from this address, try again later"
         )
-    return {"matches": suggestions.similar_in_packs(request.app.state.packs, content)}
+    state = request.app.state
+    return {"matches": suggestions.similar_in_packs(state.packs, content, state.rooms.pictures)}
 
 
 class Try(Body):
@@ -108,6 +111,8 @@ class Edit(Body):
     content: dict[str, Any]
     credit: str = Field(max_length=200)
     credit_shown: bool = Field(strict=True)
+    # Another part of its photo to show; without one the part stays as it is.
+    crop: suggestion_pictures.Crop | None = None
 
 
 class StatusChange(Body):
@@ -126,9 +131,17 @@ async def queue(request: Request, status: suggestions.Status = "pending") -> dic
 
 @admin_router.get("/{suggestion}/picture")
 async def picture(suggestion: UUID, request: Request) -> Response:
-    """The suggester's picture, for the queue to draw under the bearer."""
-    pool = await request.app.state.database()
-    data = await suggestion_pictures.data(pool, suggestion)
+    """The suggester's picture as players would see it, for the queue to draw under the bearer."""
+    return _webp(await suggestion_pictures.data(await request.app.state.database(), suggestion))
+
+
+@admin_router.get("/{suggestion}/picture/whole")
+async def whole_picture(suggestion: UUID, request: Request) -> Response:
+    """The screenshot a photo is cut from, for the operator to cut again."""
+    return _webp(await suggestion_pictures.whole(await request.app.state.database(), suggestion))
+
+
+def _webp(data: bytes | None) -> Response:
     if data is None:
         raise suggestions.SuggestionNotFound("no picture for this suggestion")
     return Response(data, media_type="image/webp", headers={"Cache-Control": "no-store"})
@@ -138,7 +151,9 @@ async def picture(suggestion: UUID, request: Request) -> Response:
 async def edit(suggestion: UUID, body: Edit, request: Request) -> dict[str, Any]:
     credit = normalize_name(body.credit)
     pool = await request.app.state.database()
-    return await suggestions.edit(pool, suggestion, body.content, credit, body.credit_shown)
+    return await suggestions.edit(
+        pool, suggestion, body.content, credit, body.credit_shown, body.crop
+    )
 
 
 @admin_router.post("/{suggestion}/status")

@@ -92,5 +92,5 @@ export const hints: FieldHints = {
 
 export const card: SuggestCard = {
   place: 17,
-  hint: 'Your own screenshot from somewhere on the map, for players to pin.',
+  hint: 'Share a screenshot from somewhere in Gielinor for players to pin on the map.',
 }

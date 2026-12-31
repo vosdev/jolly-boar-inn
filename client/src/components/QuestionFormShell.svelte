@@ -18,6 +18,7 @@
   import NpcPicker from './NpcPicker.svelte'
   import QuestionStage from './QuestionStage.svelte'
   import RandomEvent from './RandomEvent.svelte'
+  import type { StepTabs } from './suggest/forms'
 
   let {
     id,
@@ -48,6 +49,7 @@
     stepExtras = undefined,
     fields = undefined,
     nearSave = undefined,
+    tabs = undefined,
     previewNote,
     shown,
     preview = undefined,
@@ -93,6 +95,7 @@
     stepExtras?: Snippet<[Snippet]> | undefined
     fields?: Snippet<[boolean]> | undefined
     nearSave?: Snippet | undefined
+    tabs?: StepTabs | undefined
     /** The line above the preview. */
     previewNote: string
     /** The question as the preview shows it open. */
@@ -113,7 +116,7 @@
     if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return
     if (!enterOnRadio && event.target.type === 'radio') return
     event.preventDefault()
-    save()
+    if (tabs?.next() !== true) save()
   }
 
   function enterSaves(node: HTMLElement): () => void {
@@ -131,7 +134,7 @@
 {#snippet introField()}
   {#if intro}
     <div class="field">
-      <label for="{id}-intro">Intro, a line in the asker's voice before the question</label>
+      <label for="{id}-intro">Intro line (spoken before the question)</label>
       <textarea id="{id}-intro" rows="2" bind:value={introText}></textarea>
       <p class="note counter">{codePoints(introText.trim())}/{introMax}</p>
       {@render errors('payload.intro')}
@@ -174,7 +177,7 @@
   {@render inExtras?.(form.attempted)}
   {#if explanation}
     <div class="field">
-      <label for="{id}-explanation">Explanation shown after the question finished.</label>
+      <label for="{id}-explanation">Explanation (shown after the reveal)</label>
       <textarea
         id="{id}-explanation"
         rows="2"
@@ -188,13 +191,18 @@
 
 <!-- A form of its own would nest inside Create's, which HTML does not allow, so this is a
      group whose Save button does the submitting. -->
-<div class="editor surface" role="group" aria-labelledby="{id}-title" {@attach enterSaves}>
+<div
+  class="editor surface"
+  role="group"
+  aria-label={title ?? (fresh ? 'New question' : 'Edit question')}
+  {@attach enterSaves}
+>
   {@render head?.()}
-  <div class="layout">
+  <div class={['layout', { halves: tabs }]}>
     <div class="fields">
-      <h3 id="{id}-title">
-        {title ?? (fresh ? 'New question' : 'Edit question')}
-      </h3>
+      {#if !tabs}
+        <h3>{title ?? (fresh ? 'New question' : 'Edit question')}</h3>
+      {/if}
       {#if stepQuestion}
         {@render stepQuestion(questionBody)}
       {:else}
@@ -219,16 +227,20 @@
 
       {@render nearSave?.()}
 
-      <div class="row">
-        <button type="button" class="primary" onclick={save}>
-          {saveLabel ?? (fresh ? 'Add question' : 'Save question')}
-        </button>
-        <button type="button" onclick={oncancel}>Cancel</button>
-      </div>
+      {#if tabs}
+        {@render tabs.actions(save)}
+      {:else}
+        <div class="row">
+          <button type="button" class="primary" onclick={save}>
+            {saveLabel ?? (fresh ? 'Add question' : 'Save question')}
+          </button>
+          <button type="button" onclick={oncancel}>Cancel</button>
+        </div>
+      {/if}
     </div>
 
     <section class="preview" aria-label="Preview">
-      <p class="note">{previewNote}</p>
+      {#if !tabs}<p class="note">{previewNote}</p>{/if}
       {#if preview}
         {@render preview(shown)}
       {:else if asker === 'none'}
@@ -259,6 +271,16 @@
     .layout {
       grid-template-columns: 3fr 2fr;
       align-items: start;
+    }
+
+    .layout.halves {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* The preview keeps up with a long step, clear of the top bar. */
+    .halves .preview {
+      position: sticky;
+      top: calc(var(--topbar-height) + 0.75rem);
     }
   }
 

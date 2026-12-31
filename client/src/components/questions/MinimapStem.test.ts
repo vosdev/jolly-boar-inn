@@ -56,7 +56,7 @@ describe('the minimap', () => {
 
   it('says so when this server lacks the picture', () => {
     draw({ prompt: 'Where is this?', pins: 1 })
-    expect(screen.getByText('This minimap is missing on this server.')).toBeTruthy()
+    expect(screen.getByText('This minimap is unavailable on this server.')).toBeTruthy()
   })
 
   describe('on a map stage', () => {

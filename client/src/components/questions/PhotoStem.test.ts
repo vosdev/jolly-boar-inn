@@ -37,12 +37,14 @@ describe('the recon photo', () => {
     expect(frame.style.aspectRatio).toBe('1600 / 900')
     expect(frame.querySelector('img.shot')?.getAttribute('src')).toBe('/pictures/a1b2.webp')
     const camera = frame.querySelector('.camera')!
-    expect(camera.querySelectorAll('.corner')).toHaveLength(4)
+    expect(camera.querySelectorAll('.corner')).toHaveLength(3)
     expect([...camera.querySelectorAll('.label')].map((label) => label.textContent)).toEqual([
       'REC',
-      'KGP-CAM 03',
       'SURVEILLANCE',
+      'KGP-CAM 03',
     ])
+    // Over the game's orbs, where the fourth corner would be.
+    expect(frame.querySelector('img.dossier')).toBeTruthy()
   })
 
   it('opens whole in a dialog on a tap', async () => {
@@ -113,6 +115,8 @@ describe('the recon photo', () => {
 
   it('says so when this server lacks the photo', () => {
     draw({ prompt: 'Where?', pins: 1, width: 800, height: 450 })
-    expect(screen.getAllByText('This photo is missing on this server.').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('This photo is unavailable on this server.').length).toBeGreaterThan(
+      0,
+    )
   })
 })

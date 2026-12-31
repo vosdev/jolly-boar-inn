@@ -24,6 +24,7 @@
     content,
     placed,
     saveLabel,
+    tabs,
     stepQuestion,
     stepDifficulty,
     fields,
@@ -54,7 +55,7 @@
   const hints = fieldHints(choice.id)
 
   const nameError = $derived(placeProblem(name))
-  const boxError = $derived(box === null ? 'Tap the map to mark the place.' : null)
+  const boxError = $derived(box === null ? 'Mark the location on the map.' : null)
   const askedText = $derived(
     choice.described ? described.trim() : fresh ? placePrompt(name) : asks.trim(),
   )
@@ -62,7 +63,7 @@
     choice.described
       ? descriptionProblem(described, name)
       : askedText === ''
-        ? 'Required: what the round asks.'
+        ? 'Please enter the question prompt.'
         : null,
   )
   const done = $derived(nameError === null && boxError === null && askError === null)
@@ -111,7 +112,7 @@
 
 {#snippet body()}
   <div class="field">
-    <label for="{id}-place">Place, as the wiki spells it</label>
+    <label for="{id}-place">Location name (exact wiki spelling)</label>
     <input
       id="{id}-place"
       type="text"
@@ -122,14 +123,14 @@
   </div>
   {#if choice.described}
     <div class="field">
-      <label for="{id}-described">What Hans sees, without naming the place</label>
+      <label for="{id}-described">Hans's description (without naming the location)</label>
       <textarea id="{id}-described" rows="3" placeholder={hints.prompt} bind:value={described}
       ></textarea>
       {@render problem(askError, attempted)}
     </div>
   {:else if !fresh}
     <div class="field">
-      <label for="{id}-asks">What the round asks</label>
+      <label for="{id}-asks">Question prompt</label>
       <input id="{id}-asks" type="text" bind:value={asks} />
       {@render problem(askError, attempted)}
     </div>
@@ -146,18 +147,22 @@
 {/snippet}
 
 <div class="fields">
-  <h3 id="{id}-title">{choice.label}</h3>
+  {#if !tabs}<h3 id="{id}-title">{choice.label}</h3>{/if}
   {@render stepQuestion(body)}
   {@render stepDifficulty()}
   {@render fields(attempted)}
   {@render nearSave()}
-  <div class="row actions">
-    <button type="button" class="primary" onclick={save}>{saveLabel}</button>
-    <button type="button" onclick={oncancel}>Cancel</button>
-  </div>
+  {#if tabs}
+    {@render tabs.actions(save)}
+  {:else}
+    <div class="row actions">
+      <button type="button" class="primary" onclick={save}>{saveLabel}</button>
+      <button type="button" onclick={oncancel}>Cancel</button>
+    </div>
+  {/if}
 </div>
 <section class="preview" aria-label="Preview">
-  <p class="note">What players will see</p>
+  {#if !tabs}<p class="note">What players will see</p>{/if}
   {@render preview(questionPreview(question), true)}
 </section>
 

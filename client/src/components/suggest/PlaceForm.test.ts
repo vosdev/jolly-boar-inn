@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../lib/api'
 import { savePastGame } from '../../lib/history'
 import { descriptionProblem, type QuestionContent } from '../../lib/suggestions'
-import { renderSuggest } from '../../test-suggest'
+import { pickDifficulty, renderSuggest, sendIt } from '../../test-suggest'
 
 vi.mock('../../lib/api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../lib/api')>()
@@ -26,7 +26,7 @@ vi.mock('../../lib/map', async (importOriginal) => {
 })
 
 const FIELD = 'textarea, input:not([type=radio])'
-const SEES = /^What Hans sees/
+const SEES = /^Hans's description/
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -59,7 +59,7 @@ async function type(label: string | RegExp, text: string): Promise<void> {
 
 async function tapMap(): Promise<void> {
   const map = await waitFor(() => {
-    const field = screen.getByText('Where it is').closest('.field')!
+    const field = screen.getByText('Map location').closest('.field')!
     const found = field.querySelector<HTMLElement>('.leaflet-container')
     if (found === null) throw new Error('no map yet')
     return found
@@ -69,29 +69,31 @@ async function tapMap(): Promise<void> {
 
 async function trySend(): Promise<void> {
   await type('Your name', 'AFKFisher')
-  await fireEvent.click(screen.getByRole('radio', { name: 'Easy' }))
-  await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+  await pickDifficulty('Easy')
+  await sendIt()
 }
 
 describe('descriptionProblem', () => {
   it('refuses a word of the name, its plural or possessive, in any case', () => {
-    expect(descriptionProblem('I am in FALADOR.', 'Falador')).toBe('It names the place: “falador”.')
+    expect(descriptionProblem('I am in FALADOR.', 'Falador')).toBe(
+      'Can’t include “falador” from the location’s name.',
+    )
     expect(descriptionProblem("Falador's walls.", 'Falador')).not.toBeNull()
     expect(descriptionProblem('So many castles.', 'Falador Castle')).toBe(
-      'It names the place: “castle”.',
+      'Can’t include “castle” from the location’s name.',
     )
   })
 
   it('lets the small words of a name pass, and needs some words', () => {
     expect(descriptionProblem('At the edge of a lake.', 'Isle of the Souls')).toBeNull()
-    expect(descriptionProblem('  ', 'Falador')).toBe('Required: what Hans sees.')
+    expect(descriptionProblem('  ', 'Falador')).toBe('Please enter a description.')
   })
 })
 
 describe('PlaceForm, described', () => {
   it('sends the description as the question, with no explanation', async () => {
     await open()
-    await type(/^Place/, 'Falador')
+    await type(/^Location name/, 'Falador')
     await type(SEES, 'Big white walls and knights in white armour.')
     expect(screen.queryByLabelText(/^What gives it away/)).toBeNull()
     await tapMap()
@@ -118,9 +120,9 @@ describe('PlaceForm, described', () => {
       ],
     })
     await open()
-    await type(/^Place/, 'Catherby')
+    await type(/^Location name/, 'Catherby')
     await tapMap()
-    const field = screen.getByText('Where it is').closest('.field')!
+    const field = screen.getByText('Map location').closest('.field')!
     const box = await screen.findByLabelText('Show places already in the game')
     const names = (): string[] =>
       [...field.querySelectorAll('.map-name')].map((tag) => `${tag.className}:${tag.textContent}`)
@@ -131,38 +133,41 @@ describe('PlaceForm, described', () => {
 
   it('opens the picker full screen, where a tap puts the box down as on the small map', async () => {
     await open()
-    await type(/^Place/, 'Catherby')
+    await type(/^Location name/, 'Catherby')
     await fireEvent.click(await screen.findByRole('button', { name: 'Full screen map' }))
-    const dialog = screen.getByRole('dialog', { name: 'Find it on the map' })
+    const dialog = screen.getByRole('dialog', { name: 'Pick location on map' })
     expect((dialog as HTMLDialogElement).open).toBe(true)
     const big = await waitFor(() => {
       const found = dialog.querySelector<HTMLElement>('.leaflet-container')
       if (found === null) throw new Error('no map yet')
       return found
     })
-    expect(dialog.textContent).toContain('Find the place and tap it.')
+    expect(dialog.textContent).toContain('Click or tap the map to mark the location.')
     await fireEvent.keyDown(big, { key: 'Enter' })
     await waitFor(() => expect(dialog.querySelector('.map-name')?.textContent).toBe('Catherby'))
     await fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
     expect((dialog as HTMLDialogElement).open).toBe(false)
     expect(dialog.querySelector('.leaflet-container')).toBeNull()
-    const field = screen.getByText('Where it is').closest('.field')!
+    const field = screen.getByText('Map location').closest('.field')!
     await waitFor(() => expect(field.querySelector('.map-name')?.textContent).toBe('Catherby'))
   })
 
-  it('offers no places when the round has none yet', async () => {
+  it('greys out the places when the round has none yet', async () => {
     await open()
     await waitFor(() => expect(api.getReportChoices).toHaveBeenCalled())
-    expect(screen.queryByLabelText('Show places already in the game')).toBeNull()
+    const none = await screen.findByLabelText('Show places already in the game (none yet)')
+    expect((none as HTMLInputElement).disabled).toBe(true)
   })
 
   it('refuses a description naming the place', async () => {
     await open()
-    await type(/^Place/, 'Falador')
+    await type(/^Location name/, 'Falador')
     await type(SEES, 'The castle in Falador.')
     await tapMap()
     await trySend()
-    expect(await screen.findByText('It names the place: “falador”.')).toBeTruthy()
+    expect(
+      await screen.findByText('Can’t include “falador” from the location’s name.'),
+    ).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
   })
 })

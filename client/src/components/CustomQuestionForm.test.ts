@@ -127,7 +127,7 @@ describe('CustomQuestionForm', () => {
   })
 
   it('offers an explanation unless the round shows none', () => {
-    const label = 'Explanation shown after the question finished.'
+    const label = 'Explanation (shown after the reveal)'
     render(CustomQuestionForm, { onsave: () => {}, oncancel: () => {} })
     expect(screen.getByLabelText(label)).toBeTruthy()
     cleanup()

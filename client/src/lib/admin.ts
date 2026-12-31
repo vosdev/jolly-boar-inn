@@ -202,10 +202,19 @@ export function setSuggestionStatus(
  * A picture pin's own picture as an object URL, which the caller revokes: an `<img>` cannot
  * send the bearer, so it is fetched and drawn from memory.
  */
-export async function getSuggestionPicture(token: string, id: string): Promise<string> {
+export function getSuggestionPicture(token: string, id: string): Promise<string> {
+  return pictureAt(token, `/api/admin/suggestions/${encodeURIComponent(id)}/picture`)
+}
+
+/** The whole screenshot a photo is cut from, as `getSuggestionPicture` gives the photo. */
+export function getWholeScreenshot(token: string, id: string): Promise<string> {
+  return pictureAt(token, `/api/admin/suggestions/${encodeURIComponent(id)}/picture/whole`)
+}
+
+async function pictureAt(token: string, path: string): Promise<string> {
   let response: Response
   try {
-    response = await fetch(`/api/admin/suggestions/${encodeURIComponent(id)}/picture`, {
+    response = await fetch(path, {
       headers: { authorization: `Bearer ${token}` },
     })
   } catch {

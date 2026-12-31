@@ -25,6 +25,7 @@
   import type { MapArea, MapGrip } from '../map/MapView.svelte'
   import type { SuggestionFormProps } from './forms'
   import PickerMap from './PickerMap.svelte'
+  import PlacedCheck from './PlacedCheck.svelte'
 
   let {
     id,
@@ -32,6 +33,7 @@
     content,
     placed,
     saveLabel,
+    tabs,
     stepQuestion,
     stepDifficulty,
     stepExtras,
@@ -74,10 +76,10 @@
   const nameError = $derived(placeProblem(name))
   const spotError = $derived(
     spot === null
-      ? 'Tap the map to put the spot down.'
+      ? 'Click the map to place the spot.'
       : onSurface(spot)
         ? null
-        : 'Pick a spot on the surface.',
+        : 'Pick a spot on the surface world.',
   )
   const explained = $derived(explanation.trim())
   const explanationError = $derived(
@@ -99,7 +101,7 @@
     ...(target === null
       ? []
       : [{ box: boundsOf(target), name: name.trim() || 'This spot', round: true }]),
-    ...(showPlaced ? placedAreas(placed) : []),
+    ...(showPlaced ? placedAreas(placed ?? []) : []),
   ])
   const grips = $derived<MapGrip[]>(
     spot === null ? [] : [{ id: SPOT, at: spot, middle: true, title: 'Drag to move' }],
@@ -151,7 +153,7 @@
 
 {#snippet body()}
   <div class="field">
-    <label for="{id}-spot-name">Place, as the wiki spells it</label>
+    <label for="{id}-spot-name">Location name (exact wiki spelling)</label>
     <input
       id="{id}-spot-name"
       type="text"
@@ -162,7 +164,7 @@
     {@render problem(nameError, attempted)}
   </div>
   <div class="field">
-    <p class="label">Where it is</p>
+    <p class="label">Map location</p>
     <PickerMap
       {areas}
       {grips}
@@ -176,16 +178,14 @@
       {#snippet controls()}
         <p class="note hint">
           {spot === null
-            ? 'Find the spot and tap it.'
-            : 'Tap or drag to move it; the arrows move it one tile.'}
+            ? 'Click or tap the map to place the spot.'
+            : 'Click or drag to move it, or use the arrows below to nudge by one tile.'}
         </p>
         <label class="check marks">
           <input type="checkbox" bind:checked={named} /> Show place names
         </label>
-        {#if placed.length > 0}
-          <label class="check">
-            <input type="checkbox" bind:checked={showPlaced} /> Show spots already in the game
-          </label>
+        {#if placed !== undefined}
+          <PlacedCheck what="spots" none={placed.length === 0} bind:checked={showPlaced} />
         {/if}
       {/snippet}
     </PickerMap>
@@ -227,7 +227,7 @@
           </button>
         </div>
         <div class="field">
-          <label for="{id}-angle">Turned {spot.angle}°</label>
+          <label for="{id}-angle">Rotation: {spot.angle}°</label>
           <input
             id="{id}-angle"
             type="range"
@@ -262,7 +262,7 @@
 
 {#snippet extras()}
   <div class="field">
-    <label for="{id}-explanation">What gives it away, if anything</label>
+    <label for="{id}-explanation">What gives it away?</label>
     <textarea id="{id}-explanation" rows="2" bind:value={explanation}></textarea>
     <p class="note hint">Shown at the reveal.</p>
     {@render problem(explanationError, true)}
@@ -270,19 +270,23 @@
 {/snippet}
 
 <div class="fields">
-  <h3 id="{id}-title">{choice.label}</h3>
+  {#if !tabs}<h3 id="{id}-title">{choice.label}</h3>{/if}
   {@render stepQuestion(body)}
   {@render stepDifficulty()}
   {@render stepExtras?.(extras)}
   {@render fields(attempted)}
   {@render nearSave()}
-  <div class="row actions">
-    <button type="button" class="primary" onclick={save}>{saveLabel}</button>
-    <button type="button" onclick={oncancel}>Cancel</button>
-  </div>
+  {#if tabs}
+    {@render tabs.actions(save)}
+  {:else}
+    <div class="row actions">
+      <button type="button" class="primary" onclick={save}>{saveLabel}</button>
+      <button type="button" onclick={oncancel}>Cancel</button>
+    </div>
+  {/if}
 </div>
 <section class="preview" aria-label="Preview">
-  <p class="note">What players will see</p>
+  {#if !tabs}<p class="note">What players will see</p>{/if}
   {@render preview(spot === null ? awaiting(shown) : shown, true)}
 </section>
 

@@ -177,7 +177,7 @@ describe('PackQuestions', () => {
     show()
     await fireEvent.click(await screen.findByText('Who wears this?'))
     await fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
-    expect(screen.getByLabelText(/^The quotation/)).toBeTruthy()
+    expect(screen.getByLabelText(/^Quote/)).toBeTruthy()
   })
 
   it('draws a link that is not https as text, never as a link', async () => {

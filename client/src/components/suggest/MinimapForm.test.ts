@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../lib/api'
 import { savePastGame } from '../../lib/history'
 import type { QuestionContent } from '../../lib/suggestions'
-import { renderSuggest } from '../../test-suggest'
+import { pickDifficulty, renderSuggest, sendIt } from '../../test-suggest'
 
 vi.mock('../../lib/api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../lib/api')>()
@@ -72,7 +72,7 @@ async function type(label: string | RegExp, text: string): Promise<void> {
 async function tapMap(): Promise<void> {
   const map = await waitFor(() => {
     // The form's own map, not the preview's, which may be built first.
-    const field = screen.getByText('Where it is').closest('.field')!
+    const field = screen.getByText('Map location').closest('.field')!
     const found = field.querySelector<HTMLElement>('.leaflet-container')
     if (found === null) throw new Error('no map yet')
     return found
@@ -90,8 +90,8 @@ function turns(): string[] {
 
 async function send(): Promise<QuestionContent> {
   await type('Your name', 'AFKFisher')
-  await fireEvent.click(screen.getByRole('radio', { name: 'Easy' }))
-  await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+  await pickDifficulty('Easy')
+  await sendIt()
   await waitFor(() => expect(api.sendSuggestion).toHaveBeenCalled())
   return vi.mocked(api.sendSuggestion).mock.calls[0]![0].content as QuestionContent
 }
@@ -99,30 +99,30 @@ async function send(): Promise<QuestionContent> {
 describe('MinimapForm', () => {
   it('says where the minimap will show until a spot is picked, never that it is missing', async () => {
     await open()
-    expect(await screen.findByText('Your spot’s minimap shows here.')).toBeTruthy()
+    expect(await screen.findByText('Your minimap preview will appear here.')).toBeTruthy()
     await tapMap()
     await waitFor(() => expect(turns()).not.toHaveLength(0))
-    expect(screen.queryByText('Your spot’s minimap shows here.')).toBeNull()
-    expect(screen.queryByText(/missing on this server/)).toBeNull()
+    expect(screen.queryByText('Your minimap preview will appear here.')).toBeNull()
+    expect(screen.queryByText(/unavailable on this server/)).toBeNull()
   })
 
   it('needs a spot, and asks the round’s one question', async () => {
     await open()
-    await type(/^Place/, 'Varrock Square')
+    await type(/^Location name/, 'Varrock Square')
     expect((screen.getByLabelText(/Relevant Wiki page/) as HTMLInputElement).value).toBe(
       'https://oldschool.runescape.wiki/w/Varrock_Square',
     )
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Easy' }))
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-    expect(await screen.findByText('Tap the map to put the spot down.')).toBeTruthy()
+    await pickDifficulty('Easy')
+    await sendIt()
+    expect(await screen.findByText('Click the map to place the spot.')).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
     expect(turns()).toEqual([])
   })
 
   it('puts the spot down where the map is tapped, and the preview follows it', async () => {
     await open()
-    await type(/^Place/, 'Varrock Square')
+    await type(/^Location name/, 'Varrock Square')
     await tapMap()
     await waitFor(() => expect(turns().length).toBeGreaterThan(0))
     expect(screen.getAllByRole('img', { name: 'The minimap players will see' })).toHaveLength(1)
@@ -155,9 +155,9 @@ describe('MinimapForm', () => {
     const north = screen.getByRole('button', { name: 'North' }) as HTMLButtonElement
     expect(north.disabled).toBe(true)
     await fireEvent.click(screen.getByRole('button', { name: 'Turn left 15°' }))
-    expect(screen.getByLabelText('Turned 345°')).toBeTruthy()
+    expect(screen.getByLabelText('Rotation: 345°')).toBeTruthy()
     expect(new Set(turns())).toEqual(new Set(['rotate(345deg)']))
-    await fireEvent.input(screen.getByLabelText(/^Turned/), { target: { value: '90' } })
+    await fireEvent.input(screen.getByLabelText(/^Rotation/), { target: { value: '90' } })
     expect(new Set(turns())).toEqual(new Set(['rotate(90deg)']))
     await fireEvent.click(north)
     expect(new Set(turns())).toEqual(new Set(['rotate(0deg)']))
@@ -165,7 +165,7 @@ describe('MinimapForm', () => {
   it('draws the icons on the picker, and its place names only once asked', async () => {
     await open()
     await tapMap()
-    const field = screen.getByText('Where it is').closest('.field')!
+    const field = screen.getByText('Map location').closest('.field')!
     await waitFor(() => expect(field.querySelector('.map-icons')).not.toBeNull())
     expect(document.querySelector('.map-labels')).toBeNull()
     await fireEvent.click(screen.getByLabelText('Show place names'))
@@ -181,7 +181,7 @@ describe('MinimapForm', () => {
       choices: [{ id: 'a', label: 'Where is this?', places: [{ name: 'Lumbridge', ...SPOT }] }],
     })
     await open()
-    const field = screen.getByText('Where it is').closest('.field')!
+    const field = screen.getByText('Map location').closest('.field')!
     const box = await screen.findByLabelText('Show spots already in the game')
     expect(field.querySelector('.map-name.faint')).toBeNull()
     await fireEvent.click(box)

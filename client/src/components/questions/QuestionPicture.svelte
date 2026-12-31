@@ -136,7 +136,7 @@
         {/if}
       </div>
     {:else}
-      <p class="placeholder">The picture is added once imported.</p>
+      <p class="placeholder">The picture will be added once imported.</p>
     {/if}
   </div>
   {#if caption}

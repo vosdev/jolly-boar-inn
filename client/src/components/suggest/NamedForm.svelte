@@ -39,6 +39,7 @@
     asked,
     picker,
     saveLabel,
+    tabs,
     stepQuestion,
     stepDifficulty,
     fields,
@@ -80,7 +81,7 @@
   const verseError = $derived(verseProblem(verse, name))
   const itemError = $derived(verseItemProblem(name))
   const clueErrors = $derived(clues.map(clueProblem))
-  const subjectError = $derived(name.trim() === '' ? 'Required: what the clues describe.' : null)
+  const subjectError = $derived(name.trim() === '' ? 'Please enter what the clues describe.' : null)
   const error = $derived(
     riddles
       ? (subjectError ?? clueErrors.find((e) => e !== null) ?? null)
@@ -145,12 +146,12 @@
     <ItemPicker
       entries={items}
       {name}
-      label="The NPC, item or place it describes"
+      label="Answer (NPC, item, or location)"
       problem={attempted ? subjectError : null}
       onname={pickItem}
     />
     {#if name.trim() !== '' && !listed && typeof roster !== 'string'}
-      <p class="note hint">Not on the list yet: Reldo adds it if your riddle is approved.</p>
+      <p class="note hint">Not in the list yet — Reldo will add it if your riddle is approved.</p>
     {/if}
     {#each CLUE_RUNGS as rung, n (rung)}
       <div class="field">
@@ -161,7 +162,7 @@
     {/each}
   {:else if verses}
     <div class="field">
-      <label for="{id}-verse">The verse Falo sings</label>
+      <label for="{id}-verse">Falo's verse</label>
       <textarea
         id="{id}-verse"
         rows="3"
@@ -173,16 +174,16 @@
     <ItemPicker
       entries={items}
       {name}
-      label="The item it describes"
+      label="Item"
       problem={attempted ? itemError : null}
       onname={pickItem}
     />
     {#if name.trim() !== '' && !listed && itemError === null && typeof roster !== 'string'}
-      <p class="note hint">Not on the list yet: Reldo adds it if your verse is approved.</p>
+      <p class="note hint">Not in the list yet — Reldo will add it if your verse is approved.</p>
     {/if}
   {:else}
     <div class="field">
-      <label for="{id}-npc">Monster or NPC, as the wiki spells it</label>
+      <label for="{id}-npc">Monster or NPC name (exact wiki spelling)</label>
       <input id="{id}-npc" type="text" bind:value={name} />
       {@render problem(error, attempted)}
     </div>
@@ -190,18 +191,22 @@
 {/snippet}
 
 <div class="fields">
-  <h3 id="{id}-title">{choice.label}</h3>
+  {#if !tabs}<h3 id="{id}-title">{choice.label}</h3>{/if}
   {@render stepQuestion(body)}
   {@render stepDifficulty()}
   {@render fields(attempted)}
   {@render nearSave()}
-  <div class="row actions">
-    <button type="button" class="primary" onclick={save}>{saveLabel}</button>
-    <button type="button" onclick={oncancel}>Cancel</button>
-  </div>
+  {#if tabs}
+    {@render tabs.actions(save)}
+  {:else}
+    <div class="row actions">
+      <button type="button" class="primary" onclick={save}>{saveLabel}</button>
+      <button type="button" onclick={oncancel}>Cancel</button>
+    </div>
+  {/if}
 </div>
 <section class="preview" aria-label="Preview">
-  <p class="note">What players will see</p>
+  {#if !tabs}<p class="note">What players will see</p>{/if}
   {@render preview(shown, listed)}
 </section>
 

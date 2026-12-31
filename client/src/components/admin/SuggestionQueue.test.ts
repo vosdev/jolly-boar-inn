@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as admin from '../../lib/admin'
 import * as api from '../../lib/api'
 import { npcArt } from '../../lib/npcs'
+import * as crop from '../../lib/photoCrop'
 import {
   roundsFor,
   type QuestionContent,
@@ -24,12 +25,19 @@ vi.mock('../../lib/admin', async (importOriginal) => {
     exportSuggestions: vi.fn(),
     markImported: vi.fn(),
     getSuggestionPicture: vi.fn(),
+    getWholeScreenshot: vi.fn(),
   }
 })
 
 vi.mock('../../lib/api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../lib/api')>()
   return { ...real, tryQuestion: vi.fn() }
+})
+
+// jsdom loads no picture and has no canvas, so measuring and cutting one give fixed results.
+vi.mock('../../lib/photoCrop', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../lib/photoCrop')>()
+  return { ...real, screenshotAt: vi.fn(), cut: vi.fn() }
 })
 
 const WIKI = 'https://oldschool.runescape.wiki/w/Barrows_Brothers'
@@ -108,11 +116,11 @@ describe('SuggestionQueue', () => {
       await fireEvent.click((await screen.findByText(/player in disguise/)).closest('button')!)
       await waitFor(() => expect(admin.getSuggestionPicture).toHaveBeenCalled())
       await fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
-      expect(screen.queryByLabelText('Your screenshot', { selector: 'input' })).toBeNull()
+      expect(screen.queryByLabelText('Screenshot', { selector: 'input' })).toBeNull()
       expect(screen.getByRole('img', { name: 'Your screenshot' }).getAttribute('src')).toBe(
         'blob:stored',
       )
-      await fireEvent.click(screen.getByRole('radio', { name: 'Score nothing' }))
+      await fireEvent.click(screen.getByRole('radio', { name: 'Exact hits only' }))
       await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
       const [, , body] = vi.mocked(admin.editSuggestion).mock.calls[0]!
       expect((body.content as QuestionContent).payload).toEqual({ ...payload, reach: 0 })
@@ -137,6 +145,13 @@ describe('SuggestionQueue', () => {
       vi.mocked(admin.getQueue).mockResolvedValue({ suggestions: [photo], counts: COUNTS })
       vi.mocked(admin.editSuggestion).mockResolvedValue(photo)
       vi.mocked(admin.getSuggestionPicture).mockResolvedValue('blob:stored')
+      vi.mocked(admin.getWholeScreenshot).mockResolvedValue('blob:whole')
+      vi.mocked(crop.screenshotAt).mockResolvedValue({
+        url: 'blob:whole',
+        width: 1600,
+        height: 1000,
+      })
+      vi.mocked(crop.cut).mockResolvedValue({ url: 'blob:cut', width: 1280, height: 720 })
     })
 
     it('edits the place on the stored picture, asks no ticks and never sends the picture', async () => {
@@ -144,12 +159,13 @@ describe('SuggestionQueue', () => {
       await fireEvent.click((await screen.findByText(/Varrock square/)).closest('button')!)
       await waitFor(() => expect(admin.getSuggestionPicture).toHaveBeenCalledWith('t', 'one'))
       await fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
-      expect(screen.queryByLabelText('Your screenshot', { selector: 'input' })).toBeNull()
+      await screen.findByRole('button', { name: 'Save' })
+      expect(screen.queryByLabelText('Screenshot', { selector: 'input' })).toBeNull()
       expect(screen.queryByText(/::renderself/)).toBeNull()
       expect(screen.getByRole('img', { name: 'Your screenshot' }).getAttribute('src')).toBe(
         'blob:stored',
       )
-      await fireEvent.input(screen.getByLabelText('The place, as the reveal names it'), {
+      await fireEvent.input(screen.getByLabelText('Location name (shown at the reveal)'), {
         target: { value: 'Varrock fountain' },
       })
       await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -159,6 +175,32 @@ describe('SuggestionQueue', () => {
         targets: [{ ...payload.targets[0], name: 'Varrock fountain' }],
       })
       expect('picture' in body).toBe(false)
+      expect('crop' in body).toBe(false)
+    })
+
+    it('crops the whole screenshot again, from where the suggester left it', async () => {
+      const cropped = { ...photo, crop: { x: 0.1, y: 0.06, width: 0.8 } }
+      vi.mocked(admin.getQueue).mockResolvedValue({ suggestions: [cropped], counts: COUNTS })
+      const { container } = render(SuggestionQueue, { token: 't', onrefused: vi.fn() })
+      await fireEvent.click((await screen.findByText(/Varrock square/)).closest('button')!)
+      await waitFor(() => expect(container.querySelector('img[src="blob:stored"]')).toBeTruthy())
+      await fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+      await fireEvent.click(await screen.findByRole('button', { name: 'Adjust crop' }))
+      const size = screen.getByLabelText('Crop size')
+      expect(admin.getWholeScreenshot).toHaveBeenCalledWith('t', 'one')
+      const box = container.querySelector<HTMLElement>('.cropper .window')!
+      expect([box.style.left, box.style.top, box.style.width]).toEqual(['10%', '6%', '80%'])
+
+      await fireEvent.input(size, { target: { value: '1' } })
+      await fireEvent.change(size)
+      await waitFor(() => expect(container.querySelector('img[src="blob:cut"]')).toBeTruthy())
+      vi.mocked(admin.getSuggestionPicture).mockResolvedValue('blob:recut')
+      await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+      const [, , body] = vi.mocked(admin.editSuggestion).mock.calls[0]!
+      expect(body.crop).toEqual({ x: 0, y: 0, width: 1 })
+      expect('picture' in body).toBe(false)
+      // The queue draws the new cut, not the one it had.
+      await waitFor(() => expect(container.querySelector('img[src="blob:recut"]')).toBeTruthy())
     })
 
     it('moves only to a round drawn on a picture', () => {
@@ -199,8 +241,8 @@ describe('SuggestionQueue', () => {
       render(SuggestionQueue, { token: 't', onrefused: vi.fn() })
       await fireEvent.click((await screen.findByText(/Where is Falador/)).closest('button')!)
       await fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
-      expect((screen.getByLabelText(/^Place/) as HTMLInputElement).value).toBe('Falador')
-      await fireEvent.input(screen.getByLabelText('What the round asks'), {
+      expect((screen.getByLabelText(/^Location name/) as HTMLInputElement).value).toBe('Falador')
+      await fireEvent.input(screen.getByLabelText('Question prompt'), {
         target: { value: 'Where is the White Knights’ city?' },
       })
       await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -543,7 +585,7 @@ describe('SuggestionQueue', () => {
     const preview = screen.getByLabelText('As players will see it')
     expect(preview.querySelector('.picture img')).toBeNull()
     expect(preview.querySelector('.picture .placeholder')?.textContent).toBe(
-      'The picture is added once imported.',
+      'The picture will be added once imported.',
     )
   })
 

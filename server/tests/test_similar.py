@@ -15,7 +15,7 @@ from app.config import Settings
 from app.http.ratelimit import SIMILAR_PER_HOUR, RateLimiter
 from app.main import create_app
 from app.questions.packs import Pack, mode_questions
-from app.similar import THRESHOLD, TOP, features, score
+from app.similar import LOOKUP_TOP, THRESHOLD, features, score
 from tests.conftest import BASE
 from tests.packs import PACKS_DIR
 from tests.test_suggestions import TOKEN, WIKI, queue, suggest
@@ -246,8 +246,20 @@ def similar(client: TestClient, content: dict[str, Any]) -> list[dict[str, Any]]
 def test_a_copied_pack_question_is_named_by_label(app: FastAPI, client: TestClient) -> None:
     copied = _bestiary(app)
     matches = similar(client, _content(copied))
-    assert matches[0] == {"mode": "bestiary", "label": copied["payload"]["prompt"], "score": 100}
-    assert all(set(match) == {"mode", "label", "score"} for match in matches)
+    label = copied["payload"]["prompt"]
+    assert matches[0] == {"id": copied["id"], "mode": "bestiary", "label": label, "score": 100}
+
+
+def test_a_match_is_named_as_the_public_list_names_it(app: FastAPI, client: TestClient) -> None:
+    verse = next(q for q in mode_questions(app.state.packs, "forgetful_bard"))
+    named = {"name": verse["payload"]["subject"]["name"]}
+    payload = {"prompt": verse["payload"]["prompt"], "subject": named}
+    match = similar(client, {**_content(verse), "payload": payload})[0]
+    listed = client.get("/api/questions", params={"mode": "forgetful_bard"}).json()["choices"]
+    assert match.pop("score") == 100
+    assert match.pop("mode") == "forgetful_bard"
+    assert match["about"] == named["name"]
+    assert match in listed
 
 
 def test_a_question_with_no_round_is_looked_up_too(app: FastAPI, client: TestClient) -> None:
@@ -260,17 +272,17 @@ def test_a_new_question_matches_nothing(client: TestClient) -> None:
     assert similar(client, CHOICE) == []
 
 
-def test_at_most_three_matches_none_under_the_threshold(app: FastAPI, client: TestClient) -> None:
+def test_at_most_twenty_matches_none_under_the_threshold(app: FastAPI, client: TestClient) -> None:
     copied = _bestiary(app)
     near = [
         {**copied, "id": f"q_near{i}", "payload": {**copied["payload"], "prompt": prompt}}
         for i, prompt in enumerate(
-            f"{copied['payload']['prompt']}{tail}" for tail in (" Really?", " Truly?", " Hm?", "!!")
+            f"{copied['payload']['prompt']}{'!' * n}" for n in range(LOOKUP_TOP + 1)
         )
     ]
     app.state.packs = [*app.state.packs, Pack("near", None, tuple(near), Path("near.json"))]
     matches = similar(client, _content(copied))
-    assert len(matches) == TOP
+    assert len(matches) == LOOKUP_TOP
     assert all(match["score"] >= THRESHOLD for match in matches)
 
 
@@ -411,18 +423,47 @@ def test_a_verse_is_flagged_for_its_item_and_otherwise_read_as_any_question() ->
     assert _score(pack, {**named, "payload": copied}) >= 60
 
 
+def _place(name: str, box: tuple[int, int, int, int], mode: str = "mark_the_map") -> dict[str, Any]:
+    tiles = dict(zip(("min_x", "max_x", "min_y", "max_y"), box, strict=True))
+    prompt = "Where was this photo taken?" if mode == "kgp_recon" else f"Where is {name}?"
+    payload = {"prompt": prompt, "targets": [{"name": name, **tiles}]}
+    return {"type": "map_pin", "mode": mode, "payload": payload}
+
+
 def test_a_place_is_flagged_by_its_name_or_its_box_and_only_in_its_round() -> None:
-    box = {"min_x": 2940, "max_x": 3060, "min_y": 3310, "max_y": 3400}
-    far = {"min_x": 3200, "max_x": 3300, "min_y": 3200, "max_y": 3300}
+    box, far = (2940, 3060, 3310, 3400), (3200, 3300, 3200, 3300)
+    assert _score(_place("Falador", box), _place("falador", far)) == 100
+    assert _score(_place("Falador", box), _place("White Knights' Castle", box)) == 100
+    assert _score(_place("Falador", box), _place("Lumbridge", far)) == 0
+    assert _score(_place("Falador", box), _place("White Knights' Castle", box, "other")) < 60
 
-    def place(name: str, tiles: dict[str, int], mode: str = "mark_the_map") -> dict[str, Any]:
-        payload = {"prompt": f"Where is {name}?", "targets": [{"name": name, **tiles}]}
-        return {"type": "map_pin", "mode": mode, "payload": payload}
 
-    assert _score(place("Falador", box), place("falador", far)) == 100
-    assert _score(place("Falador", box), place("White Knights' Castle", box)) == 100
-    assert _score(place("Falador", box), place("Lumbridge", far)) < 60
-    assert _score(place("Falador", box), place("White Knights' Castle", box, "other")) < 60
+def test_a_place_inside_another_is_its_own_question() -> None:
+    town, palace = (3265, 3334, 3130, 3230), (3281, 3304, 3157, 3178)
+    assert _score(_place("Al Kharid", town), _place("Al Kharid Palace", palace)) < THRESHOLD
+    redrawn = (3268, 3330, 3133, 3227)
+    assert _score(_place("Al Kharid", town), _place("The desert town", redrawn)) >= THRESHOLD
+
+
+def test_two_photos_are_as_alike_as_they_are_close() -> None:
+    def photo(name: str, x: int, y: int) -> dict[str, Any]:
+        return _place(name, (x - 10, x + 10, y - 10, y + 10), "kgp_recon")
+
+    here = photo("Edgeville Monastery", 3052, 3490)
+    assert _score(here, photo("The monks' garden", 3052, 3490)) == 100
+    assert _score(here, photo("The monks' garden", 3052, 3520)) == 70
+    # The name says nothing: one town holds many photos.
+    assert _score(here, photo("Edgeville Monastery", 3052, 3540)) == 50
+    assert _score(here, photo("Lumbridge", 3222, 3218)) == 0
+
+
+def test_a_riddle_is_flagged_for_its_answer_alone() -> None:
+    def riddle(name: str) -> dict[str, Any]:
+        payload = {"prompt": "Who or what am I?", "vocab": "subjects", "subject": {"name": name}}
+        return {"type": "pick_from_list", "mode": "riddles_of_the_sphinx", "payload": payload}
+
+    assert _score(riddle("Bob (cat)"), riddle("bob (CAT)")) == 100
+    assert _score(riddle("Bob (cat)"), riddle("Zulrah")) == 0
 
 
 def test_a_place_in_two_map_rounds_is_two_questions() -> None:

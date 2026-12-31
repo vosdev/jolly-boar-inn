@@ -92,5 +92,5 @@ export const hints: FieldHints = {
 
 export const card: SuggestCard = {
   place: 21,
-  hint: 'A place on the world map that Hans describes without naming it.',
+  hint: 'Describe a location on the map as Hans, without naming it.',
 }

@@ -4,29 +4,28 @@
    * name for the reveal, its box and reach on the map, and what gives it away. The round asks
    * one thing of every photo, so there is no prompt to write.
    *
-   * The picture is read here and goes up once, with Save, as a picture pin's does, cut to 16:9
-   * first (`lib/photoCrop.ts`): the player sets how much of it to keep and drags or taps the
-   * part they want. Before it goes they say it is theirs and that they hid their own character.
-   * The operator, editing, says neither and moves the box, never the picture.
+   * The screenshot is read here and goes up whole and once, with Save, as a picture pin's does,
+   * beside the 16:9 part of it players will see (`PhotoCropper`). Before it goes they say it is
+   * theirs and that they hid their own character. The operator, editing, says neither, and moves
+   * the box and the crop, never the picture.
    */
-  import { onDestroy } from 'svelte'
+  import { onDestroy, tick } from 'svelte'
 
-  import { fractionAt } from '../../lib/picturePins'
+  import label from '../../assets/stage/recon-label.svg'
   import {
     ACROSS,
-    centreOf,
     croppable,
     cropAt,
     cut,
     DOWN,
-    LEAST_SCALE,
-    type Crop,
+    placedAt,
+    shareOf,
+    type Screenshot,
   } from '../../lib/photoCrop'
-
   import type { MapBounds } from '../../lib/map'
   import { DEFAULT_REACH } from '../../lib/mapBox'
   import { boundsOf, type PinTarget } from '../../lib/pins'
-  import { PICTURE_TYPES, readPicture, UPLOAD_NAME } from '../../lib/suggestPicture'
+  import { UPLOAD_NAME, type ReadPicture } from '../../lib/suggestPicture'
   import {
     awaiting,
     placeProblem,
@@ -34,7 +33,10 @@
     type QuestionContent,
   } from '../../lib/suggestions'
   import type { SuggestionFormProps } from './forms'
+  import PhotoCropper from './PhotoCropper.svelte'
+  import PhotoGuide from './PhotoGuide.svelte'
   import PlaceField from './PlaceField.svelte'
+  import ScreenshotUpload from './ScreenshotUpload.svelte'
 
   let {
     id,
@@ -42,8 +44,11 @@
     content,
     placed,
     picture = null,
+    whole = null,
     saveLabel,
+    tabs,
     stepQuestion,
+    stepPlace,
     stepDifficulty,
     stepExtras,
     fields,
@@ -73,8 +78,6 @@
   let encoded = $state<string | null>(null)
   let width = $state((start?.width as number | undefined) ?? 0)
   let height = $state((start?.height as number | undefined) ?? 0)
-  let pictureError = $state<string | null>(null)
-  let reading = $state(false)
   let own = $state(!fresh)
   let hidden = $state(!fresh)
   let name = $state(startPlace?.name ?? '')
@@ -82,17 +85,20 @@
   let reach = $state((start?.reach as number | undefined) ?? DEFAULT_REACH)
   let explanation = $state((start?.explanation as string | undefined) ?? '')
   let attempted = $state(false)
-  /** The screenshot as the player picked it, which the photo is cut from. */
-  let source = $state<{ url: string; width: number; height: number } | null>(null)
-  let scale = $state(1)
-  let centre = $state({ x: 0.5, y: 0.5 })
-  let dragging = $state(false)
-  let cropper = $state<HTMLElement | null>(null)
-  const crop: Crop | null = $derived(
-    source === null ? null : cropAt(source.width, source.height, scale, centre),
-  )
+  /** The whole screenshot the photo is cut from: the player's file, or the stored one. */
+  // svelte-ignore state_referenced_locally
+  let source = $state<Screenshot | null>(whole?.source ?? null)
+  // svelte-ignore state_referenced_locally
+  const kept =
+    whole?.crop === undefined
+      ? { scale: 1, centre: { x: 0.5, y: 0.5 } }
+      : placedAt(whole.crop, whole.source.width, whole.source.height)
+  let scale = $state(kept.scale)
+  let centre = $state(kept.centre)
+  /** Whether the crop was set here, so an edit that leaves it alone sends none. */
+  let cropped = $state(false)
 
-  // Only pictures read or cut here are this form's to let go; the queue owns the one it passes in.
+  // Only pictures read or cut here are this form's to let go; the queue owns those it passes in.
   let owned: string[] = []
   const release = (keep: string[] = []) => {
     owned.filter((one) => !keep.includes(one)).forEach((one) => URL.revokeObjectURL(one))
@@ -100,82 +106,63 @@
   }
   onDestroy(() => release())
 
+  let cropper = $state<PhotoCropper | null>(null)
+
   let cuts = 0
   async function recut(): Promise<void> {
-    if (source === null || crop === null) return
+    if (source === null) return
     const mine = ++cuts
-    const made = await cut(source.url, crop)
+    const from = source
+    cropped = true
+    const made = await cut(from.url, cropAt(from.width, from.height, scale, centre))
     if (mine !== cuts) {
       URL.revokeObjectURL(made.url)
       return
     }
-    release([source.url])
-    owned = [source.url, made.url]
+    release([from.url])
+    owned = [...owned, made.url]
     url = made.url
-    encoded = made.encoded
     width = made.width
     height = made.height
   }
 
-  const fractionOf = (event: PointerEvent) =>
-    fractionAt(event.clientX, event.clientY, (cropper as HTMLElement).getBoundingClientRect())
-
-  function down(event: PointerEvent): void {
-    if (cropper === null) return
-    cropper.setPointerCapture(event.pointerId)
-    dragging = true
-    centre = fractionOf(event)
-  }
-
-  function drag(event: PointerEvent): void {
-    if (dragging) centre = fractionOf(event)
-  }
-
-  function up(): void {
-    if (!dragging || source === null || crop === null) return
-    dragging = false
-    // Where the cut actually stands, so the next zoom starts from it.
-    centre = centreOf(crop, source.width, source.height)
-    void recut()
-  }
-
-  const percent = (part: number, whole: number): string => `${(part / whole) * 100}%`
-
-  async function pick(event: Event & { currentTarget: HTMLInputElement }): Promise<void> {
-    const file = event.currentTarget.files?.[0]
-    if (file === undefined) return
-    reading = true
-    const read = await readPicture(file)
-    reading = false
-    if (typeof read === 'string') {
-      pictureError = read
-      return
-    }
-    if (!croppable(read.width, read.height)) {
-      URL.revokeObjectURL(read.url)
-      pictureError = 'That picture is too small for a 16:9 photo.'
-      return
-    }
+  async function take(read: ReadPicture): Promise<void> {
     release()
     owned = [read.url]
     source = { url: read.url, width: read.width, height: read.height }
+    encoded = read.encoded
     scale = 1
     centre = { x: 0.5, y: 0.5 }
-    pictureError = null
-    await recut()
+    void recut()
+    await tick()
+    cropper?.open()
   }
 
-  const pictureMissing = $derived(url === null ? 'Add your screenshot.' : null)
-  const tickError = $derived(own && hidden ? null : 'Tick both, or the photo cannot be used.')
+  const pictureMissing = $derived(url === null ? 'Please upload a screenshot.' : null)
+  const tickError = $derived(
+    own && hidden ? null : 'Please confirm both checkboxes before submitting.',
+  )
   const nameError = $derived(placeProblem(name))
-  const boxError = $derived(box === null ? 'Tap the map where you took it.' : null)
+  const boxError = $derived(box === null ? 'Mark where you took the screenshot on the map.' : null)
   const explained = $derived(explanation.trim())
   const explanationError = $derived(
     explained.length > EXPLANATION_MAX ? `At most ${EXPLANATION_MAX} characters.` : null,
   )
-  const done = $derived(
-    pictureMissing === null && tickError === null && nameError === null && boxError === null,
+  /** Whole enough to try in the preview: the ticks only hold back sending it. */
+  const playable = $derived(pictureMissing === null && nameError === null && boxError === null)
+  const lacking = $derived([
+    ...(pictureMissing === null ? [] : ['a screenshot']),
+    ...(nameError === null ? [] : ['a location name']),
+    ...(boxError === null ? [] : ['a place on the map']),
+  ])
+  const unfinished = $derived(
+    lacking.length === 0
+      ? undefined
+      : `Add ${new Intl.ListFormat('en').format(lacking)} to see the reveal.`,
   )
+  const shot = $derived(pictureMissing === null && tickError === null)
+  const located = $derived(nameError === null && boxError === null)
+  const done = $derived(shot && located)
   const question = $derived<QuestionContent>({
     type: 'map_pin',
     mode: choice.id,
@@ -205,10 +192,10 @@
   const shown = $derived(questionPreview(question, url))
 
   $effect(() => onwriting?.([name]))
-  $effect(() => ondraft(done && explanationError === null ? question : undefined))
+  $effect(() => ondraft(playable && explanationError === null ? question : undefined))
   $effect(() =>
     onprogress({
-      questionDone: done,
+      ...(tabs ? { questionDone: shot, placeDone: located } : { questionDone: done }),
       extrasFilled: explained !== '',
       extrasValid: explanationError === null,
     }),
@@ -217,7 +204,11 @@
   function save(): void {
     attempted = true
     if (!onattempt() || !done || explanationError !== null) return
-    onsave(question, encoded ?? undefined)
+    const crop =
+      source === null || !cropped
+        ? undefined
+        : shareOf(cropAt(source.width, source.height, scale, centre), source.width, source.height)
+    onsave(question, encoded ?? undefined, crop)
   }
 </script>
 
@@ -227,87 +218,62 @@
   {/if}
 {/snippet}
 
-{#snippet body()}
+{#snippet screenshot()}
+  {#if encoded !== null || picture === null}
+    <ScreenshotUpload
+      {id}
+      missing={attempted ? pictureMissing : null}
+      refuse={(read) =>
+        croppable(read.width, read.height) ? null : 'This image is too small for a 16:9 crop.'}
+      onread={(read) => void take(read)}
+    >
+      {#if source === null}
+        <p class="note hint">You'll be able to crop it right after uploading.</p>
+      {/if}
+      <p class="note hint">
+        PNG, JPEG, or WebP, up to 5 MB. File metadata (like timestamps) is stripped on upload. Reldo
+        receives the full screenshot in case the crop needs adjusting, but players only see your
+        cropped area.
+      </p>
+    </ScreenshotUpload>
+  {/if}
+  <!-- Beside tabs the preview shows it already, and the crop's button stays in sight. -->
+  {#if url !== null && !tabs}
+    <p class="note">Cropped photo</p>
+    <div class="picture" style:aspect-ratio="{ACROSS} / {DOWN}">
+      <img src={url} alt="Your screenshot" />
+      <img class="dossier" src={label} alt="" />
+    </div>
+  {/if}
+  {#if source !== null}
+    <PhotoCropper bind:this={cropper} {source} bind:scale bind:centre oncut={() => void recut()} />
+  {/if}
   {#if fresh}
     <fieldset class="ticks">
-      <legend>Before you upload</legend>
+      <legend>Before you send it</legend>
       <label>
         <input type="checkbox" bind:checked={own} /> I took this screenshot myself in Old School RuneScape
       </label>
       <label>
         <input type="checkbox" bind:checked={hidden} />
-        <span>I hid my own character with <code>::renderself</code> in RuneLite</span>
+        <span>
+          I used the official OSRS client and hid my character with <code>::renderself</code>
+        </span>
       </label>
       {@render problem(tickError, attempted)}
     </fieldset>
   {/if}
-  {#if encoded !== null || picture === null}
-    <div class="field">
-      <label for="{id}-picture">Your screenshot</label>
-      <input
-        id="{id}-picture"
-        type="file"
-        accept={PICTURE_TYPES.join(',')}
-        disabled={reading}
-        onchange={(event) => void pick(event)}
-      />
-      <p class="note hint">
-        A PNG, JPEG or WebP of up to 5 MB. We strip what else the file says, such as when it was
-        taken. Hide your chat and anything private first.
-      </p>
-      {@render problem(pictureError ?? pictureMissing, attempted || pictureError !== null)}
-    </div>
-  {/if}
-  {#if source !== null && crop !== null}
-    <p class="note hint">
-      Every photo is 16:9. Drag or tap the part to keep, and set how much of the screenshot it
-      takes.
-    </p>
-    <div
-      class="cropper"
-      style:aspect-ratio="{source.width} / {source.height}"
-      bind:this={cropper}
-      role="presentation"
-      onpointerdown={down}
-      onpointermove={drag}
-      onpointerup={up}
-      onpointercancel={up}
-    >
-      <img src={source.url} alt="Your screenshot, whole" draggable="false" />
-      <span
-        class="window"
-        style:left={percent(crop.x, source.width)}
-        style:top={percent(crop.y, source.height)}
-        style:width={percent(crop.width, source.width)}
-        style:height={percent(crop.height, source.height)}
-      ></span>
-    </div>
-    <label class="zoom">
-      How much to keep
-      <input
-        type="range"
-        min={LEAST_SCALE}
-        max="1"
-        step="0.05"
-        bind:value={scale}
-        onchange={() => void recut()}
-      />
-    </label>
-  {/if}
-  {#if url !== null}
-    <p class="note">The photo players see</p>
-    <div class="picture" style:aspect-ratio="{ACROSS} / {DOWN}">
-      <img src={url} alt="Your screenshot" />
-    </div>
-  {/if}
+{/snippet}
+
+{#snippet place()}
   <div class="field">
-    <label for="{id}-place">The place, as the reveal names it</label>
+    <label for="{id}-place">Location name (shown at the reveal)</label>
     <input id="{id}-place" type="text" bind:value={name} />
     {@render problem(nameError, attempted)}
   </div>
   <p class="note hint">
-    Tap where you stood. Upstairs counts as the ground below it; dungeons and caves are not on the
-    map.
+    Mark where you took the screenshot. Upper floors count as the ground floor below; dungeons and
+    caves aren't on the map.
   </p>
   <PlaceField
     {box}
@@ -320,9 +286,18 @@
   {@render problem(boxError, attempted)}
 {/snippet}
 
+{#snippet body()}
+  {@render screenshot()}
+  {@render place()}
+{/snippet}
+
+{#snippet guide()}
+  <PhotoGuide />
+{/snippet}
+
 {#snippet extras()}
   <div class="field">
-    <label for="{id}-explanation">What gives it away, if anything</label>
+    <label for="{id}-explanation">What gives it away?</label>
     <textarea id="{id}-explanation" rows="2" bind:value={explanation}></textarea>
     <p class="note hint">Shown at the reveal.</p>
     {@render problem(explanationError, true)}
@@ -330,20 +305,34 @@
 {/snippet}
 
 <div class="fields">
-  <h3 id="{id}-title">{choice.label}</h3>
-  {@render stepQuestion(body)}
+  {#if !tabs}<h3 id="{id}-title">{choice.label}</h3>{/if}
+  {#if tabs}
+    {@render stepQuestion(screenshot)}
+    {@render stepPlace(place)}
+  {:else}
+    {@render stepQuestion(body)}
+  {/if}
   {@render stepDifficulty()}
   {@render stepExtras?.(extras)}
   {@render fields(attempted)}
   {@render nearSave()}
-  <div class="row actions">
-    <button type="button" class="primary" onclick={save}>{saveLabel}</button>
-    <button type="button" onclick={oncancel}>Cancel</button>
-  </div>
+  {#if tabs}
+    {@render tabs.actions(save)}
+  {:else}
+    <div class="row actions">
+      <button type="button" class="primary" onclick={save}>{saveLabel}</button>
+      <button type="button" onclick={oncancel}>Cancel</button>
+    </div>
+  {/if}
 </div>
 <section class="preview" aria-label="Preview">
-  <p class="note">What players will see</p>
-  {@render preview(url === null && content === undefined ? awaiting(shown) : shown, true)}
+  {#if !tabs}<p class="note">What players will see</p>{/if}
+  {@render preview(
+    url === null && content === undefined ? awaiting(shown) : shown,
+    true,
+    tabs && guide,
+    unfinished,
+  )}
 </section>
 
 <style>
@@ -357,6 +346,7 @@
   }
 
   .picture {
+    position: relative;
     width: 100%;
     margin: 0.5rem 0 0.75rem;
     overflow: hidden;
@@ -368,45 +358,13 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    /* The border takes the frame a hair off 16:9, which `contain` would show as thin bars. */
+    object-fit: fill;
   }
 
-  .cropper {
-    position: relative;
-    width: 100%;
-    margin: 0.5rem 0;
-    overflow: hidden;
-    border: var(--border-width) solid var(--line);
-    border-radius: min(var(--radius), 6px);
-    cursor: move;
-    touch-action: none;
-    user-select: none;
-  }
-
-  .cropper img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-
-  /* The kept part stays bright; the rest dims under the window's wide shadow. */
-  .window {
+  .picture .dossier {
     position: absolute;
-    border: 2px solid var(--accent);
-    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
-    pointer-events: none;
-  }
-
-  .zoom {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .zoom input {
-    flex: 1;
+    inset: 0;
   }
 
   .ticks {

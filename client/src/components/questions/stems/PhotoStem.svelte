@@ -19,7 +19,9 @@
    * is not, so the sheet stays small. Hide puts the card away, and Show photo on the sheet brings
    * it back, which frees the map on a phone. Anywhere else, the TV's stage among them, the
    * photo stays on the sheet. A tap on the photo opens it whole in a dialog over the room.
+   * A dossier label over the top right corner hides the game's orbs.
    */
+  import label from '../../../assets/stage/recon-label.svg'
   import { pictureUrl } from '../../../lib/pictures'
   import { toStage } from '../../../lib/stageCard'
   import Typed from '../../stage/Typed.svelte'
@@ -44,20 +46,20 @@
     {:else}
       <span class="missing">
         {data.awaited === true
-          ? 'Your screenshot shows here.'
-          : 'This photo is missing on this server.'}
+          ? 'Your screenshot will appear here.'
+          : 'This photo is unavailable on this server.'}
       </span>
     {/if}
     <span class="camera" aria-hidden="true">
       <span class="corner top left"></span>
-      <span class="corner top right"></span>
       <span class="corner bottom left"></span>
       <span class="corner bottom right"></span>
       <span class="cross"></span>
       <span class="label rec">REC</span>
-      <span class="label cam">KGP-CAM 03</span>
       <span class="label watch">SURVEILLANCE</span>
+      <span class="label cam">KGP-CAM 03</span>
     </span>
+    <img class="dossier" src={label} alt="" />
   </span>
 {/snippet}
 
@@ -74,6 +76,7 @@
 {/if}
 <figure
   class={['recon', { card: onStage, away: onStage && hidden }]}
+  style:--ratio={width / height}
   {@attach (card) => toStage(card, () => (onStage = true))}
 >
   <button
@@ -121,6 +124,7 @@
   }
 
   .recon {
+    --most: 40dvh;
     margin: 0;
   }
 
@@ -128,9 +132,11 @@
   .card {
     position: absolute;
     z-index: 1100;
+    --most: 30dvh;
     top: calc(var(--below, 4rem) + 0.5rem);
     left: 0.9rem;
-    right: 0.9rem;
+    /* No wider than the photo gets under its height, or black bars show beside it. */
+    width: min(100% - 1.8rem, var(--most) * var(--ratio) + 0.8rem + 2 * var(--border-width));
     padding: 0.4rem 0.4rem 0.3rem;
     background: var(--panel-raised);
     border: var(--border-width) solid var(--line);
@@ -147,7 +153,6 @@
     .card {
       top: 1.4rem;
       left: calc(1.4rem + 26rem + 1.5rem);
-      right: auto;
       width: min(25rem, 100cqw - 33rem);
       transform: rotate(-2deg);
     }
@@ -156,10 +161,6 @@
   .card .open {
     border: 0;
     border-radius: 2px;
-  }
-
-  .card .frame {
-    --most: 30dvh;
   }
 
   figcaption {
@@ -214,7 +215,6 @@
   /* As wide as the space, unless that makes it taller than `--most`: then narrower, so the
      camera's marks stay on the photo. A container, so they scale with it. */
   .frame {
-    --most: 40dvh;
     position: relative;
     display: block;
     container-type: inline-size;
@@ -226,7 +226,8 @@
   }
 
   .shot,
-  .camera {
+  .camera,
+  .dossier {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -314,14 +315,14 @@
     background: rgb(220 40 30);
   }
 
-  .cam {
-    top: calc(var(--edge) + 2.2cqw);
-    right: calc(var(--edge) + 2.2cqw);
-  }
-
   .watch {
     bottom: calc(var(--edge) + 2.2cqw);
     left: calc(var(--edge) + 2.2cqw);
+  }
+
+  .cam {
+    bottom: calc(var(--edge) + 2.2cqw);
+    right: calc(var(--edge) + 2.2cqw);
   }
 
   .missing {
@@ -359,7 +360,7 @@
   }
 
   @media (max-width: 1023.98px) {
-    .frame {
+    .recon:not(.card) {
       --most: 28dvh;
     }
   }

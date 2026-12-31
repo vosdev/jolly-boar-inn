@@ -101,6 +101,10 @@ const REQUESTS: Record<string, Request> = {
     () => admin.getSuggestionPicture(TOKEN, 'a/b'),
     'GET /api/admin/suggestions/a%2Fb/picture',
   ],
+  getWholeScreenshot: [
+    () => admin.getWholeScreenshot(TOKEN, 'a/b'),
+    'GET /api/admin/suggestions/a%2Fb/picture/whole',
+  ],
   exportSuggestions: [
     () => admin.exportSuggestions(TOKEN, 'approved'),
     'POST /api/admin/suggestions/export',

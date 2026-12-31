@@ -121,4 +121,4 @@ export const sample: Sample = {
   ],
 }
 
-export const card: SuggestCard = { place: 16, hint: 'Something worth putting in order.' }
+export const card: SuggestCard = { place: 16, hint: 'A set of OSRS things to put in order.' }

@@ -37,15 +37,15 @@ export interface Cell {
 /** What is wrong with `file` as a screenshot before it is opened, or null. */
 export function fileProblem(file: Pick<File, 'type' | 'size'>): string | null {
   if (!(PICTURE_TYPES as readonly string[]).includes(file.type))
-    return 'That file is not a PNG, JPEG or WebP.'
-  if (file.size > PICTURE_MAX_BYTES) return 'That file is over 5 MB.'
+    return 'Please upload a PNG, JPEG, or WebP image.'
+  if (file.size > PICTURE_MAX_BYTES) return 'Image must be 5 MB or smaller.'
   return null
 }
 
 /** What is wrong with a picture of this size, or null. */
 export function shapeProblem(width: number, height: number): string | null {
   if (Math.min(width, height) < PICTURE_MIN_SIDE)
-    return `That picture is under ${PICTURE_MIN_SIDE} pixels on a side.`
+    return `Image must be at least ${PICTURE_MIN_SIDE} × ${PICTURE_MIN_SIDE} pixels.`
   return null
 }
 
@@ -83,7 +83,7 @@ export async function readPicture(file: File): Promise<ReadPicture | string> {
     return { url, encoded, width, height }
   } catch {
     URL.revokeObjectURL(url)
-    return 'That picture could not be read.'
+    return 'Could not read that image file.'
   }
 }
 
@@ -102,19 +102,19 @@ export function boxBetween(a: { x: number; y: number }, b: { x: number; y: numbe
 
 /** What is wrong with `box` as a target on a `width` by `height` picture, or null. */
 export function boxProblem(box: WireBounds | null, width: number, height: number): string | null {
-  if (box === null) return 'Drag a box around the spot.'
+  if (box === null) return 'Draw a box around the target area.'
   const longer = Math.max(width, height, 1)
   const wide = ((box.max_x - box.min_x) * width) / longer
   const tall = ((box.max_y - box.min_y) * height) / longer
-  if (Math.min(wide, tall) < LEAST_TARGET - 1e-9) return 'Make the box a little bigger.'
+  if (Math.min(wide, tall) < LEAST_TARGET - 1e-9) return 'Make the target box a bit larger.'
   return null
 }
 
 /** What is wrong with `cells` as the targets on a `cols` by `rows` grid, or null. */
 export function cellsProblem(cells: readonly Cell[], cols: number, rows: number): string | null {
   const on = cells.filter((cell) => cell.col < cols && cell.row < rows)
-  if (on.length === 0) return 'Tap at least one cell.'
-  if (on.length >= cols * rows) return 'Leave at least one cell unpicked.'
+  if (on.length === 0) return 'Select at least one cell.'
+  if (on.length >= cols * rows) return 'Leave at least one cell unselected.'
   return null
 }
 

@@ -8,8 +8,7 @@
    * page asks the server how many suggestions this address has left this hour, so a
    * player at the limit is told before writing a question rather than after. Built for a
    * computer: writing a question is desk work, not something done at the pub table. So the
-   * pack's questions for the card stand open beside the editor there, and wait folded up
-   * under it on a phone. A place on the map is offered only once this server's map has loaded.
+   * editor takes more than the page's width there, with its preview beside it. A place on the map is offered only once this server's map has loaded.
    */
   import { onMount, untrack } from 'svelte'
   import { hero, heroes } from 'virtual:branding'
@@ -30,6 +29,7 @@
     needsMap,
     retryIn,
     type Choice,
+    type SimilarMatch,
     type SuggestionBody,
   } from '../lib/suggestions'
   import { routeIn, routeOut } from '../lib/routeFade'
@@ -61,14 +61,11 @@
   let written = $state<readonly string[]>([])
   /** The shadows' labels in Who's That NPC?: the NPCs on the list, already asked about. */
   let asked = $state<readonly string[]>([])
-  /** A map round's places already in the game, which its picker can show. */
-  let placed = $state<readonly PinTarget[]>([])
+  /** A map round's places already in the game, for its picker; undefined while not known. */
+  let placed = $state<readonly PinTarget[] | undefined>()
   let mapped = $state(false)
   const offered = $derived(CHOICES.filter((option) => mapped || !needsMap(option)))
   const choice = $derived(choiceAt(card, offered))
-  const listed = $derived(choice !== null && choice.kind === 'question')
-  /** Whether the list starts open: beside the editor, at the width `.writing` sets it there. */
-  let beside = $state(false)
 
   async function allowanceLeft(): Promise<boolean> {
     try {
@@ -107,10 +104,9 @@
     const opened = choice
     untrack(() => {
       asked = []
-      placed = []
+      placed = undefined
       written = []
       failure = null
-      beside = typeof matchMedia === 'function' && matchMedia('(min-width: 70rem)').matches
       if (view === 'pick' || view === 'write' || view === 'sent') {
         view = opened === null ? 'pick' : 'write'
       }
@@ -189,18 +185,16 @@
     </div>
   </section>
 {:else}
-  <section class="panel">
-    <h1>Suggest a question</h1>
-    <p class="note">
-      Player-submitted questions are reviewed by Reldo before being added to the game.
-    </p>
-  </section>
   {#if failure !== null}
     <div class="banner bad">{failure}</div>
   {/if}
   <div class="swap">
     {#if choice === null}
       <section class="panel" in:routeIn out:routeOut>
+        <h1>Suggest a question</h1>
+        <p class="note">
+          Player-submitted questions are reviewed by Reldo before being added to the game.
+        </p>
         <h2>What would you like to suggest?</h2>
         <ul class="choices">
           {#each offered as option (option.id)}
@@ -222,38 +216,40 @@
         </ul>
       </section>
     {:else}
-      <div class={['writing', { aside: listed }]} in:routeIn out:routeOut>
-        <section class="panel">
-          <p class="back">
-            <button type="button" class="link" onclick={toCards}> ← All suggestion types </button>
-          </p>
-          {#key `${choice.id}:${round}`}
-            <SuggestionEditor
-              {choice}
-              {asked}
-              {placed}
-              hero={heroArt}
-              saveLabel={view === 'sending' ? 'Sending…' : 'Send to Reldo'}
-              onnpc={(npc) => (asker = npc)}
-              onwriting={(texts) => (written = texts)}
-              onsave={(body) => void send(body)}
-              oncancel={toCards}
-            />
-          {/key}
-        </section>
-        {#if listed}
+      {const mode = $derived(existingMode(choice))}
+      {const asks = $derived(choice.kind === 'question')}
+      <section class={['panel', { wide: asks }]} in:routeIn out:routeOut>
+        <div class="head">
+          <h1>{asks ? `Suggest a question: ${choice.label}` : 'Suggest an item'}</h1>
+          <button type="button" class="link" onclick={toCards}>← All suggestion types</button>
+        </div>
+        {#snippet existing(matches: readonly SimilarMatch[] | null)}
           <ExistingQuestions
-            mode={existingMode(choice)}
+            {mode}
             npc={asker}
             {written}
-            open={beside}
+            {matches}
             onloaded={(rows) => {
               asked = rows.filter((row) => row.npc !== undefined).map((row) => row.label)
               placed = rows.flatMap((row) => row.places ?? [])
             }}
           />
-        {/if}
-      </div>
+        {/snippet}
+        {#key `${choice.id}:${round}`}
+          <SuggestionEditor
+            {choice}
+            {asked}
+            {placed}
+            hero={heroArt}
+            saveLabel={view === 'sending' ? 'Sending…' : 'Send to Reldo'}
+            existing={asks ? existing : undefined}
+            onnpc={(npc) => (asker = npc)}
+            onwriting={(texts) => (written = texts)}
+            onsave={(body) => void send(body)}
+            oncancel={toCards}
+          />
+        {/key}
+      </section>
     {/if}
   </div>
 {/if}
@@ -311,29 +307,25 @@
     display: block;
   }
 
-  .back {
-    margin: 0 0 0.75rem;
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.75rem;
   }
 
-  .writing {
-    display: grid;
-    gap: 1rem;
-    align-items: start;
+  .head h1 {
+    margin-bottom: 0;
   }
 
-  /* Beside the list the editor would be too narrow for its preview, so writing takes more
-     than the page's width, centred on it. */
+  /* A step and its preview side by side need more than the page's width, centred on it. */
   @media (min-width: 70rem) {
-    .writing.aside {
+    .wide {
       --writing: min(86rem, 100vw - 3rem);
-      grid-template-columns: minmax(0, 1fr) 20rem;
       width: var(--writing);
       margin-inline: calc((100% - var(--writing)) / 2);
-    }
-
-    .writing.aside > :global(.existing) {
-      position: sticky;
-      top: 1rem;
     }
   }
 </style>

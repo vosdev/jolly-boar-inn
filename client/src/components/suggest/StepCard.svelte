@@ -9,10 +9,13 @@
   let {
     number,
     step,
+    bare = false,
     children,
   }: {
     number: number
     step: SuggestStep
+    /** Without its number and title, which the tab above it says already. */
+    bare?: boolean
     children: Snippet
   } = $props()
 
@@ -22,20 +25,26 @@
 <div
   class={['step-card', { done: step.done, missing: step.missing, optional: step.optional }]}
   role="group"
-  aria-labelledby="{id}-title"
+  aria-label={bare ? step.title : undefined}
+  aria-labelledby={bare ? undefined : `${id}-title`}
 >
-  <div class="step-head">
-    <div class="step-head-left">
-      <span class="step-badge" aria-hidden="true">
-        {step.done ? '✓' : step.missing ? '!' : number}
-      </span>
-      <span id="{id}-title" class="step-title">{step.title}</span>
+  {#if bare}
+    {#if step.optional}<span class="tag corner">Optional</span>{/if}
+    {@render children()}
+  {:else}
+    <div class="step-head">
+      <div class="step-head-left">
+        <span class="step-badge" aria-hidden="true">
+          {step.done ? '✓' : step.missing ? '!' : number}
+        </span>
+        <span id="{id}-title" class="step-title">{step.title}</span>
+      </div>
+      {#if step.optional}
+        <span class="tag">Optional</span>
+      {/if}
     </div>
-    {#if step.optional}
-      <span class="tag">Optional</span>
-    {/if}
-  </div>
-  {@render children()}
+    {@render children()}
+  {/if}
 </div>
 
 <style>
@@ -134,6 +143,11 @@
     color: var(--muted);
     line-height: 1.3;
     white-space: nowrap;
+  }
+
+  .corner {
+    float: right;
+    margin-left: 0.6rem;
   }
 
   .step-card :global(> .field:last-child),

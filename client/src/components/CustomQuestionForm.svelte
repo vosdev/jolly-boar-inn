@@ -37,6 +37,7 @@
   import { codePoints, field, limit } from '../lib/questionSchema'
   import type { Scale } from '../lib/slider'
   import QuestionFormShell from './QuestionFormShell.svelte'
+  import type { StepTabs } from './suggest/forms'
   import { GEMS } from './questions/GemButton.svelte'
   import Segmented from './Segmented.svelte'
 
@@ -68,6 +69,7 @@
     onprogress = undefined,
     onwriting = undefined,
     nearSave = undefined,
+    tabs = undefined,
     preview = undefined,
     onsave,
     oncancel,
@@ -131,6 +133,8 @@
     onwriting?: (question: CustomQuestion) => void
     /** Shown just above Save. */
     nearSave?: Snippet
+    /** Set while the form is in tabs, one step of it showing at a time. */
+    tabs?: StepTabs | undefined
     /** Draws the preview in place of the stage, from the question as it shows open. */
     preview?: Snippet<[OpenQuestion]>
     onsave: (question: CustomQuestion) => void
@@ -274,7 +278,7 @@
 {#snippet payload()}
   {#if draft.type === 'multiple_choice' && (quote || draft.quote !== '')}
     <div class="field">
-      <label for="{id}-quote">The quotation, if the question asks about words someone said</label>
+      <label for="{id}-quote">Quote (if asking about a line of dialogue)</label>
       <textarea id="{id}-quote" rows="2" bind:value={draft.quote}></textarea>
       <p class="note counter">{codePoints(draft.quote.trim())}/{quoteMax}</p>
       {@render errors('payload.quote')}
@@ -283,7 +287,7 @@
 
   {#if draft.type === 'multiple_choice'}
     <fieldset class="field">
-      <legend>{optionName}s · tick the right one</legend>
+      <legend>{optionName}s (select the correct one)</legend>
       {#each draft.options as _, index (index)}
         {const right = $derived(draft.answerIndex === index)}
         <div class={['option answer', { right }]} style={gem(index)}>
@@ -333,7 +337,7 @@
     </fieldset>
   {:else if draft.type === PICK_ALL}
     <fieldset class="field">
-      <legend>Answers · tick every right one</legend>
+      <legend>Answers (select all that apply)</legend>
       {#each draft.options as _, index (index)}
         {const right = $derived(draft.answerIndices.includes(index))}
         <div class={['option answer', { right }]} style={gem(index)}>
@@ -383,7 +387,7 @@
     </div>
   {:else if draft.type === 'free_text'}
     <fieldset class="field">
-      <legend>Answers that count</legend>
+      <legend>Accepted answers</legend>
       {#each draft.accepted as _, index (index)}
         <div class="option">
           <input
@@ -411,7 +415,7 @@
       >
         Add another spelling
       </button>
-      <p class="note">Case, accents, punctuation and spacing never count against a player.</p>
+      <p class="note">Capitalisation, accents, punctuation, and extra spaces are ignored.</p>
       {@render errors('payload.accepted')}
     </fieldset>
     <div class="field">
@@ -458,8 +462,8 @@
         {@render errors('payload.scale')}
       </div>
       <p class="note closest">
-        Players slide between the two. Keep the answer off the ends and the middle, where the slider
-        starts. The closer a guess, the more it scores.
+        Players pick a value on the slider. Avoid putting the answer right at the ends or dead
+        centre (where the slider starts). Closer guesses score more points.
       </p>
     {:else}
       <div class="field">
@@ -475,12 +479,12 @@
       </div>
       <p class="note closest">
         {#if scored !== null}
-          The exact answer scores 1000; {written(answered - scored)} to {written(answered + scored)} scores
+          Exact answer scores 1000; {written(answered - scored)} to {written(answered + scored)} scores
           750 down to 250.
         {:else if draft.withinPercent === 0}
-          Only the exact answer scores. Pick this for years and counts players should know.
+          Only the exact answer scores. Best for dates or exact counts.
         {:else}
-          The exact answer scores 1000, a guess in range 750 down to 250.
+          Exact answer scores 1000; guesses within range score 750 down to 250.
         {/if}
       </p>
     {/if}
@@ -528,6 +532,7 @@
   {stepExtras}
   fields={more}
   {nearSave}
+  {tabs}
   previewNote="What players will see"
   shown={asker === 'none' ? previewOf(built, mode) : previewOf(built)}
   {preview}
