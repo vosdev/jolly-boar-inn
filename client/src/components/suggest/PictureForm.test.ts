@@ -20,6 +20,12 @@ vi.mock('../../lib/api', async (importOriginal) => {
   }
 })
 
+// jsdom loads no image, so the cards would wait for the map forever.
+vi.mock('../../lib/map', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../lib/map')>()
+  return { ...real, tilesLoad: vi.fn(() => Promise.resolve(false)) }
+})
+
 // jsdom draws no picture, so reading one gives a fixed result.
 vi.mock('../../lib/suggestPicture', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../lib/suggestPicture')>()

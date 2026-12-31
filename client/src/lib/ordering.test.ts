@@ -210,6 +210,13 @@ describe('previewOf', () => {
     expect(open.view.picks).toBe(2)
     expect(JSON.stringify(open.view)).not.toMatch(/rank|Level 20/)
   })
+
+  it('names an end its author has yet to write', () => {
+    const ends = (first: string, last: string): unknown =>
+      previewOf(questionOf(draft({ ends: [first, last] })), 'sort_it_out').view.ends
+    expect(ends('', ' ')).toEqual(['First end', 'Last end'])
+    expect(ends('Lowest', '')).toEqual(['Lowest', 'Last end'])
+  })
 })
 
 describe('answerLine', () => {

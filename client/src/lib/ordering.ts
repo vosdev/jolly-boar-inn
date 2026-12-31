@@ -238,7 +238,8 @@ export function problems(question: unknown): Problem[] {
  * The question as players see it open: the entries without rank or detail, and not in the
  * order they were written. The server shuffles by the payload's content (`shown_order`);
  * a preview only needs one that is not the answer, so the first goes to the end, which is
- * what the server does when its own shuffle lands in order.
+ * what the server does when its own shuffle lands in order. An end not written yet goes by
+ * its field's name, or the preview would sort from nothing to nothing.
  */
 export function previewOf(question: OrderingQuestion, mode: string): OpenQuestion {
   const p = question.payload
@@ -247,10 +248,12 @@ export function previewOf(question: OrderingQuestion, mode: string): OpenQuestio
   const view = Object.fromEntries(
     ['intro', 'prompt', 'ends', 'picks'].filter((key) => key in p).map((key) => [key, p[key]]),
   )
+  const [first = '', last = ''] = (p.ends ?? []) as string[]
+  const ends = [first.trim() || 'First end', last.trim() || 'Last end']
   return {
     ...previewShell(mode, question.random_event ?? null),
     type: 'ordering',
-    view: { ...view, entries: shown },
+    view: { ...view, ends, entries: shown },
   }
 }
 

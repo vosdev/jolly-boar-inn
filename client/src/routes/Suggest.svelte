@@ -91,10 +91,11 @@
   onMount(() => {
     if (!allowed) return
     const tiles = tilesLoad().then((found) => (mapped = found))
-    // A link to a map round waits for the map, or it would open on the cards and then jump.
+    // The cards wait for the map, or its rounds would pop in among them. So does a link to one
+    // of those rounds, which would open on the cards and then jump.
     const linked = choiceAt(card, CHOICES)
-    const placeLink = linked !== null && needsMap(linked)
-    void Promise.all([checkAllowance(), placeLink ? tiles : null]).then(([ok]) => {
+    const waits = linked === null || needsMap(linked)
+    void Promise.all([checkAllowance(), waits ? tiles : null]).then(([ok]) => {
       if (ok) view = choice === null ? 'pick' : 'write'
     })
   })

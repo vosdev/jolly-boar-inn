@@ -23,6 +23,12 @@ vi.mock('../lib/api', async (importOriginal) => {
   return { ...real, getSuggestionAllowance: vi.fn(), findSimilar: vi.fn() }
 })
 
+// jsdom loads no image, so the cards would wait for the map forever.
+vi.mock('../lib/map', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../lib/map')>()
+  return { ...real, tilesLoad: vi.fn(() => Promise.resolve(false)) }
+})
+
 beforeEach(() => {
   localStorage.clear()
   savePastGame({ code: 'ABYSSAL', finishedAt: '2026-10-01T20:05:00Z', standings: [], youId: null })

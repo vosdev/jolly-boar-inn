@@ -119,4 +119,14 @@ describe('the recon photo', () => {
       0,
     )
   })
+
+  it.each([true, false])(
+    'keeps the camera and the label off a missing photo (awaited: %s)',
+    (awaited) => {
+      const { container } = draw({ prompt: 'Where?', pins: 1, width: 800, height: 450, awaited })
+      expect(container.querySelector('.missing')).toBeTruthy()
+      expect(container.querySelector('.camera')).toBeNull()
+      expect(container.querySelector('.dossier')).toBeNull()
+    },
+  )
 })
