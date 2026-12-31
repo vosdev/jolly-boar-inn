@@ -125,6 +125,7 @@ TABLES = {
         "unanswered",
         "games",
     },
+    "author_plays": {"name", "plays"},
     "daily_sets": {"day", "questions", "created_at"},
     "daily_attempts": {
         "day",
@@ -148,7 +149,7 @@ TABLES = {
         "played_on",
     },
 }
-ALL = list(range(1, 35))
+ALL = list(range(1, 36))
 INDEXES = {
     "rooms_code_idx",
     "rooms_expires_at_idx",
@@ -197,6 +198,7 @@ SHA256 = {
     32: "6b987a19a8e0cc0670102d8011ab4dd4bcde2c405dfb318a05de2f34403ed5d2",
     33: "888248f2ab903406547b6731b6ae2da4f75e224089095120b44161396362b914",
     34: "834cf25507376f3ea89db81e2a36ece0bf0d8b5bc4b2d3587c6fcf964802c0a5",
+    35: "6b485d011087b1752b0a72c8ac7342cace6ad590ac22da9968dff67317d71398",
 }
 
 
@@ -263,6 +265,7 @@ def test_migration_files_are_numbered_and_ordered() -> None:
         "0032_suggestion_pictures.sql",
         "0033_prifddinas_theme.sql",
         "0034_photo_crops.sql",
+        "0035_author_plays.sql",
     ]
 
 

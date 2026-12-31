@@ -34,7 +34,7 @@ from uuid import UUID
 
 import asyncpg
 
-from app import answer_timings, metrics, question_stats
+from app import answer_timings, metrics, plays, question_stats
 from app.questions.submission import Submission
 from app.questions.types import TYPES, pictured
 from app.rooms import items, ready, scoring
@@ -921,6 +921,7 @@ class Loop(RoomHost):
                 got_credit = {pid: got for pid, (got, _, _) in graded.items()}
                 await answer_timings.record(conn, room, question, got_credit, helped, closed_at)
                 await question_stats.record(conn, room, question, got_credit, helped)
+                await plays.record(conn, room, question)
                 settled: Settled = {}
                 if ending is not None:
                     settled = await self._settle_items(conn, room, ending, slots)

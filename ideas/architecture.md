@@ -31,7 +31,7 @@ branding/                          a selfhoster's logo, gitignored
 monitoring/                        Prometheus scrape config and alert rules, starter Grafana dashboard
 server/app/                        main, config, db, static, accesslog, errors, metrics, pets, daily, similar,
                                    random_events, suggestions, suggestion_pictures, reports, question_edits, roster_edits, stats,
-                                   question_stats, pictures, map, profiling
+                                   question_stats, plays, pictures, map, profiling
 server/app/rooms/                  state, host, joins, lobby, loop, daily_room, models, errors, queries,
                                    settings, selection, segments, scoring, ready, codes, plan, duration, hold, teams, items, emotes
 server/app/modes/, questions/      Mode and MODES; schema, packs, vocab, normalize, custom,
@@ -211,9 +211,11 @@ server's Pydantic models and the client's TS types are derived by hand and teste
   the wiki cannot prove. Players never get either.
 - An optional `multiple_choice.quote` is shown as a quotation under `prompt`.
 - `credit` names the player who suggested a pack question; with `credit_shown` the reveal says it,
-  and `GET /api/credits` counts it: `{authors: [{name, questions}]}`, most first, for the credits.
+  and `GET /api/credits` counts it: `{authors: [{name, questions, asked}]}`, most first, for the credits; `asked` is `author_plays` (section 11).
 - `GET /api/config` is `{room_ttl_hours, public_rooms}`: `ROOM_TTL_DAYS` in hours for the copy (left out without it) and `PUBLIC_ROOMS`, without which `/create` offers no Public rooms.
 - `GET /api/question-counts` is `{modes, random_events}`, drawable questions by round and by NPC, the daily set's pool less Certer's repeats, for the footer.
+- `GET /api/plays` is `{today, total, since, daily}` (`app/plays.py`), the first two `{party, solo, dailies, questions}` from `daily_stats`,
+  for the footer and Home: `today` from midnight UTC, `daily` the open daily's finished attempts. The client hides a today under 5 from all but an admin's browser.
 
 | Type | `value` | Credit |
 |---|---|---|
@@ -916,6 +918,8 @@ key into them, so cleanup leaves it.
   `/api/admin/questions/stats?mode=…` (every editable mode without one) returns each pack
   question whole with its totals, zeros if never counted; a row for an id the packs lost is
   left out. Bands and suggestions are the client's (`lib/questionStats.ts`), advice only.
+- `author_plays (name, plays)`, also outside the cascade, counts each close of a `credit_shown`
+  question for its author, in any room with somebody connected, voided ones aside. An edit keeps it.
 - `answer_timings` (`app/answer_timings.py`), also outside the cascade, adds a row per answer
   `question_stats` counts (`question_stats.players`; a miss adds none) in the same transaction:
   `type`, `mode`, `scoring`, `pace`, `items`, `seconds`, `elapsed_ms`, `credit`, `team` and

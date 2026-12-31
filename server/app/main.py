@@ -24,6 +24,7 @@ from app.http import (
     daily,
     modes,
     players,
+    plays,
     question_counts,
     questions,
     reports,
@@ -366,6 +367,7 @@ def create_app(settings: Settings | None = None, client_dist: Path = CLIENT_DIST
     app.include_router(credits.router)
     app.include_router(config.router)
     app.include_router(question_counts.router)
+    app.include_router(plays.router)
     app.include_router(suggestions.router)
     app.include_router(reports.router)
     app.include_router(questions.router)

@@ -17,6 +17,14 @@ export function asOfDate(date: string): string {
       })
 }
 
+/** The month of a plain date, the same everywhere: "October 2026". */
+export function monthYear(day: string): string {
+  const parsed = new Date(`${day}T00:00:00Z`)
+  return Number.isNaN(parsed.getTime())
+    ? day
+    : parsed.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
 /** A daily's day as Your dailies lists it, that day everywhere: "Sat 31 Oct". */
 export function dailyDate(day: string): string {
   const parsed = new Date(`${day}T00:00:00Z`)

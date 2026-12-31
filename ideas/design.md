@@ -360,7 +360,7 @@ Create shows each mode on a card with its host's chathead. The stage was agreed 
   clicked, and reduced motion starts it stopped. Then Public
   rooms while any are listed; Rooms you created here, Past party games while they have rows, and
   the Daily challenge in two columns, under the shorter of those two, one panel alone at full width (By yourself, 10 questions,
-  One try and Play, then a ring with the points, with Your dailies under it); and Reldo's dialogue box, his chathead right, welcoming back a browser with a past game or Daily score: *How to play* and *Give feedback* (the Discord) for all, and for
+  One try, how many played today and Play, then a ring with the points, with Your dailies under it); and Reldo's dialogue box, his chathead right, welcoming back a browser with a past game or Daily score: *How to play* and *Give feedback* (the Discord) for all, and for
   a browser that may suggest or holds the admin token also Suggest a question, Report a question and *Admin (n)*, n the pending suggestions.
 
 ## 9. The table panel, the splash and the ready check
@@ -662,9 +662,9 @@ The theme must be set before first paint, and `script-src 'self'` forbids an inl
   The display face and the logo are the owner's, and no D task waits on them.
 
 **Footer.** A full-width `--panel` band under every screen but a room's, which has it under the
-lobby only, edged like the bar, in the flow and never fixed. Columns, Data under the others on a phone:
-Play, About (What's new, Credits, Discord, GitHub with the licence, *Donate a bond*) and Data (question count, OSRS Wiki,
-GE price date). Under a rule: Jagex's Fan Content Policy line, word for word, then the privacy line. The Credits sheet ranks the named question authors by count, ties sharing a rank, with a way to `/suggest`, and thanks the wiki. The
+lobby only, edged like the bar, in the flow and never fixed. Columns, two a row on a phone or a narrow page:
+Play, About (What's new, Credits, Discord, GitHub with the licence, *Donate a bond*), Played (games today, totals by kind, questions; each opens the split) and Data (question count, OSRS Wiki,
+GE price date). Under a rule: Jagex's Fan Content Policy line, word for word, then the privacy line. The Credits sheet ranks the named question authors by count, with how often each was asked, ties sharing a rank, with a way to `/suggest`, and thanks the wiki. The
 AGPL wants a source link reachable from the service, and this is it. Every link opens a new tab, so a room is never left.
 
 **Selfhoster branding.** Four build-time env vars, which compose passes as build args:

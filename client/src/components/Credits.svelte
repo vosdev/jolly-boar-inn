@@ -4,12 +4,13 @@
    * packs, and a thank-you to the OSRS Wiki.
    *
    * Authors are ranked by how many questions carry their name, ties sharing a rank, as a
-   * hiscores table would. The server names only those who agreed to be named.
+   * hiscores table would. Asked is how often those questions came up in a game. The server names only those who agreed to be named.
    */
   import { onMount } from 'svelte'
 
   import { ApiFailure, getCredits, type Author } from '../lib/api'
   import { WIKI_URL } from '../lib/links'
+  import { formatCount } from '../lib/questionCounts.svelte'
   import Sheet from './Sheet.svelte'
   import SheetHead from './SheetHead.svelte'
 
@@ -55,6 +56,7 @@
             </th>
             <th scope="col" class="name">Name</th>
             <th scope="col" class="count">Questions</th>
+            <th scope="col" class="asked">Asked</th>
           </tr>
         </thead>
         <tbody>
@@ -63,6 +65,7 @@
               <td class="rank">{author.rank}</td>
               <td class="name">{author.name}</td>
               <td class="count">{author.questions}</td>
+              <td class="asked">{formatCount(author.asked)}</td>
             </tr>
           {/each}
         </tbody>
@@ -158,7 +161,12 @@
   }
 
   .count {
-    width: 6rem;
+    width: 5rem;
+    text-align: right;
+  }
+
+  .asked {
+    width: 4rem;
     text-align: right;
   }
 

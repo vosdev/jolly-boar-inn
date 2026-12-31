@@ -422,7 +422,9 @@ describe('App', () => {
   })
 
   it("offers the credits in every screen's footer", async () => {
-    vi.mocked(api.getCredits).mockResolvedValue({ authors: [{ name: 'Tayka', questions: 17 }] })
+    vi.mocked(api.getCredits).mockResolvedValue({
+      authors: [{ name: 'Tayka', questions: 17, asked: 40 }],
+    })
     at('/')
     const footer = within(document.querySelector('footer')!)
     await fireEvent.click(footer.getByRole('button', { name: 'Credits' }))

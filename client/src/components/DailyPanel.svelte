@@ -19,6 +19,7 @@
     today,
     opensAt = null,
     scores,
+    played = null,
     now,
     onplay,
     onopen,
@@ -28,6 +29,8 @@
     opensAt?: string | null
     /** Newest first. */
     scores: DailyScore[]
+    /** How many finished today's, null when that is not shown. */
+    played?: number | null
     now: number
     onplay: () => void
     /** The first daily has just opened: ask the server for it. */
@@ -75,6 +78,7 @@
         {:else if score !== null}
           <p><strong>Daily #{score.number}: {points(score.points)} points</strong></p>
           <p>
+            {#if played !== null}{points(played)} played today.{/if}
             A new daily challenge will be available {expiresIn(Date.parse(today.next_at), now)}.
           </p>
         {:else}
@@ -83,6 +87,7 @@
             <li>10 questions</li>
             <li>One try</li>
           </ul>
+          {#if played !== null}<p class="played">{points(played)} played today</p>{/if}
           {#if run > 0}
             <p>Play today to make it {run + 1}.</p>
           {/if}
@@ -181,6 +186,11 @@
   .what p {
     margin: 0.2rem 0 0;
     color: var(--muted);
+  }
+
+  .what .played {
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
   }
 
   .what strong {
