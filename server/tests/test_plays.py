@@ -1,12 +1,13 @@
 """The public play counts, and how often each named author's questions were asked."""
 
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from app import plays
 from app.daily import SET_SIZE, day_of
 from tests.conftest import stub_mode
 from tests.game_api import Game
@@ -14,6 +15,12 @@ from tests.test_daily_play import attempt
 from tests.test_game import TANZANITE
 
 NONE = {"party": 0, "solo": 0, "dailies": 0, "questions": 0}
+
+
+@pytest.fixture(autouse=True)
+def counted_from(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Count every day, whatever today is."""
+    monkeypatch.setattr(plays, "COUNTED_FROM", date(2026, 1, 1))
 
 
 def count(db, day, metric: str, key: str, n: int) -> None:
@@ -92,6 +99,20 @@ def test_games_split_by_how_many_started_them(client: TestClient, db) -> None:
         "questions": 18 + 4 * SET_SIZE,
     }
     assert body["since"] == before.isoformat()
+
+
+def test_days_before_the_fresh_start_are_left_out(client: TestClient, db, monkeypatch) -> None:
+    today = datetime.now(UTC).date()
+    monkeypatch.setattr(plays, "COUNTED_FROM", today)
+    for day in (today, today - timedelta(days=1)):
+        count(db, day, "game_players", "1", 2)
+        count(db, day, "game_players", "2-4", 3)
+        count(db, day, "daily", "finished", 1)
+        count(db, day, "questions_skipped", "bestiary", 5)
+    body = client.get("/api/plays").json()
+    assert body["total"] == {"party": 3, "solo": 2, "dailies": 1, "questions": 5 + SET_SIZE}
+    assert body["total"] == body["today"]
+    assert body["since"] == today.isoformat()
 
 
 def test_the_daily_counts_the_open_days_finished_attempts(client: TestClient, db) -> None:

@@ -214,7 +214,7 @@ server's Pydantic models and the client's TS types are derived by hand and teste
   and `GET /api/credits` counts it: `{authors: [{name, questions, asked}]}`, most first, for the credits; `asked` is `author_plays` (section 11).
 - `GET /api/config` is `{room_ttl_hours, public_rooms}`: `ROOM_TTL_DAYS` in hours for the copy (left out without it) and `PUBLIC_ROOMS`, without which `/create` offers no Public rooms.
 - `GET /api/question-counts` is `{modes, random_events}`, drawable questions by round and by NPC, the daily set's pool less Certer's repeats, for the footer.
-- `GET /api/plays` is `{today, total, since, daily}` (`app/plays.py`), the first two `{party, solo, dailies, questions}` from `daily_stats`,
+- `GET /api/plays` is `{today, total, since, daily}` (`app/plays.py`), the first two `{party, solo, dailies, questions}` from `daily_stats` since 1 January 2027,
   for the footer and Home: `today` from midnight UTC, `daily` the open daily's finished attempts. The client hides a today under 5 from all but an admin's browser.
 
 | Type | `value` | Credit |

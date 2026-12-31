@@ -1,8 +1,8 @@
 """How much the inn is played, for everyone to see: games, questions, and each author's own.
 
 The games and questions are read back from ``daily_stats``. A game is solo when one player
-started it. Games from before ``game_players`` was counted are in neither kind, so they are
-left out rather than guessed at. ``author_plays`` is a counter of its own, since
+started it. Only days from ``COUNTED_FROM`` on count, a fresh start: ``game_players`` is younger
+than the rest, so earlier totals would not add up. ``author_plays`` is a counter of its own, since
 ``question_stats`` leaves out solo rooms and restarts when a question is edited.
 """
 
@@ -16,6 +16,7 @@ from app.rooms.models import Room, RoomQuestion
 from app.stats import Metric
 
 SOLO = "1"
+COUNTED_FROM = date(2027, 1, 1)
 
 _QUESTIONS = (
     Metric.QUESTIONS_ALL_ANSWERED,
@@ -23,7 +24,9 @@ _QUESTIONS = (
     Metric.QUESTIONS_SKIPPED,
 )
 
-_COUNTED = "(metric = $1 or metric = any($3::text[]) or (metric = $4 and key = 'finished'))"
+_COUNTED = (
+    "day >= $5 and (metric = $1 or metric = any($3::text[]) or (metric = $4 and key = 'finished'))"
+)
 
 
 async def record(conn: asyncpg.Connection, room: Room, question: RoomQuestion) -> None:
@@ -58,6 +61,7 @@ async def totals(pool: asyncpg.Pool, daily: date) -> dict[str, Any]:
         SOLO,
         [metric.value for metric in _QUESTIONS],
         Metric.DAILY.value,
+        COUNTED_FROM,
     )
 
     def summed(only_today: bool) -> dict[str, int]:
