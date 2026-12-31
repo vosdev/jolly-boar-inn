@@ -26,6 +26,7 @@ const REQUESTS: Record<string, Request> = {
   getCredits: [() => api.getCredits(), 'GET /api/credits'],
   getConfig: [() => api.getConfig(), 'GET /api/config'],
   getQuestionCounts: [() => api.getQuestionCounts(), 'GET /api/question-counts'],
+  getPlays: [() => api.getPlays(), 'GET /api/plays'],
   createRoom: [
     () =>
       api.createRoom(

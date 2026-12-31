@@ -2,7 +2,7 @@
   /**
    * A quiet band under every screen, the top bar's twin: links into the public pages, which
    * crawlers follow too, about the inn (what's new, the credits, Discord, the source and its
-   * licence, a bond for its maker), and where the data comes from and how much there is. Under them Jagex's Fan
+   * licence, a bond for its maker), how much it is played, and where the data comes from and how much there is. Under them Jagex's Fan
    * Content Policy notice, whose wording is Jagex's own, and what is and is not collected.
    *
    * It sits in the page's flow, never fixed, so on a long screen it is below the last
@@ -12,6 +12,7 @@
 
   import BondIcon from './BondIcon.svelte'
   import Credits from './Credits.svelte'
+  import GamesPlayed from './GamesPlayed.svelte'
   import Icon from './Icon.svelte'
   import QuestionCounts from './QuestionCounts.svelte'
   import { asOfDate } from '../lib/dates'
@@ -24,6 +25,7 @@
     VERSION_LABEL,
     WIKI_URL,
   } from '../lib/links'
+  import { loadPlays, playedLines, plays } from '../lib/plays.svelte'
   import { HOW_TO_PATH } from '../lib/seo'
   import { loadPricesAsOf, newestAsOf, pricesAsOf } from '../lib/pricesAsOf.svelte'
   import {
@@ -70,6 +72,7 @@
   let changelogFailed = $state(false)
   let showCredits = $state(false)
   let showCounts = $state(false)
+  let showPlays = $state(false)
 
   /** Fetched on every tap until one succeeds, so the 2,000 lines of releases load on demand. */
   async function openChangelog(): Promise<void> {
@@ -82,11 +85,13 @@
   }
 
   const asOf = $derived(newestAsOf(pricesAsOf.byMode))
+  const played = $derived(plays.counts === null ? [] : playedLines(plays.counts))
   const faroEnabled = faroUrl() !== null
 
   $effect(() => {
     void loadPricesAsOf()
     void loadQuestionCounts()
+    void loadPlays()
   })
 </script>
 
@@ -135,7 +140,21 @@
           {/if}
         </ul>
       </div>
-      <div class="data">
+      {#if played.length > 0}
+        <div>
+          <h2>Played</h2>
+          <ul>
+            {#each played as line (line)}
+              <li>
+                <button type="button" class="plain" onclick={() => (showPlays = true)}>
+                  {line}
+                </button>
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
+      <div class={{ alone: played.length === 0 }}>
         <h2>Data</h2>
         <ul>
           {#if questionCounts.counts !== null}
@@ -159,10 +178,10 @@
       </p>
       <p>
         {#if faroEnabled}
-          We measure performance and count games and rounds played per day. No cookies, no personal
-          data.
+          We measure performance and count games, rounds and questions played. No cookies, no
+          personal data.
         {:else}
-          We only count games and rounds played per day. No cookies, no personal data.
+          We only count games, rounds and questions played. No cookies, no personal data.
         {/if}
       </p>
     </div>
@@ -174,6 +193,9 @@
 {/if}
 {#if showCounts && questionCounts.counts !== null}
   <QuestionCounts counts={questionCounts.counts} onclose={() => (showCounts = false)} />
+{/if}
+{#if showPlays && plays.counts !== null}
+  <GamesPlayed counts={plays.counts} onclose={() => (showPlays = false)} />
 {/if}
 {#if showCredits}
   <Credits onclose={() => (showCredits = false)} />
@@ -195,6 +217,7 @@
   }
 
   .inner {
+    container-type: inline-size;
     width: min(var(--page-width), 100% - 2rem);
     margin-inline: auto;
     padding: 1.25rem 0 1.5rem;
@@ -203,7 +226,7 @@
   nav {
     display: flex;
     justify-content: space-between;
-    gap: 2rem;
+    gap: 1rem;
   }
 
   h2 {
@@ -268,15 +291,16 @@
     font-weight: 600;
   }
 
-  /* A phone puts Data under the other two, and spaces the links for a thumb. */
-  @media (max-width: 37.4375rem) {
+  /* Four columns do not fit a phone or a narrow page, so they go two a row, spaced for a
+     thumb, and Data takes a row of its own when nothing has been played. */
+  @container (max-width: 43.9375rem) {
     nav {
       display: grid;
       grid-template-columns: minmax(0, 0.66fr) minmax(0, 1fr);
       gap: 1.375rem 0.875rem;
     }
 
-    .data {
+    .alone {
       grid-column: 1 / -1;
     }
 

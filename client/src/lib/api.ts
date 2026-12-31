@@ -169,10 +169,11 @@ export function getVocab(name: string): Promise<Vocab> {
   return request<Vocab>(`/api/vocab/${encodeURIComponent(name)}`)
 }
 
-/** A player named on `/credits`, with how many pack questions carry their name. */
+/** A player named in the credits: how many pack questions are theirs, and how often those came up. */
 export interface Author {
   name: string
   questions: number
+  asked: number
 }
 
 /** `GET /api/credits`: only the authors who agreed to be named, most questions first. */
@@ -200,6 +201,29 @@ export interface QuestionCounts {
 /** `GET /api/question-counts`: each drawable question once, where a room draws it from. */
 export function getQuestionCounts(): Promise<QuestionCounts> {
   return request<QuestionCounts>('/api/question-counts')
+}
+
+/** Games started by several players or by one, finished dailies, and questions played. */
+export interface PlayCounts {
+  party: number
+  solo: number
+  dailies: number
+  questions: number
+}
+
+export interface Plays {
+  /** Since midnight UTC. */
+  today: PlayCounts
+  total: PlayCounts
+  /** The first day counted, null before any. */
+  since: string | null
+  /** Finished attempts at the open daily, which turns over later than `today`. */
+  daily: number
+}
+
+/** `GET /api/plays`: how much the inn is played; `lib/plays.svelte.ts` keeps it. */
+export function getPlays(): Promise<Plays> {
+  return request<Plays>('/api/plays')
 }
 
 export interface Credentials {

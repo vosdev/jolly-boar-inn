@@ -31,22 +31,22 @@ function rows(): string[][] {
 }
 
 describe('Credits', () => {
-  it('ranks the authors by questions, a tie sharing its rank', async () => {
+  it('ranks the authors by questions, a tie sharing its rank, with how often each was asked', async () => {
     vi.mocked(api.getCredits).mockResolvedValue({
       authors: [
-        { name: 'Tayka', questions: 17 },
-        { name: 'AFKFisher', questions: 3 },
-        { name: 'Zezima', questions: 3 },
-        { name: 'Woox', questions: 1 },
+        { name: 'Tayka', questions: 17, asked: 1386 },
+        { name: 'AFKFisher', questions: 3, asked: 0 },
+        { name: 'Zezima', questions: 3, asked: 57 },
+        { name: 'Woox', questions: 1, asked: 12 },
       ],
     })
     render(Credits, { onclose })
     await screen.findByRole('table')
     expect(rows()).toEqual([
-      ['1', 'Tayka', '17'],
-      ['2', 'AFKFisher', '3'],
-      ['2', 'Zezima', '3'],
-      ['4', 'Woox', '1'],
+      ['1', 'Tayka', '17', '1,386'],
+      ['2', 'AFKFisher', '3', '0'],
+      ['2', 'Zezima', '3', '57'],
+      ['4', 'Woox', '1', '12'],
     ])
   })
 

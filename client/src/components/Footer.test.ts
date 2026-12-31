@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { asOfDate } from '../lib/dates'
 import { DISCORD_URL, LICENSE_URL, REPO_URL, VERSION_LABEL, WIKI_URL } from '../lib/links'
 import { pricesAsOf } from '../lib/pricesAsOf.svelte'
+import { plays } from '../lib/plays.svelte'
 import { questionCounts } from '../lib/questionCounts.svelte'
 import Footer from './Footer.svelte'
 
@@ -29,6 +30,7 @@ beforeEach(() => {
 afterEach(() => {
   pricesAsOf.byMode = {}
   questionCounts.counts = null
+  plays.counts = null
   document.head.querySelector('meta[name="faro-url"]')?.remove()
   vi.unstubAllGlobals()
 })
@@ -105,7 +107,7 @@ describe('Footer', () => {
     render(Footer)
     expect(
       screen.getByText(
-        'We only count games and rounds played per day. No cookies, no personal data.',
+        'We only count games, rounds and questions played. No cookies, no personal data.',
       ),
     ).toBeTruthy()
   })
@@ -118,7 +120,7 @@ describe('Footer', () => {
     render(Footer)
     expect(
       screen.getByText(
-        'We measure performance and count games and rounds played per day. No cookies, no personal data.',
+        'We measure performance and count games, rounds and questions played. No cookies, no personal data.',
       ),
     ).toBeTruthy()
   })
@@ -186,6 +188,28 @@ describe('Footer', () => {
     await tick()
     await fireEvent.click(screen.getByRole('button', { name: '1,578 questions and counting' }))
     expect(screen.getByRole('dialog', { name: '1,578 questions' })).toBeTruthy()
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('counts what was played by kind, between About and Data, and opens the split', async () => {
+    render(Footer)
+    expect(screen.queryByRole('heading', { name: 'Played' })).toBeNull()
+    plays.counts = {
+      today: { party: 3, solo: 6, dailies: 14, questions: 412 },
+      total: { party: 212, solo: 148, dailies: 280, questions: 12480 },
+      since: '2026-10-07',
+      daily: 14,
+    }
+    await tick()
+    const nav = screen.getByRole('navigation', { name: 'Footer' })
+    expect(
+      within(nav)
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Play', 'About', 'Played', 'Data'])
+    await fireEvent.click(screen.getByRole('button', { name: '148 solo games' }))
+    expect(screen.getByRole('dialog', { name: '640 games played' })).toBeTruthy()
     await fireEvent.click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!)
     expect(screen.queryByRole('dialog')).toBeNull()
   })

@@ -378,11 +378,18 @@ def test_a_daily_answer_counts_in_question_stats(quick: FastAPI, client: TestCli
     }
 
 
-def left_after_one_answer(quick: FastAPI, client: TestClient, db) -> Room:
-    """Answer the first question, walk off and wait for the room to run itself out."""
+def left_after_one_answer(
+    quick: FastAPI, client: TestClient, db, author: str | None = None
+) -> Room:
+    """Answer the first question, walk off and wait for the room to run itself out.
+
+    Every question is by ``author``, when one is given.
+    """
     quick.state.rooms.daily_reveal_seconds = 0.2
     code, session = started(client)
     room = room_of(client, code)
+    for question in room.questions if author is not None else ():
+        question.suggested_by = author
     with seat(client, code, session) as ws:
         opened = next_of(ws, "question_open", 30)
         ws.send_json(
@@ -407,6 +414,13 @@ def test_a_question_that_closes_on_nobody_counts_in_no_question_stats(
     room = left_after_one_answer(quick, client, db)
     seen = {row["question_id"] for row in db("select question_id from question_stats")}
     assert seen == {q.content_id for q in room.questions[:1] if counts(q)}
+
+
+def test_an_author_is_counted_only_for_questions_somebody_saw(
+    quick: FastAPI, client: TestClient, db
+) -> None:
+    left_after_one_answer(quick, client, db, author="Tayka")
+    assert [tuple(row) for row in db("select name, plays from author_plays")] == [("Tayka", 1)]
 
 
 def test_an_attempt_that_ran_out_is_not_counted_as_finished(

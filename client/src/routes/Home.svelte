@@ -45,6 +45,7 @@
   import { expiresIn, finishedTime } from '../lib/dates'
   import { heroFor, speakerFor } from '../lib/hero'
   import { petOf } from '../lib/pets'
+  import { loadPlays, plays, shownToday } from '../lib/plays.svelte'
   import {
     historyPath,
     pastGames,
@@ -282,6 +283,7 @@
 
   /** A failed fetch keeps what the panel shows: the daily is never worth an error here. */
   async function refreshDaily(): Promise<void> {
+    void loadPlays()
     try {
       daily = await getDaily()
       dailyOpens = null
@@ -633,6 +635,7 @@
           today={daily}
           opensAt={dailyOpens}
           {scores}
+          played={plays.counts === null ? null : shownToday(plays.counts.daily)}
           {now}
           onplay={() => navigate('/daily')}
           onopen={() => void refreshDaily()}

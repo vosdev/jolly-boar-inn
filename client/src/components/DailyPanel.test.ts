@@ -15,8 +15,8 @@ function kept(...days: string[]): DailyScore[] {
     .reverse()
 }
 
-function show(scores: DailyScore[]): void {
-  render(DailyPanel, { today: TODAY, scores, now: NOW, onplay: () => {} })
+function show(scores: DailyScore[], played: number | null = null): void {
+  render(DailyPanel, { today: TODAY, scores, played, now: NOW, onplay: () => {} })
 }
 
 beforeEach(() => localStorage.clear())
@@ -46,5 +46,22 @@ describe('the streak on Home', () => {
   it('reads one day as one day', () => {
     show(kept('2026-10-31'))
     expect(screen.getByText('1 day in a row')).toBeTruthy()
+  })
+})
+
+describe("how many played today's", () => {
+  it('stands under the facts before you play', () => {
+    show([], 14)
+    expect(screen.getByText('14 played today')).toBeTruthy()
+  })
+
+  it('goes with the wait for the next once you have', () => {
+    show(kept('2026-10-31'), 14)
+    expect(screen.getByText(/^14 played today\. A new daily challenge will be/)).toBeTruthy()
+  })
+
+  it('is left out when there is no count to show', () => {
+    show([])
+    expect(screen.queryByText(/played today/)).toBeNull()
   })
 })
