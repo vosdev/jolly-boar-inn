@@ -85,7 +85,16 @@ TABLES = {
         "by_book",
     },
     "daily_stats": {"day", "metric", "key", "count"},
-    "suggestion_pictures": {"suggestion_id", "name", "width", "height", "data"},
+    "suggestion_pictures": {
+        "suggestion_id",
+        "name",
+        "width",
+        "height",
+        "data",
+        "crop_x",
+        "crop_y",
+        "crop_width",
+    },
     "suggestions": {
         "id",
         "kind",
@@ -139,7 +148,7 @@ TABLES = {
         "played_on",
     },
 }
-ALL = list(range(1, 34))
+ALL = list(range(1, 35))
 INDEXES = {
     "rooms_code_idx",
     "rooms_expires_at_idx",
@@ -187,6 +196,7 @@ SHA256 = {
     31: "3c773323ff64f76fe65b5d4460514cff2963f60d3402aa01e55d6aa02d0da693",
     32: "6b987a19a8e0cc0670102d8011ab4dd4bcde2c405dfb318a05de2f34403ed5d2",
     33: "888248f2ab903406547b6731b6ae2da4f75e224089095120b44161396362b914",
+    34: "834cf25507376f3ea89db81e2a36ece0bf0d8b5bc4b2d3587c6fcf964802c0a5",
 }
 
 
@@ -252,6 +262,7 @@ def test_migration_files_are_numbered_and_ordered() -> None:
         "0031_book_answers.sql",
         "0032_suggestion_pictures.sql",
         "0033_prifddinas_theme.sql",
+        "0034_photo_crops.sql",
     ]
 
 

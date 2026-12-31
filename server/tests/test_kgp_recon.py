@@ -1,6 +1,7 @@
 """KGP Recon: a player's own photo of a place, pinned on the map, from ``/suggest`` to a pack."""
 
 import base64
+import io
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -8,7 +9,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
+from app import suggestion_pictures
 from app.modes import (
     MODES,
     TILES,
@@ -23,7 +26,7 @@ from app.questions import schema
 from app.questions.packs import Pack
 from app.questions.types import answer_seconds, map_pin, pictured
 from app.suggestions import PLACE_REACH
-from tests import test_import_suggestions, test_suggestions
+from tests import test_import_suggestions, test_suggestion_pictures, test_suggestions
 from tests.test_import_suggestions import loads
 from tests.test_map_pin import VARROCK, Instance, east_of, envelope, points
 from tests.test_suggestion_pictures import _run, picture, refused, stored
@@ -215,6 +218,104 @@ def test_the_operator_moves_the_box_and_the_photo_stays(client: TestClient) -> N
     payload = response.json()["content"]["payload"]
     assert payload["targets"] == [moved]
     assert (payload["screenshot"], payload["width"], payload["height"]) == (name, 800, 450)
+
+
+def screenshot(size: tuple[int, int] = (1600, 1000)) -> str:
+    """A whole game window: red, with the 16:9 part worth keeping in blue."""
+    image = Image.new("RGB", size, (200, 30, 30))
+    image.paste((30, 30, 200), (160, 60, 160 + 1280, 60 + 720))
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return base64.b64encode(out.getvalue()).decode("ascii")
+
+
+KEPT = {"x": 0.1, "y": 0.06, "width": 0.8}
+
+
+def whole(client: TestClient, suggestion: str) -> bytes:
+    response = client.get(f"/api/admin/suggestions/{suggestion}/picture/whole", headers=BEARER)
+    assert response.status_code == 200, response.text
+    return response.content
+
+
+def edited(client: TestClient, suggestion: str, **changes: Any) -> Any:
+    (row,) = queue(client)["suggestions"]
+    body = {"content": row["content"], "credit": "AFKFisher", "credit_shown": True}
+    return client.put(f"/api/admin/suggestions/{suggestion}", json=body | changes, headers=BEARER)
+
+
+def test_a_photo_is_cut_from_a_screenshot_the_operator_still_has_whole(client: TestClient) -> None:
+    suggestion = suggest(client, suggested() | {"picture": screenshot(), "crop": KEPT})
+    (row,) = queue(client)["suggestions"]
+    payload = row["content"]["payload"]
+    assert (payload["width"], payload["height"]) == (1280, 720)
+    assert row["crop"] == pytest.approx(KEPT)
+    with Image.open(io.BytesIO(stored(client, suggestion))) as photo:
+        assert photo.size == (1280, 720)
+        for corner in ((4, 4), (1275, 4), (4, 715), (1275, 715)):
+            red, _, blue = photo.convert("RGB").getpixel(corner)
+            assert blue > 150 > red
+    with Image.open(io.BytesIO(whole(client, suggestion))) as picture_sent:
+        assert picture_sent.size == (1600, 1000)
+
+
+def test_the_whole_screenshot_is_the_operators_alone(client: TestClient) -> None:
+    suggestion = suggest(client, suggested() | {"picture": screenshot(), "crop": KEPT})
+    assert client.get(f"/api/admin/suggestions/{suggestion}/picture/whole").status_code == 401
+
+
+def test_the_operator_cuts_a_photo_again_and_an_edit_without_a_crop_keeps_it(
+    client: TestClient,
+) -> None:
+    suggestion = suggest(client, suggested() | {"picture": screenshot(), "crop": KEPT})
+    wider = {"x": 0.0, "y": 0.1, "width": 1.0}
+    response = edited(client, suggestion, crop=wider)
+    assert response.status_code == 200, response.text
+    payload = response.json()["content"]["payload"]
+    assert (payload["width"], payload["height"]) == (1600, 900)
+    assert edited(client, suggestion).status_code == 200
+    (row,) = queue(client)["suggestions"]
+    assert row["crop"] == pytest.approx(wider)
+    with Image.open(io.BytesIO(stored(client, suggestion))) as photo:
+        assert photo.size == (1600, 900)
+
+
+def test_a_photo_sent_already_cut_can_be_cut_further(client: TestClient) -> None:
+    suggestion = suggest(client, suggested())
+    assert "crop" not in queue(client)["suggestions"][0]
+    response = edited(client, suggestion, crop={"x": 0.5, "y": 0.5, "width": 0.5})
+    payload = response.json()["content"]["payload"]
+    assert (payload["width"], payload["height"]) == (400, 225)
+
+
+def test_a_crop_holds_when_the_screenshot_is_shrunk_and_stays_inside_it(client: TestClient) -> None:
+    body = suggested() | {"picture": screenshot((3840, 2400)), "crop": KEPT}
+    suggest(client, body)
+    payload = queue(client)["suggestions"][0]["content"]["payload"]
+    assert (payload["width"], payload["height"]) == (1536, 864)
+    crop = suggestion_pictures.Crop(x=1, y=1, width=0.5)
+    box = suggestion_pictures.Box.of(crop, 1601, 1001)
+    assert (box.x + box.width, box.y + box.height) == (1601, 1001)
+    assert box.width * 9 == box.height * 16
+
+
+def test_a_crop_too_small_or_on_anything_but_a_photo_is_refused(client: TestClient) -> None:
+    small = suggested() | {"picture": screenshot(), "crop": KEPT | {"width": 0.1}}
+    assert "pixels tall" in refused(client, small)["message"]
+    prop = test_suggestion_pictures.with_picture() | {"crop": KEPT}
+    assert "$.crop" in refused(client, prop)["message"]
+
+
+def test_a_cut_photo_is_exported_as_players_see_it(
+    client: TestClient, repo: dict[str, Path]
+) -> None:
+    suggestion = suggest(client, suggested() | {"picture": screenshot(), "crop": KEPT})
+    approve(client, suggestion)
+    (entry,) = export(client)["questions"]
+    with Image.open(io.BytesIO(base64.b64decode(entry["picture"]))) as photo:
+        assert photo.size == (1280, 720)
+    assert "crop" not in entry
+    assert _run(repo, {"questions": [entry]}, repo["dir"] / ".pictures") == 0
 
 
 def test_an_approved_photo_is_imported_into_its_pack_with_its_picture(

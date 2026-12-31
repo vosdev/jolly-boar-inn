@@ -9,6 +9,10 @@ one format. A picture larger than ``MAX_SIDE`` on its longer side is shrunk to i
 The stored picture gets a random ``screenshot:<name>``, which the question's payload names
 from the start, with the stored ``width`` and ``height``: the payload then passes the schema
 while it waits, and the import writes the bytes to ``.pictures/screenshot/<name>.webp``.
+
+A photo of a place is cut from its screenshot, which is stored whole beside the ``Crop`` its
+suggester picked: the operator can then widen a poor one. The cut is made when it is read, and
+the payload's ``width`` and ``height`` are always the cut's. Only the operator sees the rest.
 """
 
 import asyncio
@@ -17,13 +21,16 @@ import binascii
 import io
 import secrets
 import struct
-from typing import Any
+from typing import Any, NamedTuple, Self
 from uuid import UUID
 
 import asyncpg
 from PIL import ExifTags, Image, UnidentifiedImageError
+from pydantic import Field
 
+from app.body import Body
 from app.errors import ApiError
+from app.questions.types.map_pin import PHOTO_SHAPE
 
 # What a browser sends from a screenshot tool. Anything else is refused before it is decoded.
 FORMATS = frozenset({"PNG", "JPEG", "WEBP"})
@@ -61,6 +68,41 @@ DECODES = asyncio.Semaphore(1)
 
 class BadPicture(ApiError):
     status, code = 422, "bad_picture"
+
+
+class Crop(Body):
+    """The part of a picture to keep, as fractions of it, so it holds however the picture is
+    shrunk. It is 16:9, so the height follows from the width."""
+
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+    width: float = Field(gt=0, le=1)
+
+
+class Box(NamedTuple):
+    """A ``Crop`` in whole pixels of a stored picture, its width whole steps of 16."""
+
+    x: int
+    y: int
+    width: int
+
+    @property
+    def height(self) -> int:
+        across, down = PHOTO_SHAPE
+        return self.width // across * down
+
+    @classmethod
+    def of(cls, crop: Crop, width: int, height: int) -> Self:
+        """``crop`` on a ``width`` by ``height`` picture, moved inside it where it sticks out."""
+        across, down = PHOTO_SHAPE
+        steps = min(round(crop.width * width / across), width // across, height // down)
+        if steps * down < MIN_SIDE:
+            raise BadPicture(f"the part to keep is at least {MIN_SIDE} pixels tall")
+        return cls(
+            min(round(crop.x * width), width - steps * across),
+            min(round(crop.y * height), height - steps * down),
+            steps * across,
+        )
 
 
 def decode(encoded: str) -> bytes:
@@ -172,29 +214,98 @@ def placed(payload: dict[str, Any], name: str, width: int, height: int) -> dict[
 
 
 async def add(
-    conn: asyncpg.Connection, suggestion: UUID, name: str, data: bytes, width: int, height: int
+    conn: asyncpg.Connection,
+    suggestion: UUID,
+    name: str,
+    data: bytes,
+    width: int,
+    height: int,
+    box: Box | None = None,
 ) -> None:
     """Keep the picture of ``suggestion``, inside the transaction that adds it."""
     await conn.execute(
-        "insert into suggestion_pictures (suggestion_id, name, width, height, data)"
-        " values ($1, $2, $3, $4, $5)",
+        "insert into suggestion_pictures"
+        " (suggestion_id, name, width, height, data, crop_x, crop_y, crop_width)"
+        " values ($1, $2, $3, $4, $5, $6, $7, $8)",
         suggestion,
         name,
         width,
         height,
         data,
+        *(box or (None, None, None)),
     )
 
 
+async def recut(conn: asyncpg.Connection, suggestion: UUID, box: Box) -> None:
+    """Keep another part of the picture of ``suggestion``."""
+    await conn.execute(
+        "update suggestion_pictures set crop_x = $2, crop_y = $3, crop_width = $4"
+        " where suggestion_id = $1",
+        suggestion,
+        *box,
+    )
+
+
+def box_of(row: asyncpg.Record) -> Box | None:
+    """The part of a stored picture players see, or ``None`` for all of it."""
+    if row["crop_width"] is None:
+        return None
+    return Box(row["crop_x"], row["crop_y"], row["crop_width"])
+
+
+async def crops(conn: asyncpg.Connection, suggestions: list[UUID]) -> dict[UUID, dict[str, float]]:
+    """Each of ``suggestions`` with a cut picture, to its crop as a ``Crop`` is sent."""
+    rows = await conn.fetch(
+        "select suggestion_id, width, height, crop_x, crop_y, crop_width from suggestion_pictures"
+        " where suggestion_id = any($1) and crop_width is not null",
+        suggestions,
+    )
+    return {
+        row["suggestion_id"]: {
+            "x": row["crop_x"] / row["width"],
+            "y": row["crop_y"] / row["height"],
+            "width": row["crop_width"] / row["width"],
+        }
+        for row in rows
+    }
+
+
 async def shape(pool: asyncpg.Pool, suggestion: UUID) -> asyncpg.Record | None:
-    """The stored picture's name, width and height, without its bytes."""
+    """The stored picture's name, size and crop, without its bytes."""
     return await pool.fetchrow(
-        "select name, width, height from suggestion_pictures where suggestion_id = $1", suggestion
+        "select name, width, height, crop_x, crop_y, crop_width"
+        " from suggestion_pictures where suggestion_id = $1",
+        suggestion,
+    )
+
+
+async def whole(pool: asyncpg.Pool, suggestion: UUID) -> bytes | None:
+    """The stored picture of ``suggestion`` with nothing cut off, or ``None``."""
+    return await pool.fetchval(
+        "select data from suggestion_pictures where suggestion_id = $1", suggestion
     )
 
 
 async def data(pool: asyncpg.Pool, suggestion: UUID) -> bytes | None:
-    """The stored picture of ``suggestion``, or ``None``."""
-    return await pool.fetchval(
-        "select data from suggestion_pictures where suggestion_id = $1", suggestion
+    """The picture of ``suggestion`` as players see it, or ``None``."""
+    row = await pool.fetchrow(
+        "select data, crop_x, crop_y, crop_width from suggestion_pictures where suggestion_id = $1",
+        suggestion,
     )
+    if row is None:
+        return None
+    box = box_of(row)
+    if box is None:
+        return row["data"]
+    async with DECODES:
+        return await asyncio.to_thread(cut, row["data"], box)
+
+
+def cut(body: bytes, box: Box) -> bytes:
+    """The ``box`` of a stored picture, as a WebP of its own."""
+    with Image.open(io.BytesIO(body)) as opened:
+        part = opened.crop((box.x, box.y, box.x + box.width, box.y + box.height))
+    with part:
+        out = io.BytesIO()
+        part.save(out, "WEBP", quality=QUALITY, method=4)
+        return out.getvalue()

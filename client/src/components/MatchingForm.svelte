@@ -41,6 +41,7 @@
   import { QuestionForm } from '../lib/questionForm.svelte'
   import { ITEM_NAME_MAX } from '../lib/suggestions'
   import QuestionFormShell from './QuestionFormShell.svelte'
+  import type { StepTabs } from './suggest/forms'
   import Segmented from './Segmented.svelte'
 
   let {
@@ -65,6 +66,7 @@
     onprogress = undefined,
     onwriting = undefined,
     nearSave = undefined,
+    tabs = undefined,
     preview = undefined,
     onsave,
     oncancel,
@@ -113,6 +115,8 @@
     onwriting?: (question: MatchingQuestion) => void
     /** Shown just above Save. */
     nearSave?: Snippet
+    /** Set while the form is in tabs, one step of it showing at a time. */
+    tabs?: StepTabs | undefined
     /** Draws the preview in place of the stage, from the question as it shows open. */
     preview?: Snippet<[OpenQuestion]>
     onsave: (question: MatchingQuestion) => void
@@ -180,8 +184,8 @@
 {#snippet pictureNote()}
   {#if icons === 'names'}
     <p class="note">
-      Name an item as the wiki spells it to show its picture, with or without a name of its own. The
-      preview shows the item’s name until the picture is added.
+      Enter an exact OSRS Wiki item name to show its icon. The preview shows the text name until the
+      icon is imported.
     </p>
   {/if}
 {/snippet}
@@ -426,6 +430,7 @@
   {stepExtras}
   fields={more}
   {nearSave}
+  {tabs}
   previewNote="What players will see, with the answers shuffled"
   shown={previewOf(seen, mode)}
   {preview}

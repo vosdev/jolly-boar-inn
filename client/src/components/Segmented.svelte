@@ -14,7 +14,8 @@
     legend: string
     hideLegend?: boolean
     heading?: boolean
-    options: { value: T; label: string }[]
+    /** `why` says on hover what an option waits for. */
+    options: { value: T; label: string; disabled?: boolean; why?: string | undefined }[]
     value: T | undefined
     disabled?: boolean
   } = $props()
@@ -32,8 +33,14 @@
   {/if}
   <span class="segments">
     {#each options as option (option.value)}
-      <label>
-        <input type="radio" {name} value={option.value} bind:group={value} />
+      <label title={option.why}>
+        <input
+          type="radio"
+          {name}
+          value={option.value}
+          disabled={option.disabled}
+          bind:group={value}
+        />
         {option.label}
       </label>
     {/each}
@@ -82,7 +89,8 @@
     cursor: pointer;
   }
 
-  .segmented:disabled label {
+  .segmented:disabled label,
+  label:has(:disabled) {
     opacity: 0.55;
     cursor: not-allowed;
   }

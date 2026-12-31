@@ -239,7 +239,7 @@ def check(payload: dict[str, Any]) -> list[str]:
     for target in targets:
         problems += _target_problems(target, bounds)
     for first, second in combinations(targets, 2):
-        if overlap(first, second):
+        if shared(first, second) > 0:
             problems.append(f"targets: {first['name']!r} overlaps {second['name']!r}")
     return problems
 
@@ -279,14 +279,18 @@ def _within(box: dict[str, Any], area: dict[str, int]) -> bool:
     return all(_inside(x, y, area) for x, y in corners)
 
 
-def overlap(first: dict[str, Any], second: dict[str, Any]) -> bool:
-    """Whether two boxes share a tile."""
-    return (
-        first["min_x"] <= second["max_x"]
-        and second["min_x"] <= first["max_x"]
-        and first["min_y"] <= second["max_y"]
-        and second["min_y"] <= first["max_y"]
-    )
+def shared(first: dict[str, Any], second: dict[str, Any]) -> float:
+    """The part of the ground two boxes cover that is in both: 1 for the same box, 0 for apart."""
+
+    def sides(box: dict[str, Any]) -> tuple[int, int]:
+        return box["max_x"] - box["min_x"] + 1, box["max_y"] - box["min_y"] + 1
+
+    both = {
+        **{edge: max(first[edge], second[edge]) for edge in ("min_x", "min_y")},
+        **{edge: min(first[edge], second[edge]) for edge in ("max_x", "max_y")},
+    }
+    common = math.prod(max(side, 0) for side in sides(both))
+    return common / (math.prod(sides(first)) + math.prod(sides(second)) - common)
 
 
 def naming_word(text: str, name: str) -> str | None:

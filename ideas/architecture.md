@@ -256,7 +256,7 @@ server's Pydantic models and the client's TS types are derived by hand and teste
   `min`, `max` or `answer` off the three-figure grid, and an `answer` on an end or on the middle
   where the slider starts (half rounded up).
 - `map_pin` is `targets` (a `name` and a box of tiles, at least 10 across, or with `round` the circle in a square one; six at most, one pin
-  each), optional `bounds`, a rectangle the map stops at, optional `view`, where it opens with the rest a pan away, optional `reach`, an optional `minimap` `{x, y, angle}` (one `round` target, the 19-tile circle; its picture `minimap:<x>_<y>_<angle>`, the spot never sent, the angle as `north`), and an optional `screenshot` of the place with its `width` and `height`, all three or none, 16:9 within a pixel (`photo_problem`; `/suggest` cuts a screenshot to it, and the upload is held to it by its stored size). The open view has `pins`, the count, any photo's shape and, by `pictured`, the photo, and never a
+  each), optional `bounds`, a rectangle the map stops at, optional `view`, where it opens with the rest a pan away, optional `reach`, an optional `minimap` `{x, y, angle}` (one `round` target, the 19-tile circle; its picture `minimap:<x>_<y>_<angle>`, the spot never sent, the angle as `north`), and an optional `screenshot` of the place with its `width` and `height`, all three or none, 16:9 within a pixel (`photo_problem`; the server cuts it from the suggester's screenshot, section 11). The open view has `pins`, the count, any photo's shape and, by `pictured`, the photo, and never a
   target. It plays in rounds only: `drawable` needs the tiles (`TILES` among `pictures`, from
   `CLIENT_MAP` or the client) and any screenshot, so a pool with no tiles is empty, and an event has no pool to empty.
   Above five pinned players a several-pin map shows only your own, and the TV only the targets.
@@ -961,7 +961,9 @@ key into them, so cleanup leaves it.
   longer side, turns it upright by its EXIF and writes it again as WebP, which drops all metadata,
   off the event loop, one at a time. `suggestion_pictures` keeps it per suggestion (cascading) as a fresh
   `screenshot:suggested-<hex>`; the payload names it with its stored size, and an edit can move
-  the target but not change the picture. `/admin` fetches it under the bearer. A question but an NPC's (`difficulty`) may carry a `difficulty`;
+  the target but not change the picture. `/admin` fetches it under the bearer. A photo's screenshot is kept whole beside its
+  `crop` (`{x, y, width}` in fractions, 16:9), which an edit may set again: `/picture` and the export cut it, the payload has the
+  cut's size, `/picture/whole` is all of it. A question but an NPC's (`difficulty`) may carry a `difficulty`;
   `/suggest` requires picking one, loading with the toggle unselected. Each has a `credit`
   held to the name rules and `credit_shown`, never true for an item. Pending, approved,
   rejected or imported. A round not built yet takes questions; they wait in approved. The client offers the form after a finished game; 10 an hour
@@ -969,10 +971,11 @@ key into them, so cleanup leaves it.
 - `app/similar.py` scores a question against another, 0–100: 0.7 × the trigram Dice of the
   normalised prompts (with quote) + 0.3 × the answers' (1 when equal; any accepted free-text
   spelling); prompts alone across types; Odd One Out by option-set overlap; Who's That NPC? 100
-  for the same NPC, shadow or render, else 0; The Forgetful Bard 100 for the same item, else as usual; a `map_pin` in the same round 100 for the same name or an overlapping box, else as usual, and in another round 0; two minimaps 100 within 19 tiles, else 0. `POST /api/suggestions/similar` takes a question as `POST
-  /api/suggestions` does, minus the link, and returns up to 3 pack questions (every pack mode but
-  the price ones) at 60 or more as `{mode, label, score}`, never a suggestion; 120 an hour per
-  address (`SIMILAR_PER_HOUR`). `/suggest` asks 800 ms after the prompt or answer changes.
+  for the same NPC, shadow or render, else 0; The Forgetful Bard 100 for the same item, else as usual, and Riddles of the Sphinx else 0; a `map_pin` 100 for the same name, else the share of their ground two boxes have in common, and in another round 0; two photos by distance, 0 from 100 tiles; two minimaps 100 within 19 tiles, else 0. `POST /api/suggestions/similar` takes a question as `POST
+  /api/suggestions` does, minus the link, and returns up to 20 pack questions (every pack mode but
+  the price ones) at 60 or more, as `GET /api/questions` lists them plus `mode` and `score`, never a
+  suggestion; 120 an hour per address (`SIMILAR_PER_HOUR`). `/suggest` asks 800 ms after the prompt or
+  answer changes, names the top 3, and on Send parts them into likely (80 or more) and maybe.
 - `POST /api/suggestions/try {content, value?}` takes the same question and returns `{view,
   reveal, result}`: the open view in the room's shuffle, the reveal, and with `value` its
   `PlayerResult`, speed not counting (`round(1000 × credit)`); stores nothing; 600 an hour per
@@ -989,8 +992,8 @@ key into them, so cleanup leaves it.
   list `GET /api/questions?mode=…`, `{id, label}` (`reports.label`: no answer but Who's That NPC?'s,
   plus a shadow's `npc`, `random_event`, a screenshot's `picture`, a verse's or riddle's `about`, its
   subject, or a map round's `places`, its targets, which /suggest draws). /suggest names both on the
-  row and, while its search is empty, shows the rows like what is typed (`lib/alike.ts`: the share of
-  its trigrams a row holds, rare ones weighing more, at least half), or all when none is. A question
+  row and, while its search is empty, puts the rows like what is typed first (`lib/alike.ts`: the share of
+  its trigrams a row holds, rare ones weighing more, at least half). A question
   with no round looks through `GET /api/questions/all`, every round's in words, each with its `mode`.
   Reports are 3 an hour per address. `/api/admin/reports` lists and closes them; `/api/admin/questions?mode=…`
   returns a mode's pack questions whole, and `/pictures` each screenshot's file, drawn with its answer.

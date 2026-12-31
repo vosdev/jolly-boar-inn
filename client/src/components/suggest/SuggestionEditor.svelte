@@ -14,15 +14,20 @@
    * screenshot proves it, asks for a source.
    *
    * Nothing is red until the first Save, and Save hands back only a body the server takes.
-   * A new question names the pack questions it looks like above Save; the operator, editing
-   * one, has the queue's own matches instead.
+   *
+   * A player writes a new one in tabs, the question, its details and Send, each step's card
+   * under one of them, and the pack questions it looks like are named on the way and listed
+   * on Send. A tab left unfinished opens when Send is pressed. The operator, editing one,
+   * sees every step at once and has the queue's own matches instead.
    */
+  import { tick } from 'svelte'
   import { get } from 'svelte/store'
 
   import type { CustomQuestion, CustomType } from '../../lib/customQuestions'
   import { NAME_MAX } from '../../lib/names'
   import { type MatchingQuestion, readByName } from '../../lib/matching'
   import type { OrderingQuestion } from '../../lib/ordering'
+  import type { CropShare } from '../../lib/photoCrop'
   import type { PinTarget } from '../../lib/pins'
   import { profile } from '../../lib/profile'
   import type { OpenQuestion } from '../../lib/protocol'
@@ -42,32 +47,42 @@
     stageMode,
     stepsFor,
     SUGGESTED_TYPE_LABELS,
+    tabsFor,
     wikiProblem,
     type Choice,
     type QuestionContent,
     type QuestionDifficulty,
+    type SimilarMatch,
     type SuggestedType,
     type SuggestionBody,
     type SuggestionContent,
   } from '../../lib/suggestions'
   import CustomQuestionForm from '../CustomQuestionForm.svelte'
-  import { SUGGESTION_FORMS, type FormProgress } from './forms'
+  import {
+    SUGGESTION_FORMS,
+    type FormProgress,
+    type StepTabs,
+    type StoredScreenshot,
+  } from './forms'
   import MatchingForm from '../MatchingForm.svelte'
   import OrderingForm from '../OrderingForm.svelte'
   import Segmented from '../Segmented.svelte'
   import SimilarQuestions from './SimilarQuestions.svelte'
   import StepCard from './StepCard.svelte'
   import SuggestSteps from './SuggestSteps.svelte'
+  import SuggestTabs from './SuggestTabs.svelte'
   import TryPreview from './TryPreview.svelte'
 
   let {
     choice,
     initial = undefined,
     asked = [],
-    placed = [],
+    placed = undefined,
     saveLabel = 'Send to Reldo',
     hero = null,
     picture = null,
+    whole = null,
+    existing = undefined,
     onnpc = undefined,
     onwriting = undefined,
     onsave,
@@ -81,13 +96,17 @@
      * Without them only the server refuses one.
      */
     asked?: readonly string[]
-    /** A map round's places already in the game, which its picker can show. */
-    placed?: readonly PinTarget[]
+    /** A map round's places already in the game, for its picker; undefined while not known. */
+    placed?: readonly PinTarget[] | undefined
     saveLabel?: string
     /** The selfhoster's hero, who stands on the preview's stage when the host asks. */
     hero?: string | null
     /** A URL of the stored picture a picture pin is drawn on, for the operator's editor. */
     picture?: string | null
+    /** The screenshot a stored photo is cut from, for the operator to cut again. */
+    whole?: StoredScreenshot | null
+    /** The questions already in the game, given the ones like this once those are known. */
+    existing?: Snippet<[readonly SimilarMatch[] | null]>
     /** Told which NPC asks a random event's question whenever that changes, `''` for none. */
     onnpc?: (npc: string) => void
     /** Told what is typed on every change, each text the listed questions can be found by. */
@@ -216,7 +235,8 @@
   const pictureItemError = $derived(pictureItemProblem(pictureItem))
   const sourceErrors = $derived(sourceProblems(wiki, sourceUrl))
   // svelte-ignore state_referenced_locally
-  const checksSimilar = initial === undefined
+  const fresh = initial === undefined
+  let alike = $state<readonly SimilarMatch[] | null>(null)
   let drafted = $state<QuestionContent | undefined>(undefined)
   // A round's own form, while its type is picked; else the shared form for that type.
   // svelte-ignore state_referenced_locally
@@ -233,7 +253,7 @@
   })
   const withExtras = $derived(hasExtras(choice))
   const difficultyError = $derived(
-    tiered && difficulty === undefined ? 'Pick how hard it is.' : null,
+    tiered && difficulty === undefined ? 'Please choose a difficulty.' : null,
   )
   const sourcePasses = $derived(
     !sourced ||
@@ -245,6 +265,7 @@
       choice,
       attempted,
       questionDone: formProgress.questionDone,
+      placeDone: formProgress.placeDone,
       difficultyDone: !tiered || difficulty !== undefined,
       extrasFilled:
         formProgress.extrasFilled || (Boolean(choice.pictureItem) && pictureItem.trim() !== ''),
@@ -253,21 +274,46 @@
       creditDone,
     }),
   )
-  const difficultyStepIndex = $derived(tiered ? 1 : -1)
-  const extrasStepIndex = $derived(withExtras ? (tiered ? 2 : 1) : -1)
-  const sourceStepIndex = $derived(sourced ? 1 + Number(tiered) + Number(withExtras) : -1)
-  const creditStepIndex = $derived(
-    sourced ? sourceStepIndex + 1 : 1 + Number(tiered) + Number(withExtras),
-  )
+  const tabs = $derived(tabsFor(choice, steps))
+  let open = $state(0)
+  const DETAILS = 1
+  const last = $derived(tabs.length - 1)
+  let bar = $state<SuggestTabs | null>(null)
 
-  function send(content: SuggestionContent, picture?: string): void {
-    const body = { kind: choice.kind, content, credit: credit.trim(), credit_shown: shown }
-    onsave(picture === undefined ? body : { ...body, picture })
+  async function show(index: number): Promise<void> {
+    open = index
+    await tick()
+    bar?.focus(index)
+  }
+
+  /** Opens the first tab that holds Send up, once the form knows it was pressed. */
+  async function showMissing(): Promise<void> {
+    await tick()
+    const first = tabs.findIndex((tab) => tab.missing)
+    if (first !== -1 && first !== open) await show(first)
+  }
+
+  function next(): boolean {
+    if (open >= last) return false
+    void show(open + 1)
+    return true
+  }
+
+  function send(content: SuggestionContent, picture?: string, crop?: CropShare): void {
+    onsave({
+      kind: choice.kind,
+      content,
+      credit: credit.trim(),
+      credit_shown: shown,
+      ...(picture === undefined ? {} : { picture }),
+      ...(crop === undefined ? {} : { crop }),
+    })
   }
 
   /** The fields beside a question: whether they pass, asked on the editor's Save. */
   function questionFieldsPass(): boolean {
     attempted = true
+    if (fresh) void showMissing()
     const tieredPass = !tiered || difficulty !== undefined
     return creditError === null && pictureItemError === null && sourcePasses && tieredPass
   }
@@ -277,7 +323,7 @@
     return Object.fromEntries(Object.entries(links).filter(([, url]) => url !== ''))
   }
 
-  function saveQuestion(built: QuestionContent, picture?: string): void {
+  function saveQuestion(built: QuestionContent, picture?: string, crop?: CropShare): void {
     const given = sourced ? givenLinks() : {}
     const pictured = choice.pictureItem && pictureItem.trim() !== ''
     send(
@@ -289,6 +335,7 @@
         ...(tiered && difficulty !== undefined ? { difficulty } : {}),
       },
       picture,
+      crop,
     )
   }
 
@@ -297,11 +344,13 @@
     if (wiki.trim() === '' || wiki === itemPage(before)) wiki = itemPage(after)
   }
 
-  function saveOwn(content: SuggestionContent, picture?: string): void {
-    if (choice.kind === 'question') saveQuestion(content as QuestionContent, picture)
+  function saveOwn(content: SuggestionContent, picture?: string, crop?: CropShare): void {
+    if (choice.kind === 'question') saveQuestion(content as QuestionContent, picture, crop)
     else send(content)
   }
 </script>
+
+{const walking = $derived<StepTabs | undefined>(fresh ? { actions: walk, next } : undefined)}
 
 {#snippet problem(message: string | null, show: boolean)}
   {#if show && message !== null}
@@ -328,7 +377,7 @@
   <div class="field">
     <label for="{id}-credit">Your name</label>
     <input id="{id}-credit" type="text" maxlength={NAME_MAX} bind:value={credit} />
-    <p class="note hint">Letters, digits, spaces, _ and -, up to {NAME_MAX}.</p>
+    <p class="note hint">Up to {NAME_MAX} characters (letters, numbers, spaces, _ and -).</p>
     {@render problem(creditError, show)}
   </div>
   <label class="check">
@@ -337,8 +386,8 @@
   </label>
   {#if choice.kind === 'item'}
     <p class="note hint">
-      More or Less, The Price is Right and Pixel Hunt do not support displaying the author of a
-      question. Reldo still sees your name.
+      More or Less, The Price is Right, and Pixel Hunt don't display question authors, though Reldo
+      will still see your name.
     </p>
   {/if}
 {/snippet}
@@ -361,51 +410,69 @@
 {#snippet inExtrasFields(show: boolean)}
   {#if choice.pictureItem}
     <div class="field">
-      <label for="{id}-picture">Item to show, if any</label>
+      <label for="{id}-picture">Item icon to display</label>
       <input id="{id}-picture" type="text" bind:value={pictureItem} />
-      <p class="note hint">Its name, as the wiki spells it. Players see its picture.</p>
+      <p class="note hint">Use the exact OSRS Wiki name to show the item's icon.</p>
       {@render problem(pictureItemError, show)}
     </div>
   {/if}
 {/snippet}
 
 {#snippet progressHead()}
-  <SuggestSteps {steps} />
+  {#if fresh}
+    <SuggestTabs {tabs} {open} onopen={(index) => void show(index)} bind:this={bar} />
+  {:else}
+    <SuggestSteps {steps} />
+  {/if}
+{/snippet}
+
+{#snippet card(title: string, tab: number, body: Snippet)}
+  {const index = $derived(steps.findIndex((step) => step.title === title))}
+  {#if index !== -1}
+    <div hidden={fresh && open !== tab}>
+      <StepCard number={index + 1} step={steps[index]!} bare={fresh}>
+        {@render body()}
+      </StepCard>
+    </div>
+  {/if}
 {/snippet}
 
 {#snippet stepQuestionCard(body: Snippet)}
-  <StepCard number={1} step={steps[0]!}>
-    {@render body()}
-  </StepCard>
+  {@render card(choice.kind === 'item' ? 'Item' : 'Question', 0, body)}
+{/snippet}
+
+{#snippet stepPlaceCard(body: Snippet)}
+  {@render card('Place', DETAILS, body)}
+{/snippet}
+
+{#snippet difficultyBody()}
+  {@render difficultyField(attempted)}
 {/snippet}
 
 {#snippet stepDifficultyCard()}
-  {#if tiered}
-    <StepCard number={difficultyStepIndex + 1} step={steps[difficultyStepIndex]!}>
-      {@render difficultyField(attempted)}
-    </StepCard>
-  {/if}
+  {@render card('Difficulty', DETAILS, difficultyBody)}
 {/snippet}
 
 {#snippet stepExtrasCard(body: Snippet)}
-  <StepCard number={extrasStepIndex + 1} step={steps[extrasStepIndex]!}>
-    {@render body()}
-  </StepCard>
+  {@render card('Extras', DETAILS, body)}
 {/snippet}
 
 {#snippet questionFields(show: boolean)}
-  {#if sourced}
-    <StepCard number={sourceStepIndex + 1} step={steps[sourceStepIndex]!}>
-      {#if choice.wikiOnly}
-        {@render wikiField(show)}
-      {:else}
-        {@render sourceFields(show)}
-      {/if}
-    </StepCard>
-  {/if}
-  <StepCard number={creditStepIndex + 1} step={steps[creditStepIndex]!}>
+  {#snippet source()}
+    {#if choice.wikiOnly}
+      {@render wikiField(show)}
+    {:else}
+      {@render sourceFields(show)}
+    {/if}
+  {/snippet}
+  {#snippet naming()}
     {@render creditFields(show)}
-  </StepCard>
+  {/snippet}
+  {@render card(choice.wikiOnly ? 'Wiki page' : 'Source', DETAILS, source)}
+  {@render card('Credit', last, naming)}
+  {#if existing}
+    <div hidden={open !== last}>{@render existing(alike)}</div>
+  {/if}
 {/snippet}
 
 {#snippet sourceFields(show: boolean)}
@@ -422,7 +489,7 @@
     {@render problem(sourceErrors.wiki, show)}
   </div>
   <div class="field">
-    <label for="{id}-source">Another source, if the wiki can’t show it</label>
+    <label for="{id}-source">Other source (if it’s not on the wiki)</label>
     <input
       id="{id}-source"
       type="text"
@@ -431,41 +498,69 @@
       bind:value={sourceUrl}
     />
     <p class="note hint">
-      A clip or page that proves it, such as what a streamer said. Either one is enough.
+      A link to a clip, video, or post that backs it up. Only one source is required.
     </p>
     {@render problem(sourceErrors.source_url ?? sourceErrors.either, show)}
   </div>
 {/snippet}
 
-{#snippet tryPreview(open: OpenQuestion, answerable: boolean = true)}
-  <TryPreview content={similarTo} question={open} {answerable} {hero} />
+{#snippet tryPreview(
+  shown: OpenQuestion,
+  answerable: boolean = true,
+  guide?: Snippet,
+  unfinished?: string,
+)}
+  <TryPreview content={similarTo} question={shown} {answerable} {hero} {guide} {unfinished} />
 {/snippet}
 
 {#snippet similar()}
-  {#if checksSimilar}
-    <SimilarQuestions content={similarTo} />
+  {#if fresh}
+    <div hidden={open === last}>
+      <SimilarQuestions content={similarTo} bind:matches={alike} />
+    </div>
   {/if}
 {/snippet}
 
+{#snippet walk(save: () => void)}
+  <div class="walk">
+    {#if open > 0}
+      <button type="button" onclick={() => void show(open - 1)}>← {tabs[open - 1]?.title}</button>
+    {/if}
+    {#if open === last}
+      <button type="button" class="primary" onclick={save}>{saveLabel}</button>
+    {:else}
+      <button type="button" class="primary" onclick={next}>Next: {tabs[open + 1]?.title}</button>
+    {/if}
+  </div>
+{/snippet}
+
 {#if own !== undefined && owned}
-  <div class="editor surface" role="group" aria-labelledby="{id}-title">
-    <SuggestSteps {steps} />
-    <div class={['layout', own.stacks && 'stacks']}>
+  <div
+    class="editor surface"
+    role="group"
+    aria-label={fresh ? choice.label : undefined}
+    aria-labelledby={fresh ? undefined : `${id}-title`}
+  >
+    {@render progressHead()}
+    <div class={['layout', { stacks: own.stacks, halves: fresh }]}>
       <own.form
         {id}
         {choice}
         content={initial?.content}
         {picture}
+        {whole}
         bind:name={subjectName}
         {asked}
         {placed}
         {picker}
         {saveLabel}
         stepQuestion={stepQuestionCard}
+        stepPlace={stepPlaceCard}
         stepDifficulty={stepDifficultyCard}
         stepExtras={stepExtrasCard}
         fields={questionFields}
         nearSave={similar}
+        tabs={walking}
         preview={tryPreview}
         onattempt={questionFieldsPass}
         onsubject={follow}
@@ -499,6 +594,7 @@
     onprogress={(state) => (formProgress = state)}
     onwriting={(question) => onwriting?.(writtenIn(question, choice))}
     nearSave={similar}
+    tabs={walking}
     preview={tryPreview}
     onsave={saveQuestion}
     {oncancel}
@@ -526,6 +622,7 @@
     onprogress={(state) => (formProgress = state)}
     onwriting={(question) => onwriting?.(writtenIn(question, choice))}
     nearSave={similar}
+    tabs={walking}
     preview={tryPreview}
     onsave={saveQuestion}
     {oncancel}
@@ -558,6 +655,7 @@
     onprogress={(state) => (formProgress = state)}
     onwriting={(question) => onwriting?.(writtenIn(question, choice))}
     nearSave={similar}
+    tabs={walking}
     preview={tryPreview}
     onsave={saveQuestion}
     {oncancel}
@@ -583,7 +681,7 @@
   }
 
   @container (min-width: 40rem) {
-    .layout:not(.stacks) {
+    .layout:not(.stacks, .halves) {
       grid-template-columns: 3fr 2fr;
     }
   }
@@ -593,6 +691,27 @@
     .layout.stacks {
       grid-template-columns: 3fr 2fr;
     }
+
+    .layout.halves {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* What stands beside a step keeps up with a long one, clear of the top bar. */
+    .halves > :global(section) {
+      position: sticky;
+      top: calc(var(--topbar-height) + 0.75rem);
+    }
+  }
+
+  .walk {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+
+  .walk .primary {
+    margin-left: auto;
   }
 
   .hint {

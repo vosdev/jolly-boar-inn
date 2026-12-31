@@ -85,7 +85,9 @@
       ></canvas>
     {:else}
       <span class="missing">
-        {awaited ? 'Your spot’s minimap shows here.' : 'This minimap is missing on this server.'}
+        {awaited
+          ? 'Your minimap preview will appear here.'
+          : 'This minimap is unavailable on this server.'}
       </span>
     {/if}
     <span class="dot" aria-hidden="true"></span>

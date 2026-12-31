@@ -35,7 +35,7 @@ import asyncio
 import base64
 import logging
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
 from uuid import UUID
 
 import asyncpg
@@ -559,11 +559,13 @@ def check_similar(content: Any) -> dict[str, Any]:
     return content
 
 
-def similar_in_packs(packs: list[Pack], content: dict[str, Any]) -> list[dict[str, Any]]:
-    """The pack questions a checked question looks like, as labels: never an answer."""
-    matches = similar.best(similar.features(content), _pack_candidates(packs))
+def similar_in_packs(
+    packs: list[Pack], content: dict[str, Any], pictures: Mapping[str, str]
+) -> list[dict[str, Any]]:
+    """The pack questions a checked question looks like, as ``GET /api/questions`` lists them."""
+    matches = similar.best(similar.features(content), _pack_candidates(packs), similar.LOOKUP_TOP)
     return [
-        {"mode": question["mode"], "label": reports.label(question), "score": score}
+        {**reports.choice(question, pictures), "mode": question["mode"], "score": score}
         for score, question in matches
     ]
 
@@ -616,7 +618,14 @@ def view(row: asyncpg.Record) -> dict[str, Any]:
     }
 
 
-Picture = tuple[bytes, int, int]
+class Picture(NamedTuple):
+    """A suggester's own picture ready to store: re-encoded, whole, under its new name."""
+
+    name: str
+    data: bytes
+    width: int
+    height: int
+    box: suggestion_pictures.Box | None
 
 
 def wants_picture(kind: str, content: dict[str, Any]) -> bool:
@@ -635,24 +644,41 @@ def picture_check(kind: str, content: dict[str, Any], sent: bool) -> None:
         raise BadSuggestion(f"$.picture: only a {modes} question takes a picture")
 
 
+def _crop_check(content: dict[str, Any]) -> None:
+    """``BadSuggestion`` for a crop on anything but a photo, which alone is always 16:9."""
+    if content["type"] != "map_pin":
+        raise BadSuggestion("$.crop: only a photo of a place is cut")
+
+
 async def with_picture(
-    kind: str, content: dict[str, Any], picture: str | None
-) -> tuple[dict[str, Any], tuple[str, Picture] | None]:
+    kind: str,
+    content: dict[str, Any],
+    picture: str | None,
+    crop: suggestion_pictures.Crop | None = None,
+) -> tuple[dict[str, Any], Picture | None]:
     """``content`` naming its re-encoded picture, and the picture under its new name.
 
-    ``BadSuggestion`` as ``picture_check`` says; ``suggestion_pictures.BadPicture`` when the
-    picture is not one.
+    The payload's size is that of the part ``crop`` keeps. ``BadSuggestion`` as
+    ``picture_check`` says; ``suggestion_pictures.BadPicture`` when the picture is not one.
     """
     picture_check(kind, content, picture is not None)
     if picture is None:
+        if crop is not None:
+            raise BadSuggestion("$.crop: there is no picture to cut")
         return content, None
-    stored = await suggestion_pictures.prepare(picture)
-    shape = map_pin.photo_problem(stored[1], stored[2]) if content["type"] == "map_pin" else None
-    if shape is not None:
-        raise suggestion_pictures.BadPicture(f"the picture is {shape.removeprefix('screenshot: ')}")
+    if crop is not None:
+        _crop_check(content)
+    data, width, height = await suggestion_pictures.prepare(picture)
+    box = None if crop is None else suggestion_pictures.Box.of(crop, width, height)
+    if box is None and content["type"] == "map_pin":
+        shape = map_pin.photo_problem(width, height)
+        if shape is not None:
+            problem = shape.removeprefix("screenshot: ")
+            raise suggestion_pictures.BadPicture(f"the picture is {problem}")
     name = suggestion_pictures.fresh_name()
-    payload = suggestion_pictures.placed(content["payload"], name, stored[1], stored[2])
-    return {**content, "payload": payload}, (name, stored)
+    seen = (width, height) if box is None else (box.width, box.height)
+    payload = suggestion_pictures.placed(content["payload"], name, *seen)
+    return {**content, "payload": payload}, Picture(name, data, width, height, box)
 
 
 async def add(
@@ -661,7 +687,7 @@ async def add(
     content: dict[str, Any],
     credit: str,
     shown: bool,
-    picture: tuple[str, Picture] | None = None,
+    picture: Picture | None = None,
 ) -> UUID:
     """Store a checked suggestion as pending, with its picture if it has one; its id."""
     async with pool.acquire() as conn, conn.transaction():
@@ -674,8 +700,7 @@ async def add(
             shown,
         )
         if picture is not None:
-            name, (data, width, height) = picture
-            await suggestion_pictures.add(conn, suggestion, name, data, width, height)
+            await suggestion_pictures.add(conn, suggestion, *picture)
     return suggestion
 
 
@@ -683,7 +708,7 @@ async def listing(pool: asyncpg.Pool, status: Status, packs: list[Pack]) -> dict
     """The suggestions with ``status``, oldest first, and how many each status holds.
 
     Each question carries the ``similar.TOP`` pack questions and other pending or approved
-    suggestions it looks most like, never itself.
+    suggestions it looks most like, never itself, and a cut photo its ``crop``.
     """
     async with pool.acquire() as conn:
         rows = await conn.fetch(
@@ -697,11 +722,15 @@ async def listing(pool: asyncpg.Pool, status: Status, packs: list[Pack]) -> dict
             "select id, content from suggestions"
             " where kind = 'question' and status in ('pending', 'approved')"
         )
+        crops = await suggestion_pictures.crops(conn, [row["id"] for row in rows])
     totals = {"pending": 0, "approved": 0, "rejected": 0, "imported": 0}
     totals.update({row["status"]: row["n"] for row in counts})
     # A thousand queued suggestions are seconds of comparisons, which on the event loop
     # would freeze every room; the rows are plain data by now, so a thread can have them.
     listed = await asyncio.to_thread(_listed, rows, queued, packs)
+    for one in listed:
+        if one["id"] in crops:
+            one["crop"] = crops[one["id"]]
     return {"suggestions": listed, "counts": totals}
 
 
@@ -733,33 +762,48 @@ def _listed(
 
 
 async def edit(
-    pool: asyncpg.Pool, suggestion: UUID, content: dict[str, Any], credit: str, shown: bool
+    pool: asyncpg.Pool,
+    suggestion: UUID,
+    content: dict[str, Any],
+    credit: str,
+    shown: bool,
+    crop: suggestion_pictures.Crop | None = None,
 ) -> dict[str, Any]:
-    """Replace what a suggestion says. It must be exported again before it counts as imported."""
+    """Replace what a suggestion says, and with ``crop`` the part of its photo players see. It
+    must be exported again before it counts as imported."""
     current = await pool.fetchrow("select kind, status from suggestions where id = $1", suggestion)
     if current is None:
         raise SuggestionNotFound("no such suggestion")
     kind = current["kind"]
     stored = await suggestion_pictures.shape(pool, suggestion)
+    box = None
     if stored is not None and isinstance(content.get("payload"), dict):
-        # The operator moves the target; the picture stays the suggester's.
-        payload = suggestion_pictures.placed(
-            content["payload"], stored["name"], stored["width"], stored["height"]
-        )
+        # The operator moves the target and the crop; the picture stays the suggester's.
+        size = stored["width"], stored["height"]
+        box = suggestion_pictures.box_of(stored)
+        if crop is not None:
+            box = suggestion_pictures.Box.of(crop, *size)
+        seen = size if box is None else (box.width, box.height)
+        payload = suggestion_pictures.placed(content["payload"], stored["name"], *seen)
         content = {**content, "payload": payload}
     content = check(kind, content, shown)
+    if crop is not None:
+        _crop_check(content)
     if wants_picture(kind, content) != (stored is not None):
         raise BadSuggestion("$.mode: a question on a picture keeps it, and only it has one")
     if current["status"] == "approved" and not _placed(kind, content):
         raise NoRound("an approved question keeps a round")
-    row = await pool.fetchrow(
-        "update suggestions set content = $2, credit = $3, credit_shown = $4, exported_at = null"
-        f" where id = $1 returning {_COLUMNS}",
-        suggestion,
-        content,
-        credit,
-        shown,
-    )
+    async with pool.acquire() as conn, conn.transaction():
+        row = await conn.fetchrow(
+            "update suggestions set content = $2, credit = $3, credit_shown = $4,"
+            f" exported_at = null where id = $1 returning {_COLUMNS}",
+            suggestion,
+            content,
+            credit,
+            shown,
+        )
+        if crop is not None and box is not None:
+            await suggestion_pictures.recut(conn, suggestion, box)
     if row is None:
         raise SuggestionNotFound("no such suggestion")
     return view(row)
@@ -819,12 +863,6 @@ async def export_file(
     pool: asyncpg.Pool, rows: Sequence[asyncpg.Record]
 ) -> dict[str, list[dict[str, Any]]]:
     """The file an export downloads: questions and items, oldest first."""
-    pictures = dict(
-        await pool.fetch(
-            "select suggestion_id, data from suggestion_pictures where suggestion_id = any($1)",
-            [row["id"] for row in rows],
-        )
-    )
     out: dict[str, list[dict[str, Any]]] = {"questions": [], "items": []}
     for row in rows:
         out[f"{row['kind']}s"].append(
@@ -833,7 +871,7 @@ async def export_file(
                 row["content"],
                 row["credit"],
                 row["credit_shown"],
-                pictures.get(row["id"]),
+                await suggestion_pictures.data(pool, row["id"]),
             )
         )
     return out

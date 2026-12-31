@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { centreOf, croppable, cropAt, sentSize } from './photoCrop'
+import {
+  centreOf,
+  CORNERS,
+  croppable,
+  cropAt,
+  placedAt,
+  previewSize,
+  pulled,
+  shareOf,
+} from './photoCrop'
 
 describe('a 16:9 cut of a screenshot', () => {
   it('is the largest one, in the middle, to start with', () => {
@@ -39,11 +48,70 @@ describe('a 16:9 cut of a screenshot', () => {
     expect(croppable(300, 1000)).toBe(false)
   })
 
-  it('goes up at most 1920 across, still 16:9', () => {
-    expect(sentSize({ x: 0, y: 0, width: 3840, height: 2160 })).toEqual({
+  it('comes back the same from the shares the server keeps', () => {
+    for (const [w, h] of [
+      [1637, 981],
+      [998, 644],
+      [3440, 1440],
+    ] as const) {
+      for (const scale of [0.4, 0.57, 0.83, 1]) {
+        const crop = cropAt(w, h, scale, { x: 0.62, y: 0.31 })
+        const placed = placedAt(shareOf(crop, w, h), w, h)
+        expect(cropAt(w, h, placed.scale, placed.centre)).toEqual(crop)
+      }
+    }
+  })
+
+  it('is resized by its bottom left corner, the top right one staying put', () => {
+    const [w, h] = [1600, 1000]
+    const crop = cropAt(w, h, 0.8, { x: 0.55, y: 0.45 })
+    for (const corner of [
+      { x: 0.4, y: 0.5 },
+      { x: 0.1, y: 0.8 },
+      { x: 0, y: 1 },
+    ]) {
+      const { scale, centre } = pulled(crop, w, h, 'sw', corner)
+      const next = cropAt(w, h, scale, centre)
+      expect(next.width).not.toBe(crop.width)
+      expect(next.width / 16).toBe(next.height / 9)
+      expect(Math.abs(next.x + next.width - (crop.x + crop.width))).toBeLessThanOrEqual(1)
+      expect(Math.abs(next.y - crop.y)).toBeLessThanOrEqual(1)
+    }
+    expect(pulled(crop, w, h, 'sw', { x: 0.9, y: 0.1 }).scale).toBe(0.4)
+  })
+
+  it('is resized by any corner, the opposite one staying put, and never leaves the picture', () => {
+    const [w, h] = [1600, 1000]
+    const crop = cropAt(w, h, 0.6, { x: 0.5, y: 0.5 })
+    const fixed = (one: typeof crop, corner: string) => ({
+      x: corner.endsWith('w') ? one.x + one.width : one.x,
+      y: corner.startsWith('n') ? one.y + one.height : one.y,
+    })
+    for (const corner of CORNERS) {
+      const x = corner.endsWith('w') ? -1 : 1
+      const y = corner.startsWith('n') ? -1 : 1
+      const sizes = [0.22, 0.38, 2].map((far) => {
+        const to = { x: 0.5 + x * far, y: 0.5 + y * far }
+        const { scale, centre } = pulled(crop, w, h, corner, to)
+        const next = cropAt(w, h, scale, centre)
+        expect(Math.abs(fixed(next, corner).x - fixed(crop, corner).x)).toBeLessThanOrEqual(1)
+        expect(Math.abs(fixed(next, corner).y - fixed(crop, corner).y)).toBeLessThanOrEqual(1)
+        return next.width
+      })
+      expect(sizes[0]).toBeLessThan(crop.width)
+      expect(sizes[1]).toBeGreaterThan(crop.width)
+      expect(sizes[2]).toBeGreaterThan(sizes[1]!)
+    }
+  })
+
+  it('is previewed at most 1920 across, still 16:9', () => {
+    expect(previewSize({ x: 0, y: 0, width: 3840, height: 2160 })).toEqual({
       width: 1920,
       height: 1080,
     })
-    expect(sentSize({ x: 0, y: 0, width: 992, height: 558 })).toEqual({ width: 992, height: 558 })
+    expect(previewSize({ x: 0, y: 0, width: 992, height: 558 })).toEqual({
+      width: 992,
+      height: 558,
+    })
   })
 })

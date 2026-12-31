@@ -104,7 +104,7 @@ def choices(packs: list[Pack], mode: str, pictures: Mapping[str, str]) -> dict[s
         roster = vocab.get(ITEM_VOCAB)
         entries = roster.entries if roster else ()
         return {"by": "item", "choices": [{"id": e.id, "label": e.name} for e in entries]}
-    listed = [_choice(q, pictures) for q in mode_questions(packs, mode)]
+    listed = [choice(q, pictures) for q in mode_questions(packs, mode)]
     return {"by": "question", "choices": listed}
 
 
@@ -117,7 +117,7 @@ def every_choice(
     picture: neither has words another question could repeat.
     """
     return [
-        {**_choice(question, pictures), "mode": mode}
+        {**choice(question, pictures), "mode": mode}
         for mode in modes
         if entry(mode).report != "item"
         for question in mode_questions(packs, mode)
@@ -125,22 +125,23 @@ def every_choice(
     ]
 
 
-def _choice(question: dict[str, Any], pictures: Mapping[str, str]) -> dict[str, Any]:
+def choice(question: dict[str, Any], pictures: Mapping[str, str]) -> dict[str, Any]:
+    """One question as a list names it: its id, its label and what tells it from the rest."""
     # A shadow's NPC id lets /suggest refuse one the list already has; a render's NPC is
     # on no list. A random event's asker is no secret: players see who asks it first.
-    choice = {"id": question["id"], "label": label(question)}
+    row = {"id": question["id"], "label": label(question)}
     shot = picture(question, pictures)
     if shot is not None:
-        choice["picture"] = shot
+        row["picture"] = shot
     if entry(question["mode"]).report == "npc" and question["type"] == "pick_from_list":
-        choice["npc"] = question["payload"]["answer_id"]
+        row["npc"] = question["payload"]["answer_id"]
     if entry(question["mode"]).compare == "item" and question["type"] == "pick_from_list":
-        choice["about"] = question["payload"]["subject"]["name"]
+        row["about"] = question["payload"]["subject"]["name"]
     if question["mode"] == EVENT_MODE:
-        choice["random_event"] = question["random_event"]
+        row["random_event"] = question["random_event"]
     if question["type"] == "map_pin":
-        choice["places"] = question["payload"]["targets"]
-    return choice
+        row["places"] = question["payload"]["targets"]
+    return row
 
 
 def _snapshot(

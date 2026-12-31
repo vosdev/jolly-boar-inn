@@ -16,15 +16,15 @@
     GRID_MAX,
     gridSide,
     NEAR_REACH,
-    PICTURE_TYPES,
-    readPicture,
     toggleCell,
     UPLOAD_NAME,
     type Cell,
+    type ReadPicture,
   } from '../../lib/suggestPicture'
   import { awaiting, questionPreview, type QuestionContent } from '../../lib/suggestions'
   import Segmented from '../Segmented.svelte'
   import type { SuggestionFormProps } from './forms'
+  import ScreenshotUpload from './ScreenshotUpload.svelte'
 
   let {
     id,
@@ -32,6 +32,7 @@
     content,
     picture = null,
     saveLabel,
+    tabs,
     stepQuestion,
     stepDifficulty,
     fields,
@@ -49,8 +50,8 @@
     { value: 'grid' as const, label: 'Pick a cell' },
   ]
   const NEAR = [
-    { value: 'near' as const, label: 'Score some points' },
-    { value: 'exact' as const, label: 'Score nothing' },
+    { value: 'near' as const, label: 'Award partial points' },
+    { value: 'exact' as const, label: 'Exact hits only' },
   ]
 
   // The form starts from what it was opened on and owns its fields from then on.
@@ -65,8 +66,6 @@
   let encoded = $state<string | null>(null)
   let width = $state((start?.width as number | undefined) ?? 0)
   let height = $state((start?.height as number | undefined) ?? 0)
-  let pictureError = $state<string | null>(null)
-  let reading = $state(false)
   let prompt = $state(startPrompt)
   let how = $state<'box' | 'grid'>(startGrid === undefined ? 'box' : 'grid')
   let box = $state<WireBounds | null>((start?.target as WireBounds | undefined) ?? null)
@@ -87,23 +86,13 @@
     if (owned !== null) URL.revokeObjectURL(owned)
   })
 
-  async function pick(event: Event & { currentTarget: HTMLInputElement }): Promise<void> {
-    const file = event.currentTarget.files?.[0]
-    if (file === undefined) return
-    reading = true
-    const read = await readPicture(file)
-    reading = false
-    if (typeof read === 'string') {
-      pictureError = read
-      return
-    }
+  function take(read: ReadPicture): void {
     if (owned !== null) URL.revokeObjectURL(owned)
     owned = read.url
     url = read.url
     encoded = read.encoded
     width = read.width
     height = read.height
-    pictureError = null
     box = null
     cells = []
   }
@@ -128,11 +117,11 @@
     anchor = null
   }
 
-  const pictureMissing = $derived(url === null ? 'Add your screenshot.' : null)
+  const pictureMissing = $derived(url === null ? 'Please upload a screenshot.' : null)
   const promptText = $derived(prompt.trim())
   const promptError = $derived(
     promptText === ''
-      ? 'Required: what players are asked.'
+      ? 'Please enter a question prompt.'
       : promptText.length > 300
         ? 'At most 300 characters.'
         : null,
@@ -183,24 +172,15 @@
 
 {#snippet body()}
   {#if encoded !== null || picture === null}
-    <div class="field">
-      <label for="{id}-picture">Your screenshot</label>
-      <input
-        id="{id}-picture"
-        type="file"
-        accept={PICTURE_TYPES.join(',')}
-        disabled={reading}
-        onchange={(event) => void pick(event)}
-      />
+    <ScreenshotUpload {id} missing={attempted ? pictureMissing : null} onread={take}>
       <p class="note hint">
-        A PNG, JPEG or WebP of up to 5 MB that you took in game. We strip what else the file says,
-        such as when it was taken.
+        PNG, JPEG, or WebP, up to 5 MB, taken in-game. File metadata (like timestamps) is stripped
+        on upload.
       </p>
-      {@render problem(pictureError ?? pictureMissing, attempted || pictureError !== null)}
-    </div>
+    </ScreenshotUpload>
   {/if}
   <div class="field">
-    <label for="{id}-prompt">What players are asked</label>
+    <label for="{id}-prompt">Question</label>
     <input id="{id}-prompt" type="text" maxlength="300" bind:value={prompt} />
     {@render problem(promptError, attempted)}
   </div>
@@ -234,8 +214,8 @@
     {/if}
     <p class="note hint">
       {how === 'box'
-        ? 'Drag across the picture to mark the spot players should tap.'
-        : 'Tap the cells players should pick.'}
+        ? 'Drag on the image to outline the target area.'
+        : 'Click the grid cells that count as correct.'}
     </p>
     <div
       class={['picture', how === 'box' && 'drawing']}
@@ -285,18 +265,22 @@
 {/snippet}
 
 <div class="fields">
-  <h3 id="{id}-title">{choice.label}</h3>
+  {#if !tabs}<h3 id="{id}-title">{choice.label}</h3>{/if}
   {@render stepQuestion(body)}
   {@render stepDifficulty()}
   {@render fields(attempted)}
   {@render nearSave()}
-  <div class="row actions">
-    <button type="button" class="primary" onclick={save}>{saveLabel}</button>
-    <button type="button" onclick={oncancel}>Cancel</button>
-  </div>
+  {#if tabs}
+    {@render tabs.actions(save)}
+  {:else}
+    <div class="row actions">
+      <button type="button" class="primary" onclick={save}>{saveLabel}</button>
+      <button type="button" onclick={oncancel}>Cancel</button>
+    </div>
+  {/if}
 </div>
 <section class="preview" aria-label="Preview">
-  <p class="note">What players will see</p>
+  {#if !tabs}<p class="note">What players will see</p>{/if}
   {@render preview(url === null && content === undefined ? awaiting(shown) : shown, true)}
 </section>
 

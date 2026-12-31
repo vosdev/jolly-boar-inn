@@ -28,6 +28,7 @@ import {
   type MatchingQuestion,
 } from './matching'
 import { answerLine, previewOf as orderingPreview, type OrderingQuestion } from './ordering'
+import type { CropShare } from './photoCrop'
 import type { PinTarget } from './pins'
 import type { OpenQuestion, PlayerResult } from './protocol'
 import { codePoints, definition, envelopeProperty, field, limit } from './questionSchema'
@@ -160,6 +161,8 @@ export interface SuggestionBody {
   credit_shown: boolean
   /** A picture pin's own picture, base64, sent once with it: the server stores it apart. */
   picture?: string
+  /** The part of a photo's screenshot players see. */
+  crop?: CropShare
 }
 
 /** One row of the operator's queue. */
@@ -182,9 +185,9 @@ export interface Trial {
   result: PlayerResult | null
 }
 
-export interface SimilarMatch {
+/** A pack question like the one being written, listed as `GET /api/questions` does. */
+export interface SimilarMatch extends ReportChoice {
   mode: string
-  label: string
   /** 0 to 100. */
   score: number
 }
@@ -334,7 +337,7 @@ function roundChoice(id: string, rules: SuggestRules): Choice | undefined {
         explanation,
         wikiOnly: rules.wiki_only,
         editor: 'shadow',
-        questionHint: "Players see the right answer's render. Name it as the wiki does.",
+        questionHint: "Players will see the correct answer's render — use the exact wiki name.",
         typeLabels: { pick_from_list: 'Shadow', multiple_choice: 'Render' },
       }
     case 'verse':
@@ -386,7 +389,7 @@ export const CHOICES: readonly Choice[] = [
     id: NO_ROUND,
     kind: 'question',
     label: 'Not sure where it fits',
-    hint: 'Any question. Reldo picks its round.',
+    hint: 'Any question — Reldo will pick the right round.',
     host: HOUSE.id,
     types: [...CUSTOM_TYPES, 'ordering', 'matching'],
   },
@@ -488,6 +491,13 @@ export function subjectOf(row: ReportChoice): string | null {
   return name === undefined || bareWords(row.label).includes(bareWords(name)) ? null : name
 }
 
+/** A listed question on one line: a photo by its place, since every photo asks the same. */
+export function rowText(row: ReportChoice): string {
+  const subject = subjectOf(row)
+  if (subject === null) return row.label
+  return row.picture === undefined ? `${subject}: ${row.label}` : subject
+}
+
 /**
  * What a question's author has typed that a listed question can be told by, each text on its
  * own. Never the round's own prompt, which the form fills in and which is on every row.
@@ -531,9 +541,9 @@ export const ITEM_NAME_MAX = 80
 
 export function wikiProblem(url: string): string | null {
   const trimmed = url.trim()
-  if (trimmed === '') return 'Required: the page you checked it on.'
+  if (trimmed === '') return 'Please include the OSRS Wiki page.'
   if (codePoints(trimmed) > WIKI_MAX) return `At most ${WIKI_MAX} characters.`
-  if (!WIKI_PATTERN.test(trimmed)) return 'A page on oldschool.runescape.wiki, starting https://.'
+  if (!WIKI_PATTERN.test(trimmed)) return 'Must be an https://oldschool.runescape.wiki URL.'
   return null
 }
 
@@ -560,21 +570,19 @@ export function sourceProblems(
           ? `At most ${SOURCE_URL_MAX} characters.`
           : SOURCE_URL_PATTERN.test(u)
             ? null
-            : 'A link starting https://.',
+            : 'Must be a valid https:// URL.',
     either:
-      w === '' && u === ''
-        ? 'Required: the wiki page you checked it on, or another https link.'
-        : null,
+      w === '' && u === '' ? 'Please include an OSRS Wiki page or another https:// source.' : null,
   }
 }
 
 export function creditProblem(name: string): string | null {
-  return name.trim() === '' ? 'Required: a name to credit.' : nameProblem(name)
+  return name.trim() === '' ? 'Please enter your name.' : nameProblem(name)
 }
 
 function textProblem(text: string, most: number, what: string): string | null {
   const trimmed = text.trim()
-  if (trimmed === '') return `Required: ${what}.`
+  if (trimmed === '') return `Please enter ${what}.`
   if (codePoints(trimmed) > most) return `At most ${most} characters.`
   return null
 }
@@ -586,7 +594,7 @@ export const NPC_NAME_MAX = 80
 export function npcNameProblem(name: string, asked: readonly string[] = []): string | null {
   const wanted = fold(name.trim())
   if (wanted !== '' && asked.some((known) => fold(known) === wanted)) return 'Already in the game.'
-  return textProblem(name, NPC_NAME_MAX, 'the NPC’s name')
+  return textProblem(name, NPC_NAME_MAX, 'an NPC name')
 }
 
 /** The rungs of a riddle's ladder, vaguest first, as the form labels them. */
@@ -612,14 +620,15 @@ export const VERSE_MAX = limit(field('pick_from_list', 'prompt'), 'maxLength') ?
 /** A verse, which may not give away the item it is about. */
 export function verseProblem(verse: string, item: string): string | null {
   const name = bareWords(item)
-  if (name !== '' && bareWords(verse).includes(name)) return 'The verse gives its answer away.'
+  if (name !== '' && bareWords(verse).includes(name))
+    return 'The verse can’t contain the item’s name.'
   return textProblem(verse, VERSE_MAX, 'a verse')
 }
 
 /** The item a verse is about, never a variant such as `Dragon scimitar (or)`. */
 export function verseItemProblem(name: string): string | null {
-  if (name.includes('(')) return 'Name the plain item, with no variant or dose.'
-  return textProblem(name, ITEM_NAME_MAX, 'the item')
+  if (name.includes('(')) return 'Use the base item name, without variants or doses.'
+  return textProblem(name, ITEM_NAME_MAX, 'an item name')
 }
 
 /** What a verse may be about: the list without its variants and doses. */
@@ -655,9 +664,9 @@ export function descriptionProblem(text: string, place: string): string | null {
   named.delete('')
   for (const word of bareWords(text).split(' ')) {
     const found = [word, word.replace(/s$/u, '')].find((each) => named.has(each))
-    if (found !== undefined) return `It names the place: “${found}”.`
+    if (found !== undefined) return `Can’t include “${found}” from the location’s name.`
   }
-  return textProblem(text, DESCRIPTION_MAX, 'what Hans sees')
+  return textProblem(text, DESCRIPTION_MAX, 'a description')
 }
 
 /** What a place's round asks, from the name a player gives it. */
@@ -669,7 +678,7 @@ export function placePrompt(name: string): string {
 const PLACE_MAX = limit(definition('short_text'), 'maxLength') ?? 0
 
 export function placeProblem(name: string): string | null {
-  return textProblem(name, PLACE_MAX, 'the place’s name')
+  return textProblem(name, PLACE_MAX, 'a location name')
 }
 
 /** The item a question pictures, which it need not name. */
@@ -684,7 +693,7 @@ export function itemProblem(
 ): string | null {
   const wanted = fold(content.name.trim())
   if (roster.some((entry) => fold(entry.name) === wanted)) return 'Already in the game.'
-  return textProblem(content.name, ITEM_NAME_MAX, 'the item’s name')
+  return textProblem(content.name, ITEM_NAME_MAX, 'an item name')
 }
 
 // --- steps in the suggestion form ------------------------------------------------------
@@ -718,6 +727,8 @@ export function stepsFor(state: {
   choice: Choice
   attempted: boolean
   questionDone: boolean
+  /** For a form that asks for the place in a step after its question. */
+  placeDone?: boolean | undefined
   difficultyDone?: boolean
   extrasFilled: boolean
   extrasValid: boolean
@@ -728,6 +739,7 @@ export function stepsFor(state: {
     choice,
     attempted,
     questionDone,
+    placeDone,
     difficultyDone = false,
     extrasFilled,
     extrasValid,
@@ -743,6 +755,9 @@ export function stepsFor(state: {
   const steps: SuggestStep[] = [
     { title: 'Question', done: questionDone, missing: attempted && !questionDone },
   ]
+  if (placeDone !== undefined) {
+    steps.push({ title: 'Place', done: placeDone, missing: attempted && !placeDone })
+  }
   if (takesDifficulty(choice.id)) {
     steps.push({
       title: 'Difficulty',
@@ -767,6 +782,31 @@ export function stepsFor(state: {
   }
   steps.push({ title: 'Credit', done: creditDone, missing: attempted && !creditDone })
   return steps
+}
+
+/** One tab of a player's form: the question, what goes with it, and sending it. */
+export interface SuggestTab {
+  title: string
+  done: boolean
+  missing: boolean
+}
+
+/** `steps` under three tabs, or two where nothing stands between the question and Send. */
+export function tabsFor(choice: Choice, steps: readonly SuggestStep[]): SuggestTab[] {
+  const under = (title: string, held: readonly SuggestStep[]): SuggestTab => ({
+    title,
+    done: held.every((step) => step.done || step.optional === true),
+    missing: held.some((step) => step.missing === true),
+  })
+  const [question, details, credit] = [steps.slice(0, 1), steps.slice(1, -1), steps.slice(-1)]
+  const first = choice.editor === 'photo' ? 'Screenshot' : (question[0]?.title ?? 'Question')
+  const before = [
+    under(first, question),
+    ...(details.length === 0 ? [] : [under('Details', details)]),
+  ]
+  const send = under('Send', credit)
+  // The name is often filled in already, which alone does not make it ready to send.
+  return [...before, { ...send, done: send.done && before.every((tab) => tab.done) }]
 }
 
 // --- the queue -------------------------------------------------------------------------

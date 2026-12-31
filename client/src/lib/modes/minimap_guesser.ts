@@ -86,5 +86,5 @@ export const hints: FieldHints = {
 
 export const card: SuggestCard = {
   place: 20,
-  hint: 'Pick a spot on the map and turn its minimap, for players to find.',
+  hint: 'Pick a spot on the map and rotate its minimap for players to locate.',
 }

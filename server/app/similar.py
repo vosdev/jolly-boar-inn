@@ -8,14 +8,20 @@ form (any accepted spelling of a free-text answer will do) and fall back to the 
 otherwise. The prompt weighs more: two questions asking the same thing are a duplicate
 whatever their answers, and many different questions share an answer like "Yes" or "3".
 
-Three rounds need their own rule. Odd One Out always asks the same thing, so its options are
+Some rounds need their own rule. Odd One Out always asks the same thing, so its options are
 the question, compared as a set so a shuffle is no disguise. Who's That NPC? asks the same
 too, and its NPC is the whole question: the same NPC is 100, another 0. The Forgetful Bard's
 verses differ, but an item with a verse is worth flagging, so the same item is 100 and two
-items compare as any question does. A place in a map round is 100 for the same name or a box
-that overlaps, since a place asked twice under two names is still one place. Two map rounds
-are 0: a name, a photo, a minimap and a description of one place are different questions.
-Two minimaps are 100 when their spots lie within the minimap's radius of each other, else 0.
+items compare as any question does. The Sphinx always asks the same, so there two items are 0.
+
+A map round goes by the place, not the words. The same name is 100, since a place asked twice
+is one question, and otherwise the score is how much of their ground two boxes share: a palace
+inside its town is its own question. A photo's name is only read at the reveal, and one town
+holds many photos, so two photos go by the tiles between them, from 100 to 0 at the reach a pin
+scores within. Two minimaps are 100 when their spots lie within the minimap's radius of each
+other, else 0. Two map rounds are 0: a name, a photo, a minimap and a description of one place
+are different questions.
+
 A pack question names its answer by ``answer_id``; a suggestion only by name until the import
 finds its id.
 
@@ -30,13 +36,15 @@ from typing import Any
 from app.modes import entry
 from app.questions import vocab
 from app.questions.normalize import normalize
-from app.questions.types.map_pin import MINIMAP_RADIUS, overlap
+from app.questions.types.map_pin import MINIMAP_RADIUS, WORLD_REACH, shared
 
 PROMPT_WEIGHT = 0.7
 # A warning, not a verdict: low enough to catch a reworded duplicate, high enough that a
 # shared subject alone ("How much does a … cost?") stays under it.
 THRESHOLD = 60
 TOP = 3
+# How many a player's lookup lists, enough to fill both of `/suggest`'s bands.
+LOOKUP_TOP = 20
 MAP_TYPE = "map_pin"
 
 
@@ -148,10 +156,24 @@ def _same_subject(a: tuple[Any, str], b: tuple[Any, str]) -> bool:
     return a[1] == b[1]
 
 
-def _same_place(a: Features, b: Features) -> bool:
-    return bool(a.answers & b.answers) or any(
-        overlap(first, second) for first in a.subject for second in b.subject
-    )
+def _asks_the_same(mode: str | None) -> bool:
+    # Every question of the mode has one prompt, so the prompt says nothing about two of them.
+    rules = None if mode is None else entry(mode).suggest
+    return rules is not None and rules.fixed_prompt is not None
+
+
+def _middle(box: dict[str, Any]) -> tuple[float, float]:
+    return (box["min_x"] + box["max_x"]) / 2, (box["min_y"] + box["max_y"]) / 2
+
+
+def _place_score(a: Features, b: Features) -> int:
+    pairs = [(first, second) for first in a.subject for second in b.subject]
+    if _asks_the_same(a.mode):
+        apart = min(math.dist(_middle(first), _middle(second)) for first, second in pairs)
+        return round(100 * max(0.0, 1 - apart / WORLD_REACH))
+    if a.answers & b.answers:
+        return 100
+    return round(100 * max(shared(first, second) for first, second in pairs))
 
 
 def score(a: Features, b: Features) -> int:
@@ -161,13 +183,15 @@ def score(a: Features, b: Features) -> int:
         return 100 if _same_subject(a.subject, b.subject) else 0
     if compare == "item" and _same_subject(a.subject, b.subject):
         return 100
+    if compare == "item" and _asks_the_same(a.mode):
+        return 0
     if a.type == b.type == MAP_TYPE and None not in (a.mode, b.mode) and a.mode != b.mode:
         return 0
     # Every minimap asks the same, and a name says less than the ground the picture shows.
     if a.spot is not None and b.spot is not None:
         return 100 if math.dist(a.spot, b.spot) <= MINIMAP_RADIUS else 0
-    if a.mode == b.mode and a.type == b.type == MAP_TYPE and _same_place(a, b):
-        return 100
+    if a.mode == b.mode and a.type == b.type == MAP_TYPE:
+        return _place_score(a, b)
     if compare == "options":
         union = a.options | b.options
         return round(100 * len(a.options & b.options) / len(union)) if union else 100
@@ -178,8 +202,10 @@ def score(a: Features, b: Features) -> int:
     return round(100 * (PROMPT_WEIGHT * prompt + (1 - PROMPT_WEIGHT) * answer))
 
 
-def best[T](question: Features, candidates: Iterable[tuple[T, Features]]) -> list[tuple[int, T]]:
-    """The ``TOP`` candidates scoring ``THRESHOLD`` or more, best first."""
+def best[T](
+    question: Features, candidates: Iterable[tuple[T, Features]], top: int = TOP
+) -> list[tuple[int, T]]:
+    """The ``top`` candidates scoring ``THRESHOLD`` or more, best first."""
     scored = [(score(question, found), key) for key, found in candidates]
     kept = sorted((pair for pair in scored if pair[0] >= THRESHOLD), key=lambda pair: -pair[0])
-    return kept[:TOP]
+    return kept[:top]

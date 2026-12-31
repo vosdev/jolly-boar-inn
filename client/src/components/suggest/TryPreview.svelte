@@ -7,10 +7,11 @@
    * The server's view replaces the local one once the question is whole and has stood still
    * for a moment, because an answer is a position in the server's shuffle, not the order
    * it was written in. Until then the local view shows and answering it does nothing, and
-   * the reveal cannot be chosen. Any change to the question drops the answer and goes back
-   * to the question. A map stays up through all of it, since building it again flashes.
+   * the reveal cannot be chosen, and says why on hover. Any change to the question drops the answer and goes back
+   * to the question. A round on photos has `guide` to say how to take one, which stands first
+   * until there is one. A map stays up through all of it, since building it again flashes.
    */
-  import { untrack } from 'svelte'
+  import { untrack, type Snippet } from 'svelte'
 
   import { ApiFailure, tryQuestion } from '../../lib/api'
   import type { OpenQuestion, PlayerResult } from '../../lib/protocol'
@@ -24,6 +25,8 @@
     question,
     answerable = true,
     hero = null,
+    guide = undefined,
+    unfinished = 'Finish the question to see the reveal.',
   }: {
     /** The question to try, or undefined while it is not whole. */
     content: QuestionContent | undefined
@@ -33,23 +36,27 @@
     answerable?: boolean
     /** Stands in for the host, as on the card the question was picked from. */
     hero?: string | null
+    /** How to take the picture the question needs. */
+    guide?: Snippet | undefined
+    /** What to do before there is a reveal, while the question is not whole. */
+    unfinished?: string | undefined
   } = $props()
 
   const DEBOUNCE_MS = 800
-  const SIDES = [
-    { value: 'question' as const, label: 'Question' },
-    { value: 'reveal' as const, label: 'Reveal' },
-  ]
-
   const key = $derived(content === undefined ? null : JSON.stringify(content))
-  let side = $state<'question' | 'reveal'>('question')
+  const pictured = $derived(typeof question.view.picture === 'string')
+  type Side = 'guide' | 'question' | 'reveal'
+  // svelte-ignore state_referenced_locally
+  let side = $state<Side>(guide === undefined ? 'question' : 'guide')
   let trial = $state<{ key: string; trial: Trial } | null>(null)
   let answer = $state<{ key: string; value: unknown; result: PlayerResult } | null>(null)
   let limited = $state(false)
+  /** The question the server could not be asked about. */
+  let failed = $state<string | null>(null)
 
   $effect(() => {
     const wanted = key
-    side = 'question'
+    if (untrack(() => guide) === undefined || pictured) side = 'question'
     if (wanted === null) return
     const sent = untrack(() => content) as QuestionContent
     const timer = setTimeout(() => {
@@ -58,7 +65,10 @@
           limited = false
           trial = { key: wanted, trial: got }
         },
-        (error) => (limited = error instanceof ApiFailure && error.code === 'rate_limited'),
+        (error) => {
+          limited = error instanceof ApiFailure && error.code === 'rate_limited'
+          failed = wanted
+        },
       )
     }, DEBOUNCE_MS)
     return () => clearTimeout(timer)
@@ -80,6 +90,24 @@
   )
   const revealed = $derived(current === null ? null : { ...current.reveal, ...own })
 
+  const waiting = $derived(
+    current !== null
+      ? undefined
+      : key === null
+        ? unfinished
+        : failed !== key
+          ? 'Loading the reveal…'
+          : limited
+            ? 'Preview rate-limited — try again in a moment.'
+            : "Couldn't load the reveal. Change the question to try again.",
+  )
+
+  const sides = $derived<{ value: Side; label: string; disabled?: boolean; why?: string }[]>([
+    ...(guide === undefined ? [] : [{ value: 'guide' as const, label: 'Screenshot guide' }]),
+    { value: 'question', label: 'Preview' },
+    { value: 'reveal', label: 'Reveal', disabled: current === null, why: waiting },
+  ])
+
   function onAnswer(value: unknown): void {
     if (current === null || !answerable || key === null) return
     const wanted = key
@@ -98,14 +126,16 @@
   <Segmented
     legend="Show"
     hideLegend
-    options={SIDES}
+    options={sides}
     bind:value={side}
-    disabled={current === null}
+    disabled={current === null && guide === undefined}
   />
   {#if limited}
-    <p class="note">Too many tries for now; the preview stays as it is.</p>
+    <p class="note">Preview rate-limited — try again in a moment.</p>
   {/if}
-  {#if side === 'reveal' && current !== null}
+  {#if side === 'guide'}
+    {@render guide?.()}
+  {:else if side === 'reveal' && current !== null}
     {#key `reveal ${key} ${given === null}`}
       <QuestionStage
         question={shown}
@@ -133,5 +163,13 @@
 
   .note {
     margin: 0;
+  }
+
+  /* Three sides on one line of a phone. */
+  @media (max-width: 30rem) {
+    .try > :global(.segmented label) {
+      padding-inline: 0.55rem;
+      font-size: 0.88rem;
+    }
   }
 </style>

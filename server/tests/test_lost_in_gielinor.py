@@ -225,14 +225,14 @@ def test_a_suggestion_with_an_explanation_is_refused(client: TestClient) -> None
     assert "explanation" in refused(client, body)["message"]
 
 
-def test_two_overlapping_boxes_in_the_round_are_similar() -> None:
+def test_two_boxes_round_much_the_same_ground_are_similar() -> None:
     def place(name: str, tiles: dict[str, int]) -> dict[str, Any]:
         payload = {**PAYLOAD, "targets": [{"name": name, **tiles}]}
         return {"type": "map_pin", "mode": "lost_in_gielinor", "payload": payload}
 
     box = {key: value for key, value in FALADOR.items() if key != "name"}
-    shifted = {**box, "min_x": box["min_x"] + 100, "max_x": box["max_x"] + 100}
+    shifted = {**box, "min_x": box["min_x"] + 10, "max_x": box["max_x"] + 10}
     far = {"min_x": 3500, "max_x": 3600, "min_y": 3500, "max_y": 3600}
     here = similar.features(place("Falador", box))
-    assert similar.score(here, similar.features(place("White Knights' Castle", shifted))) == 100
-    assert similar.score(here, similar.features(place("Lumbridge", far))) < 100
+    assert similar.score(here, similar.features(place("White Knights' Castle", shifted))) >= 60
+    assert similar.score(here, similar.features(place("Lumbridge", far))) == 0

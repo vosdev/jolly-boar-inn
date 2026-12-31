@@ -11,7 +11,7 @@ import { FALLBACK_NPC, npcArt } from '../lib/npcs'
 import { CHOICES, choicePath, choiceSlug, type QuestionContent } from '../lib/suggestions'
 import { clearVocabCache } from '../lib/vocab'
 import { stubAnimations } from '../test-animate'
-import { renderSuggest } from '../test-suggest'
+import { openTab, pickDifficulty, renderSuggest, sendIt } from '../test-suggest'
 
 vi.mock('../lib/api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../lib/api')>()
@@ -75,7 +75,7 @@ beforeEach(() => {
 })
 
 function existing(): HTMLElement {
-  return screen.getByRole('group', { name: 'Already in the game' })
+  return screen.getByRole('group', { name: 'Already in the game?', hidden: true })
 }
 
 function existingRows(): string[] {
@@ -99,7 +99,7 @@ describe('Suggest, choosing a game', () => {
           screen.queryByRole('heading', { name: 'What would you like to suggest?' }),
         ).toBeNull(),
       )
-      expect(screen.getByRole('button', { name: 'Send to Reldo' })).toBeTruthy()
+      expect(screen.getByRole('list', { name: 'Steps' })).toBeTruthy()
     } finally {
       unstub()
     }
@@ -162,7 +162,7 @@ describe('Suggest, addresses', () => {
     const place = choiceSlug(CHOICES.find((choice) => choice.editor === 'place')!)
     played()
     renderSuggest(place, navigate)
-    await screen.findByRole('button', { name: 'Send to Reldo' })
+    await screen.findByRole('list', { name: 'Steps' })
     expect(screen.queryByRole('heading', CARDS_HEADING)).toBeNull()
   })
 
@@ -179,12 +179,12 @@ describe('Suggest, addresses', () => {
     await fireEvent.click(await screen.findByRole('button', { name: /A popular item/ }))
     await type(/Item name/, 'Ancient mace')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     await fireEvent.click(await screen.findByRole('button', { name: 'Suggest another' }))
     await itemForm()
     await type(/Item name/, 'Dragon mace')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     await screen.findByRole('heading', { name: /on Reldo's desk/ })
     expect(navigate.mock.calls).toEqual([['/suggest/item']])
     await view.rerender({ card: null })
@@ -226,22 +226,20 @@ describe('Suggest', () => {
     played()
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /A popular item/ }))
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-    expect(screen.getByText(/Required: the item’s name/)).toBeTruthy()
-    expect(screen.getByText(/Required: a name to credit/)).toBeTruthy()
+    await sendIt()
+    expect(screen.getByText(/Please enter an item name/)).toBeTruthy()
+    expect(screen.getByText(/Please enter your name/)).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
 
     const shown = screen.getByLabelText(/Show my name to players/) as HTMLInputElement
     expect(shown.disabled).toBe(true)
     expect(shown.checked).toBe(false)
-    expect(
-      screen.getByText(/Pixel Hunt do not support displaying the author of a question/),
-    ).toBeTruthy()
-    expect(screen.getByText(/for More or Less, The Price is Right and Pixel Hunt\./)).toBeTruthy()
+    expect(screen.getByText(/Pixel Hunt don't display question authors/)).toBeTruthy()
+    expect(screen.getByText(/for More or Less, The Price is Right, and Pixel Hunt\./)).toBeTruthy()
 
     await type(/Item name/, ' Ancient mace ')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(api.sendSuggestion).toHaveBeenCalledWith({
       kind: 'item',
       content: { name: 'Ancient mace' },
@@ -257,7 +255,7 @@ describe('Suggest', () => {
     await fireEvent.click(await screen.findByRole('button', { name: /A popular item/ }))
     await type(/Item name/, 'Ancient mace')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     await fireEvent.click(await screen.findByRole('button', { name: 'Suggest another' }))
     const name = (await screen.findByLabelText(/Item name/, {
       selector: FIELD,
@@ -283,7 +281,7 @@ describe('Suggest', () => {
 
     await type(/Item name/, 'abyssal WHIP ')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(screen.getByText('Already in the game.')).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
   })
@@ -316,9 +314,9 @@ describe('Suggest', () => {
     await fireEvent.click(await screen.findByRole('button', { name: /Who Said That\?/ }))
     // The prompt the form fills in is on every row, so it narrows nothing.
     await waitFor(() => expect(existingRows()).toHaveLength(2))
-    await type(/The quotation/, "You'll")
+    await type(/^Quote/, "You'll")
     expect(existingRows()).toEqual([uncle])
-    await type(/The quotation/, '')
+    await type(/^Quote/, '')
     expect(existingRows()).toHaveLength(2)
   })
 
@@ -340,7 +338,7 @@ describe('Suggest', () => {
     played()
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /Prop Hunt/ }))
-    await within(existing()).findByText('The game has no questions here yet.')
+    await within(existing()).findByText('No questions in this round yet.')
     expect(document.querySelector('.banner')).toBeNull()
   })
 
@@ -362,7 +360,7 @@ describe('Suggest', () => {
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /Guess the Examine/ }))
     expect(screen.queryByRole('group', { name: 'How players answer' })).toBeNull()
-    expect(screen.queryByLabelText(/Another source/)).toBeNull()
+    expect(screen.queryByLabelText(/Other source/)).toBeNull()
     expect(screen.getAllByRole('textbox', { name: /^Answer \d$/ })).toHaveLength(4)
     const remove = screen.getAllByRole('button', { name: /^Remove answer/ }) as HTMLButtonElement[]
     expect(remove.every((button) => button.disabled)).toBe(true)
@@ -382,14 +380,14 @@ describe('Suggest', () => {
     const preview = screen.getByRole('region', { name: 'Preview' })
     expect(preview.textContent).toContain('Yuck, I don’t like cabbage.')
     expect(within(preview).getAllByRole('button')).toHaveLength(4)
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-    expect(screen.getByText('Required: the page you checked it on.')).toBeTruthy()
+    await sendIt()
+    expect(screen.getByText('Please include the OSRS Wiki page.')).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
 
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Cabbage')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(api.sendSuggestion).toHaveBeenCalledWith({
       kind: 'question',
       content: {
@@ -419,6 +417,7 @@ describe('Suggest', () => {
     })
     expect(question.value).toBe("Which one doesn't belong?")
     expect(question.readOnly).toBe(true)
+    await openTab('Details')
     const tier = within(screen.getByRole('group', { name: 'How hard is it?' }))
     expect(tier.getByRole<HTMLInputElement>('radio', { name: 'Medium' }).checked).toBe(false)
     expect(tier.getByRole<HTMLInputElement>('radio', { name: 'Easy' }).checked).toBe(false)
@@ -430,14 +429,14 @@ describe('Suggest', () => {
     await type('Answer 4', 'Verac')
     await fireEvent.click(screen.getByLabelText('Answer 2 is right'))
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(
-      screen.getByText(/Required: the wiki page you checked it on, or another https link/),
+      screen.getByText(/Please include an OSRS Wiki page or another https:\/\/ source/),
     ).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
 
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Barrows_Brothers')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(api.sendSuggestion).toHaveBeenCalledWith({
       kind: 'question',
       content: {
@@ -471,14 +470,14 @@ describe('Suggest', () => {
     const remove = screen.getAllByRole('button', { name: /^Remove answer/ }) as HTMLButtonElement[]
     expect(remove.every((button) => button.disabled)).toBe(true)
 
-    await fireEvent.click(screen.getByRole('radio', { name: 'Easy' }))
+    await pickDifficulty('Easy')
     await type('Answer 1', 'Dharok')
     await type('Answer 2', 'Hazelmere')
     await type('Answer 3', 'Guthan')
     await fireEvent.click(screen.getByLabelText('Answer 2 is right'))
     await type('Your name', 'AFKFisher')
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Barrows_Brothers')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
   })
 
@@ -492,24 +491,24 @@ describe('Suggest', () => {
     expect(question.value).toBe('Who said that?')
     expect(question.readOnly).toBe(false)
     await type('Question', 'Who said this?')
-    await type(/The quotation/, 'Never gonna give you up')
+    await type(/^Quote/, 'Never gonna give you up')
     const preview = screen.getByRole('region', { name: 'Preview' })
     expect(preview.querySelector('blockquote')?.textContent).toBe('Never gonna give you up')
     await type('Answer 1', 'Rick')
     await type('Answer 2', 'Zezima')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-    expect(screen.getByText(/or another https link/)).toBeTruthy()
+    await sendIt()
+    expect(screen.getByText(/another https:\/\/ source/)).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
 
-    await type(/Another source/, 'http://example.com/clip')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-    expect(screen.getByText('A link starting https://.')).toBeTruthy()
+    await type(/Other source/, 'http://example.com/clip')
+    await sendIt()
+    expect(screen.getByText('Must be a valid https:// URL.')).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
 
-    await type(/Another source/, ' https://www.youtube.com/watch?v=dQw4w9WgXcQ ')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await type(/Other source/, ' https://www.youtube.com/watch?v=dQw4w9WgXcQ ')
+    await sendIt()
     expect(api.sendSuggestion).toHaveBeenCalledWith({
       kind: 'question',
       content: {
@@ -533,8 +532,8 @@ describe('Suggest', () => {
     played()
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /Bestiary/ }))
-    expect(screen.queryByLabelText(/The quotation/)).toBeNull()
-    expect(screen.getByLabelText('Another source, if the wiki can’t show it')).toBeTruthy()
+    expect(screen.queryByLabelText(/^Quote/)).toBeNull()
+    expect(screen.getByLabelText('Other source (if it’s not on the wiki)')).toBeTruthy()
   })
 
   it('offers an intro to an NPC’s question, previews it and sends it, and no picture', async () => {
@@ -551,7 +550,7 @@ describe('Suggest', () => {
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Barrows_Brothers')
     await type('Your name', 'AFKFisher')
     expect(screen.getByText('Pssst, adventurer.', { selector: '.lore' })).toBeTruthy()
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     const sent = vi.mocked(api.sendSuggestion).mock.calls[0]?.[0] as {
       content: { payload: object }
     }
@@ -570,15 +569,15 @@ describe('Suggest', () => {
     played()
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /Know Your Content Creator/ }))
-    expect(screen.getByLabelText(/The quotation/)).toBeTruthy()
+    expect(screen.getByLabelText(/^Quote/)).toBeTruthy()
     await type('Question', 'Which game did they stream first?')
     await type('Answer 1', 'RuneScape')
     await type('Answer 2', 'Minecraft')
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Zezima')
-    await type(/Another source/, 'https://example.com/clip')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await type(/Other source/, 'https://example.com/clip')
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     const sent = vi.mocked(api.sendSuggestion).mock.calls[0]![0].content
     expect(sent).toMatchObject({
       wiki: 'https://oldschool.runescape.wiki/w/Zezima',
@@ -591,11 +590,11 @@ describe('Suggest', () => {
     played()
     renderSuggest(null, navigate)
     const card = await screen.findByRole('button', { name: /Sort It Out/ })
-    expect(card.textContent).toContain('Something worth putting in order.')
+    expect(card.textContent).toContain('A set of OSRS things to put in order.')
     await fireEvent.click(card)
     expect(screen.queryByRole('group', { name: 'How players answer' })).toBeNull()
     expect(screen.queryByLabelText('Who asks it')).toBeNull()
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(screen.getAllByText('Can’t be empty.').length).toBeGreaterThan(0)
     expect(api.sendSuggestion).not.toHaveBeenCalled()
 
@@ -611,9 +610,9 @@ describe('Suggest', () => {
     await type('Entry 4', 'Emerald')
     await fireEvent.change(screen.getByLabelText('Players order'), { target: { value: '3' } })
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Crafting')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(api.sendSuggestion).toHaveBeenCalledWith({
       kind: 'question',
       content: {
@@ -665,9 +664,9 @@ describe('Suggest', () => {
       within(screen.getByRole('group', { name: 'Typos allowed' })).getByLabelText('2'),
     )
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Abyssal_demon')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(vi.mocked(api.sendSuggestion).mock.calls[0]![0].content).toMatchObject({
       type: 'free_text',
       mode: 'drop_table',
@@ -686,12 +685,12 @@ describe('Suggest', () => {
     await fireEvent.click(screen.getByLabelText('Closest number'))
     await type('Question', 'A Lizardman shaman drops a Dragon warhammer once in how many kills?')
     await type('Answer', '3000')
-    await type('Item to show, if any', '  Dragon warhammer ')
+    await type('Item icon to display', '  Dragon warhammer ')
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Dragon_warhammer')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
     expect(document.querySelector('.picture')).toBeNull()
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     const content = vi.mocked(api.sendSuggestion).mock.calls[0]![0].content
     expect(content).toMatchObject({ type: 'closest_number', picture_item: 'Dragon warhammer' })
     expect(content).not.toHaveProperty('payload.image')
@@ -705,15 +704,15 @@ describe('Suggest', () => {
     await type('Question', "What is General Graardor's combat level?")
     await type('Answer', '624')
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/General_Graardor')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
     await type('Lowest', '100')
     await type('Highest', '1000')
     expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('550')
     await fireEvent.click(screen.getByLabelText('Log'))
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(vi.mocked(api.sendSuggestion).mock.calls[0]![0].content).toMatchObject({
       type: 'number_slider',
       mode: 'bestiary',
@@ -729,16 +728,16 @@ describe('Suggest', () => {
     await type('Answer 1', 'Abyssal demon')
     await type('Answer 2', 'Greater demon')
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Abyssal_demon')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(vi.mocked(api.sendSuggestion).mock.calls[0]![0].content).not.toHaveProperty(
       'picture_item',
     )
     cleanup()
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /Bestiary/ }))
-    expect(screen.queryByLabelText('Item to show, if any')).toBeNull()
+    expect(screen.queryByLabelText('Item icon to display')).toBeNull()
   })
 
   it('names a Who’s That NPC?, refusing one the game asks about, and needs its wiki page', async () => {
@@ -750,25 +749,27 @@ describe('Suggest', () => {
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /Who is That NPC\?/ }))
     await waitFor(() => expect(existingRows()).toEqual(['Vorkath']))
-    await type('Monster or NPC, as the wiki spells it', ' vorkath')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await type('Monster or NPC name (exact wiki spelling)', ' vorkath')
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(screen.getByText('Already in the game.')).toBeTruthy()
-    expect(screen.getByText(/Required: the page you checked it on/)).toBeTruthy()
+    expect(screen.getByText(/Please include the OSRS Wiki page/)).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
 
-    await type('Monster or NPC, as the wiki spells it', ' Araxxor ')
+    await type('Monster or NPC name (exact wiki spelling)', ' Araxxor ')
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Araxxor')
     const preview = screen.getByRole('region', { name: 'Preview' })
     expect(within(preview).queryByText("Who's that NPC?")).toBeNull()
     expect(preview.querySelector('.picture img')).toBeNull()
     expect(preview.querySelector('.picture .placeholder')?.textContent).toBe(
-      'The picture is added once imported.',
+      'The picture will be added once imported.',
     )
     expect(within(preview).getByRole<HTMLInputElement>('combobox').disabled).toBe(true)
-    expect(within(preview).getByText('The answer joins the list once imported.')).toBeTruthy()
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    expect(
+      within(preview).getByText('This answer will be added to the list once imported.'),
+    ).toBeTruthy()
+    await sendIt()
     expect(api.sendSuggestion).toHaveBeenCalledWith({
       kind: 'question',
       content: {
@@ -787,28 +788,28 @@ describe('Suggest', () => {
     played()
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /The Forgetful Bard/ }))
-    await screen.findByLabelText('The verse Falo sings')
+    await screen.findByLabelText("Falo's verse")
     await waitFor(() => expect(api.getVocab).toHaveBeenCalledWith('items'))
   }
 
   it('writes a verse about an item picked from the list, filling in its wiki page', async () => {
     await verseForm()
-    await type('The verse Falo sings', ' It cracks from the Abyss. ')
-    await type('The item it describes', 'abys')
+    await type("Falo's verse", ' It cracks from the Abyss. ')
+    await type('Item', 'abys')
     await fireEvent.click(await screen.findByRole('option', { name: 'Abyssal whip' }))
     expect(
       screen.getByLabelText<HTMLInputElement>('Relevant Wiki page', { selector: FIELD }).value,
     ).toBe('https://oldschool.runescape.wiki/w/Abyssal_whip')
-    expect(screen.queryByText(/Not on the list yet/)).toBeNull()
+    expect(screen.queryByText(/Not in the list yet/)).toBeNull()
     const preview = screen.getByRole('region', { name: 'Preview' })
     expect(preview.querySelector('.picture')).toBeNull()
     expect(within(preview).getByText(/It cracks from the Abyss/)).toBeTruthy()
     expect(within(preview).getByRole<HTMLInputElement>('combobox').disabled).toBe(false)
     expect(screen.queryByText(/Explanation/)).toBeNull()
 
-    await fireEvent.click(screen.getByRole('radio', { name: 'Easy' }))
+    await pickDifficulty('Easy')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(api.sendSuggestion).toHaveBeenCalledWith({
       kind: 'question',
       content: {
@@ -825,27 +826,27 @@ describe('Suggest', () => {
 
   it('keeps a typed item the list lacks, and a wiki page the player wrote', async () => {
     await verseForm()
-    await type('The verse Falo sings', 'A rusty thing for a dusty door.')
+    await type("Falo's verse", 'A rusty thing for a dusty door.')
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Keys')
-    await type('The item it describes', 'Brass key')
+    await type('Item', 'Brass key')
     expect(
       screen.getByLabelText<HTMLInputElement>('Relevant Wiki page', { selector: FIELD }).value,
     ).toBe('https://oldschool.runescape.wiki/w/Keys')
-    expect(screen.getByText(/Not on the list yet/)).toBeTruthy()
+    expect(screen.getByText(/Not in the list yet/)).toBeTruthy()
     const preview = screen.getByRole('region', { name: 'Preview' })
     expect(within(preview).getByRole<HTMLInputElement>('combobox').disabled).toBe(true)
   })
 
   it('refuses a verse that names its item, and a variant, before they are sent', async () => {
     await verseForm()
-    await type('The verse Falo sings', 'My ABYSSAL whip goes crack.')
-    await type('The item it describes', 'Abyssal whip')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-    expect(screen.getByText('The verse gives its answer away.')).toBeTruthy()
+    await type("Falo's verse", 'My ABYSSAL whip goes crack.')
+    await type('Item', 'Abyssal whip')
+    await sendIt()
+    expect(screen.getByText('The verse can’t contain the item’s name.')).toBeTruthy()
 
-    await type('The verse Falo sings', 'It goes crack.')
-    await type('The item it describes', 'Dragon scimitar (or)')
-    expect(screen.getByText('Name the plain item, with no variant or dose.')).toBeTruthy()
+    await type("Falo's verse", 'It goes crack.')
+    await type('Item', 'Dragon scimitar (or)')
+    expect(screen.getByText('Use the base item name, without variants or doses.')).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
   })
 
@@ -885,12 +886,12 @@ describe('Suggest', () => {
     RUNGS.forEach((rung, n) => {
       expect(screen.getByLabelText<HTMLInputElement>(rung).placeholder).toBe(CLUE_TEXT[n])
     })
-    await type('The NPC, item or place it describes', 'bob')
+    await type('Answer (NPC, item, or location)', 'bob')
     await fireEvent.click(await screen.findByRole('option', { name: 'Bob (cat)' }))
     for (const [n, rung] of RUNGS.entries()) await type(rung, ` ${CLUE_TEXT[n]} `)
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(api.sendSuggestion).toHaveBeenCalledWith({
       kind: 'question',
       content: {
@@ -907,10 +908,10 @@ describe('Suggest', () => {
 
   it('refuses a riddle with a clue left out', async () => {
     await riddleForm()
-    await type('The NPC, item or place it describes', 'Varrock')
+    await type('Answer (NPC, item, or location)', 'Varrock')
     for (const [n, rung] of RUNGS.slice(0, 4).entries()) await type(rung, CLUE_TEXT[n]!)
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-    expect(screen.getByText('Required: a clue.')).toBeTruthy()
+    await sendIt()
+    expect(screen.getByText('Please enter a clue.')).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
   })
 
@@ -921,7 +922,7 @@ describe('Suggest', () => {
       entries: [...ROSTER, { id: 11335, name: 'Abyssal whip (or)' }],
     })
     await verseForm()
-    await type('The item it describes', 'abys')
+    await type('Item', 'abys')
     expect(await screen.findByRole('option', { name: 'Abyssal whip' })).toBeTruthy()
     expect(screen.queryByRole('option', { name: 'Abyssal whip (or)' })).toBeNull()
   })
@@ -930,11 +931,11 @@ describe('Suggest', () => {
     played()
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /Who is That NPC\?/ }))
-    await type('Monster or NPC, as the wiki spells it', 'Spotted kebbit')
+    await type('Monster or NPC name (exact wiki spelling)', 'Spotted kebbit')
     await fireEvent.click(screen.getByLabelText('Render'))
     await fireEvent.click(screen.getByLabelText('Shadow'))
     expect(
-      screen.getByLabelText<HTMLInputElement>('Monster or NPC, as the wiki spells it').value,
+      screen.getByLabelText<HTMLInputElement>('Monster or NPC name (exact wiki spelling)').value,
     ).toBe('Spotted kebbit')
   })
 
@@ -947,20 +948,20 @@ describe('Suggest', () => {
     renderSuggest(null, navigate)
     await fireEvent.click(await screen.findByRole('button', { name: /Who is That NPC\?/ }))
     await waitFor(() => expect(existingRows()).toEqual(['Spotted kebbit']))
-    await type('Monster or NPC, as the wiki spells it', 'Spotted kebbit')
+    await type('Monster or NPC name (exact wiki spelling)', 'Spotted kebbit')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(screen.queryByText('Already in the game.')).toBeNull()
 
     await fireEvent.click(screen.getByLabelText('Render'))
-    expect(screen.queryByLabelText('Monster or NPC, as the wiki spells it')).toBeNull()
+    expect(screen.queryByLabelText('Monster or NPC name (exact wiki spelling)')).toBeNull()
     expect(screen.queryByLabelText(/Explanation/)).toBeNull()
-    expect(screen.getByText(/Players see the right answer's render/)).toBeTruthy()
+    expect(screen.getByText(/Players will see the correct answer's render/)).toBeTruthy()
     await type('Answer 1', 'Dark kebbit')
     await type('Answer 2', 'Spotted kebbit')
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Dark_kebbit')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await pickDifficulty('Medium')
+    await sendIt()
     expect(vi.mocked(api.sendSuggestion).mock.calls[0]![0].content).toMatchObject({
       type: 'multiple_choice',
       mode: 'whos_that_npc',
@@ -1013,9 +1014,9 @@ describe('Suggest', () => {
     await type('Entry 2', 'Hill Giant')
     await type('Entry 3', 'Black demon')
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Combat_level')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(vi.mocked(api.sendSuggestion).mock.calls[0]![0].content).toMatchObject({
       type: 'ordering',
       mode: 'bestiary',
@@ -1041,9 +1042,9 @@ describe('Suggest', () => {
     const preview = within(screen.getByRole('region', { name: 'Preview' }))
     expect(preview.getByText('Dragon warhammer')).toBeTruthy()
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Slayer')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(vi.mocked(api.sendSuggestion).mock.calls[0]![0].content).toMatchObject({
       type: 'matching',
       mode: 'drop_table',
@@ -1075,9 +1076,9 @@ describe('Suggest', () => {
     const preview = within(screen.getByRole('region', { name: 'Preview' }))
     expect(preview.getByText('Abyssal whip')).toBeTruthy()
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Abyssal_whip')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     const sent = vi.mocked(api.sendSuggestion).mock.calls[0]![0].content as QuestionContent
     expect(sent.payload.fields).toEqual([
       { icon: 'Abyssal whip' },
@@ -1105,9 +1106,9 @@ describe('Suggest', () => {
     const preview = within(screen.getByRole('region', { name: 'Preview' }))
     expect(preview.getByText('Tap one, then its bin, or drag it there')).toBeTruthy()
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Slayer_Masters')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(vi.mocked(api.sendSuggestion).mock.calls[0]![0].content).toMatchObject({
       type: 'matching',
       mode: 'bestiary',
@@ -1126,7 +1127,7 @@ describe('Suggest', () => {
     await fireEvent.click(await screen.findByRole('button', { name: /A random event question/ }))
     await fireEvent.click(screen.getByLabelText('Put in order'))
     expect(screen.getByLabelText('First end')).toBeTruthy()
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(screen.getByText('Pick who asks it.')).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
 
@@ -1144,7 +1145,7 @@ describe('Suggest', () => {
     expect(preview.getByText('Turn the dials, mortal.', { selector: '.lore' })).toBeTruthy()
     await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Fairy_ring')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(vi.mocked(api.sendSuggestion).mock.calls[0]![0].content).toEqual({
       type: 'ordering',
       mode: 'random_event',
@@ -1173,7 +1174,7 @@ describe('Suggest', () => {
     )
     expect(faces.map((face) => face.getAttribute('aria-label'))).not.toContain('A random NPC')
     expect(faces.some((face) => (face as HTMLInputElement).checked)).toBe(false)
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     expect(screen.getByText('Pick who asks it.')).toBeTruthy()
   })
 
@@ -1186,7 +1187,7 @@ describe('Suggest', () => {
     renderSuggest(null, navigate)
     const cards = (await screen.findAllByRole('button')).filter((b) => b.closest('.choices'))
     expect(cards.at(-1)?.textContent).toMatch(
-      /Not sure where it fits\s*Any question\. Reldo picks its round\./,
+      /Not sure where it fits\s*Any question — Reldo will pick the right round\./,
     )
     expect(cards.at(-1)?.querySelector('img')?.getAttribute('src')).toBe(npcArt(FALLBACK_NPC).url)
     await fireEvent.click(cards.at(-1)!)
@@ -1205,10 +1206,10 @@ describe('Suggest', () => {
     expect(screen.queryByText('Who asks it')).toBeNull()
     expect(screen.queryByLabelText(/^Quote/)).toBeNull()
     expect(screen.queryByLabelText(/^Intro/)).toBeNull()
-    expect(screen.queryByLabelText(/Item to show/)).toBeNull()
-    const list = within(screen.getByRole('group', { name: 'Already in the game' }))
-    expect(await list.findByText(/show here as you type/)).toBeTruthy()
-    expect(list.queryAllByRole('listitem')).toEqual([])
+    expect(screen.queryByLabelText(/Item icon to display/)).toBeNull()
+    const list = within(screen.getByRole('group', { name: 'Already in the game?', hidden: true }))
+    expect(await list.findByText(/will appear here as you type/)).toBeTruthy()
+    expect(list.queryAllByRole('listitem', { hidden: true })).toEqual([])
     expect(
       screen.getByLabelText<HTMLTextAreaElement>('Question', { selector: 'textarea' }).readOnly,
     ).toBe(false)
@@ -1216,15 +1217,17 @@ describe('Suggest', () => {
 
     await fireEvent.click(screen.getByLabelText('Type the answer'))
     await type('Question', 'Which monster drops the Abyssal whip?')
-    const alike = list.getAllByRole('listitem').map((row) => row.textContent?.trim())
+    const alike = list
+      .getAllByRole('listitem', { hidden: true })
+      .map((row) => row.textContent?.trim())
     expect(alike).toEqual([
       expect.stringMatching(/^Drop Table\s+Which boss drops the Abyssal whip\?$/),
     ])
     await type('Accepted answer 1', 'Abyssal demon')
-    await type('Another source, if the wiki can’t show it', 'https://example.com/clip')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await type('Other source (if it’s not on the wiki)', 'https://example.com/clip')
+    await pickDifficulty('Medium')
     await type('Your name', 'AFKFisher')
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     const sent = vi.mocked(api.sendSuggestion).mock.calls[0]![0].content
     expect(sent).toMatchObject({
       type: 'free_text',
@@ -1255,14 +1258,14 @@ describe('Suggest', () => {
       played()
       renderSuggest(null, navigate)
       await fireEvent.click(await screen.findByRole('button', { name: /Mark the Map/ }))
-      await type(/^Place/, 'Falador')
+      await type(/^Location name/, 'Falador')
       expect((screen.getByLabelText(/Relevant Wiki page/) as HTMLInputElement).value).toBe(
         'https://oldschool.runescape.wiki/w/Falador',
       )
       await type('Your name', 'AFKFisher')
-      await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
-      await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-      expect(await screen.findByText('Tap the map to mark the place.')).toBeTruthy()
+      await pickDifficulty('Medium')
+      await sendIt()
+      expect(await screen.findByText('Mark the location on the map.')).toBeTruthy()
       expect(api.sendSuggestion).not.toHaveBeenCalled()
     })
 
@@ -1272,14 +1275,14 @@ describe('Suggest', () => {
       await fireEvent.click(await screen.findByRole('button', { name: /KGP Recon/ }))
       expect(screen.queryByLabelText(/Relevant Wiki page/)).toBeNull()
       expect(screen.queryByLabelText(/What players are asked/)).toBeNull()
-      await type('The place, as the reveal names it', 'Varrock square')
+      await type('Location name (shown at the reveal)', 'Varrock square')
       await fireEvent.click(screen.getByLabelText(/I took this screenshot myself/))
       await type('Your name', 'AFKFisher')
-      await fireEvent.click(screen.getByRole('radio', { name: 'Easy' }))
-      await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-      expect(await screen.findByText('Add your screenshot.')).toBeTruthy()
-      expect(screen.getByText('Tick both, or the photo cannot be used.')).toBeTruthy()
-      expect(screen.getByText('Tap the map where you took it.')).toBeTruthy()
+      await pickDifficulty('Easy')
+      await sendIt()
+      expect(await screen.findByText('Please upload a screenshot.')).toBeTruthy()
+      expect(screen.getByText('Please confirm both checkboxes before submitting.')).toBeTruthy()
+      expect(screen.getByText('Mark where you took the screenshot on the map.')).toBeTruthy()
       expect(api.sendSuggestion).not.toHaveBeenCalled()
     })
 
@@ -1287,10 +1290,10 @@ describe('Suggest', () => {
       played()
       renderSuggest(null, navigate)
       await fireEvent.click(await screen.findByRole('button', { name: /Mark the Map/ }))
-      const reach = screen.getByLabelText(/Points run out/, { selector: 'input' })
+      const reach = screen.getByLabelText(/Partial points up to/, { selector: 'input' })
       expect(screen.getByRole('row', { name: /Tiles off/ }).textContent).toContain('50')
       await fireEvent.input(reach, { target: { value: '200' } })
-      expect(screen.getByLabelText(/Points run out 200 tiles/)).toBeTruthy()
+      expect(screen.getByLabelText(/Partial points up to 200 tiles/)).toBeTruthy()
       expect(screen.getByRole('row', { name: /Points/ }).textContent).toContain('750')
     })
   })
@@ -1305,7 +1308,7 @@ describe('Suggest', () => {
     await type(/Item name/, 'Ancient mace')
     await type('Your name', 'AFKFisher')
     vi.mocked(api.getSuggestionAllowance).mockResolvedValue({ left: 0, retry_at: null })
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     await waitFor(() => expect(screen.getByText(/Try again later/)).toBeTruthy())
     // Somebody else behind the address may have used the hour up: what was typed stays.
     expect(screen.getByDisplayValue('Ancient mace')).toBeTruthy()
@@ -1328,11 +1331,11 @@ describe('Suggest', () => {
 
     it('shows a match for a copied pack question, and Send still works', async () => {
       vi.mocked(api.findSimilar).mockResolvedValue([
-        { mode: 'odd_one_out', label: 'Dharok, Hazelmere', score: 100 },
-        { mode: 'bestiary', label: 'Which brother?', score: 64 },
+        { id: 'a', mode: 'odd_one_out', label: 'Dharok, Hazelmere', score: 100 },
+        { id: 'b', mode: 'bestiary', label: 'Which brother?', score: 64 },
       ])
       await writeOddOneOut('Dharok')
-      await screen.findByText('Looks like one we have (100%)', {}, SIMILAR_WAIT)
+      await screen.findByText('Similar to an existing question (100% match)', {}, SIMILAR_WAIT)
       const status = document.querySelector('.similar')!
       expect(status.textContent).toContain('Dharok, Hazelmere')
       expect(status.textContent).toContain('Which brother?')
@@ -1348,9 +1351,10 @@ describe('Suggest', () => {
         mode: 'odd_one_out',
       })
 
-      await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+      await pickDifficulty('Medium')
       await type('Your name', 'AFKFisher')
       await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Barrows_Brothers')
+      await openTab('Send')
       const send = screen.getByRole('button', { name: 'Send to Reldo' })
       expect((send as HTMLButtonElement).disabled).toBe(false)
       await fireEvent.click(send)
@@ -1358,135 +1362,145 @@ describe('Suggest', () => {
       expect(api.findSimilar).toHaveBeenCalledTimes(1)
     })
 
+    it('lists on Send how likely each one like it is the same, the nearest first', async () => {
+      const row = (id: string, score: number) => ({ id, mode: 'odd_one_out', label: id, score })
+      vi.mocked(api.findSimilar).mockResolvedValue([
+        row('Ahrim, Karil', 88),
+        row('Torag, Verac', 80),
+        row('Guthan, Akrisae', 79),
+        { ...row('Which brother?', 60), mode: 'bestiary' },
+      ])
+      await writeOddOneOut('Dharok')
+      await screen.findByText('Similar to an existing question (88% match)', {}, SIMILAR_WAIT)
+      expect(document.querySelectorAll('.similar li')).toHaveLength(3)
+
+      await openTab('Send')
+      expect(
+        screen.queryByText('Similar to an existing question (88% match)')?.closest('[hidden]'),
+      ).toBeTruthy()
+      expect(existingRows()).toEqual(['88% Ahrim, Karil', '80% Torag, Verac'])
+      await fireEvent.click(screen.getByRole('radio', { name: 'Maybe (2)' }))
+      expect(existingRows()).toEqual(['79% Guthan, Akrisae', '60% Bestiary Which brother?'])
+      await fireEvent.click(screen.getByRole('radio', { name: 'All (1)' }))
+      expect(existingRows()).toEqual(['A odd_one_out question'])
+    })
+
     it('shows nothing for a new question', async () => {
       await writeOddOneOut('Zezima')
       await waitFor(() => expect(api.findSimilar).toHaveBeenCalled(), SIMILAR_WAIT)
-      expect(screen.queryByText(/Looks like one we have/)).toBeNull()
+      expect(screen.queryByText(/Similar to an existing question/)).toBeNull()
     })
 
     it('shows nothing when the check is refused', async () => {
       vi.mocked(api.findSimilar).mockRejectedValue(new ApiFailure(429, 'rate_limited', 'slow'))
       await writeOddOneOut('Dharok')
       await waitFor(() => expect(api.findSimilar).toHaveBeenCalled(), SIMILAR_WAIT)
-      expect(screen.queryByText(/Looks like one we have/)).toBeNull()
+      expect(screen.queryByText(/Similar to an existing question/)).toBeNull()
     })
   })
 
-  describe('steps and progress line', () => {
-    function stepDots(): string[] {
+  describe('tabs', () => {
+    function tabs(): string[] {
       const list = screen.getByRole('list', { name: 'Steps' })
-      return [...list.querySelectorAll('.node')].map((node) =>
-        (node.textContent ?? '').replace(/\s+/g, ' ').trim(),
-      )
+      return within(list)
+        .getAllByRole('button')
+        .map((tab) => (tab.textContent ?? '').replace(/\s+/g, ' ').trim())
     }
+    const shownTab = () =>
+      document.querySelector('[aria-current=step]')?.textContent?.replace(/[^A-Za-z ]/g, '')
+    const card = (name: string) => screen.getByRole('group', { name, hidden: true })
+    const marks = (name: string) => ({
+      done: card(name).classList.contains('done'),
+      missing: card(name).classList.contains('missing'),
+    })
 
-    it('tracks steps with checkmarks, one Optional badge on Extras, and marks missing steps on send', async () => {
+    it('ticks each tab as it is filled in, and marks the ones missing on Send', async () => {
       played()
       renderSuggest(null, navigate)
       await fireEvent.click(await screen.findByRole('button', { name: /Drop Table/ }))
-
-      expect(stepDots()).toEqual([
-        '1 Question',
-        '2 Difficulty',
-        '3 Extras (optional)',
-        '4 Source',
-        '5 Credit',
-      ])
+      expect(tabs()).toEqual(['1 Question', '2 Details', '3 Send'])
       expect(screen.getAllByText('Optional')).toHaveLength(1)
 
-      await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-      expect(stepDots()).toEqual([
-        '! Question',
-        '! Difficulty',
-        '3 Extras (optional)',
-        '! Source',
-        '! Credit',
-      ])
-      expect(screen.getByRole('group', { name: 'Question' }).classList.contains('missing')).toBe(
-        true,
-      )
-      expect(screen.getByRole('group', { name: 'Difficulty' }).classList.contains('missing')).toBe(
-        true,
-      )
-      expect(screen.getByRole('group', { name: 'Extras' }).classList.contains('missing')).toBe(
-        false,
-      )
-      expect(screen.getByRole('group', { name: 'Source' }).classList.contains('missing')).toBe(true)
-      expect(screen.getByRole('group', { name: 'Credit' }).classList.contains('missing')).toBe(true)
+      await sendIt()
+      const left = '(not finished)'
+      expect(tabs()).toEqual([`! Question ${left}`, `! Details ${left}`, `! Send ${left}`])
+      for (const name of ['Question', 'Difficulty', 'Source', 'Credit']) {
+        expect(marks(name), name).toEqual({ done: false, missing: true })
+      }
+      expect(marks('Extras')).toEqual({ done: false, missing: false })
 
       await type('Question', 'Which monster drops the Abyssal whip?')
       await type('Answer 1', 'Abyssal demon')
       await type('Answer 2', 'Greater demon')
-      expect(stepDots()).toEqual([
-        '✓ Question',
-        '! Difficulty',
-        '3 Extras (optional)',
-        '! Source',
-        '! Credit',
-      ])
-      expect(screen.getByRole('group', { name: 'Question' }).classList.contains('done')).toBe(true)
-      expect(screen.getByRole('group', { name: 'Question' }).classList.contains('missing')).toBe(
-        false,
-      )
+      expect(marks('Question')).toEqual({ done: true, missing: false })
+      expect(tabs()).toEqual(['✓ Question (done)', `! Details ${left}`, `! Send ${left}`])
 
-      await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
-      expect(stepDots()).toEqual([
-        '✓ Question',
-        '✓ Difficulty',
-        '3 Extras (optional)',
-        '! Source',
-        '! Credit',
-      ])
-      expect(screen.getByRole('group', { name: 'Difficulty' }).classList.contains('done')).toBe(
-        true,
-      )
-      expect(screen.getByRole('group', { name: 'Difficulty' }).classList.contains('missing')).toBe(
-        false,
-      )
-
-      await type('Item to show, if any', 'Abyssal whip')
-      expect(stepDots()).toEqual([
-        '✓ Question',
-        '✓ Difficulty',
-        '✓ Extras (optional)',
-        '! Source',
-        '! Credit',
-      ])
-      expect(screen.getByRole('group', { name: 'Extras' }).classList.contains('done')).toBe(true)
-
+      await pickDifficulty('Medium')
+      expect(marks('Difficulty')).toEqual({ done: true, missing: false })
+      expect(tabs()[1]).toBe(`! Details ${left}`)
+      await type('Item icon to display', 'Abyssal whip')
+      expect(marks('Extras')).toEqual({ done: true, missing: false })
       await type('Relevant Wiki page', 'https://oldschool.runescape.wiki/w/Abyssal_demon')
-      expect(stepDots()).toEqual([
-        '✓ Question',
-        '✓ Difficulty',
-        '✓ Extras (optional)',
-        '✓ Source',
-        '! Credit',
-      ])
+      expect(marks('Source')).toEqual({ done: true, missing: false })
+      expect(tabs()).toEqual(['✓ Question (done)', '✓ Details (done)', `! Send ${left}`])
 
       await type('Your name', 'AFKFisher')
-      expect(stepDots()).toEqual([
-        '✓ Question',
-        '✓ Difficulty',
-        '✓ Extras (optional)',
-        '✓ Source',
-        '✓ Credit',
-      ])
+      expect(marks('Credit')).toEqual({ done: true, missing: false })
+      expect(tabs()).toEqual(['✓ Question (done)', '✓ Details (done)', '✓ Send (done)'])
     })
 
-    it('omits Extras for rounds without optional fields, and shows two steps for an item', async () => {
+    it('omits Extras for rounds without optional fields, and gives an item two tabs', async () => {
       played()
       renderSuggest(null, navigate)
       await fireEvent.click(await screen.findByRole('button', { name: /Guess the Examine/ }))
-      expect(stepDots()).toEqual(['1 Question', '2 Difficulty', '3 Wiki page', '4 Credit'])
-      expect(screen.queryByRole('group', { name: 'Extras' })).toBeNull()
+      expect(tabs()).toEqual(['1 Question', '2 Details', '3 Send'])
+      expect(card('Wiki page')).toBeTruthy()
+      expect(screen.queryByRole('group', { name: 'Extras', hidden: true })).toBeNull()
 
       await fireEvent.click(screen.getByRole('button', { name: /All suggestion types/ }))
       await fireEvent.click(await screen.findByRole('button', { name: /A popular item/ }))
-      expect(stepDots()).toEqual(['1 Item', '2 Credit'])
-      await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-      expect(stepDots()).toEqual(['! Item', '! Credit'])
+      expect(tabs()).toEqual(['1 Item', '2 Send'])
+      await sendIt()
+      expect(tabs()).toEqual(['! Item (not finished)', '! Send (not finished)'])
       await type(/Item name/, 'Ancient mace')
-      expect(stepDots()).toEqual(['✓ Item', '! Credit'])
+      expect(tabs()).toEqual(['✓ Item (done)', '! Send (not finished)'])
+    })
+
+    it('is not ready to send for a name filled in beforehand alone', async () => {
+      played()
+      renderSuggest(null, navigate)
+      await fireEvent.click(await screen.findByRole('button', { name: /Drop Table/ }))
+      await type('Your name', 'AFKFisher')
+      expect(tabs()[2]).toBe('3 Send')
+    })
+
+    it('goes on with Next and Enter, back with Back, and offers Send on the last alone', async () => {
+      played()
+      renderSuggest(null, navigate)
+      await fireEvent.click(await screen.findByRole('button', { name: /Drop Table/ }))
+      expect(screen.queryByRole('button', { name: 'Send to Reldo' })).toBeNull()
+      await fireEvent.click(screen.getByRole('button', { name: 'Next: Details' }))
+      await waitFor(() => expect(document.activeElement?.textContent).toContain('Details'))
+      await fireEvent.keyDown(screen.getByLabelText('Relevant Wiki page'), { key: 'Enter' })
+      expect(shownTab()).toContain('Send')
+      expect(screen.getByRole('button', { name: 'Send to Reldo' })).toBeTruthy()
+      await fireEvent.click(screen.getByRole('button', { name: '← Details' }))
+      expect(shownTab()).toContain('Details')
+      expect(api.sendSuggestion).not.toHaveBeenCalled()
+    })
+
+    it('opens the first tab that holds Send up', async () => {
+      played()
+      renderSuggest(null, navigate)
+      await fireEvent.click(await screen.findByRole('button', { name: /Drop Table/ }))
+      await type('Question', 'Which monster drops the Abyssal whip?')
+      await type('Answer 1', 'Abyssal demon')
+      await type('Answer 2', 'Greater demon')
+      await type('Your name', 'AFKFisher')
+      await sendIt()
+      await waitFor(() => expect(shownTab()).toContain('Details'))
+      expect(screen.getByText('Please choose a difficulty.')).toBeTruthy()
+      expect(api.sendSuggestion).not.toHaveBeenCalled()
     })
   })
 })

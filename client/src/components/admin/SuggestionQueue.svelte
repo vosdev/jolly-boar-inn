@@ -20,6 +20,7 @@
     exportSuggestions,
     getQueue,
     getSuggestionPicture,
+    getWholeScreenshot,
     markImported,
     setSuggestionStatus,
     type Queue,
@@ -27,6 +28,7 @@
   import { ApiFailure } from '../../lib/api'
   import { isHttpsLink } from '../../lib/links'
   import { npcArt } from '../../lib/npcs'
+  import { screenshotAt } from '../../lib/photoCrop'
   import {
     STATUS_LABELS,
     answerOf,
@@ -49,6 +51,7 @@
     type SuggestionBody,
     type SuggestionStatus,
   } from '../../lib/suggestions'
+  import type { StoredScreenshot } from '../suggest/forms'
   import SuggestionEditor from '../suggest/SuggestionEditor.svelte'
   import TryPreview from '../suggest/TryPreview.svelte'
 
@@ -70,7 +73,17 @@
 
   /** Object URLs of the suggesters' own pictures, by suggestion, fetched as each opens. */
   let pictures = $state<Record<string, string>>({})
-  onDestroy(() => Object.values(pictures).forEach((url) => URL.revokeObjectURL(url)))
+  /** The screenshot the photo being edited is cut from, or null for any other suggestion. */
+  let whole = $state<StoredScreenshot | null>(null)
+  onDestroy(() => {
+    Object.values(pictures).forEach((url) => URL.revokeObjectURL(url))
+    dropWhole()
+  })
+
+  function dropWhole(): void {
+    if (whole !== null) URL.revokeObjectURL(whole.source.url)
+    whole = null
+  }
 
   $effect(() => {
     const row = rows.find((one) => one.id === opened)
@@ -125,9 +138,37 @@
     void run(() => setSuggestionStatus(token, row.id, next))
   }
 
-  function edit(row: QueuedSuggestion): void {
+  /** Opens the editor, a photo's with its whole screenshot in hand: a later one would reset it. */
+  async function edit(row: QueuedSuggestion): Promise<void> {
+    dropWhole()
+    failure = null
+    if (isPhoto(row)) {
+      busy = true
+      try {
+        const source = await screenshotAt(await getWholeScreenshot(token, row.id))
+        whole = { source, ...(row.crop === undefined ? {} : { crop: row.crop }) }
+      } catch {
+        failure = 'its whole screenshot did not load, so it cannot be cropped'
+      } finally {
+        busy = false
+      }
+      if (opened !== row.id) return
+    }
     round = row.kind === 'question' ? ((row.content as QuestionContent).mode ?? NO_ROUND) : ''
     editing = row.id
+  }
+
+  function isPhoto(row: QueuedSuggestion): boolean {
+    if (row.kind !== 'question') return false
+    const { type, payload } = row.content as QuestionContent
+    return type === 'map_pin' && payload.screenshot !== undefined
+  }
+
+  /** Lets a photo's old cut go, so the open row fetches the new one. */
+  function forgetPicture(id: string): void {
+    const { [id]: old, ...rest } = pictures
+    if (old !== undefined) URL.revokeObjectURL(old)
+    pictures = rest
   }
 
   /** The row as it opens in the editor: in the round picked for it, if it is a question. */
@@ -142,7 +183,9 @@
         content: body.content,
         credit: body.credit,
         credit_shown: body.credit_shown,
+        ...(body.crop === undefined ? {} : { crop: body.crop }),
       })
+      if (body.crop !== undefined) forgetPicture(row.id)
       editing = null
     })
   }
@@ -322,6 +365,7 @@
                       initial={editedAs(row)}
                       saveLabel="Save"
                       picture={pictures[row.id] ?? null}
+                      {whole}
                       onsave={(body) => save(row, body)}
                       oncancel={() => (editing = null)}
                     />
@@ -416,7 +460,7 @@
                           Approve
                         </button>
                       {/if}
-                      <button type="button" disabled={busy} onclick={() => edit(row)}>
+                      <button type="button" disabled={busy} onclick={() => void edit(row)}>
                         Edit
                       </button>
                       {#if row.status !== 'rejected'}

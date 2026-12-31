@@ -68,7 +68,7 @@
 
 <dialog bind:this={dialog} class="full" aria-labelledby="{id}-title" onclose={() => (big = false)}>
   <div class="head">
-    <h2 id="{id}-title">Find it on the map</h2>
+    <h2 id="{id}-title">Pick location on map</h2>
     <button type="button" onclick={close}>Close</button>
   </div>
   {#if big}
@@ -90,8 +90,10 @@
 </dialog>
 
 <style>
+  /* Its own stacking context, so Leaflet's panes and the button stay under the top bar. */
   .map {
     position: relative;
+    isolation: isolate;
     height: min(24rem, 60vh);
     border: var(--border-width) solid var(--line);
     border-radius: min(var(--radius), 8px);

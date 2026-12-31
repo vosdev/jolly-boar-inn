@@ -28,10 +28,12 @@ import {
   questionPreview,
   retryIn,
   roundsFor,
+  rowText,
   similarKey,
   sourceProblems,
   stepsFor,
   subjectOf,
+  tabsFor,
   summary,
   wikiProblem,
   writtenIn,
@@ -77,14 +79,16 @@ describe('where a question was checked', () => {
     expect(Object.values(sourceProblems(wiki, ''))).toEqual([null, null, null])
     expect(Object.values(sourceProblems('', clip))).toEqual([null, null, null])
     expect(Object.values(sourceProblems(wiki, clip))).toEqual([null, null, null])
-    expect(sourceProblems('', '  ').either).toMatch(/or another https link/)
+    expect(sourceProblems('', '  ').either).toMatch(/another https:\/\/ source/)
   })
 
   it('holds what is filled in to its form', () => {
     expect(sourceProblems('https://example.com/w/Zezima', '').wiki).toMatch(
       /oldschool\.runescape\.wiki/,
     )
-    expect(sourceProblems('', 'http://example.com').source_url).toBe('A link starting https://.')
+    expect(sourceProblems('', 'http://example.com').source_url).toBe(
+      'Must be a valid https:// URL.',
+    )
     expect(sourceProblems('', `https://example.com/${'x'.repeat(300)}`).source_url).toMatch(
       /At most 300/,
     )
@@ -167,7 +171,7 @@ describe('the choices', () => {
     )
     const sort = CHOICES.find((c) => c.id === 'sort_it_out')
     expect(sort?.host).toBe('historian_minas')
-    expect(sort?.hint).toBe('Something worth putting in order.')
+    expect(sort?.hint).toBe('A set of OSRS things to put in order.')
     expect(CHOICES.filter((c) => c.pictureItem).map((c) => c.id)).toEqual([
       'drop_table',
       'minigame_madness',
@@ -192,7 +196,7 @@ describe('the choices', () => {
     expect([any?.kind, any?.label, any?.hint, any?.host]).toEqual([
       'question',
       'Not sure where it fits',
-      'Any question. Reldo picks its round.',
+      'Any question — Reldo will pick the right round.',
       'house',
     ])
     expect(any?.types).toEqual([
@@ -288,28 +292,28 @@ describe('a place on the map', () => {
   it('asks after the name it was given', () => {
     expect(placePrompt('  Falador ')).toBe('Where is Falador?')
     expect(placePrompt(' ')).toBe('')
-    expect(placeProblem(' ')).toBe('Required: the place’s name.')
+    expect(placeProblem(' ')).toBe('Please enter a location name.')
     expect(placeProblem('Falador')).toBeNull()
   })
 })
 
 describe('the checks', () => {
   it('want a wiki page on the OSRS Wiki', () => {
-    expect(wikiProblem('')).toMatch(/Required/)
+    expect(wikiProblem('')).toMatch(/Please include/)
     expect(wikiProblem('https://example.com/w/Bob')).toMatch(/oldschool\.runescape\.wiki/)
     expect(wikiProblem('https://oldschool.runescape.wiki/w/Bob')).toBeNull()
     expect(wikiProblem(`https://oldschool.runescape.wiki/w/${'a'.repeat(300)}`)).toMatch(/At most/)
   })
 
   it('hold a credit to the name rules', () => {
-    expect(creditProblem('  ')).toMatch(/Required/)
+    expect(creditProblem('  ')).toMatch(/Please enter/)
     expect(creditProblem('Zezima<b>')).not.toBeNull()
     expect(creditProblem('x'.repeat(25))).not.toBeNull()
     expect(creditProblem('AFK Fisher')).toBeNull()
   })
 
   it('want an item name and no more', () => {
-    expect(itemProblem({ name: ' ' })).toMatch(/Required/)
+    expect(itemProblem({ name: ' ' })).toMatch(/Please enter/)
     expect(itemProblem({ name: 'x'.repeat(81) })).toMatch(/At most 80/)
     expect(itemProblem({ name: 'Abyssal whip' })).toBeNull()
     const roster = [{ id: 4151, name: 'Abyssal whip' }]
@@ -318,7 +322,7 @@ describe('the checks', () => {
   })
 
   it('want an NPC’s name the game does not ask about yet', () => {
-    expect(npcNameProblem(' ')).toMatch(/Required/)
+    expect(npcNameProblem(' ')).toMatch(/Please enter/)
     expect(npcNameProblem('x'.repeat(81))).toMatch(/At most 80/)
     expect(npcNameProblem(' VORKATH ', ['Vorkath'])).toBe('Already in the game.')
     expect(npcNameProblem('Araxxor', ['Vorkath'])).toBeNull()
@@ -349,16 +353,16 @@ describe('the checks', () => {
 
 describe('a verse', () => {
   it('may not hold its item’s name, whatever the case or punctuation', () => {
-    expect(verseProblem('My ABYSSAL, whip cracks.', 'Abyssal whip')).toMatch(/gives its answer/)
-    expect(verseProblem('From Ahrims hood I sing.', "Ahrim's hood")).toMatch(/gives its answer/)
+    expect(verseProblem('My ABYSSAL, whip cracks.', 'Abyssal whip')).toMatch(/can’t contain/)
+    expect(verseProblem('From Ahrims hood I sing.', "Ahrim's hood")).toMatch(/can’t contain/)
     expect(verseProblem('A whip that cracks.', 'Abyssal whip')).toBeNull()
-    expect(verseProblem(' ', 'Abyssal whip')).toMatch(/Required/)
+    expect(verseProblem(' ', 'Abyssal whip')).toMatch(/Please enter/)
     expect(verseProblem('la'.repeat(VERSE_MAX), 'Abyssal whip')).toMatch(/At most/)
   })
 
   it('is about a plain item', () => {
-    expect(verseItemProblem('Dragon scimitar (or)')).toMatch(/plain item/)
-    expect(verseItemProblem(' ')).toMatch(/Required/)
+    expect(verseItemProblem('Dragon scimitar (or)')).toMatch(/base item name/)
+    expect(verseItemProblem(' ')).toMatch(/Please enter/)
     expect(verseItemProblem('Dragon scimitar')).toBeNull()
     expect(
       plainItems([
@@ -617,6 +621,40 @@ describe('steps in the suggestion form', () => {
       ['Difficulty', false],
       ['Credit', false],
     ])
+  })
+
+  it('groups the steps under tabs, a photo’s place under Details', () => {
+    const shape = {
+      attempted: true,
+      questionDone: true,
+      difficultyDone: true,
+      extrasFilled: false,
+      extrasValid: true,
+      sourceDone: true,
+      creditDone: true,
+    }
+    const tabs = (id: string, more = {}) => {
+      const choice = CHOICES.find((c) => c.id === id)!
+      return tabsFor(choice, stepsFor({ choice, ...shape, ...more }))
+    }
+    expect(tabs('drop_table')).toEqual([
+      { title: 'Question', done: true, missing: false },
+      { title: 'Details', done: true, missing: false },
+      { title: 'Send', done: true, missing: false },
+    ])
+    expect(tabs('kgp_recon', { placeDone: false })).toEqual([
+      { title: 'Screenshot', done: true, missing: false },
+      { title: 'Details', done: false, missing: true },
+      { title: 'Send', done: false, missing: false },
+    ])
+    expect(tabs('item').map((tab) => tab.title)).toEqual(['Item', 'Send'])
+  })
+
+  it('names a row by its subject, and a picture’s by that alone', () => {
+    const verse = { id: 'a', label: 'Which item is this?', about: 'Bucket' }
+    expect(rowText({ id: 'a', label: 'Which boss?' })).toBe('Which boss?')
+    expect(rowText(verse)).toBe('Bucket: Which item is this?')
+    expect(rowText({ ...verse, picture: 'a.webp' })).toBe('Bucket')
   })
 
   it('builds five steps for a round with extras, and marks missing steps on submit', () => {

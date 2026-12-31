@@ -36,6 +36,7 @@
   import { QuestionForm } from '../lib/questionForm.svelte'
   import { codePoints } from '../lib/questionSchema'
   import QuestionFormShell from './QuestionFormShell.svelte'
+  import type { StepTabs } from './suggest/forms'
   import Segmented from './Segmented.svelte'
 
   let {
@@ -59,6 +60,7 @@
     onprogress = undefined,
     onwriting = undefined,
     nearSave = undefined,
+    tabs = undefined,
     preview = undefined,
     onsave,
     oncancel,
@@ -105,6 +107,8 @@
     onwriting?: (question: OrderingQuestion) => void
     /** Shown just above Save. */
     nearSave?: Snippet
+    /** Set while the form is in tabs, one step of it showing at a time. */
+    tabs?: StepTabs | undefined
     /** Draws the preview in place of the stage, from the question as it shows open. */
     preview?: Snippet<[OpenQuestion]>
     onsave: (question: OrderingQuestion) => void
@@ -267,7 +271,7 @@
     </button>
     <p class="note">
       {ENTRIES_MIN} to {ENTRIES_MAX} entries, up to {TEXT_MAX} characters each and {DETAIL_MAX}
-      for a detail. Tied entries take the same place, and players may put them either way round.
+      for a detail. Tied entries share the same rank and can be placed in either order.
     </p>
     {@render errors('payload.entries')}
   </fieldset>
@@ -287,9 +291,7 @@
           <option value={String(count)}>Only the first {count}</option>
         {/each}
       </select>
-      <p class="note">
-        With fewer, the rest are decoys: players must pick the right ones as well as order them.
-      </p>
+      <p class="note">If players only order a subset, the remaining entries act as decoys.</p>
       {@render errors('payload.picks')}
     </div>
   {/if}
@@ -320,6 +322,7 @@
   {stepExtras}
   fields={more}
   {nearSave}
+  {tabs}
   previewNote="What players will see, with the entries shuffled"
   shown={asker === 'none' ? previewOf(built, mode) : previewOf(asked, mode)}
   {preview}

@@ -16,6 +16,6 @@ export const hints: FieldHints = {
 
 export const card: SuggestCard = {
   place: 18,
-  hint: 'Your own screenshot, with something hidden for players to tap.',
+  hint: 'Share a screenshot with something hidden for players to spot.',
   prompt: 'Which of these is a player in disguise?',
 }

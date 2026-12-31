@@ -16,6 +16,7 @@
     choice,
     content,
     saveLabel,
+    tabs,
     stepQuestion,
     fields,
     onattempt,
@@ -58,11 +59,11 @@
 
 {#snippet body()}
   <p class="note item-note">
-    An item players will recognise, for More or Less, The Price is Right and Pixel Hunt. Untradeable
-    items are welcome: the price rounds use alch and shop prices too.
+    Suggest a recognisable item for More or Less, The Price is Right, and Pixel Hunt. Untradeable
+    items are welcome too — price rounds also use alch and shop values.
   </p>
   <div class="field">
-    <label for="{id}-item">Item name, as the wiki spells it</label>
+    <label for="{id}-item">Item name (exact wiki spelling)</label>
     <input id="{id}-item" type="text" bind:value={name} />
     {#if attempted && error !== null}
       <p class="error">{error}</p>
@@ -71,13 +72,17 @@
 {/snippet}
 
 <div class="fields">
-  <h3 id="{id}-title">{choice.label}</h3>
+  {#if !tabs}<h3 id="{id}-title">{choice.label}</h3>{/if}
   {@render stepQuestion(body)}
   {@render fields(attempted)}
-  <div class="row actions">
-    <button type="button" class="primary" onclick={save}>{saveLabel}</button>
-    <button type="button" onclick={oncancel}>Cancel</button>
-  </div>
+  {#if tabs}
+    {@render tabs.actions(save)}
+  {:else}
+    <div class="row actions">
+      <button type="button" class="primary" onclick={save}>{saveLabel}</button>
+      <button type="button" onclick={oncancel}>Cancel</button>
+    </div>
+  {/if}
 </div>
 <section class="roster" aria-labelledby="{id}-roster">
   <h4 id="{id}-roster">Already in the game</h4>
@@ -88,14 +93,16 @@
     bind:value={query}
   />
   {#if roster === 'loading'}
-    <p class="note">Fetching the list…</p>
+    <p class="note">Loading items…</p>
   {:else if roster === 'failed'}
-    <p class="note">The list didn't load. An item the game has is still turned away.</p>
+    <p class="note">
+      Couldn't load the item list. Duplicates will still be caught when you submit.
+    </p>
   {:else if found.length === 0}
-    <p class="note">None of them match.</p>
+    <p class="note">No matching items.</p>
   {:else}
     {#if like.length > 0}
-      <p class="note">Like yours, closest first.</p>
+      <p class="note">Similar items already in the game:</p>
     {/if}
     <ul>
       {#each found as entry (entry.id)}

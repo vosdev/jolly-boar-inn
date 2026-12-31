@@ -1,7 +1,11 @@
 <script lang="ts">
   /**
-   * "Already in the game": the pack questions of the mode a suggestion is for, so a player
-   * finds an example or sees that theirs is already asked.
+   * "Already in the game?": the pack questions of the mode a suggestion is for, on the last
+   * step before it is sent, so a player sees whether theirs is already asked.
+   *
+   * Once the server has compared the question (`matches`), a switch parts the ones like it by
+   * how likely they are the same, of any round, from the whole list, and opens on the nearest
+   * that holds any.
    *
    * Each row is what players read while the question is open (`reports.label` on the
    * server), after what it is about where that alone tells a repeat: a verse's item, a
@@ -23,15 +27,16 @@
   import { pictureUrl } from '../../lib/pictures'
   import { randomEventFor } from '../../lib/randomEvents'
   import { allPictured, reportModeName, type ReportChoice } from '../../lib/reports'
-  import { inGameOrder, subjectOf } from '../../lib/suggestions'
+  import { inGameOrder, rowText, subjectOf, type SimilarMatch } from '../../lib/suggestions'
   import { matches, SHOWN_MAX, words } from '../../lib/vocab'
   import NpcFace from '../NpcFace.svelte'
+  import Segmented from '../Segmented.svelte'
 
   let {
     mode,
     npc = '',
     written = [],
-    open = false,
+    matches: alikes = null,
     onloaded = undefined,
   }: {
     /** The round to list, or null for every one of them. */
@@ -40,9 +45,9 @@
     npc?: string
     /** What the question being written says so far, each text to look for on its own. */
     written?: readonly string[]
-    /** Whether it starts open. */
-    open?: boolean
-    /** Told the questions once they arrive, so the editor can refuse one already asked. */
+    /** The questions the server finds like it, best first, or null while that is not known. */
+    matches?: readonly SimilarMatch[] | null
+    /** Told the questions once they arrive, even none, so the editor can refuse one already asked. */
     onloaded?: (rows: readonly ReportChoice[]) => void
   } = $props()
 
@@ -54,6 +59,8 @@
   }
 
   const PAGE = 24
+  /** The score from which a match is likely the same question; the server sends none under 60. */
+  const LIKELY = 80
   const uid = $props.id()
   let photos = $state(PAGE)
   let rows = $state<readonly ReportChoice[] | 'loading' | 'none'>('loading')
@@ -67,11 +74,30 @@
     listing.then(
       (found) => {
         rows = found.length > 0 ? found : 'none'
-        if (typeof rows !== 'string') onloaded?.(rows)
+        onloaded?.(found)
       },
       () => (rows = 'none'),
     )
   })
+
+  type Band = 'likely' | 'maybe' | 'all'
+  const likely = $derived((alikes ?? []).filter((match) => match.score >= LIKELY))
+  const maybe = $derived((alikes ?? []).filter((match) => match.score < LIKELY))
+  let picked = $state<Band | null>(null)
+  const band = $derived<Band>(
+    alikes === null
+      ? 'all'
+      : (picked ?? (likely.length > 0 ? 'likely' : maybe.length > 0 ? 'maybe' : 'all')),
+  )
+  const near = $derived(band === 'likely' ? likely : maybe)
+  const bands = $derived<{ value: Band; label: string }[]>([
+    { value: 'likely', label: `Likely (${likely.length})` },
+    { value: 'maybe', label: `Maybe (${maybe.length})` },
+    {
+      value: 'all',
+      label: typeof rows === 'string' || mode === null ? 'All' : `All (${rows.length})`,
+    },
+  ])
 
   // Folded once per list, rather than on every keystroke.
   const indexed = $derived(
@@ -92,7 +118,12 @@
   )
   const like = $derived(words(query).length > 0 ? [] : alike(comparable, written))
   const found = $derived.by(() => {
-    if (like.length > 0) return like
+    if (like.length > 0) {
+      // Under "All" the ones like it only lead: the switch has said how many there are.
+      if (alikes === null || typeof rows === 'string' || mode === null) return like
+      const first = new Set(like)
+      return [...like, ...rows.filter((row) => !first.has(row))]
+    }
     const wanted = words(query)
     if (mode === null && wanted.length === 0) return []
     const hits = indexed
@@ -106,16 +137,44 @@
 
 {#snippet closest()}
   {#if like.length > 0}
-    <p class="note">Like yours, closest first.</p>
+    <p class="note">Closest matches to your question:</p>
   {/if}
 {/snippet}
 
-<details class="panel existing" aria-labelledby="{uid}-title" {open}>
-  <summary><h2 id="{uid}-title">Already in the game</h2></summary>
-  {#if rows === 'loading'}
-    <p class="note">Fetching the list…</p>
+<div class="existing" role="group" aria-labelledby="{uid}-title">
+  <h2 id="{uid}-title">Already in the game?</h2>
+  {#if alikes !== null}
+    <Segmented
+      legend="Similarity"
+      hideLegend
+      options={bands}
+      bind:value={() => band, (next) => (picked = next)}
+    />
+  {/if}
+  {#if band !== 'all'}
+    {#if near.length === 0}
+      <p class="note">No similar questions found.</p>
+    {:else}
+      <ul class="near" aria-labelledby="{uid}-title">
+        {#each near as match (match.id)}
+          <li>
+            <strong>{match.score}%</strong>
+            {#if match.picture !== undefined}
+              <img src={pictureUrl(match.picture)} alt="" loading="lazy" />
+            {/if}
+            <span>
+              {#if match.mode !== mode}<span class="round">{reportModeName(match.mode)}</span>{/if}
+              {rowText(match)}
+            </span>
+          </li>
+        {/each}
+      </ul>
+      <p class="note">Not a duplicate? Go ahead and submit it — Reldo will review it.</p>
+    {/if}
+  {:else if rows === 'loading'}
+    <p class="note">Loading questions…</p>
   {:else if rows === 'none'}
-    <p class="note">The game has no questions here yet.</p>
+    <p class="note">No questions in this round yet.</p>
   {:else if mode !== null && allPictured(rows)}
     {@render closest()}
     <ul class="photos" aria-labelledby="{uid}-title">
@@ -147,11 +206,11 @@
     {#if found.length === 0 && mode === null && query.trim() === ''}
       <p class="note">
         {written.some((text) => text.trim() !== '')
-          ? 'None like yours yet, in any round.'
-          : 'Questions like yours show here as you type, from every round.'}
+          ? 'No similar questions found in any round.'
+          : 'Similar questions from all rounds will appear here as you type.'}
       </p>
     {:else if found.length === 0}
-      <p class="note">None of them match.</p>
+      <p class="note">No matching questions.</p>
     {:else}
       <ul aria-labelledby="{uid}-title">
         {#each found.slice(0, SHOWN_MAX) as row (row.id)}
@@ -176,20 +235,47 @@
       {/if}
     {/if}
   {/if}
-</details>
+</div>
 
 <style>
-  summary {
-    cursor: pointer;
+  .existing {
+    margin-bottom: 0.85rem;
+    padding: 0.85rem 1rem;
+    border: var(--border-width) solid var(--line);
+    border-radius: min(var(--radius), 8px);
+    background: var(--panel);
   }
 
-  summary h2 {
-    display: inline;
-    margin: 0;
+  h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1rem;
   }
 
-  .existing[open] summary {
-    margin-bottom: 0.75rem;
+  .existing > :global(.segmented) {
+    margin-bottom: 0.6rem;
+  }
+
+  .near strong {
+    flex: none;
+    min-width: 3.2rem;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .near img {
+    flex: none;
+    width: 7.5rem;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+
+  .round {
+    color: var(--muted);
+  }
+
+  .round::after {
+    content: ':';
   }
 
   input {
@@ -202,7 +288,7 @@
     list-style: none;
     margin: 0.5rem 0 0;
     padding: 0;
-    max-height: 60vh;
+    max-height: 24rem;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--surface-muted) var(--panel-raised);

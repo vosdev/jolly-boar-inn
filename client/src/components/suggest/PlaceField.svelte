@@ -23,12 +23,13 @@
   import type { PinTarget } from '../../lib/pins'
   import type { MapArea, MapGrip } from '../map/MapView.svelte'
   import PickerMap from './PickerMap.svelte'
+  import PlacedCheck from './PlacedCheck.svelte'
 
   let {
     box,
     reach,
     name,
-    placed = [],
+    placed = undefined,
     onbox,
     onreach,
   }: {
@@ -36,8 +37,8 @@
     reach: number
     /** Labels the box on the map. */
     name: string
-    /** The round's places already in the game, which a box shows on request. */
-    placed?: readonly PinTarget[]
+    /** The round's places already in the game, shown on request; undefined while not known. */
+    placed?: readonly PinTarget[] | undefined
     onbox: (box: MapBounds) => void
     onreach: (reach: number) => void
   } = $props()
@@ -63,7 +64,7 @@
 
   const areas = $derived<MapArea[]>([
     ...(box === null ? [] : [{ box, name: name.trim() || 'This place', reach }]),
-    ...(showPlaced ? placedAreas(placed) : []),
+    ...(showPlaced ? placedAreas(placed ?? []) : []),
   ])
   const grips = $derived<MapGrip[]>(
     box === null
@@ -94,7 +95,7 @@
 </script>
 
 <div class="field">
-  <p class="label">Where it is</p>
+  <p class="label">Map location</p>
   <PickerMap
     {areas}
     {grips}
@@ -106,19 +107,17 @@
     {#snippet controls()}
       <p class="note hint">
         {box === null
-          ? 'Find the place and tap it.'
-          : 'Drag the corners round the whole place. Drag the middle, or tap, to move it.'}
+          ? 'Click or tap the map to mark the location.'
+          : 'Drag the corners to cover the whole area, or drag the centre to move it.'}
       </p>
-      {#if placed.length > 0}
-        <label class="check">
-          <input type="checkbox" bind:checked={showPlaced} /> Show places already in the game
-        </label>
+      {#if placed !== undefined}
+        <PlacedCheck what="places" none={placed.length === 0} bind:checked={showPlaced} />
       {/if}
     {/snippet}
   </PickerMap>
 </div>
 <div class="field">
-  <label for="{id}-reach">Points run out {reach} tiles from the box</label>
+  <label for="{id}-reach">Partial points up to {reach} tiles away</label>
   <input
     id="{id}-reach"
     type="range"

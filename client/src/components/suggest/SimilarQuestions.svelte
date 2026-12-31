@@ -5,24 +5,34 @@
    *
    * Asked once the question is whole and has stood still for a moment, and again only when
    * its prompt or answer changes, since the server limits how often an address may ask. A
-   * refusal or a lost connection shows nothing.
+   * refusal or a lost connection shows nothing. `matches` hands all of them to the list on Send.
    */
   import { untrack } from 'svelte'
 
   import { findSimilar } from '../../lib/api'
   import {
     modeName,
+    rowText,
     similarKey,
     type QuestionContent,
     type SimilarMatch,
   } from '../../lib/suggestions'
 
-  let { content }: { content: QuestionContent | undefined } = $props()
+  let {
+    content,
+    matches = $bindable(null),
+  }: {
+    content: QuestionContent | undefined
+    /** Every question like this one, or null while that is not known. */
+    matches?: readonly SimilarMatch[] | null
+  } = $props()
 
   const DEBOUNCE_MS = 800
+  /** How many the warning names. */
+  const NAMED = 3
 
   const key = $derived(content === undefined ? null : similarKey(content))
-  let found = $state<{ key: string; matches: SimilarMatch[] } | null>(null)
+  let found = $state<{ key: string; matches: SimilarMatch[] | null } | null>(null)
   let asked: string | null = null
 
   $effect(() => {
@@ -32,26 +42,30 @@
     const timer = setTimeout(() => {
       asked = wanted
       findSimilar(sent).then(
-        (matches) => (found = { key: wanted, matches }),
-        () => (found = { key: wanted, matches: [] }),
+        (all) => (found = { key: wanted, matches: all }),
+        () => (found = { key: wanted, matches: null }),
       )
     }, DEBOUNCE_MS)
     return () => clearTimeout(timer)
   })
 
   // An answer to an older version of the question is not shown for this one.
-  const shown = $derived(found !== null && found.key === key ? found.matches : [])
+  const current = $derived(found !== null && found.key === key ? found.matches : null)
+  $effect(() => {
+    matches = current
+  })
+  const shown = $derived((current ?? []).slice(0, NAMED))
   const top = $derived(shown[0]?.score)
 </script>
 
 <div class={['similar', { shown: top !== undefined }]}>
   {#if top !== undefined}
-    <p><strong>Looks like one we have ({top}%)</strong></p>
+    <p><strong>Similar to an existing question ({top}% match)</strong></p>
     <ul>
       {#each shown as match, index (index)}
         <li>
           <span class="round">{modeName(match.mode)}</span>
-          {match.label}
+          {rowText(match)}
           {#if index > 0}<span class="note">({match.score}%)</span>{/if}
         </li>
       {/each}

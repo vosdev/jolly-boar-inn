@@ -78,6 +78,29 @@ describe('TryPreview', () => {
     expect(revealSide().matches(':disabled')).toBe(false)
   })
 
+  it('says on the greyed-out reveal what it waits for', async () => {
+    const why = () => revealSide().closest('label')!.title
+    const { rerender } = render(TryPreview, {
+      content: undefined,
+      question: questionPreview(CONTENT),
+    })
+    expect(why()).toBe('Finish the question to see the reveal.')
+    vi.mocked(api.tryQuestion).mockRejectedValueOnce(
+      new api.ApiFailure(429, 'rate_limited', 'slow'),
+    )
+    await rerender({ content: CONTENT })
+    expect(why()).toBe('Loading the reveal…')
+    await settle()
+    expect(why()).toBe('Preview rate-limited — try again in a moment.')
+    await rerender({
+      content: { ...CONTENT, payload: { ...CONTENT.payload, prompt: 'Which boss?' } },
+    })
+    expect(why()).toBe('Loading the reveal…')
+    await settle()
+    expect(revealSide().matches(':disabled')).toBe(false)
+    expect(why()).toBe('')
+  })
+
   it('shows the options in the server’s order once it has them', async () => {
     show()
     await settle()
@@ -172,9 +195,9 @@ describe('TryPreview', () => {
     await settle()
     expect(screen.queryByText('Loading the list…')).toBeNull()
     expect(screen.getByRole<HTMLInputElement>('combobox').disabled).toBe(true)
-    expect(screen.getByText('The answer joins the list once imported.')).toBeTruthy()
+    expect(screen.getByText('This answer will be added to the list once imported.')).toBeTruthy()
     expect(container.querySelector('.picture .placeholder')?.textContent).toBe(
-      'The picture is added once imported.',
+      'The picture will be added once imported.',
     )
     expect(container.querySelector('.caption')).toBeNull()
 

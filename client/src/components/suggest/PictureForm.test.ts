@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../lib/api'
 import { savePastGame } from '../../lib/history'
 import * as picture from '../../lib/suggestPicture'
-import { renderSuggest } from '../../test-suggest'
+import { pickDifficulty, renderSuggest, sendIt } from '../../test-suggest'
 
 vi.mock('../../lib/api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../lib/api')>()
@@ -54,7 +54,7 @@ async function open(): Promise<void> {
 
 async function attach(): Promise<void> {
   const file = new File(['x'], 'shot.png', { type: 'image/png' })
-  await fireEvent.change(screen.getByLabelText('Your screenshot', { selector: FIELD }), {
+  await fireEvent.change(screen.getByLabelText('Screenshot', { selector: FIELD }), {
     target: { files: [file] },
   })
   await screen.findByRole('img', { name: 'Your screenshot' })
@@ -69,9 +69,9 @@ describe('PictureForm', () => {
     await fireEvent.input(screen.getByLabelText('Columns'), { target: { valueAsNumber: 2 } })
     await fireEvent.input(screen.getByLabelText('Rows'), { target: { valueAsNumber: 3 } })
     await fireEvent.click(screen.getByRole('button', { name: 'Column 2, row 3' }))
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await fireEvent.input(screen.getByLabelText('Your name'), { target: { value: 'AFKFisher' } })
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
+    await sendIt()
     await waitFor(() => expect(api.sendSuggestion).toHaveBeenCalled())
     expect(api.sendSuggestion).toHaveBeenCalledWith({
       kind: 'question',
@@ -96,37 +96,37 @@ describe('PictureForm', () => {
 
   it('sends nothing without a screenshot or an answer on it', async () => {
     await open()
-    await fireEvent.click(screen.getByRole('radio', { name: 'Medium' }))
+    await pickDifficulty('Medium')
     await fireEvent.input(screen.getByLabelText('Your name'), { target: { value: 'AFKFisher' } })
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-    expect(screen.getByText('Add your screenshot.')).toBeTruthy()
-    expect(screen.getByText('Your screenshot shows here.')).toBeTruthy()
+    await sendIt()
+    expect(screen.getByText('Please upload a screenshot.')).toBeTruthy()
+    expect(screen.getByText('Your screenshot will appear here.')).toBeTruthy()
     expect(screen.queryByText(/missing on this server/)).toBeNull()
     await attach()
-    await fireEvent.click(screen.getByRole('button', { name: 'Send to Reldo' }))
-    expect(screen.getByText('Drag a box around the spot.')).toBeTruthy()
+    await sendIt()
+    expect(screen.getByText('Draw a box around the target area.')).toBeTruthy()
     expect(api.sendSuggestion).not.toHaveBeenCalled()
   })
 
   it('says why a second file is refused, and keeps the first', async () => {
     await open()
     await attach()
-    vi.mocked(picture.readPicture).mockResolvedValue('That file is over 5 MB.')
+    vi.mocked(picture.readPicture).mockResolvedValue('Image must be 5 MB or smaller.')
     const file = new File(['x'], 'better.png', { type: 'image/png' })
-    await fireEvent.change(screen.getByLabelText('Your screenshot', { selector: FIELD }), {
+    await fireEvent.change(screen.getByLabelText('Screenshot', { selector: FIELD }), {
       target: { files: [file] },
     })
-    expect(await screen.findByText('That file is over 5 MB.')).toBeTruthy()
+    expect(await screen.findByText('Image must be 5 MB or smaller.')).toBeTruthy()
     expect(screen.getByRole('img', { name: 'Your screenshot' })).toBeTruthy()
   })
 
   it('says why a file is refused', async () => {
-    vi.mocked(picture.readPicture).mockResolvedValue('That file is over 5 MB.')
+    vi.mocked(picture.readPicture).mockResolvedValue('Image must be 5 MB or smaller.')
     await open()
     const file = new File(['x'], 'shot.png', { type: 'image/png' })
-    await fireEvent.change(screen.getByLabelText('Your screenshot', { selector: FIELD }), {
+    await fireEvent.change(screen.getByLabelText('Screenshot', { selector: FIELD }), {
       target: { files: [file] },
     })
-    expect(await screen.findByText('That file is over 5 MB.')).toBeTruthy()
+    expect(await screen.findByText('Image must be 5 MB or smaller.')).toBeTruthy()
   })
 })

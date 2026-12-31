@@ -706,6 +706,8 @@
 
       observer = new ResizeObserver(() => {
         // It reports once as it starts, with nothing resized, which would cut the glide short.
+        // In a tab that is not open it has no size, and would come back zoomed out.
+        if (!measured()) return
         const before = map.getSize()
         map.invalidateSize()
         const resized = !map.getSize().equals(before)
