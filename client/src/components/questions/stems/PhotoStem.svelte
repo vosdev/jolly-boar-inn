@@ -19,7 +19,8 @@
    * is not, so the sheet stays small. Hide puts the card away, and Show photo on the sheet brings
    * it back, which frees the map on a phone. Anywhere else, the TV's stage among them, the
    * photo stays on the sheet. A tap on the photo opens it whole in a dialog over the room.
-   * A dossier label over the top right corner hides the game's orbs.
+   * A dossier label over the top right corner hides the game's orbs. Without a photo neither the
+   * camera nor the label shows, since they would cover the words that say so.
    */
   import label from '../../../assets/stage/recon-label.svg'
   import { pictureUrl } from '../../../lib/pictures'
@@ -43,6 +44,16 @@
   <span class="frame" style:aspect-ratio="{width} / {height}" style:--ratio={width / height}>
     {#if src !== null}
       <img class="shot" {src} alt="" />
+      <span class="camera" aria-hidden="true">
+        <span class="corner top left"></span>
+        <span class="corner bottom left"></span>
+        <span class="corner bottom right"></span>
+        <span class="cross"></span>
+        <span class="label rec">REC</span>
+        <span class="label watch">SURVEILLANCE</span>
+        <span class="label cam">KGP-CAM 03</span>
+      </span>
+      <img class="dossier" src={label} alt="" />
     {:else}
       <span class="missing">
         {data.awaited === true
@@ -50,16 +61,6 @@
           : 'This photo is unavailable on this server.'}
       </span>
     {/if}
-    <span class="camera" aria-hidden="true">
-      <span class="corner top left"></span>
-      <span class="corner bottom left"></span>
-      <span class="corner bottom right"></span>
-      <span class="cross"></span>
-      <span class="label rec">REC</span>
-      <span class="label watch">SURVEILLANCE</span>
-      <span class="label cam">KGP-CAM 03</span>
-    </span>
-    <img class="dossier" src={label} alt="" />
   </span>
 {/snippet}
 

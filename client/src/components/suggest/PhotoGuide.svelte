@@ -81,7 +81,7 @@
 
   .open {
     display: block;
-    width: min(100%, 26rem);
+    width: 100%;
     padding: 0;
     overflow: hidden;
     border-radius: min(var(--radius), 6px);
@@ -125,15 +125,20 @@
   }
 
   ol {
-    display: grid;
-    gap: 0.6rem 2rem;
     margin: 0;
     padding-left: 1.4rem;
   }
 
+  li {
+    break-inside: avoid;
+    margin-bottom: 0.6rem;
+  }
+
+  /* Columns, not a grid, whose rows leave a gap under a step that stands beside a taller one. */
   @container (min-width: 34rem) {
     ol {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      columns: 2;
+      column-gap: 2rem;
     }
   }
 

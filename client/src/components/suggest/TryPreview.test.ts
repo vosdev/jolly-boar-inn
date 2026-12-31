@@ -78,6 +78,14 @@ describe('TryPreview', () => {
     expect(revealSide().matches(':disabled')).toBe(false)
   })
 
+  it('greys out only the reveal of an unfinished question', () => {
+    render(TryPreview, { content: undefined, question: questionPreview(CONTENT) })
+    const preview = screen.getByRole('radio', { name: 'Preview' }) as HTMLInputElement
+    expect(preview.checked).toBe(true)
+    expect(preview.matches(':disabled')).toBe(false)
+    expect(revealSide().matches(':disabled')).toBe(true)
+  })
+
   it('says on the greyed-out reveal what it waits for', async () => {
     const why = () => revealSide().closest('label')!.title
     const { rerender } = render(TryPreview, {

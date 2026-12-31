@@ -166,6 +166,25 @@ describe('Suggest, addresses', () => {
     expect(screen.queryByRole('heading', CARDS_HEADING)).toBeNull()
   })
 
+  it('holds the cards back until it knows whether there is a map, so none pop in', async () => {
+    let answer = (_: boolean): void => {}
+    vi.mocked(map.tilesLoad).mockReturnValueOnce(new Promise((done) => (answer = done)))
+    played()
+    renderSuggest(null, navigate)
+    await new Promise((done) => setTimeout(done))
+    expect(screen.queryByRole('heading', CARDS_HEADING)).toBeNull()
+    answer(true)
+    await screen.findByRole('heading', CARDS_HEADING)
+    expect(screen.getByRole('button', { name: /Mark the Map/ })).toBeTruthy()
+  })
+
+  it('opens a round without a map from its address before the map is known', async () => {
+    vi.mocked(map.tilesLoad).mockReturnValueOnce(new Promise(() => {}))
+    played()
+    renderSuggest('item', navigate)
+    await itemForm()
+  })
+
   it('opens the cards for a map round while the map does not load', async () => {
     vi.mocked(map.tilesLoad).mockResolvedValueOnce(false)
     played()

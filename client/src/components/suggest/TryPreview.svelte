@@ -123,13 +123,7 @@
 </script>
 
 <div class="try">
-  <Segmented
-    legend="Show"
-    hideLegend
-    options={sides}
-    bind:value={side}
-    disabled={current === null && guide === undefined}
-  />
+  <Segmented legend="Show" hideLegend options={sides} bind:value={side} />
   {#if limited}
     <p class="note">Preview rate-limited — try again in a moment.</p>
   {/if}
