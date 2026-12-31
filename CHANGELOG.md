@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 - 31 Dec 2026
+
+- Improve user experience on /suggest, especially for KGP Recon suggestions.
+- Add play counter to footer and credits
+
 ## 1.2.0 - 29 Dec 2026
 
 - All nine themes have received a new background, adding more variety and personality.
