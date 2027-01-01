@@ -40,6 +40,7 @@
     type MapBounds,
     NATIVE_ZOOM,
     PLAY_AREA,
+    RENDERED,
     SURFACE,
     TILE_SIZE,
     tileUrl,
@@ -600,6 +601,13 @@
       bounds: limit,
     })
     tiles.getTileUrl = (coords: Coords) => tileUrl(coords.z, coords.x, flipRow(coords.y))
+    // A tile across the surface's edge brings dungeons with it, in view once zoomed out.
+    L.polygon([ring(RENDERED), ring(SURFACE)], {
+      className: 'map-edge',
+      stroke: false,
+      fillOpacity: 1,
+      interactive: false,
+    }).addTo(map)
     return {
       L,
       map,
@@ -627,7 +635,7 @@
     held.outside =
       bounds === undefined
         ? null
-        : L.polygon([ring(SURFACE), ring(bounds)], {
+        : L.polygon([ring(RENDERED), ring(bounds)], {
             className: 'map-outside',
             stroke: false,
             fillOpacity: 1,
@@ -780,7 +788,8 @@
     }
   }
 
-  .map :global(.map-outside) {
+  .map :global(.map-outside),
+  .map :global(.map-edge) {
     fill: var(--map-void);
   }
 

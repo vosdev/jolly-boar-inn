@@ -27,8 +27,13 @@ export const LOWEST_ZOOM = -3
 export const HIGHEST_ZOOM = 5
 export const TILE_SIZE = 256
 
-/** The rendered surface, oceans included. */
-export const SURFACE: MapBounds = { minX: 768, maxX: 4096, minY: 1792, maxY: 4352 }
+/**
+ * Round everything the tiles hold, which is the surface and a strip of dungeons north of it. A map
+ * square wider than they are, since a tile drawn small bleeds past its edge.
+ */
+export const RENDERED: MapBounds = { minX: 704, maxX: 4160, minY: 1728, maxY: 4416 }
+/** The surface, oceans and the game's own border included. `SURFACE` on the server. */
+export const SURFACE: MapBounds = { minX: 960, maxX: 4032, minY: 2048, maxY: 4224 }
 /** Where the game happens: fitting the whole surface would frame mostly ocean. */
 export const PLAY_AREA: MapBounds = { minX: 1000, maxX: 3950, minY: 2400, maxY: 4100 }
 
