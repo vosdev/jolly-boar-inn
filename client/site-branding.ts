@@ -22,6 +22,7 @@
  * drawn in that theme's accent colours as `app.css` has them.
  */
 
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -303,9 +304,11 @@ export function shareTags(branding: Branding): HtmlTagDescriptor[] {
     meta('property', 'og:description', HOME_DESCRIPTION),
   ]
   if (branding.card === null) return [...tags, meta('name', 'twitter:card', 'summary')]
+  // Discord and the like keep an image by its address, so a redrawn card needs a new one.
+  const version = createHash('sha256').update(readFileSync(branding.card.file)).digest('hex')
   return [
     ...tags,
-    meta('property', 'og:image', `${BASE_URL_SLOT}/${CARD}`),
+    meta('property', 'og:image', `${BASE_URL_SLOT}/${CARD}?v=${version.slice(0, 8)}`),
     meta('property', 'og:image:width', '1200'),
     meta('property', 'og:image:height', '630'),
     meta('property', 'og:image:alt', branding.name),
