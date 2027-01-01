@@ -1,4 +1,4 @@
-.PHONY: all build setup dev dev-server dev-client db-up db-down db-reset db-logs db-shell test lint validate-packs check-contrast gen-protocol gen-modes gen-price-questions gen-pixel-hunt import-suggestions edit-packs edit-roster rehash-questions fetch-assets logo loadtest loadtest-smoke image rooms upgrade deploy
+.PHONY: all build setup dev dev-server dev-client db-up db-down db-reset db-logs db-shell test lint validate-packs check-contrast gen-protocol gen-modes gen-price-questions gen-pixel-hunt import-suggestions edit-packs edit-roster rehash-questions fetch-assets logo loadtest loadtest-smoke crowd image rooms upgrade deploy
 
 # The app's version: /VERSION is the one place it lives (ideas/architecture.md, Versioning).
 VERSION := $(shell cat VERSION)
@@ -115,6 +115,13 @@ loadtest:
 # The profile CI runs, about a minute: three rooms of ten, three questions, loose checks only.
 loadtest-smoke:
 	cd server && uv run python scripts/loadtest.py --rooms 3 --bots 10 --questions 3 --smoke $(LOADTEST_ARGS)
+
+# Bots that play like people in a room you host on `make dev`, for screenshots and trying a full
+# table. ROOM is its code or link; more flags (--key, --emotes, --names) go in CROWD_ARGS.
+BOTS ?= 24
+crowd:
+	@test -n "$(ROOM)" || { echo "Usage: make crowd ROOM=BurntLobster [BOTS=24]"; exit 1; }
+	cd server && uv run python scripts/crowd.py "$(ROOM)" --bots $(BOTS) $(CROWD_ARGS)
 
 # Regenerate data/packs/prices.json from the roster and the wiki price API (two requests,
 # /mapping and /latest). Never part of test, CI or app startup, and never committed: each

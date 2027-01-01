@@ -23,7 +23,7 @@ final. The licence is AGPL-3.0.
 ```
 Dockerfile, docker-compose.yml     three-stage image + data, logo, map; app + postgres:18 (+ .dev.yml, .data.yml)
 Makefile, .github/workflows/ci.yml all, setup, dev, lint, test, gen-*, import-suggestions, edit-packs,
-                                   edit-roster, rehash-questions, fetch-assets, logo, build, image, rooms, upgrade, deploy, loadtest(-smoke); CI: audit, loadtest, release; map.yml renders the map when its inputs change; stable.yml scans the stable branch weekly
+                                   edit-roster, rehash-questions, fetch-assets, logo, build, image, rooms, upgrade, deploy, loadtest(-smoke), crowd; CI: audit, loadtest, release; map.yml renders the map when its inputs change; stable.yml scans the stable branch weekly
 schema/                            question.schema.json (4), protocol.schema.json (6), modes.json (3)
 data/packs/                        prices (generated, ignored), examine, sample (stale), random_events/
 data/                              assets, pets, popular-items/-npcs, player-names, room-words
@@ -40,7 +40,7 @@ server/app/ws/, http/              handler, protocol, schema, outbox; one module
 server/scripts/                    wiki, gen_price_questions, import_suggestions, edit_packs,
                                    edit_roster, rehash_questions, fetch_assets, build_pictures,
                                    build_logo, gen_map, map_render/ (Java), gen_locations,
-                                   validate_packs, check_contrast, smoke_ws, loadtest
+                                   validate_packs, check_contrast, smoke_ws, loadtest, crowd
 client/src/lib/                    api, ws, protocol, stores, session, history, profile, modes, …
 client/src/routes/, components/    Home, Create, Join, Room, Daily, History, Admin, Suggest, Report; TopBar, …
 client/src/components/questions/   viewFor(type, mode), Question, gem buttons; types/, stems/
@@ -1023,7 +1023,7 @@ Right until it does (More/Less keeps `sample.json`'s five, which `live_packs` dr
   `logo` group for `make logo` and `map` a JRE for `make gen-map`. The runtime copies none. The repo is mounted, run as the host user.
 - Every wiki fetch goes through `scripts/wiki.py`: the operator's `WIKI_USER_AGENT` (environment or
   `.env`) or no request, and one request a second per process. Offline flags need neither. A test
-  fails any other script importing a network module, bar `smoke_ws` and `loadtest` (the app's) and
+  fails any other script importing a network module, bar `smoke_ws`, `loadtest` and `crowd` (the app's) and
   `gen_map` (OpenRS2).
 - `make gen-price-questions` (also in `make all`) fetches `/mapping` and `/latest` once each. It
   never runs at startup or in CI. Its pairs are 1.25x to 4x apart: closer is a coin flip, and the mode shows no values.

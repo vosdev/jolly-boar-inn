@@ -249,6 +249,8 @@ NOT_A_RULE = {
     ("app/rooms/items.py", "more_less"): "a type",
     ("app/questions/custom.py", "custom"): "a host's questions",
     ("app/questions/schema.py", "custom"): "a host's questions",
+    ("scripts/crowd.py", "more_less"): "a type",
+    ("scripts/crowd.py", "price_is_right"): "a type",
     ("scripts/gen_locations.py", "mark_the_map"): "the pack it drafts",
     ("scripts/gen_pixel_hunt.py", "pixel_hunt"): "the pack it generates",
     ("scripts/gen_price_questions.py", "more_less"): "the pack it generates",

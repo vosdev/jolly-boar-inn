@@ -19,6 +19,7 @@ import wiki  # noqa: E402
 LOCAL_ONLY = {
     "smoke_ws.py": "the running app",
     "loadtest.py": "the running app",
+    "crowd.py": "the running app",
     "rooms.py": "the running app",
 }
 # One archive from OpenRS2, which has none of the wiki's rules and is too large for wiki.py.
