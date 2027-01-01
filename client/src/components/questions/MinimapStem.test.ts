@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { viewFor } from './index'
 import type { StemProps, StemTiming } from './props'
 import MinimapStem from './stems/MinimapStem.svelte'
+import minimapSource from './stems/MinimapStem.svelte?raw'
 
 const timing: StemTiming = {
   answerableAt: '2026-11-23T20:00:00Z',
@@ -107,6 +108,14 @@ describe('the minimap', () => {
       expect(stage.querySelector(':scope > .chart.card .minimap')).toBeTruthy()
       expect(sheet.querySelector('.chart')).toBeNull()
       expect(within(sheet).getByText('Where is this?')).toBeTruthy()
+    })
+
+    it('keeps the sheet as small as its words, with no room held for Show minimap', () => {
+      const { sheet } = onMap()
+      const [, selector, body] =
+        minimapSource.match(/:global\((\.stage\.map [^{]*)\) \{([^}]*)\}/) ?? []
+      expect(sheet.matches(selector ?? 'none')).toBe(true)
+      expect(body).toContain('--scroll-lines: 1;')
     })
 
     it('hides, and Show minimap on the sheet brings it back', async () => {

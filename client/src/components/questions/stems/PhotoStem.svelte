@@ -65,7 +65,7 @@
 {/snippet}
 
 {#if prompt !== undefined}
-  <p class="ask"><Typed line={prompt} shown={shown?.[0]} /></p>
+  <p class="ask photo-ask"><Typed line={prompt} shown={shown?.[0]} /></p>
 {/if}
 {#if onStage && hidden}
   <button type="button" class="show" onclick={() => (hidden = false)}>
@@ -122,6 +122,12 @@
     margin: 0 0 0.6rem;
     font-size: max(1rem, 1.2rem * var(--scroll-text, 1));
     line-height: 1.3;
+  }
+
+  /* The sheet's usual four lines would cover map the photo needs: it is as tall as its words,
+     and grows by Show photo only while that is there. */
+  :global(.stage.map .stage-row:has(.photo-ask)) {
+    --scroll-lines: 1;
   }
 
   .recon {

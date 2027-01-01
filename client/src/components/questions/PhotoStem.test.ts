@@ -102,6 +102,14 @@ describe('the recon photo', () => {
       expect(within(sheet).getByText('Where?')).toBeTruthy()
     })
 
+    it('keeps the sheet as small as its words, with no room held for Show photo', () => {
+      const { sheet } = onMap()
+      const [, selector, body] =
+        photoSource.match(/:global\((\.stage\.map [^{]*)\) \{([^}]*)\}/) ?? []
+      expect(sheet.matches(selector ?? 'none')).toBe(true)
+      expect(body).toContain('--scroll-lines: 1;')
+    })
+
     it('hides, and Show photo on the sheet brings it back', async () => {
       const { stage, sheet } = onMap()
       const card = stage.querySelector(':scope > .recon')!
