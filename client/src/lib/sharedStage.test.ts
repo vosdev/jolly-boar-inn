@@ -162,3 +162,78 @@ describe('a sheet drawn anew under the words', () => {
     expect(content.style.opacity).toBe('')
   })
 })
+
+describe('words moved to another place on the page', () => {
+  let root: HTMLElement
+  let finished: Element[]
+
+  /** A browser starts a node's CSS animations over when the node is moved. */
+  function animationsOf(this: Element): Animation[] {
+    return [...this.querySelectorAll('[data-plays]')].map(
+      (node) =>
+        ({
+          effect: {
+            getComputedTiming: () => ({
+              endTime: node.getAttribute('data-plays') === 'forever' ? Infinity : 700,
+            }),
+          },
+          finish: () => finished.push(node),
+        }) as unknown as Animation,
+    )
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    finished = []
+    HTMLElement.prototype.animate = vi.fn(
+      () => ({ cancel: () => {} }) as unknown as Animation,
+    ) as unknown as typeof HTMLElement.prototype.animate
+    HTMLElement.prototype.getAnimations = animationsOf
+    root = stageRoot()
+  })
+
+  afterEach(() => {
+    root.remove()
+    vi.useRealTimers()
+    delete (HTMLElement.prototype as Partial<HTMLElement>).animate
+    delete (HTMLElement.prototype as Partial<HTMLElement>).getAnimations
+  })
+
+  function playing(how: string): { words: Parts; node: Element } {
+    const words = parts()
+    const node = document.createElement('img')
+    node.setAttribute('data-plays', how)
+    words.paper.append(node)
+    return { words, node }
+  }
+
+  it('do not play their reveal again as they fade off', () => {
+    const stage = new SharedStage()
+    stage.attach(root)
+    const { words, node } = playing('once')
+    stage.enter(stage.begin({ host: 'postie_pete', scene: 'q1' }), words)
+    stage.enter(stage.begin({ host: 'sphinx', scene: 'q2' }), parts())
+    expect(root.querySelector('.stage-ghost')!.contains(node)).toBe(true)
+    expect(finished).toEqual([node])
+  })
+
+  it('do not play their reveal again on another theme’s sheet', () => {
+    const stage = new SharedStage()
+    stage.attach(root)
+    const { words, node } = playing('once')
+    stage.enter(stage.begin({ host: 'postie_pete', scene: 'q1' }), words)
+    const content = document.createElement('div')
+    content.className = 'content'
+    root.querySelector('.content')!.replaceWith(content)
+    stage.rewrite(content)
+    expect(finished).toEqual([node])
+  })
+
+  it('leave an animation without an end alone, which cannot be finished', () => {
+    const stage = new SharedStage()
+    stage.attach(root)
+    stage.enter(stage.begin({ host: 'postie_pete', scene: 'q1' }), playing('forever').words)
+    stage.enter(stage.begin({ host: 'sphinx', scene: 'q2' }), parts())
+    expect(finished).toEqual([])
+  })
+})
