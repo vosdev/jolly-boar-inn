@@ -66,7 +66,9 @@ describe('TimerBar', () => {
     afterEach(() => roomShown.set(null))
 
     it('hangs its tabs at the stage’s edges, at the room’s scale', () => {
-      roomShown.set({ fit: { scale: 2, width: 1600, height: 920, left: 100, compact: false } })
+      roomShown.set({
+        fit: { scale: 2, width: 1600, height: 920, most: 920, left: 100, compact: false },
+      })
       render(TimerBar, { endsAt: endsAt(), totalSeconds: 10, label: 'to answer', progress: '2/3' })
       const column = document.querySelector<HTMLElement>('.column')!
       expect(column.classList.contains('room')).toBe(true)
@@ -76,7 +78,7 @@ describe('TimerBar', () => {
     })
 
     it('hangs them at a centred stage’s edges in a room with no table column', () => {
-      const fit = { scale: 1, width: 1448, height: 920, left: 0, compact: false }
+      const fit = { scale: 1, width: 1448, height: 920, most: 920, left: 0, compact: false }
       roomShown.set({ fit, centred: true })
       render(TimerBar, { endsAt: endsAt(), totalSeconds: 10, label: 'to answer', stage: true })
       const column = document.querySelector<HTMLElement>('.column')!

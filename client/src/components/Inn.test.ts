@@ -183,7 +183,9 @@ describe('Inn', () => {
   })
 
   it('measures the wall beside a room from the room’s edge', async () => {
-    roomShown.set({ fit: { scale: 1, width: 1448, height: 844, left: 32, compact: true } })
+    roomShown.set({
+      fit: { scale: 1, width: 1448, height: 844, most: 844, left: 32, compact: true },
+    })
     const { inn } = await shown()
     expect(inn.classList.contains('beside-room')).toBe(true)
     expect(inn.style.getPropertyValue('--room-floor')).toBe('32px')
@@ -204,7 +206,9 @@ describe('Inn', () => {
     try {
       const { inn } = await shown()
       const before = inn.querySelector<HTMLElement>('.walls')!
-      roomShown.set({ fit: { scale: 1, width: 1448, height: 844, left: 32, compact: true } })
+      roomShown.set({
+        fit: { scale: 1, width: 1448, height: 844, most: 844, left: 32, compact: true },
+      })
       await tick()
       expect(inn.querySelectorAll('.walls')).toHaveLength(2)
       expect(before.style.getPropertyValue('--beside-stage')).toBe('')
@@ -218,7 +222,7 @@ describe('Inn', () => {
   it('leaves the trophies hanging by a final screen or a Daily, whose stage is centred', async () => {
     const { inn } = await shown()
     const before = inn.querySelector<HTMLElement>('.walls')!
-    const fit = { scale: 1, width: 1448, height: 844, left: 32, compact: true }
+    const fit = { scale: 1, width: 1448, height: 844, most: 844, left: 32, compact: true }
     roomShown.set({ fit, centred: true })
     await tick()
     expect(inn.querySelector('.walls')).toBe(before)

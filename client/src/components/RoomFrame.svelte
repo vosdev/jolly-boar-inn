@@ -2,7 +2,8 @@
   /**
    * A room's frame (section 8 of ideas/design.md, `lib/roomFit.ts`): the stage on the left
    * and the table column on the right, laid out at one size and scaled to the window by
-   * `fit`, or stacked when it is null. `final` drops the column and centres the stage, as
+   * `fit`, or stacked when it is null. It grows past its own height, to the window's foot, for
+   * a screen that needs it, and only then scrolls. `final` drops the column and centres the stage, as
    * the final standings, a past game and a daily room do. What a screen puts at the table lands in
    * `table`, through `AtTable`.
    */
@@ -30,6 +31,9 @@
 
   $effect(() => () => roomShown.set(null))
 
+  /** How tall its content has made the room, in its px. */
+  let grown = $state(0)
+
   // The sizes `roomFit` lays the room out with, so the CSS cannot drift from its sums.
   const padding = $derived(fit === null ? null : fit.compact ? PADDING.compact : PADDING.full)
 </script>
@@ -39,6 +43,8 @@
   style:--room-scale={fit?.scale ?? null}
   style:--room-width={fit === null ? null : `${fit.width}px`}
   style:--room-height={fit === null ? null : `${fit.height}px`}
+  style:--room-most={fit === null ? null : `${fit.most}px`}
+  style:--room-grown={fit === null ? null : `${Math.max(fit.height, grown)}px`}
   style:--play-gap={fit === null ? null : `${PLAY.gap}px`}
   style:--play-table={fit === null ? null : `${PLAY.table}px`}
   style:--play-column={fit === null ? null : `${PLAY.tableReveal}px`}
@@ -50,7 +56,7 @@
     ? null
     : `${fit.height - padding.top - padding.bottom}px`}
 >
-  <div class={['play', { revealing, final }]}>
+  <div class={['play', { revealing, final }]} bind:offsetHeight={grown}>
     <div class="stage-side" data-fit-stage>
       <div class="stage-in">
         {@render children()}
@@ -64,7 +70,7 @@
   /* The window under the bar, holding the room at its own size and scale, centred. */
   .fitted {
     position: relative;
-    height: calc(var(--room-height) * var(--room-scale));
+    height: calc(var(--room-grown) * var(--room-scale));
     overflow: hidden;
   }
 
@@ -73,12 +79,14 @@
     top: 0;
     left: 50%;
     width: var(--room-width);
-    height: var(--room-height);
+    min-height: var(--room-height);
+    max-height: var(--room-most);
     margin-left: calc(var(--room-width) / -2);
     transform: scale(var(--room-scale));
     transform-origin: top center;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--play-column);
+    grid-template-rows: minmax(0, 1fr);
     gap: var(--play-gap);
     padding: var(--play-padding);
   }
@@ -116,7 +124,7 @@
   }
 
   /* The stage starts at the top of its height and keeps its place from the question to its
-     reveal: the answers grow downward, and one taller than the stage scrolls. */
+     reveal: the answers grow downward, the room with them, and only one taller than the window scrolls. */
   .fitted .stage-side,
   .fitted .table {
     min-height: 0;
@@ -142,6 +150,11 @@
 
   .fitted .stage-in {
     margin-block: 0 auto;
+  }
+
+  /* Nothing follows the stage's last panel, and its margin alone would make the stage scroll. */
+  .fitted :global(.stage > .under > .panel:last-child) {
+    margin-bottom: 0;
   }
 
   .table {

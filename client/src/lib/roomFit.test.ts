@@ -58,6 +58,24 @@ describe('roomFit', () => {
     }
   })
 
+  it('lets a screen that needs more than 920 grow to the foot of the window', () => {
+    expect(roomFit({ width: 1812, height: 1179 }, BAR)?.most).toBe(1179 - BAR)
+    expect(roomFit({ width: 2560, height: 1440 }, BAR)?.most).toBe(1440 - BAR)
+    // Narrow and tall: the room is scaled, and its own px are the window's over the scale.
+    expect(roomFit({ width: 1080, height: 1920 }, BAR)?.most).toBeCloseTo((1920 - BAR) / (3 / 4))
+  })
+
+  it('leaves no room to grow in a window the room already fills', () => {
+    for (const view of [
+      { width: 1440, height: 900 },
+      { width: 1512, height: 807 },
+      { width: 1280, height: 450 },
+    ]) {
+      const fit = roomFit(view, BAR)
+      expect(fit?.most, `${view.width}×${view.height}`).toBe(fit?.height)
+    }
+  })
+
   it('stands the table 28px right of the stage at every step, the floor taking the rest', () => {
     const views = [
       { width: 1512, height: 980 },
@@ -111,28 +129,28 @@ describe('roomFit', () => {
 
 describe('stageEdges', () => {
   it('leaves the gap and a column as wide as the reveal needs on the right', () => {
-    const fit = { scale: 2, width: 1448, height: 920, left: 100, compact: false }
+    const fit = { scale: 2, width: 1448, height: 920, most: 920, left: 100, compact: false }
     const edges = stageEdges(fit)
     expect(edges.left).toBe(100 + PADDING.full.side * 2)
     expect(edges.width).toBe(PLAY.stageWide * 2)
   })
 
   it('stands the stage in the middle of a room with no table column', () => {
-    const fit = { scale: 2, width: 1448, height: 920, left: 100, compact: false }
+    const fit = { scale: 2, width: 1448, height: 920, most: 920, left: 100, compact: false }
     const edges = stageEdges(fit, true)
     expect(edges.width).toBe(PLAY.stageWide * 2)
     expect(edges.left * 2 + edges.width).toBe(100 * 2 + 1448 * 2)
   })
 
   it('keeps a centred stage inside a narrow room’s padding', () => {
-    const fit = { scale: 1, width: 1000, height: 800, left: 12, compact: true }
+    const fit = { scale: 1, width: 1000, height: 800, most: 800, left: 12, compact: true }
     const edges = stageEdges(fit, true)
     expect(edges.left).toBe(12 + PADDING.compact.side)
     expect(edges.width).toBe(1000 - 2 * PADDING.compact.side)
   })
 
   it('measures from the compact padding on a compact room', () => {
-    const fit = { scale: 1, width: 1280, height: 800, left: 0, compact: true }
+    const fit = { scale: 1, width: 1280, height: 800, most: 800, left: 0, compact: true }
     const edges = stageEdges(fit)
     expect(edges.left).toBe(PADDING.compact.side)
     expect(edges.width).toBe(1280 - 2 * PADDING.compact.side - PLAY.gap - PLAY.tableReveal)
