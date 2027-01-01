@@ -73,10 +73,10 @@ def test_the_reveal_says_what_reach_scored() -> None:
         [{"x": "2965", "y": 3380}],
         [{"x": 2965}],
         [{"x": 2965, "y": 3380, "z": 0}],
-        [{"x": 767, "y": 3380}],
-        [{"x": 4096, "y": 3380}],
-        [{"x": 2965, "y": 1791}],
-        [{"x": 2965, "y": 4352}],
+        [{"x": 959, "y": 3380}],
+        [{"x": 4032, "y": 3380}],
+        [{"x": 2965, "y": 2047}],
+        [{"x": 2965, "y": 4224}],
         ["2965,3380"],
     ],
 )
@@ -85,7 +85,7 @@ def test_parse_value_refuses(value: Any) -> None:
 
 
 def test_parse_value_keeps_a_tile_on_the_map() -> None:
-    value = [{"x": 768, "y": 4351}]
+    value = [{"x": 960, "y": 4223}]
     assert map_pin.parse_value(ONE, value) == value
 
 

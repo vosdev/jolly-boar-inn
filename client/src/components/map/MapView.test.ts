@@ -62,6 +62,14 @@ describe('MapView', () => {
     expect(north).toBeLessThanOrEqual(4352)
   })
 
+  it('stops at the surface and masks the dungeons north of it', async () => {
+    const limit = vi.spyOn(L.Map.prototype, 'setMaxBounds')
+    const { container } = render(MapView)
+    await waitFor(() => expect(container.querySelector('.map-edge')).not.toBeNull())
+    const held = limit.mock.calls[0]![0] as L.LatLngBounds
+    expect(held.getNorth()).toBe(4224)
+  })
+
   it('opens close on an opening and keeps the rest of the surface', async () => {
     const zoomOf = async (props: Record<string, unknown>) => {
       const { container, unmount } = render(MapView, props)
@@ -197,11 +205,11 @@ describe('MapView', () => {
       height = 40
       const { container } = render(MapView, { opening: REGION })
       const small = await zoomOf(container)
-      container.querySelector<HTMLElement>('.leaflet-control-zoom-out')!.click()
-      await waitFor(async () => expect(await zoomOf(container)).toBe(small - 1))
+      container.querySelector<HTMLElement>('.leaflet-control-zoom-in')!.click()
+      await waitFor(async () => expect(await zoomOf(container)).toBe(small + 1))
       height = 600
       grown.forEach((callback) => callback())
-      expect(await zoomOf(container)).toBe(small - 1)
+      expect(await zoomOf(container)).toBe(small + 1)
     })
   })
 

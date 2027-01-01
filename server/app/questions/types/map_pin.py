@@ -69,8 +69,8 @@ LEAST_TARGET = 10
 # fit ``MAX_SIDE`` and rounded.
 PHOTO_SHAPE = (16, 9)
 PHOTO_SLACK = 1
-# What ``make gen-map`` renders; the schema holds a stored tile to the same rectangle.
-SURFACE = {"min_x": 768, "max_x": 4096, "min_y": 1792, "max_y": 4352}
+# ``SURFACE`` in the client's ``lib/map.ts``; ``make gen-map`` also renders dungeons north of it.
+SURFACE = {"min_x": 960, "max_x": 4032, "min_y": 2048, "max_y": 4224}
 
 # The wiki's minimap radius, in tiles; the picture is twice it across at 4 px a tile.
 MINIMAP_RADIUS = 19
