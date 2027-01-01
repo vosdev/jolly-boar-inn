@@ -636,7 +636,7 @@ All from the CSP in `server/app/http/headers.py`:
    properties.
 2. **`font-src 'self'`.** Self-hosted fonts only. No Google Fonts, no CDN.
 3. **`media-src 'self'`**: sound files are the client's own.
-4. **`img-src 'self' data:`** covers local art and Vite's inlined assets.
+4. **`img-src 'self' data: blob:`** covers local art, Vite's inlined assets and uploaded screenshots.
 
 The theme must be set before first paint, and `script-src 'self'` forbids an inline script. So
 `main.ts` sets `data-theme` first, and `color-scheme` on `:root` covers the one-frame gap.

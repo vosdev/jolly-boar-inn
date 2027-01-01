@@ -19,8 +19,9 @@ from app.config import APP_VERSION
 
 # The built client loads only hashed files from its own origin and has no inline
 # script or style, so nothing here needs 'unsafe-inline'. ``img-src data:`` covers
-# Vite inlining small assets. ``connect-src 'self'`` also covers the same-origin
-# websocket; CSP Level 3 made that explicit.
+# Vite inlining small assets, and ``blob:`` the screenshots a suggester uploads and an
+# admin reviews. ``connect-src 'self'`` also covers the same-origin websocket; CSP
+# Level 3 made that explicit.
 def content_security_policy(faro_url: str = "") -> str:
     """The CSP, with a Faro receiver on another origin allowed to take the browser's reports."""
     connect = "connect-src 'self'"
@@ -32,7 +33,7 @@ def content_security_policy(faro_url: str = "") -> str:
             "default-src 'none'",
             "script-src 'self'",
             "style-src 'self'",
-            "img-src 'self' data:",
+            "img-src 'self' data: blob:",
             "media-src 'self'",
             connect,
             "font-src 'self'",
