@@ -166,6 +166,7 @@ export class SharedStage {
     const paper = this.#latest?.parts?.paper ?? null
     if (paper === null || content.contains(paper)) return
     content.append(paper)
+    finishAnimations(content)
     if (this.#root?.hasAttribute('data-arriving')) hide(content)
   }
 
@@ -447,6 +448,7 @@ function ghostsOf(root: HTMLElement, parts: Parts, ms: number, but: Part[]): HTM
     })
     ghost.append(node)
     parent.append(ghost)
+    finishAnimations(ghost)
     // From where the slot stood: a returned event's words have already faded off, with
     // their bubble rather than the slot itself.
     ghost.animate([{ opacity: String(seenOpacity(slot, root)) }, { opacity: 0 }], {
@@ -457,6 +459,17 @@ function ghostsOf(root: HTMLElement, parts: Parts, ms: number, but: Part[]): HTM
     ghosts.push(ghost)
   }
   return ghosts
+}
+
+/**
+ * Ends the CSS animations under `root`. Moving a node starts them over, and a reveal that
+ * has played must not play again: a lifted silhouette would fall back to its shadow.
+ */
+function finishAnimations(root: HTMLElement): void {
+  if (typeof root.getAnimations !== 'function') return
+  for (const animation of root.getAnimations({ subtree: true })) {
+    if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish()
+  }
 }
 
 /** How opaque `node` is drawn: its own opacity times every ancestor's up to `root`. */
