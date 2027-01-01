@@ -273,7 +273,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_b26f2a192e11f464",
+      "id": "q_d75b5970eaa70248",
       "type": "multiple_choice",
       "mode": "know_your_content_creator",
       "source": "pack",
@@ -281,7 +281,7 @@
         "trivia"
       ],
       "payload": {
-        "prompt": "Paul, the Ultimate Ironman tutor in Lumbridge, is named after which streamer who pioneered unofficial Ironman play?",
+        "prompt": "Paul, the Ironman tutor on Tutorial Island, is named after which streamer who pioneered unofficial Ironman play?",
         "options": [
           "MMORPG",
           "Faux",
@@ -291,7 +291,7 @@
         "answer_index": 1,
         "explanation": "Faux (Paul), whose self-restricted Ironman streams helped inspire Jagex's official Ironman modes."
       },
-      "wiki": "https://oldschool.runescape.wiki/w/Ironman_tutor",
+      "wiki": "https://oldschool.runescape.wiki/w/Ironman_tutor_(Tutorial_Island)",
       "difficulty": "medium"
     },
     {
@@ -483,7 +483,7 @@
       "difficulty": "medium"
     },
     {
-      "id": "q_a1e04b44b7fed519",
+      "id": "q_86740442327db388",
       "type": "pick_all_that_apply",
       "mode": "know_your_content_creator",
       "source": "pack",
@@ -491,7 +491,7 @@
         "trivia"
       ],
       "payload": {
-        "prompt": "Which of these are the names of the three Ironman tutors outside Lumbridge Castle?",
+        "prompt": "The Ironman tutors in Lumbridge and on Tutorial Island are both named after content creators. What are their names?",
         "options": [
           "Phials",
           "Hans",
@@ -502,10 +502,9 @@
         ],
         "answer_indices": [
           2,
-          4,
           5
         ],
-        "explanation": "Adam (after B0aty, for Ironman), Paul (after Faux, for Ultimate Ironman) and Juan (a pun on \"one\" life, for Hardcore Ironman)."
+        "explanation": "Adam in Lumbridge (after B0aty) and Paul on Tutorial Island (after Faux). Juan, the Hardcore Ironman tutor, was removed from the game."
       },
       "wiki": "https://oldschool.runescape.wiki/w/Ironman_tutor",
       "difficulty": "medium"
