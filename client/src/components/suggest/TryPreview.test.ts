@@ -187,6 +187,31 @@ describe('TryPreview', () => {
     expect(container.querySelector('canvas.drawn')).toBe(minimap)
   })
 
+  it('shows every clue of a riddle, and keeps them standing when the server’s view arrives', async () => {
+    const clues = ['First.', 'Second.', 'Third.', 'Fourth.', 'Fifth.']
+    const riddle: QuestionContent = {
+      type: 'pick_from_list',
+      mode: 'riddles_of_the_sphinx',
+      payload: { prompt: 'Who or what am I?', subject: { name: 'Mystic cards' }, clues },
+    }
+    const view = { prompt: 'Who or what am I?', clues }
+    vi.mocked(api.tryQuestion).mockResolvedValue({
+      view,
+      reveal: { ...view, subject: { name: 'Mystic cards' } },
+      result: null,
+    })
+    const { container } = show(riddle, false)
+    const rungs = () => [...container.querySelectorAll('.ladder .clue')]
+    const before = rungs()
+    expect(before.map((rung) => rung.textContent)).toEqual(clues)
+
+    await settle()
+    expect(revealSide().matches(':disabled')).toBe(false)
+    const after = rungs()
+    expect(after).toHaveLength(clues.length)
+    after.forEach((rung, n) => expect(rung).toBe(before[n]))
+  })
+
   it('previews a Who’s That NPC? shadow with a placeholder and disabled combobox, and reveals the name', async () => {
     const npc: QuestionContent = {
       type: 'pick_from_list',

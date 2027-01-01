@@ -106,6 +106,13 @@ export function difficultyName(difficulty: QuestionDifficulty): string {
   return QUESTION_DIFFICULTIES.find((option) => option.value === difficulty)?.label ?? difficulty
 }
 
+/** A schedule long on its last step, so a preview has every clue to read and check. */
+const LAST_STEP = {
+  opened_at: '0001-01-01T00:00:00.000Z',
+  answerable_at: '0001-01-01T00:00:00.000Z',
+  ends_at: '2100-01-01T00:00:00.000Z',
+}
+
 /**
  * The question as players will see it open, drawn by `QuestionStage` or `RandomEvent`. A
  * picture pin or a photo draws `picture`, a URL of the suggester's own picture, which no
@@ -120,11 +127,9 @@ export function questionPreview(content: QuestionContent, picture?: string | nul
     // No picture or list: neither exists until the import finds the answer's id.
     const open = previewOf({ type: 'multiple_choice', payload: {} }, mode)
     const clues = content.payload.clues
-    return {
-      ...open,
-      type: 'pick_from_list',
-      view: { prompt: content.payload.prompt, ...(Array.isArray(clues) ? { clues } : {}) },
-    }
+    const view = { prompt: content.payload.prompt }
+    if (!Array.isArray(clues)) return { ...open, type: 'pick_from_list', view }
+    return { ...open, ...LAST_STEP, type: 'pick_from_list', view: { ...view, clues } }
   }
   if (content.type === 'map_pin') {
     const open = previewOf({ type: 'multiple_choice', payload: {} }, mode)

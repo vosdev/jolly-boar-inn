@@ -9,7 +9,8 @@
    * it was written in. Until then the local view shows and answering it does nothing, and
    * the reveal cannot be chosen, and says why on hover. Any change to the question drops the answer and goes back
    * to the question. A round on photos has `guide` to say how to take one, which stands first
-   * until there is one. A map stays up through all of it, since building it again flashes.
+   * until there is one. A map or a list question stays up through all of it, since building
+   * it again flashes.
    */
   import { untrack, type Snippet } from 'svelte'
 
@@ -76,8 +77,9 @@
 
   // What the server said about an older version of the question is not shown for this one.
   const current = $derived(trial !== null && trial.key === key ? trial.trial : null)
-  // Answers start afresh in the server's order; a map has none, and its pins mean the same in both.
-  const standing = $derived(question.type === 'map_pin' ? 'map' : current === null ? 'local' : key)
+  // Answers start afresh in the server's order; a pin or a list entry means the same in both.
+  const unordered = $derived(question.type === 'map_pin' || question.type === 'pick_from_list')
+  const standing = $derived(unordered ? question.type : current === null ? 'local' : key)
   const given = $derived(answer !== null && answer.key === key ? answer : null)
   // A trial names no picture, so a picture pin keeps the one the page draws, and a minimap
   // the spot it draws from the tiles.
