@@ -486,6 +486,18 @@ describe('Lobby', () => {
     expect(screen.queryByText(/Asking to join/)).toBeNull()
   })
 
+  it('keeps Ready and Start in sight while the players scroll', () => {
+    lobby()
+    const people = screen.getByText('Not ready yet').closest('.people')
+    expect(people).toBeTruthy()
+    for (const control of [
+      screen.getByRole('switch', { name: 'Ready' }),
+      screen.getByRole('button', { name: /^Start/ }),
+    ]) {
+      expect(people!.contains(control)).toBe(false)
+    }
+  })
+
   it('starts at once, asking nothing, when enough of the room is ready', async () => {
     lobby([{ ...HOST, ready: true }, WOOX])
     await fireEvent.click(screen.getByRole('button', { name: 'Start the game' }))

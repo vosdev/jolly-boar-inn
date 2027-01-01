@@ -235,10 +235,22 @@ describe('a shared link', () => {
 
   it('shows the card beside the logo, large, at the address the server fills in', () => {
     const tags = meta(shareTags(readBranding(BOAR, root)))
-    expect(tags['og:image']).toBe(`${BASE_URL_SLOT}/og-card.png`)
+    expect(tags['og:image']).toMatch(new RegExp(`^${BASE_URL_SLOT}/og-card\\.png\\?v=[0-9a-f]{8}$`))
     expect(tags['og:image:width']).toBe('1200')
     expect(tags['og:image:height']).toBe('630')
     expect(tags['twitter:card']).toBe('summary_large_image')
+  })
+
+  it('gives a redrawn card a new address, and an unchanged one the same', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'jbi-card-'))
+    writeFileSync(join(folder, 'logo.svg'), '<svg>jolly</svg>')
+    const address = (card: string) => {
+      writeFileSync(join(folder, 'og-card.png'), card)
+      return meta(shareTags(readBranding({ PUBLIC_SITE_LOGO: 'logo.svg' }, folder)))['og:image']
+    }
+    const first = address('a card')
+    expect(address('a card')).toBe(first)
+    expect(address('a redrawn card')).not.toBe(first)
   })
 })
 
