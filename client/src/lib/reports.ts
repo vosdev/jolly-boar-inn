@@ -12,7 +12,7 @@
  */
 
 import { answerLine as matchingLine } from './matching'
-import { MODE_RULES, rulesOf } from './modeRules'
+import { MODE_RULES, rulesOf, suggestRulesOf } from './modeRules'
 import { MODES } from './modes'
 import type { PinTarget } from './pins'
 import type { QuestionDifficulty } from './suggestions'
@@ -150,15 +150,18 @@ export function reportSummary(report: QueuedReport): string {
   return questionLine(snapshot)
 }
 
-/** A question in one line, the way players find it in the form. */
+/** Whether a question's prompt is the one its whole round asks, so only the answer names it. */
+function sharesPrompt(question: PackQuestion): boolean {
+  const rules = suggestRulesOf(question.mode)
+  if (typeof rules?.fixed_prompt === 'string') return true
+  return question.type === 'pick_from_list' && !rules?.verse
+}
+
+/** A question in one line, for the operator's lists: its answer where the prompt is shared. */
 export function questionLine(question: PackQuestion): string {
   const payload = question.payload
-  const by = rulesOf(question.mode)?.report
-  if (by === 'options') return (payload.options as string[]).join(', ')
-  if (by === 'npc') {
-    if (question.type === 'pick_from_list') return (payload.subject as Subject).name
-    return str((payload.options as string[])[payload.answer_index as number])
-  }
+  if (rulesOf(question.mode)?.report === 'options') return (payload.options as string[]).join(', ')
+  if (sharesPrompt(question)) return packAnswer(question)
   if (question.type === 'price_is_right') return (payload.subject as Subject).name
   if (question.type === 'more_less') {
     const options = payload.options as { subject: Subject }[]

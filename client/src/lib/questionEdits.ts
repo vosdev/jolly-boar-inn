@@ -11,7 +11,7 @@
 
 import { randomEventFor } from './randomEvents'
 import { suggestRulesOf } from './modeRules'
-import { questionLine, reportHost, type PackQuestion } from './reports'
+import { packAnswer, questionLine, reportHost, type PackQuestion } from './reports'
 import { SUGGESTED_TYPE_LABELS, type QuestionDifficulty } from './suggestions'
 import { fold } from './vocab'
 
@@ -84,12 +84,12 @@ export function envelopeOf(fields: {
   return out
 }
 
-/** The questions whose line holds every word of `query`, ignoring case and accents. */
+/** The questions whose line and answer hold every word of `query`, ignoring case and accents. */
 export function searchQuestions(questions: readonly PackQuestion[], query: string): PackQuestion[] {
   const wanted = fold(query).split(/\s+/u).filter(Boolean)
   if (wanted.length === 0) return [...questions]
   return questions.filter((question) => {
-    const line = fold(questionLine(question))
+    const line = fold(`${questionLine(question)} ${packAnswer(question)}`)
     return wanted.every((word) => line.includes(word))
   })
 }

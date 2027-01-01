@@ -34,6 +34,27 @@ describe('questionLine', () => {
     }
     expect(questionLine(question)).toBe('Spotted kebbit')
   })
+
+  it.each([
+    ['riddles_of_the_sphinx', 'Who or what am I?'],
+    ['pixel_hunt', 'Which item is this?'],
+    ['random_event', 'What is this item?'],
+  ])('names a %s list pick by its answer, as they all ask the same', (mode, prompt) => {
+    const payload = { prompt, answer_id: 6, subject: { name: 'Bob (cat)' } }
+    expect(questionLine({ id: 'q_3', type: 'pick_from_list', mode, payload })).toBe('Bob (cat)')
+  })
+
+  it('names a minimap by its place', () => {
+    const payload = { prompt: 'Where is this?', targets: [{ name: 'Lumbridge Castle' }] }
+    const question = { id: 'q_4', type: 'map_pin', mode: 'minimap_guesser', payload }
+    expect(questionLine(question)).toBe('Lumbridge Castle')
+  })
+
+  it('keeps a verse, which tells its question apart', () => {
+    const payload = { prompt: 'A cloak of flame.', answer_id: 6570, subject: { name: 'Fire cape' } }
+    const question = { id: 'q_5', type: 'pick_from_list', mode: 'forgetful_bard', payload }
+    expect(questionLine(question)).toBe('A cloak of flame.')
+  })
 })
 
 describe('packAnswer', () => {
