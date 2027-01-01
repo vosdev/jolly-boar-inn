@@ -284,7 +284,7 @@
             title={settings?.standings_seconds === 0 ? 'You found' : null}
           />
         {/if}
-        <TablePanel groups={seated} {youId} labels={['Ready', 'Not ready yet']}>
+        <TablePanel groups={seated} {youId} labels={['Ready', 'Not ready yet']} pinned>
           <div class="starts">
             {#if startsIn !== null}
               <p class="starting">

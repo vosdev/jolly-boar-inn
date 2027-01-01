@@ -390,6 +390,20 @@ describe('Splash ready check', () => {
 })
 
 describe('Splash ready switch', () => {
+  it('stays in sight with the wait over it while the players scroll', () => {
+    render(Splash, {
+      segment: SEGMENT,
+      endsAt: null,
+      players: players(false),
+      youId: 'a',
+      onReady: () => {},
+    })
+    const people = screen.getByText('Not ready yet').closest('.people')
+    expect(people).toBeTruthy()
+    expect(people!.contains(screen.getByRole('switch', { name: 'Ready' }))).toBe(false)
+    expect(people!.contains(screen.getByText(/^Waiting for/))).toBe(false)
+  })
+
   it('can be taken back once, and after that stays ready', async () => {
     const onReady = vi.fn()
     const { rerender } = render(Splash, {
