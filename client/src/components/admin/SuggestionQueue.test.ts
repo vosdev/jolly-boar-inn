@@ -424,6 +424,41 @@ describe('SuggestionQueue', () => {
     })
   })
 
+  it('cannot approve an NPC’s question until it has an intro', async () => {
+    const { content } = row()
+    const question = content as QuestionContent
+    const asked = (payload: Record<string, unknown>) =>
+      row({
+        content: {
+          ...question,
+          mode: 'random_event',
+          random_event: 'bob',
+          payload: { ...question.payload, prompt: 'Who purrs?', ...payload },
+        },
+      })
+    const open = async () =>
+      fireEvent.click((await screen.findByText('Who purrs?')).closest('button')!)
+
+    vi.mocked(admin.getQueue).mockResolvedValue({
+      suggestions: [asked({ intro: undefined })],
+      counts: COUNTS,
+    })
+    const { unmount } = render(SuggestionQueue, { token: 't', onrefused: vi.fn() })
+    await open()
+    expect(screen.getByRole('button', { name: 'Approve' })).toHaveProperty('disabled', true)
+    expect(screen.getByText(/write its intro before approving it/)).toBeTruthy()
+    unmount()
+
+    vi.mocked(admin.getQueue).mockResolvedValue({
+      suggestions: [asked({ intro: 'Meow.' })],
+      counts: COUNTS,
+    })
+    render(SuggestionQueue, { token: 't', onrefused: vi.fn() })
+    await open()
+    expect(screen.getByRole('button', { name: 'Approve' })).toHaveProperty('disabled', false)
+    expect(screen.queryByText(/write its intro before approving it/)).toBeNull()
+  })
+
   describe('a question with no round', () => {
     const { mode: _mode, ...content } = row().content as QuestionContent
     const unplaced = row({

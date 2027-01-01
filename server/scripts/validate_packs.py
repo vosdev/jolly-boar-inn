@@ -192,6 +192,15 @@ def _npc_errors(packs: Iterable[Pack]) -> list[str]:
     ]
 
 
+def _silent_npcs(pack: Pack) -> list[str]:
+    """An NPC's questions with no intro, which would leave their box empty."""
+    return [
+        f"{_label(pack)}: {question['id']} $.payload.intro: an NPC always says something"
+        for question in pack.questions
+        if not question["payload"].get("intro", "").strip()
+    ]
+
+
 # --- each round's own -----------------------------------------------------------------
 
 
@@ -418,6 +427,7 @@ def content_errors(packs: Iterable[Pack], manifest: dict[str, str]) -> list[str]
     errors = []
     for pack in packs:
         if pack.random_event is not None:
+            errors += _silent_npcs(pack)
             continue
         for question in pack.questions:
             found = list(_round_errors(question, pack.path.stem))

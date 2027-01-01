@@ -492,3 +492,17 @@ def test_an_npc_with_fewer_than_two_questions_is_refused(
             {"bob": 0, "ned": 1}.items(), key=lambda x: RANDOM_EVENTS.index(x[0])
         )
     ]
+
+
+def test_an_npcs_question_with_no_intro_is_refused(
+    shipped: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    bob = shipped / "random_events" / "bob.json"
+    pack = json.loads(bob.read_text())
+    silent = changed(pack["questions"][0], payload={"intro": None})
+    pack["questions"][0] = silent
+    bob.write_text(json.dumps(pack))
+    assert validate_packs.main(["validate_packs.py", str(shipped)]) == 1
+    assert capsys.readouterr().err.splitlines()[:-1] == [
+        f"random_events/bob.json: {silent['id']} $.payload.intro: an NPC always says something"
+    ]

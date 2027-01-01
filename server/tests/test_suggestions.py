@@ -260,6 +260,7 @@ def _without(body: dict[str, Any], key: str) -> dict[str, Any]:
     return changed
 
 
+VOICED = _with(EVENT, payload={**EVENT["content"]["payload"], "intro": "Pssst, adventurer."})
 EVENT_ORDERING = _with(
     SORT_IT_OUT,
     mode="random_event",
@@ -1169,12 +1170,12 @@ def test_without_the_bearer_the_queue_routes_are_401s(settings: Settings, dist: 
 
 @pytest.mark.usefixtures("unbuilt_round")
 def test_export_holds_approved_playable_suggestions_in_creates_format(client: TestClient) -> None:
-    event, unbuilt, examine, item = (suggest(client, b) for b in (EVENT, UNBUILT, EXAMINE, ITEM))
+    event, unbuilt, examine, item = (suggest(client, b) for b in (VOICED, UNBUILT, EXAMINE, ITEM))
     suggest(client, _with(ITEM, name="Pending forever"))
     for suggestion in (event, unbuilt, examine, item):
         approve(client, suggestion)
     file = export(client)
-    content = EVENT["content"]
+    content = VOICED["content"]
     assert file == {
         "questions": [
             {
@@ -1448,8 +1449,7 @@ def test_a_question_is_approved_and_exported_only_once_it_has_a_round(client: Te
     assert refused.status_code == 422, refused.text
     assert refused.json()["code"] == "no_round"
     assert queue(client)["counts"]["approved"] == 0
-    placed = _with(UNPLACED, mode="random_event", random_event="bob")
-    assert _edit(client, suggestion, placed).status_code == 200
+    assert _edit(client, suggestion, VOICED).status_code == 200
     approve(client, suggestion)
     (question,) = export(client)["questions"]
     assert (question["mode"], question["random_event"]) == ("random_event", "bob")
@@ -1468,6 +1468,26 @@ def test_a_question_the_game_no_longer_takes_is_not_approved(client: TestClient,
     assert refused.json()["code"] == "bad_suggestion"
     assert "wise_old_man" in refused.json()["message"]
     assert queue(client)["counts"]["approved"] == 0
+
+
+def test_an_npcs_question_is_approved_only_once_it_has_an_intro(client: TestClient) -> None:
+    suggestion = suggest(client, EVENT)
+    refused = _status(client, suggestion, "approved")
+    assert refused.status_code == 422, refused.text
+    assert refused.json()["code"] == "no_intro"
+    assert queue(client)["counts"]["approved"] == 0
+    assert _edit(client, suggestion, VOICED).status_code == 200
+    approve(client, suggestion)
+
+
+def test_an_approved_npcs_question_keeps_its_intro(client: TestClient) -> None:
+    suggestion = suggest(client, VOICED)
+    approve(client, suggestion)
+    response = _edit(client, suggestion, EVENT)
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == "no_intro"
+    (row,) = queue(client, "approved")["suggestions"]
+    assert row["content"] == VOICED["content"]
 
 
 def test_an_approved_question_keeps_its_round(client: TestClient) -> None:
@@ -1705,7 +1725,10 @@ def _form(mode: str, type_: str) -> dict[str, Any]:
     """A question of ``type_`` for ``mode``, as the form sends it."""
     held = next(FORMS[key] for key in (f"{mode}-{type_}", mode, type_) if key in FORMS)
     content = {**held["content"], "mode": mode, "type": type_}
-    return {**content, "random_event": "bob"} if mode == "random_event" else content
+    if mode != "random_event":
+        return content
+    payload = {"intro": "Pssst, adventurer.", **content["payload"]}
+    return {**content, "random_event": "bob", "payload": payload}
 
 
 def test_every_round_takes_each_type_it_plays(client: TestClient, app: FastAPI) -> None:

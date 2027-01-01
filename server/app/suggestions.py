@@ -119,6 +119,10 @@ class NoRound(ApiError):
     status, code = 422, "no_round"
 
 
+class NoIntro(ApiError):
+    status, code = 422, "no_intro"
+
+
 class BadTryValue(ApiError):
     status, code = 422, "bad_value"
 
@@ -603,6 +607,13 @@ def _placed(kind: str, content: dict[str, Any]) -> bool:
     return kind != "question" or "mode" in content
 
 
+def _voiced(kind: str, content: dict[str, Any]) -> bool:
+    """False for an NPC's question with no intro, which would leave their box empty."""
+    if kind != "question" or "random_event" not in content:
+        return True
+    return bool(content["payload"].get("intro", "").strip())
+
+
 def view(row: asyncpg.Record) -> dict[str, Any]:
     """One row as the admin page gets it."""
     return {
@@ -793,6 +804,8 @@ async def edit(
         raise BadSuggestion("$.mode: a question on a picture keeps it, and only it has one")
     if current["status"] == "approved" and not _placed(kind, content):
         raise NoRound("an approved question keeps a round")
+    if current["status"] == "approved" and not _voiced(kind, content):
+        raise NoIntro("an approved random event keeps an intro")
     async with pool.acquire() as conn, conn.transaction():
         row = await conn.fetchrow(
             "update suggestions set content = $2, credit = $3, credit_shown = $4,"
@@ -815,7 +828,8 @@ async def set_status(
     """Approve, reject or reopen one. It must be exported again before it counts as imported.
 
     A question with no round cannot be approved: no export would ever include it. Nor can
-    one the game no longer takes, such as an NPC since taken off the roster.
+    an NPC's with no intro, or one the game no longer takes, such as an NPC since taken off
+    the roster.
     """
     if status == "approved":
         current = await pool.fetchrow(
@@ -826,6 +840,8 @@ async def set_status(
         if not _placed(current["kind"], current["content"]):
             raise NoRound("pick its round before approving it")
         check(current["kind"], current["content"], current["credit_shown"])
+        if not _voiced(current["kind"], current["content"]):
+            raise NoIntro("write its intro before approving it")
     row = await pool.fetchrow(
         "update suggestions set status = $2, exported_at = null"
         f" where id = $1 returning {_COLUMNS}",
