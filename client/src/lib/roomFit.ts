@@ -5,13 +5,13 @@ import { writable } from 'svelte/store'
  * scaled as a whole, as the TV is, with the floor round it.
  *
  * It is never drawn above 1: from `ROOM_LEAST_WIDTH` by `FIT_HEIGHT` it lays out at the
- * window's own height up to `ROOM_HEIGHT`, compact under it, and the floor takes whatever is
- * left. A window short of that draws the room at the largest of `STEPS` that leaves it both,
+ * window's own height up to `ROOM_HEIGHT`, compact under it. A screen that needs more grows
+ * to the window's foot (`most`) before it scrolls; the floor takes whatever is left. A window short of that draws the room at the largest of `STEPS` that leaves it both,
  * and one too short for the last step keeps it, laid out `FIT_HEIGHT` high, and scrolls.
  * The room is never wider than its stage and table need. Under `STACK_BELOW` it is not
  * fitted at all: the parts stack, as on a phone.
  */
-/** The tallest the room is laid out; a taller window gets floor under it. */
+/** The room's height in a window that holds it: what fills the stage, as a map does, gets no taller. */
 export const ROOM_HEIGHT = 920
 export const ROOM_LEAST_WIDTH = 1280
 /** The layout height every mode's tallest screen fits on the compact stage. */
@@ -35,6 +35,8 @@ export interface RoomFit {
   /** The room's own size, in its px, before the scale. */
   width: number
   height: number
+  /** The tallest it may grow for a screen that needs more, in its px: the window's foot. */
+  most: number
   /** Where the scaled room's left edge is in the window, in px. */
   left: number
   /** Laid out under `ROOM_HEIGHT`: the smaller chathead and padding. */
@@ -56,11 +58,12 @@ export function roomFit(view: { width: number; height: number }, bar: number): R
   const area = Math.max(1, view.height - bar)
   const scale = scaleFor(view.width, area)
   const height = Math.min(ROOM_HEIGHT, Math.max(FIT_HEIGHT, area / scale))
+  const most = Math.max(height, area / scale)
   const compact = height < ROOM_HEIGHT
   const side = (compact ? PADDING.compact : PADDING.full).side
   const widest = 2 * side + PLAY.stageWide + PLAY.gap + PLAY.tableReveal
   const width = Math.min(view.width / scale, widest)
-  return { scale, width, height, left: (view.width - width * scale) / 2, compact }
+  return { scale, width, height, most, left: (view.width - width * scale) / 2, compact }
 }
 
 /**

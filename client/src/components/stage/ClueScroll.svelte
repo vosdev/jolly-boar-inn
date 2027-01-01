@@ -124,9 +124,11 @@
     display: flex;
     flex-direction: column;
     padding: calc(1.1rem * var(--k)) calc(0.9rem * var(--k) + var(--tuck)) calc(1rem * var(--k));
-    /* Four lines of prompt at the least, so a one-liner still makes a sheet. */
+    /* Four lines of prompt at the least, so a one-liner still makes a sheet: as tall with a
+       border as without. */
     min-height: calc(
-      var(--scroll-lines, 4) * 1.3 * max(1rem, 1.2rem * var(--scroll-text, 1)) + 2.1rem * var(--k)
+      var(--scroll-lines, 4) * 1.3 * max(1rem, 1.2rem * var(--scroll-text, 1)) + 2.1rem * var(--k) -
+        2 * var(--rim)
     );
     background: var(--scroll-paper);
     color: var(--ink);

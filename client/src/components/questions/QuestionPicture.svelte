@@ -101,8 +101,10 @@
       const sheet = parseFloat(getComputedStyle(mine).getPropertyValue('--scroll-scale')) || 1
       const list = input === null ? 0 : Math.max(0, suggestionsHeight(rem) - below)
       if (input !== null) taken = rest + list
+      // A room grown for a tall table or answer gives the picture no more than its own height.
+      const own = parseFloat(getComputedStyle(stage).getPropertyValue('--stage-height')) || Infinity
       fitted = pictureHeight(
-        stage.clientHeight - Math.max(rest + list, taken),
+        Math.min(stage.clientHeight, own) - Math.max(rest + list, taken),
         natural,
         scale || 1,
         (parseFloat(getComputedStyle(mine).getPropertyValue('--picture-most')) ||

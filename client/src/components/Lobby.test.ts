@@ -1073,6 +1073,7 @@ describe('Lobby', () => {
       scale,
       width: 1280,
       height: 760,
+      most: 760,
       left: 0,
       compact: true,
     })

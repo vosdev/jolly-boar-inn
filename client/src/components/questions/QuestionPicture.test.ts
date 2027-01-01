@@ -54,6 +54,13 @@ describe('a large picture on a stage', () => {
     expect(box.style.getPropertyValue('--picture-height')).toBe('192px')
   })
 
+  it('does not take the height a room that grew past its own size has won', async () => {
+    const { box, stage } = onStage(1100, 700)
+    stage.style.setProperty('--stage-height', '650px')
+    await loadRender(box)
+    expect(box.style.getPropertyValue('--picture-height')).toBe('190px')
+  })
+
   it('stops at 160px when the stage has no room', async () => {
     const { box } = onStage(560, 700)
     await loadRender(box)

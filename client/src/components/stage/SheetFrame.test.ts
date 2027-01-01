@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Sheet } from '../../lib/sheet'
+import scroll from './ClueScroll.svelte?raw'
 import { SHEETS } from './sheets'
 
 const SOURCES = import.meta.glob<string>('./sheets/*.svelte', {
@@ -37,6 +38,10 @@ describe('every sheet sets its words in alike', () => {
         expect(own ?? '', `${sheet} ${part}`).not.toMatch(/padding|margin/)
       }
     }
+  })
+
+  it('takes a border out of the least height, so a short question makes the same sheet', () => {
+    expect(rule(scroll, '.paper')).toMatch(/min-height: calc\([^;]*-\s+2 \* var\(--rim\)\s*\);/)
   })
 })
 
