@@ -147,6 +147,8 @@
       <tbody>
         {#each rows as row (row.question.id)}
           {const question = $derived(row.question)}
+          {const line = $derived(questionLine(question))}
+          {const answer = $derived(packAnswer(question))}
           {const fits = $derived(band(question))}
           {const share = $derived(scored(row))}
           {const late = $derived(ranOut(row))}
@@ -155,8 +157,10 @@
           {const queued = $derived(queuedTier(question))}
           <tr class={{ dim: !enough(row) }}>
             <td class="question">
-              <div class="prompt">{questionLine(question)}</div>
-              <div class="answer">{packAnswer(question)} · {typeLabel(question.type)}</div>
+              <div class="prompt">{line}</div>
+              <div class="answer">
+                {answer === line ? '' : `${answer} · `}{typeLabel(question.type)}
+              </div>
             </td>
             <td class="mode">{reportModeName(question.mode)}</td>
             <td>

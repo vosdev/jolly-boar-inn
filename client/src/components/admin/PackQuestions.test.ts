@@ -85,7 +85,7 @@ const EVENTS: PackQuestion[] = [
     type: 'free_text',
     mode: 'random_event',
     random_event: 'dr_jekyll',
-    payload: { prompt: 'Name the potion.', answers: ['Elixir'] },
+    payload: { prompt: 'Name the potion.', accepted: ['Elixir'] },
   },
   {
     id: 'q_rat',

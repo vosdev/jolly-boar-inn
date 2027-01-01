@@ -73,6 +73,18 @@ describe('the search', () => {
     expect(searchQuestions(questions, 'metal dragon').map((q) => q.id)).toEqual(['q_a'])
     expect(searchQuestions(questions, 'metal phases')).toEqual([])
   })
+
+  it('finds a question by its answer, alone or with words of its line', () => {
+    const payload = {
+      prompt: 'Who guards Ungael?',
+      options: ['Galvek', 'Vorkath'],
+      answer_index: 1,
+    }
+    const asked = [...questions, question('q_c', '', { payload })]
+    expect(searchQuestions(asked, 'vorkath').map((q) => q.id)).toEqual(['q_c'])
+    expect(searchQuestions(asked, 'ungael vorkath').map((q) => q.id)).toEqual(['q_c'])
+    expect(searchQuestions(asked, 'galvek')).toEqual([])
+  })
 })
 
 describe('a payload typed as JSON', () => {
