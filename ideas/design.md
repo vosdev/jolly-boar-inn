@@ -377,7 +377,8 @@ On a phone a question's panel is a strip at the foot, "2 of 9 answered" and the 
 answered first; in a reveal "5 of 9 got it right" and the faces of who did. It opens the panel
 as a sheet, the reveal's as "Results", and a new question closes it. A reveal's panel is its
 results (§3), 380px wide. The lobby and splash
-keep the whole panel under the stage, since it holds their buttons. The threshold, countdowns and
+keep the whole panel under the stage, and their buttons stay in
+sight: at the panel's foot beside the stage while the pets scroll, in a bar at the foot of a phone's screen. The threshold, countdowns and
 take-back rule are architecture §7. A found item (§11) heads the column through its round: an
 inventory square (charges top left), its name, line and "Gone after this round"; on a phone a square
 at the strip's right end, opening it as a sheet. Every pet wears its item in a round slot on its

@@ -6,6 +6,9 @@
    * abreast, the name under each.
    *
    * `single` lists everyone under one heading, for a question nobody can answer.
+   * With `pinned`, the foot stays in sight however many are at the table: the panel in the
+   * room's column is no taller than the column, so the people scroll, and in a stacked room
+   * the foot is a bar at the bottom of the screen.
    * `manage` turns the pets it accepts into buttons: the lobby host's kick and promote.
    */
   import type { Snippet } from 'svelte'
@@ -24,6 +27,7 @@
     single = null,
     statusOf = (player) => (player.connected ? '' : 'away'),
     manage = null,
+    pinned = false,
     head,
     children,
   }: {
@@ -38,6 +42,8 @@
       label: (player: PlayerView) => string
       open: (player: PlayerView) => void
     } | null
+    /** Keep the foot in sight while the people scroll. */
+    pinned?: boolean
     /** What sits above the halves: the lobby's team picker. */
     head?: Snippet
     /** What sits at the panel's foot, under the TV: the lobby's buttons. */
@@ -46,6 +52,16 @@
 
   const teamGame = $derived(groups.upperTeams.length + groups.lowerTeams.length > 0)
   const everyone = $derived([...groups.upper, ...groups.lower])
+
+  let footHeight = $state(0)
+
+  // The bar covers the end of the page, past this panel, so the page makes the room for it.
+  $effect(() => {
+    if (!pinned) return
+    const root = document.documentElement
+    root.style.setProperty('--panel-foot', `${footHeight}px`)
+    return () => root.style.removeProperty('--panel-foot')
+  })
 
   function teamName(row: TeamRow): string {
     return row.team === null ? 'No team' : (TEAMS.find((t) => t.id === row.team)?.name ?? row.team)
@@ -103,7 +119,7 @@
   </section>
 {/snippet}
 
-<div class="panel table-panel" role="group" aria-label="At the table">
+{#snippet people()}
   {@render head?.()}
   {#if single !== null}
     {@render half(single, everyone, [...groups.upperTeams, ...groups.lowerTeams], false)}
@@ -117,17 +133,74 @@
       {@render pets([groups.tv], 'TV', 'TV')}
     </section>
   {/if}
-  {@render children?.()}
+{/snippet}
+
+<div class={['panel table-panel', { pinned }]} role="group" aria-label="At the table">
+  {#if pinned}
+    <div class="people">{@render people()}</div>
+    <div class="panel-foot" bind:offsetHeight={footHeight}>{@render children?.()}</div>
+  {:else}
+    {@render people()}
+    {@render children?.()}
+  {/if}
 </div>
 
 <style>
   /* Narrower than a panel's own padding, so three names fit abreast in the 300px column. */
   .table-panel {
+    --panel-pad: calc(1rem - var(--border-give));
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     margin-bottom: 0;
-    padding: calc(1rem - var(--border-give));
+    padding: var(--panel-pad);
+  }
+
+  .people,
+  .panel-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  :global(.fitted) .pinned {
+    min-height: 0;
+  }
+
+  /* Out to the panel's edges, so an emote's text over an outer pet is not cut short. */
+  :global(.fitted) .people {
+    min-height: 0;
+    margin: calc(-1 * var(--panel-pad)) calc(-1 * var(--panel-pad)) 0;
+    padding: var(--panel-pad) var(--panel-pad) 0.75rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  :global(.fitted) .panel-foot {
+    flex: none;
+    margin-top: -0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  :global(.frame:not(.fitted)) .panel-foot {
+    position: fixed;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    left: 0.75rem;
+    z-index: 5;
+    gap: 0.5rem;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0.6rem 0.75rem;
+    background: var(--panel);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  :global(body:has(.frame:not(.fitted) .table-panel.pinned)) {
+    padding-bottom: calc(var(--panel-foot, 0px) + 1.5rem + env(safe-area-inset-bottom));
   }
 
   .group {

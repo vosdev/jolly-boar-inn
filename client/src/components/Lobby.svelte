@@ -388,6 +388,7 @@
           labels={['Ready', 'Not ready yet']}
           statusOf={tableStatus}
           manage={isAdmin ? taps : null}
+          pinned
         >
           {#snippet head()}
             {#if isAdmin}
