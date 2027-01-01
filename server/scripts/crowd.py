@@ -3,7 +3,7 @@
 The host creates the room, starts the game and sets the pace; the bots pick a team, tap
 ready, answer at human speed and wear or use what they find. Leave it running for a rematch::
 
-    cd server && uv run python scripts/crowd.py BurntLobster --bots 24
+    make crowd ROOM=BurntLobster BOTS=24
 
 Each bot aims at its own share of right answers: a quarter of them 80-90%, a third 40-50%
 and the rest in between. Right answers come straight from the dev database, so this only
@@ -127,7 +127,7 @@ class Question:
 def _pack_questions(mode: str) -> list[dict[str, Any]]:
     """The payloads of the pack questions of ``mode``, to borrow wrong answers from."""
     found = []
-    for path in sorted((REPO_ROOT / "data" / "packs").glob("*.json")):
+    for path in sorted((REPO_ROOT / "data" / "packs").rglob("*.json")):
         for question in json.loads(path.read_text(encoding="utf-8"))["questions"]:
             if question.get("mode") == mode:
                 found.append(question["payload"])
