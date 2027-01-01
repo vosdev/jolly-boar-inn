@@ -294,6 +294,13 @@
     text-align: start;
   }
 
+  /* As tall as the chathead, so the way on sits at the box's foot under a short line. */
+  .speech:has(:global(.onward)) {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
   .speech > :global(:not(.name)) {
     transition:
       opacity 300ms ease-out,

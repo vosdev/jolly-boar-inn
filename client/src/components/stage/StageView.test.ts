@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import scrollSource from './ClueScroll.svelte?raw'
+import said from './Said.svelte?raw'
 import source from './StageView.svelte?raw'
 
 const SHEET_SOURCES = Object.values(
@@ -14,6 +15,13 @@ describe('the speaker above the sheet', () => {
     expect(source).toMatch(/\.bubble\.off \.speech > :global\(:not\(\.name\)\) \{/)
     expect(source).toMatch(/\.bubble\.dim \.speech > :global\(:not\(\.name\)\) \{/)
     expect(source).not.toMatch(/\.bubble\.(off|dim) \{/)
+  })
+
+  it('keeps the way on at the foot of the box, however short the line above it', () => {
+    const speech = source.match(/\.speech:has\(:global\(\.onward\)\) \{([^}]*)\}/)?.[1] ?? ''
+    expect(speech).toContain('align-self: stretch;')
+    expect(speech).toContain('flex-direction: column;')
+    expect(said.match(/\n {2}\.onward \{([^}]*)\}/)?.[1]).toContain('margin: auto 0 0;')
   })
 })
 
