@@ -432,6 +432,14 @@ export function choiceAt(slug: string | null, offered: readonly Choice[]): Choic
   return slug === null ? null : (offered.find((choice) => choiceSlug(choice) === slug) ?? null)
 }
 
+/** Whether a question can speak: an NPC's needs its intro before it can be approved. */
+export function hasIntro(kind: SuggestionKind, content: SuggestionContent): boolean {
+  if (kind !== 'question') return true
+  const { random_event, payload } = content as QuestionContent
+  if (random_event === undefined) return true
+  return typeof payload.intro === 'string' && payload.intro.trim() !== ''
+}
+
 /** Whether a question has its round, without which it can't be approved. */
 export function hasRound(kind: SuggestionKind, content: SuggestionContent): boolean {
   return kind !== 'question' || (content as QuestionContent).mode !== undefined

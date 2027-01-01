@@ -338,7 +338,7 @@ Writing an NPC's questions:
   most 60 characters, `asset` as `npc:<id>`) is in `client/src/lib/randomEvents.ts`. The questions are
   `data/packs/random_events/<id>.json`, one file per NPC, which names the NPC once as `random_event`.
   Every NPC needs at least two questions (`validate_packs.py`); around five is the target.
-- `intro` is the NPC talking, at most 150 characters, typed in while the question waits. `prompt` is
+- `intro`, required in a pack, is the NPC talking, at most 150 characters, typed in first. `prompt` is
   the plain question and must make sense without it. An `explanation` is welcome: a random event is
   the place for the one fact nobody knew.
 - Every type but `more_less` and `price_is_right` is allowed (only their own round shows the item they
@@ -987,8 +987,8 @@ key into them, so cleanup leaves it.
   on `/suggest` and in the queue toggle Question/Reveal and answer through it.
 - `/api/admin/suggestions` lists, edits and moves them, each question with its top 3 matches at 60
   or more among the packs and the other pending and approved suggestions, whole, compared in a
-  worker thread; a question with no
-  round can't be approved (422). Export downloads the playable approved ones and stamps
+  worker thread; a question with no round, or an NPC's with no
+  intro, can't be approved (422). Export downloads the playable approved ones and stamps
   `exported_at`; "mark as imported" moves exactly those. An edit clears the stamp.
 - `reports` holds what players send to `POST /api/reports` (`app/reports.py`): a mode, a question
   id or null, a snapshot (the question whole, a price mode's roster item, or null for "something

@@ -35,6 +35,7 @@
     choiceOf,
     difficultyName,
     exportName,
+    hasIntro,
     hasRound,
     hostOf,
     matchLine,
@@ -447,6 +448,8 @@
                   {/each}
                   {#if !hasRound(row.kind, row.content)}
                     <p class="note">Edit it to pick its round before approving it.</p>
+                  {:else if !hasIntro(row.kind, row.content)}
+                    <p class="note">Edit it to write its intro before approving it.</p>
                   {/if}
                   {#if row.status !== 'imported'}
                     <div class="row">
@@ -454,7 +457,9 @@
                         <button
                           type="button"
                           class="primary"
-                          disabled={busy || !hasRound(row.kind, row.content)}
+                          disabled={busy ||
+                            !hasRound(row.kind, row.content) ||
+                            !hasIntro(row.kind, row.content)}
                           onclick={() => move(row, 'approved')}
                         >
                           Approve
