@@ -147,8 +147,8 @@
     display: block;
     width: 100%;
     min-height: 0;
-    margin: 0.4rem 0 0;
-    padding: 0;
+    margin: auto 0 0;
+    padding: 0.4rem 0 0;
     border: none;
     background: none;
     box-shadow: none;
