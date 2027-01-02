@@ -513,16 +513,16 @@ in display tabular numerals and the box's ink:
 - A suggested question whose player asked to be named ends the tally with "Question by Name",
   muted and off the scroll, so the reveal reads the same without it.
 
-**The map.** `map_pin`'s answers are the stage: the map fills it, the sheet on it at the top left,
-the bubble at the bottom left. Your pet is your pin; once all are down, Lock in stands over the last
-one placed or moved. Stacked, the sheet crosses the top and the bubble the foot. The reveal opens close on the target's box for 4 s,
+**The map.** `map_pin`'s answers are the stage: the map fills it, the bubble on it at the top left,
+the sheet at the bottom left (on the TV, with no bubble, the sheet at the top left). Your pet is your pin; once all are down, Lock in stands over the last
+one placed or moved. Stacked, the bubble crosses the top and the sheet the foot. The reveal opens close on the target's box for 4 s,
 then pulls back to fit every pin, so the worst lands last: far pins are named first, the furthest
 in `--bad`, and the table ranks them all. The TV shows no map until the reveal. One map stays up into
 the reveal and the next map question: the old pins fade with the words as it glides on.
 KGP Recon's photo is a print of its own on the map, a little askew, in its own shape and under a
 surveillance camera drawn in the frame's own units (scanlines, vignette, corner marks, a red REC dot,
 KGP-CAM 03, SURVEILLANCE), a torn Top Secret label over the game's orbs, always 16:9: beside the
-sheet on a wide map, under it otherwise. A tap opens it whole; Hide puts it away and Show photo on the
+sheet on a wide map, over it otherwise. A tap opens it whole; Hide puts it away and Show photo on the
 sheet brings it back. The reveal keeps pins clear of it. The TV, with no map, shows it on the sheet.
 
 **The picture.** `picture_pin`'s answers are its picture, whole and full width, at most 55% of the

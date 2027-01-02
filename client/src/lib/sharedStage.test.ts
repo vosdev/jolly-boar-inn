@@ -73,6 +73,27 @@ describe('a hand-over', () => {
     await vi.runAllTimersAsync()
     expect(scroll.hasAttribute('data-morphing')).toBe(false)
   })
+
+  it('starts the move where the scroll was, on a map whose sheet stands on its foot', async () => {
+    const stage = new SharedStage()
+    stage.attach(root)
+    stage.enter(stage.begin({ host: 'sphinx', scene: 'q1' }), parts())
+    const scroll = root.querySelector<HTMLElement>('.scroll')!
+    // 100px tall and 20px down, then 60px tall with its foot at 500px.
+    let onMap = false
+    vi.spyOn(scroll, 'getBoundingClientRect').mockImplementation(() => {
+      const height = parseFloat(scroll.style.height) || (onMap ? 60 : 100)
+      return new DOMRect(0, onMap ? 500 - height : 20, 400, height)
+    })
+
+    stage.enter(stage.begin({ host: 'sphinx', scene: 'q2', map: 'open' }), parts())
+    onMap = true
+    await vi.runAllTimersAsync()
+    const moves = vi.mocked(HTMLElement.prototype.animate).mock
+    const [from] = moves.calls[moves.contexts.indexOf(scroll)]![0] as Keyframe[]
+    // At its old height the scroll's top would rest at 400px, and it was at 20px.
+    expect(from).toMatchObject({ height: '100px', transform: 'translate(0px, -380px)' })
+  })
 })
 
 describe('an event that no host stands under', () => {

@@ -15,7 +15,7 @@
    *
    * It reads `prompt`, the picture's file and its `width` and `height`, which size the photo
    * before the file arrives so nothing jumps. On a map stage the photo leaves the sheet for a
-   * card of its own on the map, beside the sheet where there is room and under it where there
+   * card of its own on the map, beside the sheet where there is room and over it where there
    * is not, so the sheet stays small. Hide puts the card away, and Show photo on the sheet brings
    * it back, which frees the map on a phone. Anywhere else, the TV's stage among them, the
    * photo stays on the sheet. A tap on the photo opens it whole in a dialog over the room.
@@ -135,12 +135,12 @@
     margin: 0;
   }
 
-  /* On the map: a print of its own, a little askew, beside the sheet or under it. */
+  /* On the map: a print of its own, a little askew, beside the sheet or over it. */
   .card {
     position: absolute;
     z-index: 1100;
     --most: 30dvh;
-    top: calc(var(--below, 4rem) + 0.5rem);
+    bottom: calc(var(--above, 4rem) + 0.5rem);
     left: 0.9rem;
     /* No wider than the photo gets under its height, or black bars show beside it. */
     width: min(100% - 1.8rem, var(--most) * var(--ratio) + 0.8rem + 2 * var(--border-width));
@@ -152,16 +152,27 @@
     transform: rotate(-1.5deg);
   }
 
+  /* The TV's sheet is at the top, and the card under it. */
+  :global(.stage.map.tv) > .card {
+    top: calc(var(--below, 4rem) + 0.5rem);
+    bottom: auto;
+  }
+
   .card.away {
     display: none;
   }
 
   @container map-stage (min-width: 52rem) {
     .card {
-      top: 1.4rem;
-      left: calc(1.4rem + 26rem + 1.5rem);
+      bottom: 1.4rem;
+      left: calc(0.9rem + 26rem + 1.5rem);
       width: min(25rem, 100cqw - 33rem);
       transform: rotate(-2deg);
+    }
+
+    :global(.stage.map.tv) > .card {
+      top: 1.4rem;
+      left: calc(1.4rem + 26rem + 1.5rem);
     }
   }
 

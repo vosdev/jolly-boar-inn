@@ -23,7 +23,7 @@ export interface Cast {
   tall: boolean
   /** The host above the sheet, speaking in a bubble. */
   speaks: boolean
-  /** A map fills the stage, and a speaker's box stands at its foot instead of above the sheet. */
+  /** A map fills the stage, and a speaker's box stands in its corner, away from the sheet. */
   map: boolean
   /** What the screen shows, so a question going from open to revealed stays put. */
   scene: string | null

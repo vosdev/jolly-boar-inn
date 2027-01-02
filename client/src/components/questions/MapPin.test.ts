@@ -4,10 +4,12 @@
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
+import L from 'leaflet'
 import { readable } from 'svelte/store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PlayerResult, PlayerView } from '../../lib/protocol'
+import { dropHandedOn } from '../../lib/keptMap'
 import { avatarArt } from '../../lib/pets'
 import { profile } from '../../lib/profile'
 import { PREVIEW_ID } from '../../lib/resultRows'
@@ -293,6 +295,36 @@ describe('MapPin', () => {
       timeout: 5000,
     })
   }, 8000)
+
+  it('frames a reveal clear of the speaker above and the sheet and photo below, and of the TV’s sheet above', async () => {
+    const fit = vi.spyOn(L.Map.prototype, 'fitBounds')
+    dropHandedOn()
+    const padding = async (data: object): Promise<{ top: number; bottom: number }> => {
+      fit.mockClear()
+      const { container, unmount } = setup({
+        data: { prompt: 'Where?', pins: 1, targets: [SARIM], reach: 100, ...data },
+        revealed: true,
+        results: resultsFor(2, 1),
+      })
+      await loaded(container)
+      await waitFor(() => expect(fit).toHaveBeenCalled())
+      const options = fit.mock.calls[0]![1]!
+      unmount()
+      // The next map would otherwise take this one over, and glide.
+      dropHandedOn()
+      return {
+        top: (options.paddingTopLeft as [number, number])[1],
+        bottom: (options.paddingBottomRight as [number, number])[1],
+      }
+    }
+    const plain = await padding({})
+    const photo = await padding({ width: 1600, height: 900 })
+    expect(plain.bottom).toBeGreaterThan(plain.top)
+    expect(photo.bottom).toBeGreaterThan(plain.bottom)
+    you.set({ ...player(0), role: 'tv' })
+    const tv = await padding({})
+    expect(tv.top).toBeGreaterThan(tv.bottom)
+  })
 
   it('shows everyone’s pins with five who pinned several', async () => {
     const { container } = setup({

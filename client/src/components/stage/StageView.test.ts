@@ -68,4 +68,20 @@ describe('a map stage', () => {
     const rule = source.match(/\n {2}\.stage\.map \{([^}]*)\}/)?.[1] ?? ''
     expect(rule).toContain('isolation: isolate;')
   })
+
+  it('has the speaker at the top and the sheet at the bottom, and the TV’s sheet at the top', () => {
+    const rules = (selector: string) =>
+      [...source.matchAll(/\n *(\.stage\.map[^{,]*) \{([^}]*)\}/g)]
+        .filter(([, found, body]) => found === selector && !body!.includes('position:'))
+        .map(([, , body]) => body)
+    const speaker = rules('.stage.map .speaker')
+    const sheet = rules('.stage.map .stage-row')
+    const onTv = rules('.stage.map.tv .stage-row')
+    for (const placed of [speaker, sheet, onTv]) expect(placed).toHaveLength(2)
+    for (const body of speaker) expect(body).toMatch(/\n *top: /)
+    for (const body of sheet) expect(body).toMatch(/\n *bottom: /)
+    for (const body of onTv) expect(body).toMatch(/\n *top: /)
+    expect([...speaker, onTv[0]].join()).not.toMatch(/\n *bottom: [\d.]/)
+    expect(sheet.join()).not.toMatch(/\n *top: /)
+  })
 })

@@ -234,6 +234,9 @@ export class SharedStage {
     // The new screen's look may draw a slot the old one had not: its bubble.
     this.#place(to, true, stays)
 
+    // A map's sheet stands on its foot, so the scroll's top rests elsewhere at its old height.
+    lock(scroll, start)
+    const restAt = offsetIn(root, unscaled(root, scroll.getBoundingClientRect()))
     unlock(scroll)
     const end = unscaled(root, scroll.getBoundingClientRect())
     const endAt = offsetIn(root, end)
@@ -243,7 +246,7 @@ export class SharedStage {
     // An event's entrance beside the sheet slides the scroll itself (`StageView`), so only its
     // size moves here; above the sheet nothing slides it, and it may come off a map.
     if (!enter || to.cast.speaks) {
-      before.transform = `translate(${startAt.x - endAt.x}px, ${startAt.y - endAt.y}px)`
+      before.transform = `translate(${startAt.x - endAt.x}px, ${startAt.y - restAt.y}px)`
       after.transform = 'none'
     }
     this.#moving = scroll.animate([before, after], {

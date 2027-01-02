@@ -77,14 +77,17 @@
   const CLOSE_MARGIN = 150
   /** Tiles round the pins in the wide view, for their pets and labels. */
   const WIDE_MARGIN = 40
-  /** What the sheet and the host's bubble cover, kept clear of the pins a reveal frames. */
-  const INSET = { top: 110, right: 24, bottom: 70, left: 24 }
+  /** What the host's bubble and the sheet cover, kept clear of the pins a reveal frames. */
+  const INSET = { top: 150, right: 24, bottom: 190, left: 24 }
   /**
    * The same with a picture's card on the map (`PhotoStem`, `MinimapStem`), which stands beside the sheet on a
-   * wide map and under it where the sheet spans the map (`StageView`'s stacked layout).
+   * wide map and over it where the sheet spans the map (`StageView`'s stacked layout).
    */
-  const PHOTO_BESIDE = { top: 300, right: 24, bottom: 70, left: 24 }
-  const PHOTO_ABOVE = { top: 360, right: 24, bottom: 70, left: 24 }
+  const PHOTO_BESIDE = { top: 150, right: 24, bottom: 300, left: 24 }
+  const PHOTO_ABOVE = { top: 150, right: 24, bottom: 400, left: 24 }
+  /** The TV's sheet is at the top, with any photo on it, and nobody's bubble is on the map. */
+  const TV_INSET = { top: 110, right: 24, bottom: 70, left: 24 }
+  const TV_PHOTO = { top: 300, right: 24, bottom: 70, left: 24 }
   const STACKED_BELOW = 1024
 
   let {
@@ -109,18 +112,17 @@
   )
   const reach = $derived(q.reach ?? 1)
   let windowWidth = $state(STACKED_BELOW)
-  const inset = $derived(
-    q.width === undefined && q.picture === undefined && q.minimap === undefined
-      ? INSET
-      : windowWidth < STACKED_BELOW
-        ? PHOTO_ABOVE
-        : PHOTO_BESIDE,
-  )
   const targets = $derived(q.targets ?? [])
 
   const me = fromStore(you)
   const room = fromStore(players)
   const tv = $derived(me.current?.role === 'tv')
+  const inset = $derived.by(() => {
+    const photo = q.width !== undefined || q.picture !== undefined || q.minimap !== undefined
+    if (tv) return photo ? TV_PHOTO : TV_INSET
+    if (!photo) return INSET
+    return windowWidth < STACKED_BELOW ? PHOTO_ABOVE : PHOTO_BESIDE
+  })
 
   const saved = fromStore(profile)
   /** Your row's id: your seat, or the preview's on `/suggest`, where nobody sits. */

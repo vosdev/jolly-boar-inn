@@ -100,11 +100,11 @@
     margin-inline: auto;
   }
 
-  /* On the map: a card of its own, beside the sheet or under it. */
+  /* On the map: a card of its own, beside the sheet or over it. */
   .card {
     position: absolute;
     z-index: 1100;
-    top: calc(var(--below, 4rem) + 0.5rem);
+    bottom: calc(var(--above, 4rem) + 0.5rem);
     right: 0.9rem;
     width: min(15rem, 45vw);
     padding: 0.5rem 0.5rem 0.3rem;
@@ -113,6 +113,12 @@
     border-radius: var(--radius);
     box-shadow: 0 8px 20px rgb(0 0 0 / 0.5);
     pointer-events: auto;
+  }
+
+  /* The TV's sheet is at the top, and the card under it. */
+  :global(.stage.map.tv) > .card {
+    top: calc(var(--below, 4rem) + 0.5rem);
+    bottom: auto;
   }
 
   .card.away {
@@ -125,10 +131,15 @@
 
   @container map-stage (min-width: 52rem) {
     .card {
-      top: 1.4rem;
-      left: calc(1.4rem + 26rem + 1.5rem);
+      bottom: 1.4rem;
+      left: calc(0.9rem + 26rem + 1.5rem);
       right: auto;
       width: min(17rem, 100cqw - 33rem);
+    }
+
+    :global(.stage.map.tv) > .card {
+      top: 1.4rem;
+      left: calc(1.4rem + 26rem + 1.5rem);
     }
   }
 
