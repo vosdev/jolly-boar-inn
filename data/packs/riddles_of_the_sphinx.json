@@ -2208,6 +2208,34 @@
         }
       },
       "difficulty": "hard"
+    },
+    {
+      "id": "q_f216b9078cceab8e",
+      "type": "pick_from_list",
+      "mode": "riddles_of_the_sphinx",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Mystic_cards",
+      "source_url": "https://oldschool.runescape.wiki/w/Diango",
+      "difficulty": "hard",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Who or what am I?",
+        "vocab": "subjects",
+        "answer_id": 156,
+        "clues": [
+          "I once lied on the basalts of a strange world.",
+          "There the Horseman of Draynor found me.",
+          "Say the secret line and he'll offer me to you.",
+          "Wield me. Throw me. Duel with me.",
+          "Vires acquirit eundo."
+        ],
+        "image": "item:27645",
+        "subject": {
+          "name": "Mystic cards"
+        }
+      }
     }
   ]
 }

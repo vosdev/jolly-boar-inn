@@ -383,6 +383,26 @@
         ],
         "explanation": "Tumeken's shadow is the mega-rare reward from the Tombs of Amascut, multiplying your magic accuracy and damage."
       }
+    },
+    {
+      "id": "q_0d992101e4127e7c",
+      "type": "multiple_choice",
+      "mode": "random_event",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Music_cape",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "intro": "Ten-hut, private! Think you've unlocked every track in Gielinor? Let's test your ear for music!",
+        "prompt": "Who sells the music cape?",
+        "options": [
+          "Olaf the Bard",
+          "Falo the Bard"
+        ],
+        "explanation": "The cape grants unlimited teleports to Falo, but is sold by his brother Olaf.",
+        "answer_index": 0
+      }
     }
   ]
 }

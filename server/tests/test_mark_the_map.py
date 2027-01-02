@@ -53,8 +53,6 @@ def test_a_place_inside_another_opens_on_both_and_is_reached_sooner() -> None:
         assert view["min_x"] <= target["min_x"] and target["max_x"] <= view["max_x"]
         assert view["min_y"] <= target["min_y"] and target["max_y"] <= view["max_y"]
         assert payload["reach"] == 50
-    whole = [question["payload"] for question in questions() if "view" not in question["payload"]]
-    assert all("reach" not in payload for payload in whole)
 
 
 def test_an_open_question_shows_the_name_and_no_coordinates() -> None:
@@ -81,14 +79,16 @@ def mapped(app: FastAPI, table: Any) -> Any:
 
 
 def only(app: FastAPI, zoomed: bool) -> None:
-    """Keep the room's Mark the Map pool to the zoomed questions or to the whole-map ones."""
+    """Keep the room's Mark the Map pool to the zoomed questions or to the whole-map ones with
+    the round's own reach."""
     app.state.rooms.packs = [
         dataclasses.replace(
             pack,
             questions=tuple(
                 q
                 for q in pack.questions
-                if q["mode"] != "mark_the_map" or ("view" in q["payload"]) == zoomed
+                if q["mode"] != "mark_the_map"
+                or ("view" in q["payload"] if zoomed else "reach" not in q["payload"])
             ),
         )
         for pack in app.state.rooms.packs

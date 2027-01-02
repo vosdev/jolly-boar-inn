@@ -168,7 +168,19 @@ def test_the_server_offers_it_only_with_the_tiles_and_the_pack(
     assert not listed()
 
 
-def test_points_are_the_distance_from_the_box_however_late(mapped: Any) -> None:
+def test_points_are_the_distance_from_the_box_however_late(app: FastAPI, mapped: Any) -> None:
+    # A question may set a reach of its own, which would move the points below.
+    app.state.rooms.packs = [
+        dataclasses.replace(
+            pack,
+            questions=tuple(
+                q
+                for q in pack.questions
+                if q["mode"] != "lost_in_gielinor" or "reach" not in q["payload"]
+            ),
+        )
+        for pack in app.state.rooms.packs
+    ]
     game = mapped(
         "Zezima",
         "Woox",

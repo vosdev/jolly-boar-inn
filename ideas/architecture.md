@@ -1033,12 +1033,12 @@ Right until it does (More/Less keeps `sample.json`'s five, which `live_packs` dr
 - `make import-suggestions FILE=…` appends an export to the packs and the roster, skipping what
   they hold, keeping `credit` and `difficulty` (a round's question without one gets `medium`).
   A question's options are stored in their seeded order (the form puts the right one first), but an examine's right name goes first and its line is asked once; an item's id
-  comes from the wiki's `infobox_item` bucket, untradeables included, as does a `picture_item`'s,
+  comes from the wiki's `infobox_item` bucket (the default version's), untradeables included, as does a `picture_item`'s,
   which becomes `image`, and a field's `icon`. A named NPC takes the first infobox row's id on its page (one
   `infobox_monster` query for the file, one `infobox_npc` for the rest), joins `popular-npcs.json`
   and gets its question filled in; a render's becomes its `image` and joins no list. A verse's item takes its roster id, or joins the roster as a suggested item does, and becomes `image`. A riddle's subject takes its `riddle-subjects.json` id or the next free one; its `image` is its page's NPC, else its item, else `place:<slug>` with the page's `<page>.png`. Missing `assets.json` entries are added: the NPC's picture, the
   item's detail image and icon. A picture pin's `picture` must be WebP of its `width` × `height`,
-  staged as `.pictures/screenshot/<name>.webp` unless there. A generated pack never takes a suggestion: its mode's go in `<mode>_suggested.json`. One refused entry, or packs that would not load, writes nothing.
+  staged as `.pictures/screenshot/<name>.webp` unless there. A generated pack never takes a suggestion: its mode's go in `<mode>_suggested.json`. A new roster item rewrites Pixel Hunt's and Certer's packs. One refused entry, such as an NPC's question with no intro, or packs that would not load, writes nothing.
 - `make edit-packs FILE=…` applies an export of question changes: an edit replaces its question
   in place, keeping the file's key order, and recomputes its id; a delete removes it. A change to
   an id the packs no longer hold or in a generated pack, or packs that would not load, writes nothing.

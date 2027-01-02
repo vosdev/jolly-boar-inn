@@ -381,6 +381,27 @@
         "answer_index": 0,
         "explanation": "Cabin Boy Jenkins is killed by Elvarg's firebreath during the voyage to Crandor, and his ghost later helps you in Dragon Slayer II."
       }
+    },
+    {
+      "id": "q_217568d2d3ac7ed5",
+      "type": "multiple_choice",
+      "mode": "random_event",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/World_border",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "intro": "Yo ho matey, we've gone too far adrift. For the love of me I can't see any land over yonder!",
+        "prompt": "What happens when your ship reaches the edge of the known world?",
+        "options": [
+          "After a brief cutscene, you'll reappear at a port",
+          "Your screen shakes and a strange sound is heard",
+          "Your ship takes damage each tick until you leave",
+          "Absolutely nothing"
+        ],
+        "answer_index": 1
+      }
     }
   ]
 }

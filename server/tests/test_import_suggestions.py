@@ -28,6 +28,7 @@ WIKI = "https://oldschool.runescape.wiki/w/Barrows_Brothers"
 QUESTION = {
     "type": "multiple_choice",
     "payload": {
+        "intro": "Six brothers, and not one of them brought me fish.",
         "prompt": "Which of these is not a Barrows brother?",
         "options": ["Dharok", "Torag", "Hazelmere", "Karil"],
         "answer_index": 2,
@@ -61,6 +62,19 @@ ITEM_ROWS = [
     {"page_name": "Abyssal whip", "item_name": "Abyssal whip", "item_id": ["4151"]},
     {"page_name": "Dusty key", "item_name": "Dusty key", "item_id": ["1590"]},
     {"page_name": "Mystery box", "item_name": "Mystery box", "item_id": ["6199", "6200"]},
+    {
+        "page_name": "Phoenix",
+        "item_name": "Phoenix",
+        "item_id": ["24484"],
+        "image": ["File:Phoenix (blue).png"],
+    },
+    {
+        "page_name": "Phoenix",
+        "item_name": "Phoenix",
+        "item_id": ["20693"],
+        "image": ["File:Phoenix.png"],
+        "default_version": "",
+    },
 ]
 # The detail images the wiki has for those items; Dusty key has none.
 DETAIL_TITLES = ["Amulet of glory detail.png", "Abyssal whip detail.png"]
@@ -484,7 +498,7 @@ def test_a_round_not_built_yet_is_refused(
 ) -> None:
     # Every round a player may write for is built, so this one is invented.
     monkeypatch.setitem(QUESTION_MODES, "zoom_quiz", frozenset({"multiple_choice"}))
-    unbuilt = {k: v for k, v in QUESTION.items() if k != "random_event"} | {"mode": "zoom_quiz"}
+    unbuilt = {**NEW_EXAMINE, "mode": "zoom_quiz"}
     assert run(repo, {"questions": [unbuilt]}) == 1
     assert "not a round this build plays" in capsys.readouterr().err
 
@@ -576,6 +590,31 @@ def test_an_item_the_wiki_cannot_pin_down_writes_nothing(
     assert run(repo, export) == 1
     assert snapshot(repo) == before
     assert f"items[0]: {name!r} {why}" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("intro", [None, "  "])
+def test_an_npcs_question_without_an_intro_writes_nothing(
+    repo: dict[str, Path], capsys: pytest.CaptureFixture[str], intro: str | None
+) -> None:
+    before = snapshot(repo)
+    payload = {k: v for k, v in QUESTION["payload"].items() if k != "intro"}
+    if intro is not None:
+        payload["intro"] = intro
+    assert run(repo, {"questions": [NEW_EXAMINE, {**QUESTION, "payload": payload}]}) == 1
+    assert snapshot(repo) == before
+    assert "questions[1] $.payload.intro: " in capsys.readouterr().err
+
+
+def test_an_item_with_several_versions_is_the_wikis_default_one(repo: dict[str, Path]) -> None:
+    item = {"name": "Phoenix", "credit": "Woox", "credit_shown": True}
+    assert run(repo, {"questions": [], "items": [item]}) == 0
+    roster = json.loads(repo["roster"].read_text())["items"]
+    assert {"id": 20693, "name": "Phoenix"} in roster
+    assert json.loads(repo["assets"].read_text())["items/20693.png"] == "Phoenix.png"
+
+
+def test_the_wiki_is_asked_which_version_is_the_default() -> None:
+    assert "'default_version'" in import_suggestions.bucket_query("Phoenix")
 
 
 def test_the_wiki_is_asked_for_the_name_quoted() -> None:
@@ -962,6 +1001,10 @@ def test_a_verse_about_a_new_item_adds_it_to_the_roster_and_pixel_hunt(
     assert assets["pictures/item/1590.png"] == "Dusty key detail.png"
     hunted = json.loads((repo["packs"] / "pixel_hunt.json").read_text())["questions"]
     assert 1590 in {q["payload"]["answer_id"] for q in hunted}
+    certer = json.loads((repo["packs"] / "random_events" / "certer.json").read_text())["questions"]
+    assert [q["payload"]["answer_id"] for q in certer] == [
+        q["payload"]["answer_id"] for q in hunted
+    ]
     assert loads(repo)
 
 

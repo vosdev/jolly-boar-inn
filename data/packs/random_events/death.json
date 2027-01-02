@@ -231,6 +231,23 @@
         "unit": "%",
         "explanation": "A gilded altar provides a base 250% XP multiplier, plus 50% for each lit burner, totalling 350% (3.5 times base XP)."
       }
+    },
+    {
+      "id": "q_3c6c5e65df52da93",
+      "type": "closest_number",
+      "mode": "random_event",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Sunfire_fanatic_armour",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "intro": "Mortals keep arriving at my desk in gleaming sunfire armour, insisting that their prayers should have saved them.",
+        "answer": 24,
+        "prompt": "How much prayer bonus does a full set of sunfire fanatic armour give?",
+        "within": 2,
+        "explanation": "10 from the chestpiece, 8 from the leggings, and 6 from the helm."
+      }
     }
   ]
 }
