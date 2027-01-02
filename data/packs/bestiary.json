@@ -1849,6 +1849,63 @@
         "explanation": "Apmeken's path leads to Ba-Ba, Scabaras to Kephri, Het to Akkha and Crondis to Zebak."
       },
       "difficulty": "hard"
+    },
+    {
+      "id": "q_f4655048971f96be",
+      "type": "multiple_choice",
+      "mode": "bestiary",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/The_Nightmare_Continues",
+      "difficulty": "medium",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Which boss unlocks the music track \"The Nightmare Continues\"?",
+        "options": [
+          "Pestilent Bloat",
+          "Ocellus",
+          "Phosani's Nightmare",
+          "Lowerniel Drakan"
+        ],
+        "answer_index": 0
+      }
+    },
+    {
+      "id": "q_22f2d34d65af8d50",
+      "type": "closest_number",
+      "mode": "bestiary",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Araxxor/Strategies",
+      "difficulty": "medium",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "answer": 9,
+        "prompt": "When Araxxor appears in his lair, how many eggs appear with him?",
+        "explanation": "There'll be 3 eggs for each of the 3 types (Acidic, Mirrorback, and Ruptura)."
+      }
+    },
+    {
+      "id": "q_c50d769bd7947460",
+      "type": "number_slider",
+      "mode": "bestiary",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Coagulated_venom",
+      "difficulty": "hard",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "max": 180,
+        "min": 30,
+        "unit": "seconds",
+        "scale": "linear",
+        "answer": 75,
+        "prompt": "Within what time must you kill Araxxor to receive the coagulated venom?",
+        "explanation": "This item is used on Araxxor's pet to unlock a metamorphosis."
+      }
     }
   ]
 }

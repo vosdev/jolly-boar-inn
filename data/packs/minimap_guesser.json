@@ -1892,6 +1892,122 @@
           }
         ]
       }
+    },
+    {
+      "id": "q_15fb02d80ade3de3",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/The_Pandemonium",
+      "difficulty": "medium",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 3034,
+          "y": 2985,
+          "angle": 270
+        },
+        "targets": [
+          {
+            "name": "The Pandemonium",
+            "max_x": 3053,
+            "max_y": 3004,
+            "min_x": 3015,
+            "min_y": 2966,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_6ebbcc2c91e908b7",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Blast_mine",
+      "difficulty": "hard",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1502,
+          "y": 3872,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Blast mine",
+            "max_x": 1521,
+            "max_y": 3891,
+            "min_x": 1483,
+            "min_y": 3853,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_97692c8595cb6fee",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Ardougne_Monastery",
+      "difficulty": "easy",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 2606,
+          "y": 3220,
+          "angle": 180
+        },
+        "targets": [
+          {
+            "name": "Ardougne Monastery",
+            "max_x": 2625,
+            "max_y": 3239,
+            "min_x": 2587,
+            "min_y": 3201,
+            "round": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_63ed89e08bdb4b32",
+      "type": "map_pin",
+      "mode": "minimap_guesser",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Tithe_Farm",
+      "difficulty": "easy",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Where is this?",
+        "minimap": {
+          "x": 1810,
+          "y": 3501,
+          "angle": 0
+        },
+        "targets": [
+          {
+            "name": "Tithe Farm",
+            "max_x": 1829,
+            "max_y": 3520,
+            "min_x": 1791,
+            "min_y": 3482,
+            "round": true
+          }
+        ]
+      }
     }
   ]
 }

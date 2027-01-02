@@ -1158,6 +1158,28 @@
       },
       "wiki": "https://oldschool.runescape.wiki/w/Combination_runes",
       "difficulty": "medium"
+    },
+    {
+      "id": "q_6ee916f53742970f",
+      "type": "multiple_choice",
+      "mode": "odd_one_out",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Blighted",
+      "difficulty": "medium",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Which one doesn't belong?",
+        "options": [
+          "Blighted manta ray",
+          "Blighted shark",
+          "Blighted karambwan",
+          "Blighted anglerfish"
+        ],
+        "explanation": "Sharks don't have a blighted version!",
+        "answer_index": 1
+      }
     }
   ]
 }

@@ -373,6 +373,22 @@
         "unit": "runes",
         "explanation": "Like other rune packs sold in magic shops across Gielinor, each astral rune pack contains 100 astral runes."
       }
+    },
+    {
+      "id": "q_1d391ec0fed88820",
+      "type": "closest_number",
+      "mode": "random_event",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Imbued_heart",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "intro": "My heart is old, dearie, but yours could be so much more... saturated.",
+        "answer": 150000,
+        "prompt": "How much ancient essence is needed to upgrade the imbued heart to a saturated heart?",
+        "explanation": "You need 150,000 of them tiny essences!"
+      }
     }
   ]
 }

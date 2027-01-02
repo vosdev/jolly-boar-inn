@@ -4559,6 +4559,23 @@
       }
     },
     {
+      "id": "q_6cc682233239a553",
+      "type": "pick_from_list",
+      "mode": "random_event",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "intro": "Pardon me, adventurer. Could you help me identify this? I'll be ever so grateful.",
+        "prompt": "What is this item?",
+        "vocab": "items",
+        "answer_id": 20693,
+        "image": "item:20693",
+        "subject": {
+          "name": "Phoenix"
+        }
+      }
+    },
+    {
       "id": "q_3612013c68721a4b",
       "type": "pick_from_list",
       "mode": "random_event",
@@ -4589,6 +4606,23 @@
         "image": "item:13239",
         "subject": {
           "name": "Primordial boots"
+        }
+      }
+    },
+    {
+      "id": "q_502dc3ba4e82aaf6",
+      "type": "pick_from_list",
+      "mode": "random_event",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "intro": "Pardon me, adventurer. Could you help me identify this? I'll be ever so grateful.",
+        "prompt": "What is this item?",
+        "vocab": "items",
+        "answer_id": 12653,
+        "image": "item:12653",
+        "subject": {
+          "name": "Prince Black Dragon"
         }
       }
     },

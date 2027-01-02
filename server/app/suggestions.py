@@ -607,7 +607,7 @@ def _placed(kind: str, content: dict[str, Any]) -> bool:
     return kind != "question" or "mode" in content
 
 
-def _voiced(kind: str, content: dict[str, Any]) -> bool:
+def voiced(kind: str, content: dict[str, Any]) -> bool:
     """False for an NPC's question with no intro, which would leave their box empty."""
     if kind != "question" or "random_event" not in content:
         return True
@@ -804,7 +804,7 @@ async def edit(
         raise BadSuggestion("$.mode: a question on a picture keeps it, and only it has one")
     if current["status"] == "approved" and not _placed(kind, content):
         raise NoRound("an approved question keeps a round")
-    if current["status"] == "approved" and not _voiced(kind, content):
+    if current["status"] == "approved" and not voiced(kind, content):
         raise NoIntro("an approved random event keeps an intro")
     async with pool.acquire() as conn, conn.transaction():
         row = await conn.fetchrow(
@@ -840,7 +840,7 @@ async def set_status(
         if not _placed(current["kind"], current["content"]):
             raise NoRound("pick its round before approving it")
         check(current["kind"], current["content"], current["credit_shown"])
-        if not _voiced(current["kind"], current["content"]):
+        if not voiced(current["kind"], current["content"]):
             raise NoIntro("write its intro before approving it")
     row = await pool.fetchrow(
         "update suggestions set status = $2, exported_at = null"

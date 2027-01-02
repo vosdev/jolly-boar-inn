@@ -1020,6 +1020,46 @@
         }
       },
       "difficulty": "hard"
+    },
+    {
+      "id": "q_f601e13de20cbee3",
+      "type": "pick_from_list",
+      "mode": "forgetful_bard",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Prince_Black_Dragon",
+      "difficulty": "easy",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "The almighty heir of a king in a lair. I won't follow you there, the place is not fair.",
+        "vocab": "items",
+        "answer_id": 12653,
+        "image": "item:12653",
+        "subject": {
+          "name": "Prince Black Dragon"
+        }
+      }
+    },
+    {
+      "id": "q_f41005dba12a5898",
+      "type": "pick_from_list",
+      "mode": "forgetful_bard",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Phoenix",
+      "difficulty": "medium",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Behind the Doors of Dinh, from the fires within, this immortal bird will spring.",
+        "vocab": "items",
+        "answer_id": 20693,
+        "image": "item:20693",
+        "subject": {
+          "name": "Phoenix"
+        }
+      }
     }
   ]
 }

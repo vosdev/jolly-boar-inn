@@ -9,8 +9,8 @@ The file is ``{"questions": [...], "items": [...]}``, as
   line's: that pack keeps the right name first;
 - an item joins ``data/popular-items.json`` under the id the wiki's item infobox gives its
   name, tradeable or not. It gets its inventory icon and, when the wiki has one, its detail
-  image in ``data/assets.json``, and ``data/packs/pixel_hunt.json`` is written again from the
-  roster, as ``make gen-pixel-hunt`` would.
+  image in ``data/assets.json``, and the Pixel Hunt pack and Certer's questions are written
+  again from the roster, as ``make gen-pixel-hunt`` would.
 
 A Who's That NPC? question names its NPC: the NPC joins ``data/popular-npcs.json`` under the id
 of the first infobox row on its wiki page (the page it links, or the one its name spells), and
@@ -51,10 +51,11 @@ writes nothing and names the problem.
 
 An item's id is asked of the wiki's ``infobox_item`` bucket through ``wiki.py``, once per item
 not on the roster yet, so that needs ``WIKI_USER_AGENT``. The row on the item's own page wins
-over one on another page (Fire cape's animation item), and a name that still means several ids
-is refused, to be edited in ``/admin``. The new items' detail images are found in one more
-query. ``--items-file``, ``--npcs-file`` and ``--detail-file`` read saved rows, and a saved list
-of the detail image titles that exist, instead.
+over one on another page (Fire cape's animation item), then the version the wiki marks as the
+default (Phoenix, over its recolours). A name that still means several ids is refused. The new
+items' detail images are found in one more query. ``--items-file``, ``--npcs-file`` and
+``--detail-file`` read saved rows, and a saved list of the detail image titles that exist,
+instead.
 
 Usage (from ``server/``)::
 
@@ -623,6 +624,9 @@ def plan_questions(
         if found:
             plan.refused.extend(f"{where} {problem}" for problem in found)
             continue
+        if not suggestions.voiced("question", content):
+            plan.refused.append(f"{where} $.payload.intro: an NPC always says something")
+            continue
         if not own_picture(entry, content, where, plan):
             continue
         if content["mode"] not in MODES:
@@ -670,7 +674,7 @@ def lua_string(text: str) -> str:
 def bucket_query(name: str) -> str:
     """The Bucket query for the item infobox rows named ``name``."""
     return (
-        "bucket('infobox_item').select('page_name','item_name','item_id','image')"
+        "bucket('infobox_item').select('page_name','item_name','item_id','image','default_version')"
         f".where('item_name',{lua_string(name)}).run()"
     )
 
@@ -690,6 +694,8 @@ def item_id(name: str, rows: list[dict[str, Any]]) -> tuple[int, str] | str:
     named = [row for row in rows if fold(str(row.get("item_name", ""))) == fold(name)]
     own_page = [row for row in named if fold(str(row.get("page_name", ""))) == fold(name)]
     chosen = own_page or named
+    # A true Bucket boolean arrives as an empty string, and a false one not at all.
+    chosen = [row for row in chosen if "default_version" in row] or chosen
     ids = sorted({int(i) for row in chosen for i in row.get("item_id", []) if str(i).isdigit()})
     if not ids:
         return "is not an item on the wiki; correct its name in /admin and export again"
@@ -742,17 +748,25 @@ def insert_sorted(items: list[dict[str, Any]], new: dict[str, Any]) -> None:
     items.insert(at, new)
 
 
-def pixel_hunt_pack(
+def roster_packs(
     packs_dir: Path, items: list[dict[str, Any]], assets: dict[str, str]
 ) -> dict[Path, str]:
-    """The Pixel Hunt pack for ``items`` and ``assets`` if it differs from the one on disk."""
+    """The packs made from the roster, Pixel Hunt's and Certer's, that differ from disk."""
     # gen_pixel_hunt imports this module, so it can only be loaded once this one is.
     import gen_pixel_hunt
 
-    out = packs_dir / f"{gen_pixel_hunt.MODE}.json"
-    pack = gen_pixel_hunt.generate(items, assets, gen_pixel_hunt.difficulties(out))
-    text = gen_pixel_hunt.render(pack)
-    return {} if out.is_file() and out.read_text(encoding="utf-8") == text else {out: text}
+    hunt = packs_dir / f"{gen_pixel_hunt.MODE}.json"
+    certer = packs_dir / EVENTS_DIR / f"{gen_pixel_hunt.CERTER}.json"
+    packs = {
+        hunt: gen_pixel_hunt.generate(items, assets, gen_pixel_hunt.difficulties(hunt)),
+        certer: gen_pixel_hunt.generate_certer(items, assets),
+    }
+    texts = {path: gen_pixel_hunt.render(pack) for path, pack in packs.items()}
+    return {
+        path: text
+        for path, text in texts.items()
+        if not path.is_file() or path.read_text(encoding="utf-8") != text
+    }
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -864,7 +878,7 @@ def main(argv: list[str]) -> int:
     changed = {path: render_pack(pack) for path, pack in plan.packs.items()}
     changed = {path: text for path, text in changed.items() if original.get(path) != text}
     if len(plan.items) > roster_before:
-        changed |= pixel_hunt_pack(args.packs_dir, items, plan.assets)
+        changed |= roster_packs(args.packs_dir, items, plan.assets)
     roster = render_roster(roster_text, items)
     npcs = plan.npcs[:npcs_before]
     for npc in plan.npcs[npcs_before:]:

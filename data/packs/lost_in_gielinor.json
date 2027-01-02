@@ -1092,6 +1092,123 @@
       },
       "wiki": "https://oldschool.runescape.wiki/w/Aldarin",
       "difficulty": "hard"
+    },
+    {
+      "id": "q_faafd5d3c3f0d46b",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Mount_Quidamortem",
+      "difficulty": "medium",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "They told me a great white beast lies down here. How scary! At least the strange green men won't get me on this mountain.",
+        "targets": [
+          {
+            "name": "Mount Quidamortem",
+            "max_x": 1307,
+            "max_y": 3615,
+            "min_x": 1194,
+            "min_y": 3499
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_bbfbecbd87bba0a9",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Tempoross_Cove",
+      "difficulty": "medium",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "What a terrible place to be! I asked the locals how to get off this island, but they were too busy shooting fish!",
+        "targets": [
+          {
+            "name": "Tempoross Cove",
+            "max_x": 3067,
+            "max_y": 2880,
+            "min_x": 3004,
+            "min_y": 2815
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_8462b942119582bc",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Tree_Gnome_Village",
+      "difficulty": "easy",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "reach": 50,
+        "prompt": "I wandered into a giant hedge maze and now I've been walking in circles for hours. I swear I just heard a giant oak talking.",
+        "targets": [
+          {
+            "name": "Tree Gnome Village",
+            "max_x": 2561,
+            "max_y": 3202,
+            "min_x": 2493,
+            "min_y": 3133
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_5ecec1d1ce8cb613",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Laguna_Aurorae",
+      "difficulty": "hard",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "I touched a tree and found myself on this strange island filled with moss giants. I saw toads that reminded me of home.",
+        "targets": [
+          {
+            "name": "Laguna Aurorae",
+            "max_x": 1260,
+            "max_y": 2832,
+            "min_x": 1131,
+            "min_y": 2714
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_8b00a6d912441044",
+      "type": "map_pin",
+      "mode": "lost_in_gielinor",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/H.A.M._Hideout",
+      "difficulty": "easy",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "reach": 50,
+        "prompt": "Trees, rats and spiders everywhere. Strange folks dressed in purple coming in and out of a trapdoor. Or were they in pink? I quickly walked by.",
+        "targets": [
+          {
+            "name": "H.A.M. Hideout",
+            "max_x": 3175,
+            "max_y": 3257,
+            "min_x": 3156,
+            "min_y": 3238
+          }
+        ]
+      }
     }
   ]
 }

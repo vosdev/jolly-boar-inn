@@ -3878,6 +3878,99 @@
       },
       "wiki": "https://oldschool.runescape.wiki/w/Zul-Andra",
       "difficulty": "medium"
+    },
+    {
+      "id": "q_b5ffaa884d2d59aa",
+      "type": "map_pin",
+      "mode": "mark_the_map",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/The_Summer_Shore",
+      "difficulty": "hard",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "reach": 140,
+        "prompt": "Where is The Summer Shore?",
+        "targets": [
+          {
+            "name": "The Summer Shore",
+            "max_x": 3212,
+            "max_y": 2440,
+            "min_x": 3120,
+            "min_y": 2367
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_09b678fcab89d4e4",
+      "type": "map_pin",
+      "mode": "mark_the_map",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Wyrmscraig",
+      "difficulty": "medium",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Where is Wyrmscraig?",
+        "targets": [
+          {
+            "name": "Wyrmscraig",
+            "max_x": 2625,
+            "max_y": 2304,
+            "min_x": 2497,
+            "min_y": 2173
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_f2f54315c80de5b7",
+      "type": "map_pin",
+      "mode": "mark_the_map",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Nemus_Retreat",
+      "difficulty": "hard",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Where is Nemus Retreat?",
+        "targets": [
+          {
+            "name": "Nemus Retreat",
+            "max_x": 1393,
+            "max_y": 3327,
+            "min_x": 1356,
+            "min_y": 3293
+          }
+        ]
+      }
+    },
+    {
+      "id": "q_90a7e27877bac706",
+      "type": "map_pin",
+      "mode": "mark_the_map",
+      "source": "pack",
+      "tags": [],
+      "wiki": "https://oldschool.runescape.wiki/w/Port_Roberts",
+      "difficulty": "medium",
+      "credit": "Tayka",
+      "credit_shown": true,
+      "payload": {
+        "prompt": "Where is Port Roberts?",
+        "targets": [
+          {
+            "name": "Port Roberts",
+            "max_x": 1917,
+            "max_y": 3324,
+            "min_x": 1857,
+            "min_y": 3268
+          }
+        ]
+      }
     }
   ]
 }

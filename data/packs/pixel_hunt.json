@@ -4558,6 +4558,23 @@
       "difficulty": "medium"
     },
     {
+      "id": "q_e7d9ce254cf6b45d",
+      "type": "pick_from_list",
+      "mode": "pixel_hunt",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Which item is this?",
+        "vocab": "items",
+        "answer_id": 20693,
+        "image": "item:20693",
+        "subject": {
+          "name": "Phoenix"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
       "id": "q_ce3fa031653f343b",
       "type": "pick_from_list",
       "mode": "pixel_hunt",
@@ -4587,6 +4604,23 @@
         "image": "item:13239",
         "subject": {
           "name": "Primordial boots"
+        }
+      },
+      "difficulty": "medium"
+    },
+    {
+      "id": "q_b4ce6f6d51aec218",
+      "type": "pick_from_list",
+      "mode": "pixel_hunt",
+      "source": "pack",
+      "tags": [],
+      "payload": {
+        "prompt": "Which item is this?",
+        "vocab": "items",
+        "answer_id": 12653,
+        "image": "item:12653",
+        "subject": {
+          "name": "Prince Black Dragon"
         }
       },
       "difficulty": "medium"
