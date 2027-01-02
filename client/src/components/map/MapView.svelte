@@ -99,6 +99,8 @@
   }
 
   const SMALLEST_RING = 13
+  /** The most of the map's height `inset` takes: Leaflet cannot fit a frame to no height. */
+  const INSET_MOST = 0.8
   /** How long a taken-over map glides to a new question's opening, in seconds. */
   const GLIDE_S = 1
 
@@ -521,9 +523,10 @@
   $effect(() => {
     if (live === null || frame === null) return
     const { top, right, bottom, left } = inset
+    const give = Math.min(1, (INSET_MOST * live.map.getSize().y) / (top + bottom))
     const fitting = {
-      paddingTopLeft: [left, top] as [number, number],
-      paddingBottomRight: [right, bottom] as [number, number],
+      paddingTopLeft: [left, top * give] as [number, number],
+      paddingBottomRight: [right, bottom * give] as [number, number],
     }
     // Leaflet's animated fit jumps on a big change of zoom, which a map taken over makes.
     if (gliding && !reducedMotion()) {

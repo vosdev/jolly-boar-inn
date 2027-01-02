@@ -1,11 +1,11 @@
 /**
- * A picture's card of its own on a map stage, beside the sheet where there is room and under it
+ * A picture's card of its own on a map stage, beside the sheet where there is room and over it
  * where there is not, so the sheet stays small (`PhotoStem`, `MinimapStem`).
  */
 
 /**
- * Moves `card` from the sheet onto the map stage it stands on, and keeps `--below`, where the
- * sheet ends, for a stage too narrow to set the card beside it. A stem is drawn before its stage
+ * Moves `card` from the sheet onto the map stage it stands on, and keeps `--above`, how far the
+ * sheet reaches up from the stage's foot, and `--below`, where a TV's sheet at the top ends, for a stage too narrow to set the card beside it. A stem is drawn before its stage
  * turns into a map, and sometimes before it is on the stage at all, so both are waited for. Tells `onstage` once it has moved; the returned function takes it off. Marked
  * `data-stage-card`, it stays unseen while a hand-over keeps the new words off the stage and
  * fades in with them (`lib/sharedStage.svelte.ts`).
@@ -18,11 +18,14 @@ export function toStage(card: HTMLElement, onstage: () => void): () => void {
     card.setAttribute('data-stage-card', '')
     stage.append(card)
     onstage()
-    const place = () =>
+    const place = () => {
+      card.style.setProperty('--above', `${stage.clientHeight - sheet.offsetTop}px`)
       card.style.setProperty('--below', `${sheet.offsetTop + sheet.offsetHeight}px`)
+    }
     place()
     const watch = new ResizeObserver(place)
     watch.observe(sheet)
+    watch.observe(stage)
     undo = () => {
       watch.disconnect()
       card.removeAttribute('data-stage-card')

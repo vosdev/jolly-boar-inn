@@ -274,6 +274,18 @@ describe('MapView', () => {
       expect(glide.mock.calls[0]![1]).toMatchObject({ animate: false })
     })
 
+    it('keeps a strip of a short map for the frame, whatever lies over it', async () => {
+      const glide = vi.spyOn(L.Map.prototype, 'fitBounds')
+      const inset = { top: 200, right: 10, bottom: 600, left: 10 }
+      await shown({ keep: false, frame: PLACE, inset })
+      await waitFor(() => expect(glide).toHaveBeenCalled())
+      // Four fifths of the 600px map, shared as the two asked for.
+      expect(glide.mock.calls[0]![1]).toMatchObject({
+        paddingTopLeft: [10, 120],
+        paddingBottomRight: [10, 360],
+      })
+    })
+
     it('takes on the new view’s bounds', async () => {
       const first = await shown({})
       expect(first.container.querySelector('.map-outside')).toBeNull()

@@ -53,8 +53,9 @@
    * for the panel when the next screen brings one.
    *
    * A `map` stage is a question answered on the world map: what goes under the line is the
-   * whole stage, as tall as the room leaves it (`--stage-height`), with the sheet on it at the
-   * top left and the speaker at the bottom left. On a TV the table stands beside the map.
+   * whole stage, as tall as the room leaves it (`--stage-height`), with the speaker on it
+   * at the top left and the sheet at the bottom left. On a TV, where nobody speaks above the
+   * sheet, the sheet is at the top left and the table stands beside the map.
    */
   import { onMount, type Snippet } from 'svelte'
 
@@ -783,14 +784,15 @@
   .stage.map .stage-row {
     --scroll-text: 1.1;
     --scroll-scale: 0.9;
-    top: 1.1rem;
-    left: 1.4rem;
+    /* Room for the pin, which hangs from the sheet's foot. */
+    bottom: 1.6rem;
+    left: 0.9rem;
     width: min(26rem, calc(100% - 7rem));
   }
 
   .stage.map .speaker {
+    top: 0.75rem;
     left: 0.75rem;
-    bottom: 0.75rem;
     width: min(24rem, calc(100% - 22rem));
     min-width: 16rem;
   }
@@ -808,27 +810,35 @@
   }
 
   .stage.map.tv .stage-row {
+    top: 1.1rem;
+    bottom: auto;
+    left: 1.4rem;
     width: 22rem;
   }
 
-  /* Stacked: the whole width, and the host over the foot of the map. */
+  /* Stacked: the whole width, the host across the top of the map and the sheet its foot. */
   @media (max-width: 1023.98px) {
     .stage.map {
       max-width: none;
     }
 
     .stage.map .stage-row {
-      top: 0.5rem;
+      bottom: 1.5rem;
       left: 0.6rem;
       width: calc(100% - 1.2rem);
       --scroll-text: 0.85;
       --scroll-scale: 0.7;
     }
 
+    .stage.map.tv .stage-row {
+      top: 0.5rem;
+      left: 0.6rem;
+    }
+
     .stage.map .speaker {
+      top: 0.5rem;
       left: 0.5rem;
       right: 0.5rem;
-      bottom: 0.5rem;
       width: auto;
       min-width: 0;
     }
